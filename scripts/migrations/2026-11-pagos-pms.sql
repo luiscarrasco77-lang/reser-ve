@@ -62,3 +62,6 @@ alter table bookings add column if not exists room_selection json not null defau
 alter table posadas add column if not exists precio_modo text not null default 'habitacion';
 alter table posadas add column if not exists extras json not null default '[]';
 alter table bookings add column if not exists extras_selection json not null default '[]';
+
+-- 2026-11e: el huésped paga al solicitar; el posadero tiene 24 h desde el pago para aceptar.
+alter table bookings add column if not exists host_due_at timestamp;

@@ -1538,7 +1538,7 @@ export default function Home() {
             {[
               [t('Busca'), t('Filtra por destino, precio y forma de pago, o mira las posadas en el mapa.')],
               [t('Compara'), t('Revisa fotos, servicios, políticas y ubicación de cada posada.')],
-              [t('Solicita'), t('El posadero confirma en menos de 24 horas y pagas tu reserva a RESER-VE: Zelle, Pago Móvil, Binance o tarjeta internacional.')],
+              [t('Solicita'), t('Pagas a RESER-VE (Zelle, Pago Móvil, Binance o tarjeta) y la posada tiene 24 horas para aceptar. Si no acepta, te devolvemos el 100%.')],
               [t('Viaja'), t('Le pagamos a la posada después de tu llegada: tu dinero está protegido. Al volver, deja tu reseña.')],
             ].map(([t, d], i) => (
               <div className={`step-card anim-${i+1}`} key={i}>

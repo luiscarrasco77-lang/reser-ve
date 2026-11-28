@@ -221,9 +221,9 @@ export default function ReservasPage() {
                       <span className="badge" style={{background:`${statusColor[b.status]}18`,color:statusColor[b.status]}}>
                         {statusLabel[b.status]}
                       </span>
-                      {b.status === 'confirmed' && b.paymentStatus && b.paymentStatus !== 'no_aplica' && (
+                      {(b.status === 'confirmed' || b.status === 'pending') && b.paymentStatus && b.paymentStatus !== 'no_aplica' && (
                         <span style={{display:'block',marginTop:4,fontSize:'0.72rem',fontWeight:700,color: b.paymentStatus === 'pagado' ? '#0E9F6E' : '#C96510'}}>
-                          {b.paymentStatus === 'pagado' ? '✓ Pagada' : b.paymentStatus === 'reportado' ? 'Pago en verificación' : 'Esperando pago (24 h)'}
+                          {b.paymentStatus === 'pagado' ? '✓ Pagada (retenida en RESER-VE)' : b.paymentStatus === 'reportado' ? 'Pagada · en verificación' : 'Esperando pago'}
                         </span>
                       )}
                     </span>

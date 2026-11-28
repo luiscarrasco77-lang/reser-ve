@@ -87,7 +87,7 @@ export const home: Record<string, string> = {
   "Compara": "Compare",
   "Revisa fotos, servicios, políticas y ubicación de cada posada.": "Check each posada's photos, amenities, policies and location.",
   "Solicita": "Request",
-  "El posadero confirma en menos de 24 horas y pagas tu reserva a RESER-VE: Zelle, Pago Móvil, Binance o tarjeta internacional.": "The host confirms within 24 hours and you pay RESER-VE: Zelle, Pago Móvil, Binance or international card.",
+  "Pagas a RESER-VE (Zelle, Pago Móvil, Binance o tarjeta) y la posada tiene 24 horas para aceptar. Si no acepta, te devolvemos el 100%.": "You pay RESER-VE (Zelle, Pago Móvil, Binance or card) and the posada has 24 hours to accept. If it doesn't, you get a 100% refund.",
   "Viaja": "Travel",
   "Le pagamos a la posada después de tu llegada: tu dinero está protegido. Al volver, deja tu reseña.": "We pay the posada after you arrive, so your money is protected. When you get back, leave a review.",
   "Crea tu cuenta": "Create your account",

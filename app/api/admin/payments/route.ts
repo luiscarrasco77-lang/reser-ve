@@ -6,7 +6,7 @@ import { getDb } from '@/lib/db'
 import { bookings, payments, posadas, users } from '@/lib/db/schema'
 import { parseId, readJson } from '@/lib/http'
 import { todayCaracas } from '@/lib/fx'
-import { METHODS, getSetting, method as methodInfo, recalcBooking, round2, setSetting, type Account } from '@/lib/payments'
+import { METHODS, expireUnpaid, getSetting, method as methodInfo, recalcBooking, round2, setSetting, type Account } from '@/lib/payments'
 import { emailGuestPaymentConfirmed, emailGuestPaymentRejected, emailHostBookingPaid, emailHostPayoutSent } from '@/lib/email'
 
 async function requireAdmin() {
@@ -18,6 +18,7 @@ async function requireAdmin() {
 // Panel de cobros: pagos por verificar, liquidaciones a posaderos, reembolsos y cuentas.
 export async function GET() {
   if (!(await requireAdmin())) return NextResponse.json({ error: 'Forbidden' }, { status: 403 })
+  await expireUnpaid().catch(() => 0)
   const db = getDb()
   const today = todayCaracas()
 
@@ -51,7 +52,7 @@ export async function GET() {
   }))
   // Se liquida al recibir el pago, salvo que el huésped aún pueda cancelar con reembolso:
   // entonces al vencer el plazo de cancelación de la posada (lib/payout).
-  const porLiquidar = bk.filter(b => b.paymentStatus === 'pagado' && b.payoutStatus === 'pendiente' && b.status !== 'cancelled')
+  const porLiquidar = bk.filter(b => b.paymentStatus === 'pagado' && b.payoutStatus === 'pendiente' && (b.status === 'confirmed' || b.status === 'completed'))
     .map(b => { const from = payoutFrom(b.checkIn, pMap.get(b.posadaId)?.politicas as string[] | undefined, today); return { ...card(b), payableFrom: from, due: from <= today } })
     .sort((a, b) => a.payableFrom.localeCompare(b.payableFrom))
   const reembolsos = bk.filter(b => b.status === 'cancelled' && ['pagado', 'parcial'].includes(b.paymentStatus)).map(card)
@@ -106,8 +107,9 @@ export async function PATCH(req: NextRequest) {
         return
       }
       const fully = b.paymentStatus === 'pagado'
-      if (guest) await emailGuestPaymentConfirmed({ guestEmail: guest.email, guestName: guest.name, bookingCode: b.bookingCode, posadaNombre: p?.nombre ?? '', checkIn: b.checkIn, amountUsd: pay.amountUsd, fullyPaid: fully })
-      if (fully && p?.hostId) {
+      if (b.status === 'cancelled') return // se gestiona como devolución
+      if (guest) await emailGuestPaymentConfirmed({ guestEmail: guest.email, guestName: guest.name, bookingCode: b.bookingCode, posadaNombre: p?.nombre ?? '', checkIn: b.checkIn, amountUsd: pay.amountUsd, fullyPaid: fully, awaitingHost: b.status === 'pending' })
+      if (fully && p?.hostId && b.status !== 'pending') {
         const [host] = await db.select({ email: users.email, name: users.name }).from(users).where(eq(users.id, p.hostId))
         if (host) await emailHostBookingPaid({ hostEmail: host.email, hostName: host.name, bookingCode: b.bookingCode, posadaNombre: p.nombre, guestName: guest?.name ?? 'El huésped', checkIn: b.checkIn, payoutUsd: b.payoutUsd ?? 0 })
       }
@@ -124,7 +126,7 @@ export async function PATCH(req: NextRequest) {
     if (!METHODS.some(x => x.key === m)) return NextResponse.json({ error: 'Elige el método' }, { status: 400 })
     const reference = String(body.reference ?? '').trim().slice(0, 80) || null
     if (body.action === 'payout') {
-      if (b.paymentStatus !== 'pagado' || b.payoutStatus !== 'pendiente') return NextResponse.json({ error: 'Esta reserva no tiene un pago pendiente a la posada' }, { status: 400 })
+      if (b.paymentStatus !== 'pagado' || b.payoutStatus !== 'pendiente' || !['confirmed', 'completed'].includes(b.status)) return NextResponse.json({ error: 'Esta reserva no tiene un pago pendiente a la posada (la posada debe haberla aceptado)' }, { status: 400 })
       const amount = round2(Number(body.amountUsd ?? b.payoutUsd ?? 0))
       if (!(amount > 0)) return NextResponse.json({ error: 'Monto inválido' }, { status: 400 })
       await db.insert(payments).values({ posadaId: b.posadaId, bookingId: b.id, kind: 'liquidacion', method: m, amountUsd: amount, reference, status: 'confirmado', createdBy: adminId, confirmedAt: new Date() })

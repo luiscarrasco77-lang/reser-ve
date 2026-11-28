@@ -93,8 +93,8 @@ export default function PagarPage() {
   const b = data.booking
   const steps = [
     { k: 'sol', l: t('Solicitada'), done: true },
-    { k: 'conf', l: t('Confirmada'), done: b.status === 'confirmed' || b.status === 'completed' },
-    { k: 'pag', l: t('Pagada'), done: b.paymentStatus === 'pagado' },
+    { k: 'pag', l: t('Pagada'), done: ['reportado', 'parcial', 'pagado'].includes(b.paymentStatus) },
+    { k: 'conf', l: t('Aceptada por la posada'), done: b.status === 'confirmed' || b.status === 'completed' },
     { k: 'via', l: t('¡A viajar!'), done: b.status === 'completed' },
   ]
 
@@ -110,11 +110,15 @@ export default function PagarPage() {
               {steps.map((s, i) => <div key={s.k} className={`step${s.done ? ' done' : ''}`}><span>{s.done ? '✓' : i + 1}</span>{s.l}</div>)}
             </div>
 
-            {b.paymentStatus === 'pagado' ? (
+            {b.status === 'pending' && b.paymentStatus !== 'pendiente' ? (
+              <div className="ok">✓ {t('Pago recibido. Tu solicitud ya está con el posadero: tiene 24 horas para aceptarla. Si no la acepta, te devolvemos el 100%.')}</div>
+            ) : b.status === 'cancelled' && ['reportado', 'parcial', 'pagado'].includes(b.paymentStatus) ? (
+              <div className="warn">{t('Esta solicitud no se concretó. Te devolvemos el 100% de lo que pagaste, por el mismo medio.')}</div>
+            ) : b.paymentStatus === 'pagado' ? (
               <div className="ok">✓ {b.deposit != null && b.balanceAtPosada > 0
                 ? t('Tu anticipo está pagado y tu reserva asegurada. El resto ({n} USD) lo pagas en la posada al llegar, en dólares o en bolívares.', { n: money(b.balanceAtPosada) })
                 : t('Tu reserva está pagada y asegurada. No tienes que pagar nada más por el alojamiento.')}</div>
-            ) : b.status === 'pending' ? (
+            ) : b.status === 'pending' && b.paymentStatus === 'no_aplica' ? (
               <div className="note">{t('El posadero todavía no confirma tu solicitud. Cuando la confirme, podrás pagar aquí.')}</div>
             ) : b.status === 'cancelled' ? (
               <div className="warn">{t('Esta reserva está cancelada.')}</div>
@@ -124,6 +128,9 @@ export default function PagarPage() {
               <>
                 {cd && !cd.over && b.paymentStatus === 'pendiente' && (
                   <div className="timer">⏳ {t('Tienes {h} h {m} min para pagar; si no, la reserva se libera.', { h: cd.h, m: cd.m })}</div>
+                )}
+                {b.status === 'pending' && b.paymentStatus === 'pendiente' && (
+                  <div className="note">🔒 {t('Pagas ahora y el dinero queda retenido en RESER-VE. La solicitud le llega al posadero en cuanto pagas; tiene 24 horas para aceptarla. Si no la acepta, te devolvemos el 100%.')}</div>
                 )}
                 {reported.length > 0 && (
                   <div className="note">🔎 {t('Recibimos tu reporte de pago. Lo verificamos en pocas horas y te avisamos por correo.')}</div>

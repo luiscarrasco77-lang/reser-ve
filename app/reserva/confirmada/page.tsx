@@ -10,7 +10,7 @@ import type { Lang, T } from '@/lib/i18n'
 // pago por el chat de la app una vez confirmada la reserva (nunca por fuera).
 function instrucciones(metodoLabel: string, total: number, codigo: string, t: T) {
   const via = metodoLabel ? t(' por {method}', { method: t(metodoLabel) }) : ''
-  return t('No pagues todavía. Cuando el posadero confirme tu reserva te llegará un correo para pagarle a RESER-VE{via} desde Mis reservas. Monto: ${total} USD · referencia {code}. Nunca le pagues a nadie por fuera de RESER-VE.', { via, total, code: codigo })
+  return t('Paga tu reserva a RESER-VE{via} desde Mis reservas para enviarle la solicitud al posadero; si no la acepta en 24 h, te devolvemos el 100%. Monto: ${total} USD · referencia {code}. Nunca le pagues a nadie por fuera de RESER-VE.', { via, total, code: codigo })
 }
 
 const MONTHS: Record<Lang, string[]> = {

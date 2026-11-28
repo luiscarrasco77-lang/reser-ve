@@ -1,5 +1,5 @@
 export const pagos: Record<string, string> = {
-  "El posadero confirma en menos de 24 horas y pagas tu reserva a RESER-VE: Zelle, Pago Móvil, Binance o tarjeta internacional.": "The host confirms within 24 hours and you pay RESER-VE: Zelle, Pago Móvil, Binance or international card.",
+  "Pagas a RESER-VE (Zelle, Pago Móvil, Binance o tarjeta) y la posada tiene 24 horas para aceptar. Si no acepta, te devolvemos el 100%.": "You pay RESER-VE (Zelle, Pago Móvil, Binance or card) and the posada has 24 hours to accept. If it doesn't, you get a 100% refund.",
   "Verificando tu pago": "Verifying your payment",
   "Paga tu reserva para asegurarla": "Pay for your booking to secure it",
   "Te avisamos por correo en cuanto lo confirmemos.": "We'll email you as soon as we confirm it.",

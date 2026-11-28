@@ -8,7 +8,8 @@ import { getDb } from '@/lib/db'
 import { bookings, posadas, users } from '@/lib/db/schema'
 import { eq, inArray } from 'drizzle-orm'
 import { auth } from '@/auth'
-import { emailHostNewBooking, emailGuestBookingReceived } from '@/lib/email'
+import { emailGuestBookingReceived } from '@/lib/email'
+import { PAY_WINDOW_HOURS, depositFor, expireUnpaid } from '@/lib/payments'
 
 type BookingRow = typeof bookings.$inferSelect
 
@@ -20,6 +21,8 @@ export async function GET(req: NextRequest) {
   const role = (session.user as any).role
 
   const db = getDb()
+  // Vence solicitudes sin pago (3 h) o sin respuesta del posadero (24 h) antes de listar.
+  await expireUnpaid().catch(() => 0)
   let results: BookingRow[]
 
   let rows: BookingRow[]
@@ -34,7 +37,7 @@ export async function GET(req: NextRequest) {
       const allBookings = await Promise.all(
         posadaIds.map(pid => db.select().from(bookings).where(eq(bookings.posadaId, pid)))
       )
-      rows = allBookings.flat()
+      rows = allBookings.flat().filter(b => !(b.status === 'pending' && b.paymentStatus === 'pendiente'))
     }
   } else {
     rows = await db.select().from(bookings).where(eq(bookings.guestId, userId))
@@ -177,6 +180,8 @@ export async function POST(req: NextRequest) {
 
   const [booking] = await db.insert(bookings).values({
     bookingCode, posadaId, checkIn, checkOut, nights, totalPrice, roomIds, roomSelection, extrasSelection,
+    paymentStatus: 'pendiente', payDueAt: new Date(Date.now() + PAY_WINDOW_HOURS * 3600_000),
+    depositUsd: depositFor(totalPrice, posada.pagoModalidad, posada.anticipoPct),
     paymentMethod, guestCount: guests, notes,
     guestId: parseInt((session.user as any).id),
     status: 'pending',
@@ -187,14 +192,9 @@ export async function POST(req: NextRequest) {
   const guestEmail = session.user.email!
 
   // Correos tras responder: after() mantiene viva la función hasta que salen.
+  // Al posadero le llega la solicitud cuando el huésped reporta el pago (ver /payment).
   after(async () => {
-    const host = posada.hostId
-      ? (await db.select({ email: users.email, name: users.name }).from(users).where(eq(users.id, posada.hostId)))[0]
-      : null
-    await Promise.all([
-      emailGuestBookingReceived({ guestEmail, guestName, posadaNombre: posada.nombre, bookingCode, checkIn, checkOut, nights, totalPrice, paymentMethod }),
-      host ? emailHostNewBooking({ hostEmail: host.email, hostName: host.name, guestName, guestEmail, posadaNombre: posada.nombre, bookingCode, checkIn, checkOut, nights, totalPrice, paymentMethod, guestCount: guests, notes }) : null,
-    ])
+    await emailGuestBookingReceived({ guestEmail, guestName, posadaNombre: posada.nombre, bookingCode, checkIn, checkOut, nights, totalPrice, paymentMethod, bookingId: booking.id, dueUsd: booking.depositUsd ?? totalPrice, payHours: PAY_WINDOW_HOURS })
   })
 
   return NextResponse.json({ ...booking, posadaNombre: posada.nombre }, { status: 201 })

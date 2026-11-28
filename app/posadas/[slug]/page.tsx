@@ -485,7 +485,7 @@ export default function FichaPosada() {
                   <path d="M6 0.5L1 2.5V6.5C1 9.5 3.2 12.3 6 13C8.8 12.3 11 9.5 11 6.5V2.5L6 0.5Z" stroke="currentColor" strokeWidth="1.2" fill="none"/>
                   <path d="M4 7L5.5 8.5L8 5.5" stroke="currentColor" strokeWidth="1.2" strokeLinecap="round" strokeLinejoin="round"/>
                 </svg>
-                {t("Reserva protegida · Sin cobro automático")}
+                {t('Pago protegido · Devolución íntegra si no aceptan')}
               </div>
               <button className="btn-whatsapp" style={{ fontWeight: 700, color: 'var(--cacao)', borderColor: 'rgba(230,126,34,0.4)' }} onClick={contactarPosadero} disabled={contactando}>
                 {contactando ? t('Abriendo chat…') : t('Escribir al posadero')}
@@ -514,7 +514,7 @@ export default function FichaPosada() {
                   <p style={{ fontSize: '.7rem', color: 'var(--muted)', marginTop: '.4rem' }}>{t('La opción más económica para {n} huéspedes. Puedes cambiar las habitaciones en el siguiente paso.', { n: huespedes })}</p>
                 </div>
               )}
-              {bookingsOpen && <p className="booking-nota">{t("Nada se cobra ahora: pagas a RESER-VE cuando el posadero confirme (en 24 h).")}</p>}
+              {bookingsOpen && <p className="booking-nota">{t('Pagas a RESER-VE al reservar. Si la posada no acepta en 24 horas, te devolvemos el 100%.')}</p>}
               <div className="booking-badges">
                 {PAGO_PUBLICO.map(m => (
                   <span className="booking-badge" key={m}>{t(m)}</span>

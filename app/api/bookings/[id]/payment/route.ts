@@ -5,8 +5,8 @@ import { getDb } from '@/lib/db'
 import { bookings, payments, posadas, users } from '@/lib/db/schema'
 import { parseId, rateLimit, readJson } from '@/lib/http'
 import { currentRate, toBs } from '@/lib/fx'
-import { GUEST_METHODS, dueOnline, method as methodInfo, recalcBooking, reserveAccounts, round2 } from '@/lib/payments'
-import { emailAdminPaymentReported } from '@/lib/email'
+import { GUEST_METHODS, HOST_WINDOW_HOURS, dueOnline, method as methodInfo, recalcBooking, reserveAccounts, round2 } from '@/lib/payments'
+import { emailAdminPaymentReported, emailHostNewBooking } from '@/lib/email'
 
 const MAX_PROOF = 1_500_000 // ~1,1 MB de imagen en base64
 
@@ -38,7 +38,7 @@ export async function GET(_: NextRequest, { params }: { params: Promise<{ id: st
   const paid = round2(rows.filter(x => x.status === 'confirmado').reduce((s, x) => s + x.amountUsd, 0))
   const due = dueOnline(b)
   const pending = round2(Math.max(0, due - paid))
-  const canPay = b.status === 'confirmed' && ['pendiente', 'reportado', 'parcial'].includes(b.paymentStatus) && (isGuest || role === 'admin')
+  const canPay = ['pending', 'confirmed'].includes(b.status) && ['pendiente', 'reportado', 'parcial'].includes(b.paymentStatus) && (isGuest || role === 'admin')
   const rate = await currentRate()
   return NextResponse.json({
     booking: {
@@ -63,7 +63,7 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ id:
   if ('error' in r) return r.error
   const { b, p, isGuest, role, userId, session } = r
   if (!isGuest && role !== 'admin') return NextResponse.json({ error: 'Solo el huésped puede reportar el pago' }, { status: 403 })
-  if (b.status !== 'confirmed' || !['pendiente', 'reportado', 'parcial'].includes(b.paymentStatus)) {
+  if (!['pending', 'confirmed'].includes(b.status) || !['pendiente', 'reportado', 'parcial'].includes(b.paymentStatus)) {
     return NextResponse.json({ error: 'Esta reserva no tiene pagos pendientes' }, { status: 400 })
   }
   const body = await readJson(req)
@@ -98,8 +98,16 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ id:
     reference, proofMime, proofData, status: 'reportado', createdBy: userId,
   }).returning({ id: payments.id })
   await recalcBooking(b.id)
+  // Primer pago de una solicitud: empieza el plazo del posadero y se le avisa.
+  const firstReport = b.status === 'pending' && !b.hostDueAt
+  if (firstReport) await db.update(bookings).set({ hostDueAt: new Date(Date.now() + HOST_WINDOW_HOURS * 3600_000) }).where(eq(bookings.id, b.id))
 
   after(async () => {
+    if (firstReport && p?.hostId) {
+      const [host] = await db.select({ email: users.email, name: users.name }).from(users).where(eq(users.id, p.hostId))
+      const [g] = await db.select({ email: users.email, name: users.name }).from(users).where(eq(users.id, b.guestId))
+      if (host) await emailHostNewBooking({ hostEmail: host.email, hostName: host.name, guestName: g?.name ?? 'Huésped', guestEmail: '', posadaNombre: p.nombre ?? '', bookingCode: b.bookingCode, checkIn: b.checkIn, checkOut: b.checkOut, nights: b.nights, totalPrice: b.totalPrice, paymentMethod: null, guestCount: b.guestCount, notes: b.notes })
+    }
     const admins = (await db.select({ email: users.email }).from(users).where(eq(users.role, 'admin'))).map(a => a.email)
     await emailAdminPaymentReported({
       to: admins, bookingCode: b.bookingCode, posadaNombre: p?.nombre ?? '', guestName: session.user?.name ?? 'Huésped',

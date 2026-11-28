@@ -5,7 +5,7 @@ import { parseId, readJson } from '@/lib/http'
 import { getDb } from '@/lib/db'
 import { bookings, messages, posadas, users, conversations } from '@/lib/db/schema'
 import { ensureBookingConversation } from '@/lib/booking-chat'
-import { PAY_WINDOW_HOURS, depositFor } from '@/lib/payments'
+import { depositFor } from '@/lib/payments'
 import { autoAssign } from '@/lib/canales'
 import { moderateMessage } from '@/lib/moderation'
 import { eq } from 'drizzle-orm'
@@ -92,6 +92,11 @@ export async function PATCH(req: NextRequest, { params }: { params: Promise<{ id
     return NextResponse.json({ error: `No se puede pasar una reserva de "${booking.status}" a "${status}"` }, { status: 400 })
   }
 
+  // Con el cobro al solicitar, el posadero solo acepta solicitudes que el huésped ya pagó.
+  if (status === 'confirmed' && actor === 'host' && booking.paymentStatus === 'pendiente') {
+    return NextResponse.json({ error: 'El huésped todavía no ha pagado esta solicitud.' }, { status: 400 })
+  }
+
   // Al confirmar, comprueba que sigan quedando habitaciones (p. ej. si entró una reserva por WhatsApp o Booking).
   if (status === 'confirmed') {
     const [p] = await db.select({ id: posadas.id, habitaciones: posadas.habitaciones, capacidad: posadas.capacidad }).from(posadas).where(eq(posadas.id, booking.posadaId))
@@ -108,13 +113,14 @@ export async function PATCH(req: NextRequest, { params }: { params: Promise<{ id
     if (p) roomsToAssign = await autoAssign(p, booking.checkIn, booking.checkOut, roomsForGuests(p, booking.guestCount), `b-${booking.id}`).catch(() => [])
   }
 
-  // Al confirmar empieza el plazo para pagar a RESER-VE (24 h, o hasta la víspera si llega antes).
-  const payDue = status === 'confirmed' && booking.status === 'pending'
-    ? new Date(Math.max(Date.now() + 6 * 3600_000, Math.min(Date.now() + PAY_WINDOW_HOURS * 3600_000, Date.parse(booking.checkIn + 'T04:00:00Z'))))
+  // Solicitudes antiguas (sin cobro al solicitar): al confirmar empieza el plazo para pagar (24 h).
+  const payDue = status === 'confirmed' && booking.status === 'pending' && booking.paymentStatus === 'no_aplica'
+    ? new Date(Math.max(Date.now() + 6 * 3600_000, Math.min(Date.now() + 24 * 3600_000, Date.parse(booking.checkIn + 'T04:00:00Z'))))
     : null
+  const paid = ['reportado', 'parcial', 'pagado'].includes(booking.paymentStatus)
   const [updated] = await db.update(bookings)
     .set({
-      status: status as any, hostNotes: actor === 'guest' ? booking.hostNotes : (hostNotes ?? booking.hostNotes), updatedAt: new Date(),
+      status: status as any, hostNotes: actor === 'guest' ? booking.hostNotes : (hostNotes ?? booking.hostNotes), updatedAt: new Date(), hostDueAt: null,
       ...(payDue ? { paymentStatus: 'pendiente', payDueAt: payDue, depositUsd: depositFor(booking.totalPrice, posada?.pagoModalidad ?? 'completo', posada?.anticipoPct ?? 50) } : {}),
       ...(payDue && ((booking.roomIds as number[]) ?? []).length === 0 && roomsToAssign.length ? { roomIds: roomsToAssign } : {}),
     })
@@ -144,7 +150,7 @@ export async function PATCH(req: NextRequest, { params }: { params: Promise<{ id
         checkIn: booking.checkIn, checkOut: booking.checkOut,
         nights: booking.nights, totalPrice: booking.totalPrice,
         paymentMethod: booking.paymentMethod, hostNotes, bookingId: booking.id,
-        payHours: payDue ? Math.round((payDue.getTime() - Date.now()) / 3600_000) : undefined,
+        payHours: payDue ? Math.round((payDue.getTime() - Date.now()) / 3600_000) : (paid ? undefined : 24),
         depositUsd: updated.depositUsd ?? null,
       })
     } else if (status === 'cancelled' && actor === 'guest') {
@@ -159,7 +165,7 @@ export async function PATCH(req: NextRequest, { params }: { params: Promise<{ id
       await emailGuestBookingCancelled({
         guestEmail: guest.email, guestName: guest.name,
         posadaNombre: posada.nombre, bookingCode: booking.bookingCode,
-        reason: hostNotes, wasConfirmed: booking.status === 'confirmed',
+        reason: hostNotes, wasConfirmed: booking.status === 'confirmed', refund: paid,
       })
     }
   })

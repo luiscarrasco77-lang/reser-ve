@@ -76,9 +76,9 @@ const SECCIONES: { id: string; icon: string; t: string; intro: string; pasos: st
     pasos: [
       'Entra a **Reservas → Solicitudes RESER-VE** (o al enlace del correo).',
       'Revisa en el Plano que tengas habitación libre esas fechas.',
-      'Pulsa **Confirmar**. Puedes ajustar el mensaje de bienvenida que le llega al huésped.',
-      'El huésped tiene **24 horas** para pagar a RESER-VE. Cuando pague, te avisamos por correo y la reserva queda **asegurada**.',
-      'Si no paga a tiempo, la reserva se cancela sola y las fechas quedan libres.',
+      'Las solicitudes te llegan **ya pagadas**: el huésped le paga a RESER-VE al enviarla y el dinero queda retenido.',
+      'Pulsa **Confirmar** en menos de **24 horas**. Puedes ajustar el mensaje de bienvenida que le llega al huésped.',
+      'Si la rechazas o no respondes a tiempo, se cancela y le devolvemos el 100% al huésped. Si la aceptas, te pagamos (al recibir el dinero o al vencer tu plazo de cancelación).',
       'Le asignamos sola la primera habitación libre. Si quieres otra, **arrastra la barra** en el Plano. El día que llegue, haz el check-in como con cualquier reserva.',
     ],
   },

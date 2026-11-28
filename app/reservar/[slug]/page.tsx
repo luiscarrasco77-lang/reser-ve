@@ -145,7 +145,7 @@ function ReservarContent() {
       const data = await res.json()
       if (!res.ok) { setError(t(data.error || 'Error al crear la reserva')); return }
       // Solo pasamos el id; la página de confirmación obtiene los detalles de forma segura.
-      router.push(`/reserva/confirmada?id=${data.id}`)
+      router.push(`/reserva/${data.id}/pagar`)
     } catch {
       setError(t('Error de red. Intenta de nuevo.'))
     } finally {
@@ -425,7 +425,7 @@ function ReservarContent() {
                 <div className="section-label">{t("Cómo pagas")}</div>
                 <div className="pay-info">
                   <div className="pay-chips">{PAGO_PUBLICO.map(m => <span key={m}>{t(m)}</span>)}</div>
-                  <p>{t('Pagas una sola vez a RESER-VE cuando el posadero confirme. En bolívares, a la tasa Binance del día.')}</p>
+                  <p>{t('Pagas una sola vez a RESER-VE al enviar la solicitud. En bolívares, a la tasa Binance del día. Si la posada no acepta, te devolvemos el 100%.')}</p>
                 </div>
                 {fechasOcupadas && (
                   <div className="error-banner" style={{ marginBottom: '1rem' }}>
@@ -433,12 +433,12 @@ function ReservarContent() {
                   </div>
                 )}
                 <button type="submit" className="btn-confirmar" disabled={!llegada || !salida || noches < 1 || submitting || !!fechasOcupadas || chosen.length === 0 || faltaCupo}>
-                  {submitting ? t('Enviando solicitud…') : t('Confirmar reserva')}
+                  {submitting ? t('Enviando solicitud…') : t('Continuar al pago')}
                 </button>
                 <p className="nota">
                   {(posada as any).pagoModalidad === 'anticipo' && noches > 0
-                    ? t('Cuando el posadero confirme, pagas un anticipo de {d} USD a RESER-VE en 24 horas y el resto en la posada al llegar.', { d: String(Math.round(total * ((posada as any).anticipoPct ?? 50)) / 100) })
-                    : t('Cuando el posadero confirme, pagas a RESER-VE (Zelle, Pago Móvil, Binance o tarjeta internacional).')}<br />{t('Nada se cobra ahora.')}
+                    ? t('Pagas ahora un anticipo de {d} USD a RESER-VE y el resto en la posada al llegar.', { d: String(Math.round(total * ((posada as any).anticipoPct ?? 50)) / 100) })
+                    : t('Pagas ahora a RESER-VE (Zelle, Pago Móvil, Binance o tarjeta internacional).')}<br />{t('El dinero queda retenido: si la posada no acepta en 24 horas, te devolvemos el 100%.')}
                 </p>
                 <div className="trust-row">
                   <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>

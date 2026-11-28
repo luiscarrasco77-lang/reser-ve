@@ -1,11 +1,14 @@
-import { and, eq, lt } from 'drizzle-orm'
+import { and, eq, inArray, lt } from 'drizzle-orm'
 import { getDb } from './db'
 import { appSettings, bookings, payments, posadas, users } from './db/schema'
-import { emailPaymentExpired } from './email'
+import { emailGuestBookingCancelled, emailPaymentExpired } from './email'
 
 // ─── Cobro centralizado ───────────────────────────────────────────────────────
-// El huésped paga el 100% a RESER-VE (una sola vez). RESER-VE verifica el pago, retiene
-// su comisión y liquida el resto a la posada al recibirlo o al vencer el plazo de cancelación (lib/payout).
+// El huésped paga a RESER-VE al enviar la solicitud (como en Airbnb). RESER-VE retiene el dinero:
+//  · el posadero tiene HOST_WINDOW_HOURS desde el pago para aceptar;
+//  · si la rechaza o no responde, se le devuelve el 100% al huésped;
+//  · si la acepta, se le paga a la posada (menos la comisión) al recibir el dinero o al vencer
+//    el plazo de cancelación de su política (lib/payout).
 
 import { METHODS, method, type Account, type MethodKey } from './payments-client'
 export { METHODS, method, type Account, type MethodKey }
@@ -13,7 +16,8 @@ export { METHODS, method, type Account, type MethodKey }
 // Métodos con los que el huésped puede pagarle a RESER-VE.
 export const GUEST_METHODS: MethodKey[] = ['zelle', 'pago_movil', 'binance', 'tarjeta']
 
-export const PAY_WINDOW_HOURS = 24
+export const PAY_WINDOW_HOURS = 3   // para pagar tras enviar la solicitud
+export const HOST_WINDOW_HOURS = 24 // para que el posadero acepte desde que el huésped paga
 export const COMMISSION_RATE = 0.1
 
 export async function getSetting<T>(key: string, fallback: T): Promise<T> {
@@ -74,23 +78,31 @@ export const BALANCE_STATUS_LABEL: Record<string, string> = {
   no_aplica: '—', pendiente: 'Resto por cobrar en la posada', pagado: 'Resto cobrado', no_pagado: 'No pagó el resto', no_show: 'No se presentó',
 }
 
-// Cancela las reservas confirmadas cuyo plazo de pago venció sin pago reportado.
-// Se llama desde el cron diario y al consultar disponibilidad (libera fechas a tiempo).
+// Vencimientos (se llama desde el cron y al consultar disponibilidad):
+//  1) Solicitudes sin pago reportado a tiempo → se cancelan y liberan las fechas.
+//  2) Solicitudes pagadas que el posadero no respondió en 24 h → se cancelan y quedan para devolución.
 export async function expireUnpaid(posadaId?: number) {
   const db = getDb()
-  const conds = [eq(bookings.status, 'confirmed'), eq(bookings.paymentStatus, 'pendiente'), lt(bookings.payDueAt, new Date())]
+  const now = new Date()
+  const conds = [inArray(bookings.status, ['pending', 'confirmed']), eq(bookings.paymentStatus, 'pendiente'), lt(bookings.payDueAt, now)]
   if (posadaId) conds.push(eq(bookings.posadaId, posadaId))
   const expired = await db.update(bookings)
-    .set({ status: 'cancelled', paymentStatus: 'no_aplica', hostNotes: 'Cancelada automáticamente: no se recibió el pago a tiempo.', updatedAt: new Date() })
+    .set({ status: 'cancelled', paymentStatus: 'no_aplica', hostNotes: 'Cancelada automáticamente: no se recibió el pago a tiempo.', updatedAt: now })
     .where(and(...conds)).returning()
-  if (expired.length) {
-    for (const b of expired) {
-      const [p] = await db.select({ nombre: posadas.nombre, hostId: posadas.hostId }).from(posadas).where(eq(posadas.id, b.posadaId))
-      const [g] = await db.select({ email: users.email, name: users.name }).from(users).where(eq(users.id, b.guestId))
-      const [h] = p?.hostId ? await db.select({ email: users.email, name: users.name }).from(users).where(eq(users.id, p.hostId)) : []
-      if (g) await emailPaymentExpired({ to: g.email, name: g.name, bookingCode: b.bookingCode, posadaNombre: p?.nombre ?? '', forHost: false }).catch(() => {})
-      if (h) await emailPaymentExpired({ to: h.email, name: h.name, bookingCode: b.bookingCode, posadaNombre: p?.nombre ?? '', forHost: true }).catch(() => {})
-    }
+  for (const b of expired) {
+    const [p] = await db.select({ nombre: posadas.nombre }).from(posadas).where(eq(posadas.id, b.posadaId))
+    const [g] = await db.select({ email: users.email, name: users.name }).from(users).where(eq(users.id, b.guestId))
+    if (g) await emailPaymentExpired({ to: g.email, name: g.name, bookingCode: b.bookingCode, posadaNombre: p?.nombre ?? '', forHost: false }).catch(() => {})
   }
-  return expired.length
+  const hc = [eq(bookings.status, 'pending'), lt(bookings.hostDueAt, now)]
+  if (posadaId) hc.push(eq(bookings.posadaId, posadaId))
+  const unanswered = await db.update(bookings)
+    .set({ status: 'cancelled', hostNotes: 'La posada no respondió a tiempo. Te devolvemos el 100% de lo que pagaste.', updatedAt: now })
+    .where(and(...hc)).returning()
+  for (const b of unanswered) {
+    const [p] = await db.select({ nombre: posadas.nombre }).from(posadas).where(eq(posadas.id, b.posadaId))
+    const [g] = await db.select({ email: users.email, name: users.name }).from(users).where(eq(users.id, b.guestId))
+    if (g) await emailGuestBookingCancelled({ guestEmail: g.email, guestName: g.name, posadaNombre: p?.nombre ?? '', bookingCode: b.bookingCode, reason: b.hostNotes, wasConfirmed: false, refund: b.paymentStatus !== 'pendiente' }).catch(() => {})
+  }
+  return expired.length + unanswered.length
 }

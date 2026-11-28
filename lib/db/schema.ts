@@ -83,7 +83,8 @@ export const bookings = pgTable('bookings', {
   // Cobro centralizado: el huésped paga el 100% a RESER-VE; RESER-VE retiene la comisión y
   // paga el resto a la posada después de la llegada.
   paymentStatus: text('payment_status').notNull().default('no_aplica'), // no_aplica | pendiente | reportado | pagado | reembolsado
-  payDueAt: timestamp('pay_due_at'), // límite para pagar tras la confirmación
+  payDueAt: timestamp('pay_due_at'), // límite para pagar tras enviar la solicitud
+  hostDueAt: timestamp('host_due_at'), // límite para que el posadero acepte (24 h desde que el huésped paga)
   commissionRate: real('commission_rate').notNull().default(0.1),
   payoutUsd: real('payout_usd'), // lo que recibe la posada
   payoutStatus: text('payout_status').notNull().default('no_aplica'), // no_aplica | pendiente | pagado

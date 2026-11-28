@@ -28,8 +28,8 @@ RESER-VE está en fase privada. Los posaderos ya pueden registrarse y publicar s
 1. Busca por destino o fechas en /buscar.
 2. Abre una posada y elige fechas y número de huéspedes.
 3. Pulsa "Reservar" — necesitas una cuenta gratuita (correo y contraseña).
-4. Elige las habitaciones: la posada muestra sus tipos (individual, matrimonial, doble, triple, cuádruple, familiar, suite, cabaña) con precio por noche y cuántas quedan libres en tus fechas. Según cuántos huéspedes sean, se sugiere la combinación más económica y puedes cambiarla. Envía la solicitud: no se cobra nada en ese momento.
-5. El posadero confirma en menos de 24 h. Desde ese momento el viajero tiene 24 h para pagar la reserva A RESER-VE (botón "Pagar" en /mis-reservas o el enlace del correo). Si no paga a tiempo, la reserva se cancela sola.
+4. Elige las habitaciones: la posada muestra sus tipos (individual, matrimonial, doble, triple, cuádruple, familiar, suite, cabaña) con precio por noche y cuántas quedan libres en tus fechas. Según cuántos huéspedes sean, se sugiere la combinación más económica y puedes cambiarla. Al enviar la solicitud, paga a RESER-VE en las 3 horas siguientes.
+5. La solicitud le llega al posadero en cuanto el viajero paga, y tiene 24 h para aceptarla. Si la rechaza o no responde, RESER-VE le devuelve al viajero el 100%. Si el viajero no paga en 3 horas, la solicitud se cancela sola.
 6. Paga con Zelle, Pago Móvil en bolívares (a la tasa Binance del día) o Binance, y reporta el pago con la referencia y el comprobante. RESER-VE lo verifica en pocas horas.
 7. RESER-VE le paga a la posada cuando recibe el dinero; si la posada acepta cancelaciones, lo retiene hasta que vence el plazo para cancelar, así el viajero puede recibir su reembolso.
 
