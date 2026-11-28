@@ -264,7 +264,7 @@ function PosadaDrawer({ posada, onClose }: { posada: Posada; onClose: ()=>void }
           <div style={{flex:1,minWidth:0}}>
             <h2 className="drw-name">{posada.nombre}</h2>
             <div className="drw-meta">
-              <span className="drw-rnum">{ratingText(posada.rating, posada.reviews, false, t)}</span>
+              <span className="drw-rnum">{ratingText(posada.rating, posada.reviews, false, t, posada.isDemo)}</span>
               <span style={{color:'var(--muted)'}}>·</span>
               <span className="drw-rooms">{t('{n} hab.',{n:posada.habitaciones})}</span>
             </div>
@@ -414,7 +414,11 @@ function BuscarContent() {
   // Fetch posadas from API on mount
   useEffect(() => {
     fetch('/api/posadas').then(r => r.json()).then(data => {
-      if (Array.isArray(data)) setAllPosadas(data)
+      if (Array.isArray(data)) {
+        setAllPosadas(data)
+        // Sin reseñas verificadas, ordenar por valoración no dice nada: empezamos por precio.
+        if (!data.some((p: Posada) => p.reviews > 0)) setSort(s => s === 'rating' ? 'precio' : s)
+      }
     }).catch(() => {})
   }, [])
 
@@ -817,7 +821,7 @@ function BuscarContent() {
           <div className="sb-seg" style={{flex:'1.6'}}>
             <div className="sb-lbl">{t("Destino")}</div>
             <div className="sb-loc-row">
-              <input ref={inputRef} className="sb-txt" placeholder={t('¿A dónde vas?')} value={query}
+              <input ref={inputRef} className="sb-txt" aria-label={t('Destino')} placeholder={t('¿A dónde vas?')} value={query}
                 onChange={e=>{setQuery(e.target.value);setOverrideLat(undefined);setOverrideLng(undefined);setShowSug(true)}}
                 onFocus={()=>setShowSug(true)} autoComplete="off"/>
               {query && <button className="sb-clear" onClick={clearLocation} aria-label={t('Borrar')}>✕</button>}
@@ -949,7 +953,7 @@ function BuscarContent() {
             </div>
             <div className="sl-wrap">
               <div className="sl-track"/>
-              <input type="range" className="slider" min={40} max={200} step={5} value={precioMax} onChange={e=>setPrecioMax(Number(e.target.value))}/>
+              <input type="range" className="slider" aria-label={t('Precio máximo / noche')} min={40} max={200} step={5} value={precioMax} onChange={e=>setPrecioMax(Number(e.target.value))}/>
             </div>
             <div className="price-ends"><span>$40</span><span>$200+</span></div>
           </div>
@@ -961,7 +965,7 @@ function BuscarContent() {
             </p>
             <div className="sort-row">
               <span className="sort-lbl">{t("Ordenar:")}</span>
-              {([{v:'rating',l:t('Valoración')},{v:'precio',l:t('Precio')},...(results.some(r=>r.distanceKm!==null)?[{v:'distancia',l:t('Distancia')}]:[])] as {v:string,l:string}[]).map(({v,l})=>(
+              {([...(allPosadas.some(p=>p.reviews>0)?[{v:'rating',l:t('Valoración')}]:[]),{v:'precio',l:t('Precio')},...(results.some(r=>r.distanceKm!==null)?[{v:'distancia',l:t('Distancia')}]:[])] as {v:string,l:string}[]).map(({v,l})=>(
                 <button key={v} className={`sort-chip${sort===v?' on':''}`} onClick={()=>setSort(v as any)}>{l}</button>
               ))}
             </div>
@@ -998,7 +1002,7 @@ function BuscarContent() {
                       <div className="c-price">${p.precio}<span style={{fontWeight:400,fontSize:'0.66rem'}}>{t('/noche')}</span></div>
                     </div>
                     <div style={{display:'flex',alignItems:'center',gap:'0.38rem'}}>
-                      <span className="c-rnum">{ratingText(p.rating, p.reviews, true, t)}</span>
+                      <span className="c-rnum">{ratingText(p.rating, p.reviews, true, t, p.isDemo)}</span>
                     </div>
                     <div className="c-tags">{p.tags.map(tg=><span key={tg} className="ctag">{t(tg)}</span>)}</div>
                     

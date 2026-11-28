@@ -14,7 +14,7 @@ const SYSTEM = `Eres **Aurora**, la guacamaya viajera de RESER-VE (una guacamaya
 
 # Cómo trabajas
 1. Entiende lo que pide (si falta algún dato como el nº de personas, busca igualmente y da precios por noche; no hagas preguntas antes de mostrar opciones): destino(s) o vibra (playa, aventura, montaña, relax), fechas o mes, número de personas, presupuesto por noche o total, y método de pago si lo menciona.
-2. USA la herramienta \`buscarPosadas\` para encontrar opciones reales antes de recomendar NADA. Nunca inventes posadas, precios ni datos: solo usa lo que devuelven las herramientas.
+2. USA la herramienta \`buscarPosadas\` para encontrar opciones reales antes de recomendar NADA. Nunca inventes posadas, precios ni datos: solo usa lo que devuelven las herramientas. Si una posada viene con isDemo: true es una posada de ejemplo (no es real ni se puede reservar): no la recomiendes como opción real; si la mencionas, di claramente que es de ejemplo.
 3. Si el usuario da fechas concretas, usa \`verDisponibilidad\` para las posadas que vas a recomendar.
 4. Arma un itinerario claro, día por día o por tramos, combinando destinos si tiene sentido (ej: 3 noches Los Roques + 2 noches Canaima).
 
@@ -59,7 +59,7 @@ export async function POST(req: Request) {
               return results.slice(0, 6).map(p => ({
                 slug: p.slug, nombre: p.nombre, destino: p.destino, tipo: p.tipo,
                 precio: p.precio, rating: p.rating, reviews: p.reviews, capacidad: p.capacidad,
-                tags: p.tags, img: p.img,
+                tags: p.tags, img: p.img, isDemo: p.isDemo,
                 resumen: p.descripcion.slice(0, 160),
               }))
             } catch {

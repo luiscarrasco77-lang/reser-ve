@@ -11,26 +11,9 @@ import LangSwitch from '@/components/LangSwitch'
 import { useLang } from '@/components/LangProvider'
 import { LOCALE } from '@/lib/i18n'
 
-function useCounter(target: number, active: boolean, duration = 1800) {
-  const [count, setCount] = useState(0)
-  useEffect(() => {
-    if (!active) return
-    let start = 0
-    const step = target / (duration / 16)
-    const timer = setInterval(() => {
-      start += step
-      if (start >= target) { setCount(target); clearInterval(timer) }
-      else setCount(Math.floor(start))
-    }, 16)
-    return () => clearInterval(timer)
-  }, [active, target, duration])
-  return count
-}
-
 export default function Home() {
   const { t, lang } = useLang()
   const [scrollY, setScrollY] = useState(0)
-  const [progress, setProgress] = useState(0)
   const [loaded, setLoaded] = useState(false)
   const [activeTab, setActiveTab] = useState<'viajero' | 'posadero'>('viajero')
   const [destinoBusqueda, setDestinoBusqueda] = useState('')
@@ -61,10 +44,8 @@ export default function Home() {
   const sbPayRef = useRef<HTMLDivElement>(null)
   const sbInputRef = useRef<HTMLInputElement>(null)
   const sbNomTimer = useRef<ReturnType<typeof setTimeout> | null>(null)
-  const [statsVisible, setStatsVisible] = useState(false)
   const [slideIdx, setSlideIdx] = useState(0)
   const [slideKey, setSlideKey] = useState(0)
-  const statsRef = useRef<HTMLDivElement>(null)
   const router = useRouter()
 
   const heroSlides = [
@@ -77,24 +58,16 @@ export default function Home() {
     '/images/Guacamaya.webp',
   ]
 
-  const [stats, setStats] = useState<{ posadas: number; destinos: number; reviews: number; ratingPromedio: number } | null>(null)
   const [destCounts, setDestCounts] = useState<Record<string, number>>({})
   useEffect(() => {
-    // Respaldo: si el IntersectionObserver no dispara, anima los contadores igual (nunca se quedan en 0).
-    const t = setTimeout(() => setStatsVisible(true), 1800)
-    fetch('/api/stats').then(r => r.ok ? r.json() : null).then(d => { if (d) setStats(d) }).catch(() => {})
     fetch('/api/posadas').then(r => r.ok ? r.json() : []).then((list: { destinoSlug: string }[]) => {
       if (!Array.isArray(list)) return
       const counts: Record<string, number> = {}
       for (const p of list) counts[p.destinoSlug] = (counts[p.destinoSlug] ?? 0) + 1
       setDestCounts(counts)
     }).catch(() => {})
-    return () => clearTimeout(t)
   }, [])
   const destCount = (slug: string | null) => slug && destCounts[slug] ? t(destCounts[slug] > 1 ? '{n} posadas' : '{n} posada', { n: destCounts[slug] }) : null
-
-  const c1 = useCounter(stats?.posadas ?? 11, statsVisible)
-  const c3 = useCounter(stats?.destinos ?? 8, statsVisible)
 
   useEffect(() => {
     // Preload next 2 slides immediately, then stagger the rest to avoid blocking
@@ -119,31 +92,10 @@ export default function Home() {
 
   useEffect(() => {
     setLoaded(true)
-    const onScroll = () => {
-      const sy = window.scrollY
-      setScrollY(sy)
-      const total = document.documentElement.scrollHeight - window.innerHeight
-      setProgress(total > 0 ? (sy / total) * 100 : 0)
-    }
+    const onScroll = () => setScrollY(window.scrollY)
+    onScroll()
     window.addEventListener('scroll', onScroll, { passive: true })
-
-    const revealObs = new IntersectionObserver(
-      (entries) => entries.forEach(e => { if (e.isIntersecting) e.target.classList.add('visible') }),
-      { threshold: 0.1 }
-    )
-    document.querySelectorAll('.reveal, .reveal-left, .reveal-right, .reveal-scale').forEach(el => revealObs.observe(el))
-
-    const statsObs = new IntersectionObserver(
-      (entries) => entries.forEach(e => { if (e.isIntersecting) setStatsVisible(true) }),
-      { threshold: 0.5 }
-    )
-    if (statsRef.current) statsObs.observe(statsRef.current)
-
-    return () => {
-      window.removeEventListener('scroll', onScroll)
-      revealObs.disconnect()
-      statsObs.disconnect()
-    }
+    return () => window.removeEventListener('scroll', onScroll)
   }, [])
 
   // ── Search bar helpers ────────────────────────────────────────────
@@ -341,61 +293,24 @@ export default function Home() {
           --cacao-dark: #C96510;
           --cacao-light: rgba(230,126,34,0.12);
           --text: #1A2B4C;
-          --muted: #7A8699;
+          --muted: #5B6880;
           --line: rgba(26,43,76,0.08);
           --shadow: 0 8px 32px rgba(26,43,76,0.10);
           --shadow-lg: 0 20px 60px rgba(26,43,76,0.14);
         }
 
         *, *::before, *::after { margin:0; padding:0; box-sizing:border-box; }
-        html { scroll-behavior:smooth; }
+        html { scroll-behavior:smooth; scrollbar-color:rgba(26,43,76,0.35) transparent; }
+        ::selection { background:rgba(230,126,34,0.22); color:var(--indigo); }
+        input, textarea { caret-color:var(--cacao); }
+        a:focus-visible, button:focus-visible, input:focus-visible, [tabindex]:focus-visible {
+          outline:2px solid var(--cacao); outline-offset:3px; border-radius:inherit;
+        }
         body {
           font-family:'Inter',sans-serif;
-          background: linear-gradient(180deg,#fffefb 0%,var(--sand) 60%,#f5ede0 100%);
+          background:var(--sand);
           color:var(--text); overflow-x:hidden;
         }
-
-        /* SCROLL PROGRESS */
-        .scroll-bar {
-          position:fixed; top:var(--pp-h,0px); left:0; height:3px; z-index:650;
-          background:linear-gradient(90deg, var(--cacao), var(--cacao-dark));
-          border-radius:0 3px 3px 0;
-          transition:width 0.08s linear;
-          pointer-events:none;
-        }
-
-        /* GRAIN TEXTURE */
-        .grain {
-          position:fixed; inset:0; pointer-events:none; z-index:100; opacity:0.016;
-          background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
-        }
-
-        /* ─── REVEAL ANIMATIONS ─── */
-        .reveal {
-          opacity:0; transform:translateY(52px);
-          transition: opacity 0.9s cubic-bezier(0.16,1,0.3,1), transform 0.9s cubic-bezier(0.16,1,0.3,1);
-        }
-        .reveal-left {
-          opacity:0; transform:translateX(-52px);
-          transition: opacity 0.9s cubic-bezier(0.16,1,0.3,1), transform 0.9s cubic-bezier(0.16,1,0.3,1);
-        }
-        .reveal-right {
-          opacity:0; transform:translateX(52px);
-          transition: opacity 0.9s cubic-bezier(0.16,1,0.3,1), transform 0.9s cubic-bezier(0.16,1,0.3,1);
-        }
-        .reveal-scale {
-          opacity:0; transform:scale(0.92);
-          transition: opacity 0.8s cubic-bezier(0.16,1,0.3,1), transform 0.8s cubic-bezier(0.16,1,0.3,1);
-        }
-        .reveal.visible, .reveal-left.visible, .reveal-right.visible, .reveal-scale.visible {
-          opacity:1; transform:none;
-        }
-        .d1 { transition-delay:0.1s !important; }
-        .d2 { transition-delay:0.2s !important; }
-        .d3 { transition-delay:0.3s !important; }
-        .d4 { transition-delay:0.4s !important; }
-        .d5 { transition-delay:0.5s !important; }
-        .d6 { transition-delay:0.6s !important; }
 
         /* ─── KEYFRAMES ─── */
         @keyframes fadeUp { from{opacity:0;transform:translateY(28px)} to{opacity:1;transform:translateY(0)} }
@@ -466,7 +381,7 @@ export default function Home() {
         .mob-link:last-of-type{border-bottom:none;}
         @media(max-width:768px){.nav-links{display:none;} .nav{padding:1rem;} .nav.scrolled{padding:0.75rem 1rem;} .mob-menu-btn{display:block;}}
         .mob-lang{display:none;align-items:center;gap:.6rem;}
-        @media(max-width:768px){.mob-lang{display:flex;} .reveal-left,.reveal-right{transform:translateY(28px);}}
+        @media(max-width:768px){.mob-lang{display:flex;}}
 
         /* ─── HERO ─── */
         .hero {
@@ -707,309 +622,134 @@ export default function Home() {
           color:rgba(255,255,255,0.72); text-transform:uppercase; margin-bottom:0.3rem;
         }
 
-        /* ─── STATS STRIP ─── */
-        .stats-strip {
-          background:var(--cream);
-          border-top:1px solid rgba(230,126,34,0.12);
-          border-bottom:1px solid rgba(230,126,34,0.12);
-        }
-        .stats-inner {
-          max-width:1100px; margin:0 auto;
-          display:grid; grid-template-columns:repeat(4,1fr);
-          padding:0;
-        }
-        @media(max-width:640px){ .stats-inner{grid-template-columns:repeat(2,1fr);} }
-        .stat-item {
-          padding:2.5rem 1.5rem; text-align:center;
-          border-right:1px solid rgba(26,43,76,0.08);
-          transition:background 0.3s;
-        }
-        .stat-item:last-child { border-right:none; }
-        .stat-item:hover { background:rgba(230,126,34,0.04); }
-        .stat-n {
-          font-family:'Playfair Display',Georgia,serif;
-          font-size:2.8rem; font-weight:800; letter-spacing:-0.05em;
-          color:var(--indigo); line-height:1; margin-bottom:0.4rem;
-        }
-        .stat-n .accent { color:var(--cacao); }
-        .stat-l { font-size:0.84rem; color:var(--muted); font-weight:500; }
-
-        /* ─── DIVIDER ─── */
-        .divider {
-          width:min(1100px,calc(100% - 3rem)); height:1px; margin:0 auto;
-          background:linear-gradient(to right,transparent,rgba(26,43,76,0.1),transparent);
-          transform-origin:center; animation:lineGrow 1.2s cubic-bezier(0.16,1,0.3,1) both;
-        }
-
         /* ─── SECTIONS ─── */
-        .section { padding:3.5rem 1.5rem; max-width:min(1100px,100%); margin:0 auto; }
-        .section-label {
-          display:inline-flex; align-items:center; gap:0.5rem;
-          padding:0.44rem 0.85rem; border-radius:999px; font-size:0.74rem; font-weight:700;
-          color:var(--cacao); background:rgba(230,126,34,0.08); border:1px solid rgba(230,126,34,0.18);
-          margin-bottom:1.1rem;
-        }
-        .section-label::before { content:''; width:6px; height:6px; border-radius:50%; background:var(--cacao); }
+        .section { padding:4.5rem 1.5rem; width:100%; max-width:1100px; margin:0 auto; }
+        .section + .section { padding-top:1.5rem; }
         .section-h2 {
           font-family:'Playfair Display',Georgia,serif;
-          font-size:clamp(2.2rem,5vw,3.8rem); line-height:1.0;
-          letter-spacing:-0.04em; font-weight:800; color:var(--indigo); margin-bottom:0.9rem;
+          font-size:clamp(2rem,4.2vw,3.1rem); line-height:1.04;
+          letter-spacing:-0.03em; font-weight:800; color:var(--indigo); margin-bottom:0.85rem;
+          text-wrap:balance;
         }
         .section-h2 em { font-style:italic; color:var(--cacao); }
-        .section-sub { font-size:1.05rem; line-height:1.82; color:var(--muted); max-width:680px; margin-bottom:2.8rem; }
+        .section-sub { font-size:1.05rem; line-height:1.75; color:var(--muted); max-width:62ch; margin-bottom:2rem; text-wrap:pretty; }
 
-        /* ─── SPLIT SECTION (posada explanation) ─── */
-        .split-section { display:grid; grid-template-columns:1fr 1fr; gap:5rem; align-items:center; }
-        @media(max-width:768px){ .split-section{grid-template-columns:1fr; gap:3rem;} }
+        /* ─── QUÉ ES UNA POSADA ─── */
+        .split-section { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1.05fr); gap:4.5rem; align-items:center; }
+        @media(max-width:860px){ .split-section{grid-template-columns:1fr; gap:2.5rem;} }
         .split-photo {
-          position:relative; border-radius:28px; overflow:hidden;
-          aspect-ratio:4/5;
-          box-shadow:0 30px 80px rgba(26,43,76,0.18);
+          position:relative; border-radius:24px; overflow:hidden;
+          aspect-ratio:4/4.6; background:var(--cream);
+          box-shadow:0 24px 60px -18px rgba(26,43,76,0.35);
         }
-        .split-photo img { width:100%; height:100%; object-fit:cover; transition:transform 0.6s ease; }
-        .split-photo:hover img { transform:scale(1.04); }
-        .split-photo-badge {
-          position:absolute; bottom:1.5rem; left:1.5rem; right:1.5rem;
-          background:rgba(253,251,247,0.96); backdrop-filter:blur(16px);
-          border-radius:16px; padding:1.1rem 1.25rem;
-          border:1px solid rgba(26,43,76,0.08);
-          box-shadow:0 8px 32px rgba(26,43,76,0.12);
-        }
-        .split-photo-badge-title { font-size:0.82rem; font-weight:700; color:var(--indigo); margin-bottom:0.2rem; }
-        .split-photo-badge-sub { font-size:0.75rem; color:var(--muted); }
-        .split-text .blockquote {
-          font-family:'Playfair Display',Georgia,serif;
-          font-size:1.4rem; font-style:italic; color:var(--indigo);
-          line-height:1.6; margin-bottom:1.5rem;
-          padding-left:1.5rem; border-left:3px solid var(--cacao);
-        }
-        .feature-grid { display:grid; grid-template-columns:1fr 1fr; gap:1rem; margin-top:2rem; }
-        @media(max-width:480px){ .feature-grid{grid-template-columns:1fr;} }
-        .feature-card {
-          padding:1.1rem 1.2rem; background:white;
-          border:1px solid var(--line); border-radius:16px;
-          box-shadow:0 4px 16px rgba(26,43,76,0.06);
-          transition:transform 0.25s, box-shadow 0.25s;
-        }
-        .feature-card:hover { transform:translateY(-3px); box-shadow:var(--shadow); }
-        .feature-card-icon { font-size:1.3rem; margin-bottom:0.5rem; }
-        .feature-card-title { font-size:0.88rem; font-weight:700; color:var(--indigo); margin-bottom:0.2rem; }
-        .feature-card-desc { font-size:0.78rem; color:var(--muted); line-height:1.5; }
+        .split-photo img { width:100%; height:100%; object-fit:cover; display:block; transition:transform 1.2s cubic-bezier(0.16,1,0.3,1); }
+        .split-photo:hover img { transform:scale(1.03); }
+        .facts { display:grid; grid-template-columns:1fr 1fr; column-gap:2rem; margin-top:2.25rem; }
+        @media(max-width:480px){ .facts{grid-template-columns:1fr;} }
+        .fact { padding:1.1rem 0 1.2rem; border-top:1px solid rgba(26,43,76,0.12); }
+        .fact dt { display:flex; align-items:center; gap:0.6rem; font-size:0.95rem; font-weight:700; color:var(--indigo); margin-bottom:0.35rem; }
+        .fact-icon { display:inline-flex; flex-shrink:0; }
+        .fact dd { font-size:0.88rem; line-height:1.6; color:var(--muted); padding-left:calc(20px + 0.6rem); }
 
-        /* ─── TABS ─── */
+        /* ─── CÓMO FUNCIONA ─── */
+        .how-head { display:flex; align-items:flex-end; justify-content:space-between; gap:2rem; flex-wrap:wrap; margin-bottom:2.75rem; }
+        .how-head .section-sub { margin-bottom:0; }
         .tabs {
-          display:inline-flex; padding:0.3rem; border-radius:999px;
-          background:rgba(26,43,76,0.05); border:1px solid rgba(26,43,76,0.09);
-          margin-bottom:2.5rem; gap:0.3rem;
+          display:inline-flex; padding:0.3rem; border-radius:999px; flex-shrink:0;
+          background:rgba(26,43,76,0.06); gap:0.25rem;
         }
         .tab-btn {
-          padding:0.85rem 1.4rem; border:none; border-radius:999px;
-          background:transparent; color:rgba(26,43,76,0.58);
-          font-size:0.9rem; font-weight:600; cursor:pointer;
-          transition:all 0.25s; font-family:'Inter',sans-serif; min-height:44px;
+          padding:0.7rem 1.3rem; border:none; border-radius:999px;
+          background:transparent; color:rgba(26,43,76,0.7);
+          font-size:0.9rem; font-weight:600; cursor:pointer; min-height:44px;
+          transition:background 0.25s, color 0.25s, box-shadow 0.25s; font-family:'Inter',sans-serif;
         }
-        .tab-btn.active { background:var(--indigo); color:white; box-shadow:0 10px 24px rgba(26,43,76,0.2); }
-        .tab-btn:hover:not(.active) { color:var(--indigo); background:rgba(26,43,76,0.06); }
-
-        /* ─── STEPS ─── */
-        .steps-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); gap:1.25rem; }
-        .step-card {
-          padding:1.75rem; border-radius:24px;
-          background:rgba(255,255,255,0.88);
-          border:1px solid var(--line);
-          box-shadow:var(--shadow); transition:all 0.3s ease; cursor:default;
+        .tab-btn.active { background:var(--indigo); color:white; box-shadow:0 6px 16px -4px rgba(26,43,76,0.35); }
+        .tab-btn:hover:not(.active) { color:var(--indigo); background:rgba(26,43,76,0.07); }
+        .steps { list-style:none; display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:2rem; position:relative; animation:fadeUp 0.5s cubic-bezier(0.16,1,0.3,1) both; }
+        .steps::before { content:''; position:absolute; top:22px; left:22px; right:22px; height:1px; background:rgba(26,43,76,0.14); }
+        @media(max-width:900px){ .steps{grid-template-columns:repeat(2,minmax(0,1fr)); row-gap:2.5rem;} .steps::before{display:none;} }
+        @media(max-width:520px){ .steps{grid-template-columns:1fr; gap:1.75rem;} }
+        .step { position:relative; }
+        .step-num {
+          position:relative; display:inline-flex; align-items:center; justify-content:center;
+          width:44px; height:44px; border-radius:50%; margin-bottom:1.1rem;
+          background:var(--sand); border:1.5px solid var(--cacao); color:var(--cacao-dark);
+          font-family:'Playfair Display',Georgia,serif; font-size:1.2rem; font-weight:800;
+          font-variant-numeric:lining-nums;
         }
-        .step-card:hover { transform:translateY(-5px); box-shadow:var(--shadow-lg); border-color:rgba(230,126,34,0.2); }
-        .step-card-recommended {
-          position:relative; padding:1.75rem; border-radius:24px;
-          background:linear-gradient(135deg,rgba(230,126,34,0.07) 0%,rgba(230,126,34,0.02) 100%);
-          border:1.5px dashed rgba(230,126,34,0.38);
-          box-shadow:0 8px 30px rgba(230,126,34,0.12); transition:all 0.3s ease; cursor:default;
-        }
-        .step-card-recommended:hover { transform:translateY(-5px); box-shadow:0 20px 50px rgba(230,126,34,0.18); }
-        .step-badge {
-          position:absolute; top:-12px; left:1.5rem;
-          padding:0.24rem 0.85rem; border-radius:999px;
-          background:var(--cacao); color:white;
-          font-size:0.62rem; font-weight:800; letter-spacing:0.12em; text-transform:uppercase;
-          box-shadow:0 4px 14px rgba(230,126,34,0.38);
-        }
-        .step-optional { display:inline-block; margin-top:0.6rem; font-size:0.72rem; font-weight:600; color:rgba(230,126,34,0.72); }
-        .step-num { font-family:'Playfair Display',serif; font-size:2.4rem; font-weight:800; color:var(--cacao); margin-bottom:0.8rem; letter-spacing:-0.05em; }
-        .step-title { font-size:1rem; font-weight:700; color:var(--indigo); margin-bottom:0.55rem; }
-        .step-desc { font-size:0.9rem; line-height:1.72; color:var(--muted); }
+        .step-title { font-size:1.05rem; font-weight:700; color:var(--indigo); margin-bottom:0.45rem; }
+        .step-desc { font-size:0.9rem; line-height:1.65; color:var(--muted); max-width:34ch; }
 
         /* ─── DESTINATIONS ─── */
-        .dest-grid {
-          display:grid;
-          grid-template-columns:repeat(3,1fr);
-          grid-template-rows:auto auto;
-          gap:1.25rem;
-        }
+        .dest-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); grid-auto-rows:minmax(250px,auto); gap:1rem; margin-top:2rem; }
         @media(max-width:900px){ .dest-grid{grid-template-columns:repeat(2,1fr);} }
-        @media(max-width:560px){ .dest-grid{grid-template-columns:1fr;} }
         .dest-card {
-          position:relative; overflow:hidden; cursor:pointer;
-          border-radius:24px; text-decoration:none; color:inherit;
-          box-shadow:var(--shadow);
-          transition:box-shadow 0.4s ease;
+          position:relative; overflow:hidden; display:block;
+          border-radius:20px; text-decoration:none; color:inherit; background:var(--indigo);
           aspect-ratio:4/3;
-          will-change:transform;
+          box-shadow:0 10px 30px -12px rgba(26,43,76,0.35);
+          transition:box-shadow 0.4s ease, transform 0.4s cubic-bezier(0.16,1,0.3,1);
         }
-        .dest-card.featured { grid-column:1/3; aspect-ratio:16/8; }
-        @media(max-width:900px){ .dest-card.featured{grid-column:1/3;aspect-ratio:16/9;} }
-        @media(max-width:560px){ .dest-card.featured{grid-column:1;aspect-ratio:4/3;} }
-        /* Wide card (Otros destinos) — full row on tablet/mobile to avoid implicit grid columns */
-        .dest-card-wide { grid-column:2/4; }
-        @media(max-width:900px){ .dest-card-wide{grid-column:1/3;} }
-        @media(max-width:560px){ .dest-card-wide{grid-column:1;} }
-        .dest-card:hover { box-shadow:0 28px 60px rgba(26,43,76,0.22); }
-        .dest-card img { width:100%; height:100%; object-fit:cover; transition:transform 0.7s cubic-bezier(0.16,1,0.3,1); filter:brightness(0.82) saturate(1.1); display:block; }
-        .dest-card:hover img { transform:scale(1.07); }
-        .dest-overlay { position:absolute; inset:0; background:linear-gradient(to top,rgba(15,27,48,0.88) 0%,rgba(15,27,48,0.12) 65%); transition:background 0.4s; }
-        .dest-card:hover .dest-overlay { background:linear-gradient(to top,rgba(15,27,48,0.72) 0%,rgba(15,27,48,0.05) 65%); }
-        .dest-info { position:absolute; left:0; right:0; bottom:0; padding:1.5rem; }
+        .dest-card.featured { grid-column:1/3; aspect-ratio:auto; }
+        .dest-card-wide { grid-column:2/4; aspect-ratio:auto; }
+        @media(max-width:900px){ .dest-card.featured, .dest-card-wide{grid-column:1/3; aspect-ratio:16/9;} }
+        .dest-card:hover { transform:translateY(-3px); box-shadow:0 22px 44px -16px rgba(26,43,76,0.45); }
+        .dest-card img { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; display:block; transition:transform 1s cubic-bezier(0.16,1,0.3,1); }
+        .dest-card:hover img { transform:scale(1.05); }
+        .dest-overlay { position:absolute; inset:0; background:linear-gradient(to top,rgba(15,27,48,0.85) 0%,rgba(15,27,48,0.25) 45%,rgba(15,27,48,0) 70%); }
+        .dest-info { position:absolute; left:0; right:0; bottom:0; padding:1.4rem 1.5rem; }
         .dest-tag {
-          display:inline-block; margin-bottom:0.6rem;
-          padding:0.36rem 0.7rem; border-radius:999px;
-          font-size:0.7rem; font-weight:700; color:white;
-          background:rgba(230,126,34,0.94);
-          white-space:nowrap; max-width:100%; overflow:hidden; text-overflow:ellipsis;
+          display:block; margin-bottom:0.35rem;
+          font-size:0.68rem; font-weight:700; letter-spacing:0.12em; text-transform:uppercase;
+          color:#FFD3A6;
+          white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
         }
         .dest-name {
           font-family:'Playfair Display',Georgia,serif;
-          font-size:1.5rem; font-weight:800; color:white; margin-bottom:0.25rem;
-          line-height:1.15;
+          font-size:1.55rem; font-weight:800; color:white; margin-bottom:0.2rem;
+          line-height:1.1; letter-spacing:-0.01em;
         }
-        .dest-card.featured .dest-name { font-size:2.2rem; }
-        .dest-count { font-size:0.85rem; color:rgba(255,255,255,0.82); }
+        .dest-card.featured .dest-name { font-size:clamp(1.8rem,3vw,2.4rem); }
+        .dest-count { font-size:0.85rem; color:rgba(255,255,255,0.85); font-variant-numeric:tabular-nums; }
         .dest-arrow {
-          position:absolute; top:1.25rem; right:1.25rem; width:36px; height:36px;
-          border-radius:50%; background:rgba(255,255,255,0.18); backdrop-filter:blur(8px);
+          position:absolute; bottom:1.4rem; right:1.4rem; width:40px; height:40px;
+          border-radius:50%; background:var(--cacao); color:white;
           display:flex; align-items:center; justify-content:center;
-          font-size:1rem; color:white; opacity:0;
-          transition:opacity 0.3s, transform 0.3s; transform:translateX(-8px);
+          opacity:0; transform:translateX(-6px);
+          transition:opacity 0.3s, transform 0.4s cubic-bezier(0.16,1,0.3,1);
         }
-        .dest-card:hover .dest-arrow { opacity:1; transform:translateX(0); }
-
-        /* ─── TESTIMONIALS ─── */
-        .testimonials-section { background:var(--cream); padding:4rem 1.5rem; }
-        .testimonials-inner { max-width:1100px; margin:0 auto; }
-        .testimonials-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:1.5rem; }
-        @media(max-width:900px){ .testimonials-grid{grid-template-columns:1fr 1fr;} }
-        @media(max-width:580px){ .testimonials-grid{grid-template-columns:1fr;} }
-        .testimonial-card {
-          background:white; border-radius:24px;
-          padding:2rem; border:1px solid var(--line);
-          box-shadow:var(--shadow); position:relative; overflow:hidden;
-          transition:transform 0.3s, box-shadow 0.3s;
-        }
-        .testimonial-card:hover { transform:translateY(-5px); box-shadow:var(--shadow-lg); }
-        .testimonial-bar { height:4px; background:var(--cacao); border-radius:4px 4px 0 0; position:absolute; top:0; left:0; right:0; }
-        .testimonial-stars { color:var(--cacao); font-size:0.95rem; margin-bottom:1rem; letter-spacing:2px; }
-        .testimonial-quote {
-          font-family:'Playfair Display',Georgia,serif;
-          font-size:1.05rem; font-style:italic; line-height:1.75;
-          color:var(--indigo); margin-bottom:1.5rem;
-        }
-        .testimonial-author { display:flex; align-items:center; gap:0.75rem; }
-        .testimonial-avatar {
-          width:40px; height:40px; border-radius:50%;
-          background:linear-gradient(135deg,var(--cacao),var(--cacao-dark));
-          display:flex; align-items:center; justify-content:center;
-          font-size:0.95rem; font-weight:800; color:white; flex-shrink:0;
-          font-family:'Playfair Display',serif;
-        }
-        .testimonial-name { font-size:0.88rem; font-weight:700; color:var(--indigo); }
-        .testimonial-from { font-size:0.76rem; color:var(--muted); }
+        .dest-card:hover .dest-arrow, .dest-card:focus-visible .dest-arrow { opacity:1; transform:none; }
 
         /* ─── POSADEROS ─── */
         .posadero-section {
-          background:rgba(255,255,255,0.85); border:1px solid var(--line);
-          padding:3rem; border-radius:32px;
-          display:flex; gap:3rem; align-items:flex-start; flex-wrap:wrap;
-          box-shadow:var(--shadow);
+          background:var(--cream); border-radius:28px;
+          padding:3.5rem; display:grid; grid-template-columns:minmax(0,1.25fr) minmax(0,1fr); gap:3.5rem; align-items:center;
         }
-        .posadero-left { flex:1.2; min-width:280px; }
-        .posadero-right { flex:1; min-width:270px; }
-        .feature-list { display:flex; flex-direction:column; gap:1rem; margin-top:1.5rem; }
-        .feature-item { display:flex; align-items:flex-start; gap:0.85rem; padding:0.75rem 0; border-bottom:1px solid rgba(26,43,76,0.04); }
-        .feature-item:last-child { border-bottom:none; }
-        .feature-dot { width:10px; height:10px; border-radius:50%; background:var(--cacao); margin-top:0.38rem; flex-shrink:0; box-shadow:0 2px 8px rgba(230,126,34,0.3); }
-        .feature-text { font-size:0.94rem; line-height:1.7; color:var(--muted); }
+        @media(max-width:860px){ .posadero-section{grid-template-columns:1fr; gap:2rem; padding:2rem;} }
+        .feature-list { display:flex; flex-direction:column; margin-top:1.75rem; }
+        .feature-item { display:flex; align-items:flex-start; gap:0.8rem; padding:0.7rem 0; border-top:1px solid rgba(26,43,76,0.1); }
+        .feature-check { color:var(--cacao-dark); flex-shrink:0; margin-top:0.3rem; }
+        .feature-text { font-size:0.94rem; line-height:1.65; color:var(--text); opacity:0.86; }
+        .feature-item-note { border-top:none; padding-top:1rem; }
+        .feature-item-note .feature-text { font-size:0.85rem; color:var(--muted); opacity:1; }
 
         /* ─── PLAN CARD ─── */
         .plan-card {
-          padding:2rem; border-radius:24px;
-          background:linear-gradient(180deg,#fffaf3 0%,white 100%);
-          border:1px solid rgba(230,126,34,0.2);
-          box-shadow:0 24px 60px rgba(230,126,34,0.12);
+          padding:2.25rem; border-radius:20px; background:white;
+          box-shadow:0 24px 50px -20px rgba(26,43,76,0.3);
         }
-        .plan-label {
-          display:inline-block; margin-bottom:1rem;
-          padding:0.35rem 0.7rem; border-radius:999px;
-          font-size:0.74rem; font-weight:700; color:var(--cacao-dark);
-          background:rgba(230,126,34,0.1); border:1px solid rgba(230,126,34,0.15);
+        .plan-title { font-family:'Playfair Display',Georgia,serif; font-size:1.45rem; font-weight:800; line-height:1.2; color:var(--indigo); letter-spacing:-0.01em; margin-bottom:1.25rem; text-wrap:balance; }
+        .plan-items { list-style:none; counter-reset:plan; display:flex; flex-direction:column; gap:0.85rem; margin-bottom:1.75rem; }
+        .plan-items li { counter-increment:plan; font-size:0.95rem; color:var(--text); display:flex; gap:0.75rem; align-items:center; }
+        .plan-items li::before {
+          content:counter(plan); flex-shrink:0; width:26px; height:26px; border-radius:50%;
+          display:inline-flex; align-items:center; justify-content:center;
+          background:var(--cacao-light); color:var(--cacao-dark); font-weight:700; font-size:0.8rem;
         }
-        .plan-price {
-          font-family:'Playfair Display',serif;
-          font-size:2.8rem; font-weight:800; line-height:1;
-          letter-spacing:-0.05em; color:var(--indigo); margin-bottom:0.3rem;
-        }
-        .plan-price span { font-family:'Inter',sans-serif; font-size:0.88rem; font-weight:500; color:var(--muted); }
-        .plan-desc { font-size:0.92rem; line-height:1.7; color:var(--muted); margin:0.9rem 0 1.3rem; }
-        .plan-items { list-style:none; display:flex; flex-direction:column; gap:0.75rem; margin-bottom:1.5rem; }
-        .plan-items li { font-size:0.92rem; color:var(--text); display:flex; gap:0.65rem; align-items:flex-start; }
-        .plan-items li::before { content:'✓'; color:var(--cacao); font-weight:800; flex-shrink:0; font-size:0.9rem; margin-top:0.05rem; }
-        .full-btn { width:100%; text-align:center; cursor:pointer; }
-
-        /* ─── DARK CTA BAND ─── */
-        .dark-cta {
-          background:var(--indigo-deep);
-          padding:4.5rem 1.5rem;
-          text-align:center;
-          position:relative; overflow:hidden;
-        }
-        .dark-cta-bg-img {
-          position:absolute; inset:0;
-          background:url('/images/MedinaEnCenitalII.webp') center/cover no-repeat;
-          filter:blur(5px) brightness(0.42) saturate(0.75);
-          transform:scale(1.03);
-          pointer-events:none; z-index:0;
-        }
-        .dark-cta-glow {
-          position:absolute; inset:0; z-index:1; pointer-events:none;
-          background:
-            radial-gradient(ellipse 80% 55% at 50% 50%, rgba(230,126,34,0.18) 0%, transparent 70%),
-            linear-gradient(180deg, rgba(15,27,48,0.55) 0%, rgba(15,27,48,0.3) 50%, rgba(15,27,48,0.7) 100%);
-        }
-        .dark-cta-inner { position:relative; z-index:2; max-width:680px; margin:0 auto; }
-        .dark-cta h2 {
-          font-family:'Playfair Display',Georgia,serif;
-          font-size:clamp(2.4rem,6vw,4rem); font-weight:800;
-          color:white; letter-spacing:-0.04em; line-height:1.05; margin-bottom:1rem;
-        }
-        .dark-cta h2 em { font-style:italic; color:#ffc88a; }
-        .dark-cta p { font-size:1.05rem; line-height:1.8; color:rgba(255,255,255,0.68); margin-bottom:2.5rem; }
-        .dark-cta-btns { display:flex; gap:1rem; justify-content:center; flex-wrap:wrap; }
-        .btn-light {
-          display:inline-flex; align-items:center; gap:0.5rem;
-          text-decoration:none; padding:1.1rem 2rem; border-radius:999px;
-          font-size:0.95rem; font-weight:700; cursor:pointer;
-          background:white; color:var(--indigo); transition:all 0.25s;
-          font-family:'Inter',sans-serif;
-          box-shadow:0 12px 36px rgba(0,0,0,0.2);
-        }
-        .btn-light:hover { transform:translateY(-2px); box-shadow:0 18px 48px rgba(0,0,0,0.28); }
-        .btn-outline-light {
-          display:inline-flex; align-items:center; gap:0.5rem;
-          text-decoration:none; padding:1.1rem 2rem; border-radius:999px;
-          font-size:0.95rem; font-weight:600; cursor:pointer;
-          background:transparent; color:rgba(255,255,255,0.9);
-          border:1.5px solid rgba(255,255,255,0.35); transition:all 0.25s;
-          font-family:'Inter',sans-serif;
-        }
-        .btn-outline-light:hover { background:rgba(255,255,255,0.1); border-color:rgba(255,255,255,0.7); transform:translateY(-2px); }
+        .full-btn { width:100%; justify-content:center; text-align:center; cursor:pointer; }
+        .plan-guide { display:block; text-align:center; margin-top:0.9rem; font-size:0.85rem; color:var(--muted); text-underline-offset:3px; }
+        .plan-guide:hover { color:var(--indigo); }
 
         /* ─── FOOTER ─── */
         .footer {
@@ -1029,6 +769,7 @@ export default function Home() {
         .footer-col h4 { font-size:0.76rem; font-weight:700; letter-spacing:0.1em; text-transform:uppercase; color:rgba(255,255,255,0.45); margin-bottom:1.2rem; }
         .footer-col a { display:block; font-size:0.9rem; color:rgba(255,255,255,0.65); text-decoration:none; margin-bottom:0.65rem; transition:color 0.2s; }
         .footer-col a:hover { color:white; }
+        @media(max-width:600px){ .footer-col a { padding:0.35rem 0; margin-bottom:0.2rem; } .footer-bottom a { display:inline-block; padding:0.4rem 0; } }
         .footer-bottom {
           max-width:1100px; margin:0 auto;
           border-top:1px solid rgba(255,255,255,0.08);
@@ -1039,44 +780,18 @@ export default function Home() {
         .footer-bottom a { color:rgba(255,255,255,0.45); text-decoration:none; font-size:0.82rem; transition:color 0.2s; }
         .footer-bottom a:hover { color:rgba(255,255,255,0.8); }
 
-        @media(max-width:768px){
-          .section{padding:3rem 1rem;}
-          .posadero-section{padding:2rem;gap:2rem;}
-          .dark-cta{padding:3.5rem 1rem;}
-          .footer{padding:4rem 1rem 2rem;}
-        }
         @media(max-width:480px){
           .hero-h1{font-size:2.8rem;}
           .hero-sub{font-size:0.95rem;}
-          .hero{padding:6rem 1rem 2.5rem;}
-          .dest-card.featured .dest-name{font-size:1.6rem;}
         }
 
-
-        /* ─── Espacios optimizados (mismo estilo, menos aire vacío) ─── */
+        /* ─── Hero y mosaico: ajustes de espacio ─── */
         .hero { min-height:min(94dvh,900px); padding:6rem 1.5rem 2.5rem; }
         .hero-h1 { font-size:clamp(2.8rem,6.4vw,5.2rem); margin-bottom:1rem; }
         .hero-sub { margin-bottom:1.6rem; }
         .slide-dots { margin-top:1.1rem; }
         .search-wrap { margin-top:1.6rem; }
         .mosaic-grid { grid-template-rows:360px; }
-        .divider { display:none; }
-        .section { padding:3rem 1.5rem; }
-        .section + .section { padding-top:1rem; }
-        .section-h2 { font-size:clamp(2rem,4.2vw,3.1rem); }
-        .section-sub { margin-bottom:1.75rem; }
-        .split-section { gap:3.5rem; }
-        .split-photo { aspect-ratio:4/4.2; }
-        .tabs { margin-bottom:1.5rem; }
-        .steps-grid { grid-template-columns:repeat(4,minmax(0,1fr)); gap:1rem; }
-        @media(max-width:1000px){ .steps-grid{grid-template-columns:repeat(2,minmax(0,1fr));} }
-        @media(max-width:520px){ .steps-grid{grid-template-columns:1fr;} }
-        .step-card { padding:1.4rem; }
-        .step-num { font-size:2rem; margin-bottom:0.5rem; }
-        .dest-grid { gap:1rem; }
-        .posadero-section { padding:2.5rem; gap:2.5rem; align-items:center; }
-        .feature-list { gap:0.25rem; margin-top:1.2rem; }
-        .feature-item { padding:0.55rem 0; }
         .footer { padding:3.5rem 1.5rem 1.75rem; }
         .footer-grid { margin-bottom:2.5rem; }
         @media(max-width:600px){
@@ -1088,18 +803,21 @@ export default function Home() {
           .mosaic-grid{grid-template-columns:repeat(3,72%); grid-template-rows:220px; overflow-x:auto; scroll-snap-type:x mandatory;}
           .mosaic-item{scroll-snap-align:start;}
           .mosaic-item:last-child{grid-column:auto;}
-          .section{padding:2.25rem 1rem;}
-          .dest-grid{grid-template-columns:repeat(2,minmax(0,1fr)); gap:0.6rem;}
-          .dest-card, .dest-card-wide{grid-column:auto; aspect-ratio:1/1.05; border-radius:16px;}
+          .section{padding:3rem 1rem;}
+          .section + .section{padding-top:1rem;}
+          .how-head{margin-bottom:2rem;}
+          .dest-grid{grid-template-columns:repeat(2,minmax(0,1fr)); gap:0.6rem; margin-top:1.5rem;}
+          .dest-card, .dest-card-wide{grid-column:auto; aspect-ratio:1/1.1; border-radius:16px;}
           .dest-card.featured, .dest-card-wide{grid-column:1/-1; aspect-ratio:16/10;}
+          .dest-card:nth-child(6){grid-column:1/-1; aspect-ratio:16/10;}
           .dest-name, .dest-card.featured .dest-name{font-size:1.2rem;}
           .dest-info{padding:0.9rem;}
           .dest-tag{display:none;}
-          .posadero-section{padding:1.5rem;}
+          .footer{padding:3rem 1rem 1.75rem;}
         }
 
         @media(prefers-reduced-motion:reduce){
-          .reveal, .reveal-left, .reveal-right, .reveal-scale { transition:none; }
+          .steps { animation:none; }
           .hero-word { animation:none; opacity:1; transform:none; }
           .hero-badge { animation:none; }
           .nav-cta { animation:none; }
@@ -1204,6 +922,7 @@ export default function Home() {
               <input
                 ref={sbInputRef}
                 className="sb-input"
+                aria-label={t('Destino')}
                 placeholder={t('¿A dónde vas?')}
                 value={destinoBusqueda}
                 onChange={e => { setDestinoBusqueda(e.target.value); setSbShowSug(true); setSbOverrideLat(undefined); setSbOverrideLng(undefined); setSbOverrideName(undefined) }}
@@ -1470,115 +1189,105 @@ export default function Home() {
       {/* ── QUÉ ES UNA POSADA ────────────────────────────── */}
       <section className="section">
         <div className="split-section">
-          <div className="split-photo reveal-left">
+          <div className="split-photo">
             <img
               src="/images/lodge-canaima_01.webp"
               alt={t('Posada en Canaima')}
               loading="lazy"
             />
           </div>
-          <div className="split-text reveal-right">
-            <div className="section-label">{t('Sobre las posadas')}</div>
+          <div className="split-text">
             <h2 className="section-h2">{t('¿Qué es una posada?')}</h2>
             <p className="section-sub" style={{marginBottom:'0'}}>
               {t('Un alojamiento pequeño, casi siempre familiar. Los dueños viven en el lugar o cerca, conocen bien la zona y atienden en persona. Suelen tener pocas habitaciones, desayuno casero y precios más accesibles que un hotel.')}
             </p>
-            <div className="feature-grid">
+            <dl className="facts">
               {([
                 {
-                  icon: <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="var(--cacao)" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M21 10c0 7-9 13-9 13S3 17 3 10a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>,
+                  icon: <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--cacao)" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M21 10c0 7-9 13-9 13S3 17 3 10a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>,
                   title:t('Bien ubicadas'), desc:t('Frente al mar, en la montaña o junto a los parques nacionales')
                 },
                 {
-                  icon: <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="var(--cacao)" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>,
+                  icon: <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--cacao)" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>,
                   title:t('Atención de los dueños'), desc:t('Te recomiendan tours, traslados y dónde comer')
                 },
                 {
-                  icon: <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="var(--cacao)" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><rect x="1" y="4" width="22" height="16" rx="2" ry="2"/><line x1="1" y1="10" x2="23" y2="10"/></svg>,
+                  icon: <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--cacao)" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><rect x="1" y="4" width="22" height="16" rx="2" ry="2"/><line x1="1" y1="10" x2="23" y2="10"/></svg>,
                   title:t('Pago en USD o Bs'), desc:t('Zelle, Pago Móvil (Bs a tasa Binance), Binance o tarjeta internacional')
                 },
                 {
-                  icon: <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="var(--cacao)" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><polyline points="9 12 11 14 15 10"/></svg>,
+                  icon: <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--cacao)" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><polyline points="9 12 11 14 15 10"/></svg>,
                   title:t('Revisadas'), desc:t('Cada posada pasa por nuestro equipo antes de publicarse')
                 },
               ] as {icon:React.ReactNode, title:string, desc:string}[]).map((f,i) => (
-                <div className={`feature-card reveal d${i+1}`} key={i}>
-                  <div className="feature-card-icon" style={{marginBottom:'0.6rem'}}>{f.icon}</div>
-                  <div className="feature-card-title">{f.title}</div>
-                  <div className="feature-card-desc">{f.desc}</div>
+                <div className="fact" key={i}>
+                  <dt><span className="fact-icon" aria-hidden="true">{f.icon}</span>{f.title}</dt>
+                  <dd>{f.desc}</dd>
                 </div>
               ))}
-            </div>
+            </dl>
           </div>
         </div>
       </section>
 
-      <div className="divider" />
-
       {/* ── CÓMO FUNCIONA ────────────────────────────────── */}
       <section id="como-funciona" className="section">
-        <div className="reveal">
-          <div className="section-label">{t('Cómo funciona')}</div>
-          <h2 className="section-h2">{t('Así funciona RESER-VE')}</h2>
-          <p className="section-sub">{t('Estamos en fase privada: las posadas ya se están publicando y las reservas abren pronto.')}</p>
-        </div>
-        <div className="reveal d1">
-          <div className="tabs">
-            <button className={`tab-btn ${activeTab === 'viajero' ? 'active' : ''}`} onClick={() => setActiveTab('viajero')}>
+        <div className="how-head">
+          <div>
+            <h2 className="section-h2">{t('Así funciona RESER-VE')}</h2>
+            <p className="section-sub">{t('Estamos en fase privada: las posadas ya se están publicando y las reservas abren pronto.')}</p>
+          </div>
+          <div className="tabs" role="tablist">
+            <button role="tab" aria-selected={activeTab === 'viajero'} className={`tab-btn ${activeTab === 'viajero' ? 'active' : ''}`} onClick={() => setActiveTab('viajero')}>
               {t('Soy viajero')}
             </button>
-            <button className={`tab-btn ${activeTab === 'posadero' ? 'active' : ''}`} onClick={() => setActiveTab('posadero')}>
+            <button role="tab" aria-selected={activeTab === 'posadero'} className={`tab-btn ${activeTab === 'posadero' ? 'active' : ''}`} onClick={() => setActiveTab('posadero')}>
               {t('Tengo una posada')}
             </button>
           </div>
         </div>
 
         {activeTab === 'viajero' ? (
-          <div className="steps-grid">
+          <ol className="steps" key={activeTab}>
             {[
               [t('Busca'), t('Filtra por destino, precio y forma de pago, o mira las posadas en el mapa.')],
               [t('Compara'), t('Revisa fotos, servicios, políticas y ubicación de cada posada.')],
               [t('Solicita'), t('Pagas a RESER-VE (Zelle, Pago Móvil, Binance o tarjeta) y la posada tiene 24 horas para aceptar. Si no acepta, te devolvemos el 100%.')],
-              [t('Viaja'), t('Le pagamos a la posada después de tu llegada: tu dinero está protegido. Al volver, deja tu reseña.')],
-            ].map(([t, d], i) => (
-              <div className={`step-card anim-${i+1}`} key={i}>
-                <div className="step-num">0{i + 1}</div>
-                <div className="step-title">{t}</div>
-                <div className="step-desc">{d}</div>
-              </div>
+              [t('Viaja'), t('Si cancelas dentro del plazo que fija la posada, te devolvemos tu dinero según su política. Al volver, deja tu reseña.')],
+            ].map(([title, desc], i) => (
+              <li className="step" key={i}>
+                <span className="step-num">{i + 1}</span>
+                <h3 className="step-title">{title}</h3>
+                <p className="step-desc">{desc}</p>
+              </li>
             ))}
-          </div>
+          </ol>
         ) : (
-          <div className="steps-grid">
+          <ol className="steps" key={activeTab}>
             {[
               [t('Crea tu cuenta'), t('Regístrate como posadero. Publicar es gratis y no hay mensualidad.')],
               [t('Publica tu posada'), t('Sube fotos, precios, habitaciones y las formas de pago que aceptas.')],
               [t('La revisamos'), t('Nuestro equipo la revisa en 24 a 72 horas y te avisa por correo.')],
               [t('Recibe solicitudes'), t('Confirmas cada reserva desde tu panel y hablas con el huésped por el chat.')],
-            ].map(([t, d], i) => (
-              <div className={`step-card anim-${i+1}`} key={i}>
-                <div className="step-num">0{i + 1}</div>
-                <div className="step-title">{t}</div>
-                <div className="step-desc">{d}</div>
-              </div>
+            ].map(([title, desc], i) => (
+              <li className="step" key={i}>
+                <span className="step-num">{i + 1}</span>
+                <h3 className="step-title">{title}</h3>
+                <p className="step-desc">{desc}</p>
+              </li>
             ))}
-          </div>
+          </ol>
         )}
       </section>
 
-      <div className="divider" />
-
       {/* ── DESTINOS ─────────────────────────────────────── */}
       <section id="destinos" className="section">
-        <div className="reveal">
-          <div className="section-label">{t('Destinos')}</div>
-          <h2 className="section-h2">{t('Explora por destino')}</h2>
-        </div>
+        <h2 className="section-h2">{t('Explora por destino')}</h2>
         <div className="dest-grid">
           {destinos.map((d, i) => (
             <a
               href={d.slug ? `/destinos/${d.slug}` : '/buscar'}
-              className={`dest-card reveal ${i === 0 ? 'featured' : ''} ${d.wide ? 'dest-card-wide' : ''} d${Math.min(i+1,6)}`}
+              className={`dest-card${i === 0 ? ' featured' : ''}${d.wide ? ' dest-card-wide' : ''}`}
               key={i}
             >
               <img src={d.img} alt={d.name} loading={i === 0 ? 'eager' : 'lazy'} />
@@ -1588,7 +1297,7 @@ export default function Home() {
                 <div className="dest-name">{d.name}</div>
                 <div className="dest-count">{d.count}</div>
               </div>
-              <div className="dest-arrow">→</div>
+              <span className="dest-arrow" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
             </a>
           ))}
         </div>
@@ -1599,8 +1308,7 @@ export default function Home() {
       {/* ── POSADEROS ────────────────────────────────────── */}
       <section id="posaderos" className="section">
         <div className="posadero-section">
-          <div className="posadero-left reveal-left">
-            <div className="section-label">{t('Para posaderos')}</div>
+          <div className="posadero-left">
             <h2 className="section-h2" style={{marginBottom:'0.6rem'}}>
               {t('¿Tienes una posada?')}
             </h2>
@@ -1615,26 +1323,25 @@ export default function Home() {
                 t('Cobramos por ti y te pagamos en cuanto recibimos el dinero (si aceptas cancelaciones, al vencer el plazo para cancelar)'),
               ].map((f,i) => (
                 <div className="feature-item" key={i}>
-                  <div className="feature-dot" />
+                  <svg className="feature-check" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>
                   <div className="feature-text">{f}</div>
                 </div>
               ))}
-              <div className="feature-item">
-                <div className="feature-dot" />
+              <div className="feature-item feature-item-note">
                 <div className="feature-text">{t('Proyecto respaldado por')} <a href="https://www.instagram.com/doslocosdeviaje/" target="_blank" rel="noopener noreferrer" style={{color:'inherit',textDecoration:'underline',textUnderlineOffset:'2px'}}>Dos Locos de Viaje</a></div>
               </div>
             </div>
           </div>
-          <div className="posadero-right reveal-right">
+          <div className="posadero-right">
             <div className="plan-card">
-              <div className="plan-label">{t('Empezar toma unos 10 minutos')}</div>
-              <ul className="plan-items">
+              <h3 className="plan-title">{t('Empezar toma unos 10 minutos')}</h3>
+              <ol className="plan-items">
                 <li>{t('Crea tu cuenta de posadero')}</li>
                 <li>{t('Completa los datos y sube tus fotos')}</li>
                 <li>{t('Envíala a revisión')}</li>
-              </ul>
+              </ol>
               <a href="/register?role=host" className="btn-primary full-btn">{t('Publicar mi posada')}</a>
-              <a href="/docs/Guia-Posaderos-RESER-VE.pdf" target="_blank" rel="noopener" style={{display:'block',textAlign:'center',marginTop:'0.8rem',fontSize:'0.84rem',color:'var(--muted)'}}>{t('Descargar la guía para posaderos (PDF)')}</a>
+              <a href="/docs/Guia-Posaderos-RESER-VE.pdf" target="_blank" rel="noopener" className="plan-guide">{t('Descargar la guía para posaderos (PDF)')}</a>
             </div>
           </div>
         </div>

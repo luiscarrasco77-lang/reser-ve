@@ -222,7 +222,7 @@ export default function PagarPage() {
           </>}
           <div className="sum"><span>{t('Pagado')}</span><b style={{ color: '#0E9F6E' }}>{money(data.paid)} USD</b></div>
           <div className="sum total"><span>{t(b.deposit != null ? 'Por pagar ahora' : 'Por pagar')}</span><b>{money(data.pending)} USD</b></div>
-          <div className="shield">🛡️ {t('Pagas a RESER-VE, no a la posada. Le pagamos a la posada después de tu llegada: si algo sale mal, tu dinero está protegido.')}</div>
+          <div className="shield">🛡️ {t('Pagas a RESER-VE, no a la posada. Si cancelas dentro del plazo que fija la posada, te devolvemos tu dinero según su política.')}</div>
           <Link href="/mis-reservas" className="link small">{t('← Volver a mis reservas')}</Link>
         </aside>
       </div>

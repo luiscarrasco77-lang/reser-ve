@@ -77,10 +77,10 @@ function Inner() {
               <h1>{t("Nueva contraseña")}</h1>
               <div className="sub">{t("Crea una contraseña nueva para tu cuenta.")}</div>
               <form onSubmit={submit}>
-                <label>{t("Nueva contraseña")}</label>
-                <input type="password" required placeholder={t('Mínimo 8 caracteres')} value={pass} onChange={e => setPass(e.target.value)} />
-                <label>{t("Repite la contraseña")}</label>
-                <input type="password" required placeholder={t('Repite la contraseña')} value={pass2} onChange={e => setPass2(e.target.value)} />
+                <label htmlFor="rst-pass">{t("Nueva contraseña")}</label>
+                <input id="rst-pass" type="password" autoComplete="new-password" required placeholder={t('Mínimo 8 caracteres')} value={pass} onChange={e => setPass(e.target.value)} />
+                <label htmlFor="rst-pass2">{t("Repite la contraseña")}</label>
+                <input id="rst-pass2" type="password" autoComplete="new-password" required placeholder={t('Repite la contraseña')} value={pass2} onChange={e => setPass2(e.target.value)} />
                 {error && <div className="err">{error}</div>}
                 <button type="submit" disabled={busy}>{busy ? t('Guardando…') : t('Guardar contraseña')}</button>
               </form>

@@ -18,7 +18,7 @@ export async function GET(req: NextRequest) {
   // Fallback to hardcoded data if no DATABASE_URL
   if (!process.env.DATABASE_URL) {
     const { posadas: posadasData } = await import('@/lib/data')
-    return NextResponse.json(posadasData.filter(p => {
+    return NextResponse.json(posadasData.map(p => ({ ...p, isDemo: true })).filter(p => {
       if (p.precio > precioMax) return false
       if (destino && !normalizeStr(p.destino).includes(normalizeStr(destino)) && !normalizeStr(p.destinoSlug).includes(normalizeStr(destino))) return false
       if (metodoPago && !p.metodoPago.some((m: string) => normalizeStr(m).includes(normalizeStr(metodoPago)))) return false
@@ -58,6 +58,7 @@ export async function GET(req: NextRequest) {
       metodoPago: PAGO_PUBLICO,
       host: { nombre: p.hostNombre ?? '', desde: p.hostDesde ?? '', idiomas: p.hostIdiomas as string[] ?? [] },
       reseñas: [],
+      isDemo: !!p.isDemo,
     })
   }
 

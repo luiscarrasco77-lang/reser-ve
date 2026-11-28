@@ -44,3 +44,6 @@ next-env.d.ts
 # Documentos internos (confidenciales, no se publican)
 private/
 scripts/.qa/
+
+# Registros de Playwright MCP
+.playwright-mcp/

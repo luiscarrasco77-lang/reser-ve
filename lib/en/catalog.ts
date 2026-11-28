@@ -4,6 +4,11 @@ export const catalog: Record<string, string> = {
   // Valoración
   'Nueva': 'New',
   'Nueva en RESER-VE': 'New on RESER-VE',
+  'Ejemplo': 'Sample',
+  'Posada de ejemplo': 'Sample posada',
+  'Muestra cómo se verá una ficha en RESER-VE. No es un alojamiento real y no se puede reservar.': 'Shows what a listing looks like on RESER-VE. It is not a real place to stay and cannot be booked.',
+  'No disponible para reservar': 'Not available to book',
+  'Es una posada de ejemplo. Explora las posadas reales en el buscador.': 'This is a sample posada. Browse the real posadas in search.',
   '{n} reseña': '{n} review',
   '{n} reseñas': '{n} reviews',
   // Tipos

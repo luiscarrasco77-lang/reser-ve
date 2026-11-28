@@ -349,7 +349,7 @@ function ReservarContent() {
                         <div key={o.key} className={`hab${q > 0 ? ' on' : ''}${o.libres === 0 ? ' off' : ''}`}>
                           <div className="hab-info">
                             <div className="hab-name">{t(o.label)} <span className="hab-cap">{'👤'.repeat(Math.min(o.capacity, 6))}{o.capacity > 6 ? ` ${o.capacity}` : ''}</span></div>
-                            <div className="hab-meta">{t('Para {n} personas', { n: o.capacity })}{o.camas ? ` · ${t(o.camas)}` : ''}</div>
+                            <div className="hab-meta">{t(o.capacity === 1 ? 'Para {n} persona' : 'Para {n} personas', { n: o.capacity })}{o.camas ? ` · ${t(o.camas)}` : ''}</div>
                             <div className={`hab-left${o.libres > 0 && o.libres <= 2 ? ' warn' : ''}`}>
                               {o.libres === 0 ? t('No disponible en tus fechas') : o.libres === 1 ? t('¡Solo queda 1!') : t('{n} disponibles', { n: o.libres })}
                             </div>
@@ -368,7 +368,7 @@ function ReservarContent() {
                     {sinCupo ? t('No quedan habitaciones en esas fechas. Prueba con otras.')
                       : chosen.length === 0 ? t('Elige al menos una habitación.')
                       : faltaCupo ? t('Las habitaciones elegidas son para {c} personas y son {g} huéspedes: agrega otra.', { c: capSel, g: huespedes })
-                      : `✓ ${chosen.map(c => `${c.qty} × ${t(c.o.label)}`).join(' + ')} · ${t('para {n} personas', { n: capSel })}`}
+                      : `✓ ${chosen.map(c => `${c.qty} × ${t(c.o.label)}`).join(' + ')} · ${t(capSel === 1 ? 'para {n} persona' : 'para {n} personas', { n: capSel })}`}
                     {touched && <button type="button" className="hab-reset" onClick={() => setTouched(false)}>{t('Usar la opción más económica')}</button>}
                   </div>
                 )}

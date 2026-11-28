@@ -7,47 +7,26 @@ import { restoreDemoOf } from '@/lib/demo'
 import { eq, and, desc } from 'drizzle-orm'
 import { auth } from '@/auth'
 import { parsePosadaInput } from '@/lib/posada-input'
-import { verifiedReviewsFor } from '@/lib/reviews'
+import { loadPosadaPublic } from '@/lib/posada-public'
 
 export async function GET(_: NextRequest, { params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params
-
-  // Fallback to curated data when there is no database connected.
-  if (!process.env.DATABASE_URL) {
-    const { getPosada, posadas: posadasData } = await import('@/lib/data')
-    const p = getPosada(slug)
-    if (!p) return NextResponse.json({ error: 'Not found' }, { status: 404 })
-    return NextResponse.json({
-      ...p,
-      id: posadasData.findIndex(x => x.slug === slug) + 1,
-      hostNombre: p.host.nombre, hostDesde: p.host.desde, hostIdiomas: p.host.idiomas,
-      status: 'active',
-    })
-  }
-
-  const db = getDb()
-  const [posada] = await db.select().from(posadas).where(eq(posadas.slug, slug))
-  if (!posada) return NextResponse.json({ error: 'Not found' }, { status: 404 })
+  const found = await loadPosadaPublic(slug)
+  if (!found) return NextResponse.json({ error: 'Not found' }, { status: 404 })
 
   // Public can only see active posadas. The owner and admins can preview any status.
-  const session = posada.status !== 'active' ? await auth() : null
-  if (posada.status !== 'active') {
+  const session = found.status !== 'active' ? await auth() : null
+  if (found.status !== 'active') {
     const userId = session?.user ? parseInt((session.user as any).id) : null
     const role = session?.user ? (session.user as any).role : null
-    if (posada.hostId !== userId && role !== 'admin') {
+    if (found.hostId !== userId && role !== 'admin') {
       return NextResponse.json({ error: 'Not found' }, { status: 404 })
     }
   }
 
-  // Include published reviews so the detail page can render them.
-  const rows = (await verifiedReviewsFor(posada.id)).sort((x, y) => +y.createdAt - +x.createdAt)
-  const reseñas = rows.map(r => ({ autor: r.authorName, pais: r.authorCountry ?? '', rating: r.rating, texto: r.texto }))
-
   // Las notas internas de revisión solo las ven el dueño y los admins.
-  // El token iCal y el mensaje de confirmación son privados: nunca salen en la API pública.
-  const { reviewNotes, hostId, icalToken, mensajeConfirmacion, datosPago, replacedDemoId, ...pub } = posada
   const privileged = !!session
-  return NextResponse.json({ ...pub, ...(privileged ? { reviewNotes } : {}), reseñas })
+  return NextResponse.json({ ...found.pub, ...(privileged ? { reviewNotes: found.reviewNotes } : {}) })
 }
 
 // PUT/PATCH comparten reglas: solo el dueño (o un admin), campos en lista blanca y validados.

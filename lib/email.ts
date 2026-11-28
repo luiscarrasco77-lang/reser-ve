@@ -210,7 +210,7 @@ export async function emailGuestBookingConfirmed(opts: {
   const dep = opts.depositUsd != null && opts.depositUsd < opts.totalPrice ? opts.depositUsd : null
 
   const payUrl = opts.bookingId ? `${SITE_URL}/reserva/${opts.bookingId}/pagar` : `${SITE_URL}/mis-reservas`
-  const instruccion = `Paga tu reserva <strong>a RESER-VE</strong> en las próximas ${opts.payHours ?? 24} horas: Zelle, Pago Móvil, Binance o tarjeta internacional (según disponibilidad), con el monto en dólares o en bolívares a la tasa Binance del día. ${dep != null ? `Ahora solo pagas el <strong>anticipo de $${dep} USD</strong>; el resto ($${Math.round((opts.totalPrice - dep) * 100) / 100} USD) lo pagas en la posada al llegar, en dólares o en bolívares. ` : ''}Le pagamos a la posada después de tu llegada. Nunca le pagues a nadie por fuera de RESER-VE.`
+  const instruccion = `Paga tu reserva <strong>a RESER-VE</strong> en las próximas ${opts.payHours ?? 24} horas: Zelle, Pago Móvil, Binance o tarjeta internacional (según disponibilidad), con el monto en dólares o en bolívares a la tasa Binance del día. ${dep != null ? `Ahora solo pagas el <strong>anticipo de $${dep} USD</strong>; el resto ($${Math.round((opts.totalPrice - dep) * 100) / 100} USD) lo pagas en la posada al llegar, en dólares o en bolívares. ` : ''}Si cancelas dentro del plazo que fija la posada, te devolvemos tu dinero según su política. Nunca le pagues a nadie por fuera de RESER-VE.`
 
   const html = baseHtml(`
     <div class="card">

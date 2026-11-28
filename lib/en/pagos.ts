@@ -46,7 +46,7 @@ export const pagos: Record<string, string> = {
   "En bolívares (tasa Binance)": "In bolívars (Binance rate)",
   "Pagado": "Paid",
   "Por pagar": "To pay",
-  "Pagas a RESER-VE, no a la posada. Le pagamos a la posada después de tu llegada: si algo sale mal, tu dinero está protegido.": "You pay RESER-VE, not the posada. We pay the posada after you arrive: if something goes wrong, your money is protected.",
+  "Pagas a RESER-VE, no a la posada. Si cancelas dentro del plazo que fija la posada, te devolvemos tu dinero según su política.": "You pay RESER-VE, not the posada. If you cancel within the posada's cancellation window, we refund you under its policy.",
   "← Volver a mis reservas": "← Back to my bookings",
   // Métodos y campos
   "Transferencia en bolívares": "Bank transfer in bolívars",

@@ -66,8 +66,8 @@ export default function RecuperarPage() {
               <h1>{t("¿Olvidaste tu contraseña?")}</h1>
               <div className="sub">{t("Ingresa tu correo y te enviaremos un enlace para restablecerla.")}</div>
               <form onSubmit={submit}>
-                <label>{t("Correo electrónico")}</label>
-                <input type="email" required placeholder={t('tu@email.com')} value={email} onChange={e => { setEmail(e.target.value); setError('') }} />
+                <label htmlFor="rec-email">{t("Correo electrónico")}</label>
+                <input id="rec-email" type="email" autoComplete="email" required placeholder={t('tu@email.com')} value={email} onChange={e => { setEmail(e.target.value); setError('') }} />
                 {error && (
                   <div style={{ background: 'rgba(239,68,68,.08)', border: '1px solid rgba(239,68,68,.25)', color: '#dc2626', borderRadius: 10, padding: '.7rem .9rem', fontSize: '.84rem', marginTop: '1rem', lineHeight: 1.5 }}>
                     {error}

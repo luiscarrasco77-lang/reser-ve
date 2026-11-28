@@ -19,6 +19,8 @@ export type Posada = {
   lat: number
   lng: number
   metodoPago: string[]
+  // Posada del catálogo de demostración: no es real y no se puede reservar.
+  isDemo?: boolean
 }
 
 export type Destino = {

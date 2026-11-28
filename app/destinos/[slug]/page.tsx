@@ -10,13 +10,13 @@ import { getT } from '@/lib/i18n-server'
 // Posadas activas del destino (BD) y su ficha: curada si existe, o generada a partir
 // de las posadas (para destinos nuevos que publiquen los posaderos).
 async function loadDestino(slug: string) {
-  let list: { slug: string; nombre: string; destino: string; tipo: string; precio: number; rating: number; reviews: number; descripcion: string; imgs: string[] }[]
+  let list: { slug: string; nombre: string; destino: string; tipo: string; precio: number; rating: number; reviews: number; descripcion: string; imgs: string[]; isDemo?: boolean }[]
   if (process.env.DATABASE_URL) {
     const rows = await getDb().select().from(posadasTable)
       .where(and(eq(posadasTable.destinoSlug, slug), eq(posadasTable.status, 'active')))
     list = rows.map(r => ({ ...r, imgs: (r.imgs as string[]) ?? [] }))
   } else {
-    list = getPosadasByDestino(slug)
+    list = getPosadasByDestino(slug).map(p => ({ ...p, isDemo: true }))
   }
   const curated = getDestino(slug)
   const destino: Destino | undefined = curated ?? (list.length > 0 ? {
@@ -369,7 +369,7 @@ export default async function DestinoPage({
                 <div className="card-body">
                   <h3 className="card-title">{posada.nombre}</h3>
                   <p className="card-location">{posada.destino}</p>
-                  <p className="card-rating">{posada.reviews ? <>{renderStars(posada.rating)} {posada.rating} · {t('{n} reseñas', { n: posada.reviews })}</> : t('Nueva en RESER-VE')}</p>
+                  <p className="card-rating">{posada.isDemo ? t('Posada de ejemplo') : posada.reviews ? <>{renderStars(posada.rating)} {posada.rating} · {t('{n} reseñas', { n: posada.reviews })}</> : t('Nueva en RESER-VE')}</p>
                   <p className="card-desc">{posada.descripcion.slice(0, 100)}…</p>
                   <div className="card-bottom">
                     <div className="price">${posada.precio} {t('/ noche')}</div>

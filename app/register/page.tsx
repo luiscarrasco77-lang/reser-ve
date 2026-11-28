@@ -128,16 +128,16 @@ function RegisterForm() {
 
               <p style={{ fontSize: '0.78rem', color: '#7A8699', textAlign: 'center', margin: '-0.4rem 0 1.1rem' }}>{t('Con la misma cuenta puedes viajar y también publicar tu posada.')}</p>
               <div className="field">
-                <label>{t("Nombre completo")}</label>
-                <input type="text" value={name} onChange={e => setName(e.target.value)} required placeholder={t('Tu nombre')} />
+                <label htmlFor="reg-name">{t("Nombre completo")}</label>
+                <input id="reg-name" type="text" autoComplete="name" value={name} onChange={e => setName(e.target.value)} required placeholder={t('Tu nombre')} />
               </div>
               <div className="field">
-                <label>Email</label>
-                <input type="email" value={email} onChange={e => setEmail(e.target.value)} required placeholder={t('tu@email.com')} />
+                <label htmlFor="reg-email">Email</label>
+                <input id="reg-email" type="email" autoComplete="email" value={email} onChange={e => setEmail(e.target.value)} required placeholder={t('tu@email.com')} />
               </div>
               <div className="field">
-                <label>{t("Contraseña")}</label>
-                <input type="password" value={password} onChange={e => setPassword(e.target.value)} required placeholder={t('Mínimo 8 caracteres')} minLength={8} />
+                <label htmlFor="reg-pass">{t("Contraseña")}</label>
+                <input id="reg-pass" type="password" autoComplete="new-password" value={password} onChange={e => setPassword(e.target.value)} required placeholder={t('Mínimo 8 caracteres')} minLength={8} />
               </div>
 
               <button type="submit" className="btn-submit" disabled={loading}>

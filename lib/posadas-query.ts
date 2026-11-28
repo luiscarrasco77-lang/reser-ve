@@ -9,9 +9,11 @@ export type PosadaLite = {
   slug: string; nombre: string; destino: string; destinoSlug: string; tipo: string
   precio: number; rating: number; reviews: number; capacidad: number
   tags: string[]; servicios: string[]; metodoPago: string[]; descripcion: string; img: string
+  // Posada del catálogo de demostración: no es real y no se puede reservar.
+  isDemo: boolean
 }
 
-function toLite(p: any): PosadaLite {
+function toLite(p: any, forceDemo = false): PosadaLite {
   return {
     slug: p.slug, nombre: p.nombre, destino: p.destino, destinoSlug: p.destinoSlug, tipo: p.tipo,
     precio: p.precio, rating: p.rating ?? 0, reviews: p.reviews ?? 0, capacidad: p.capacidad ?? 2,
@@ -19,6 +21,7 @@ function toLite(p: any): PosadaLite {
     metodoPago: PAGO_PUBLICO,
     descripcion: p.descripcion ?? '',
     img: ((p.imgs as string[]) ?? [])[0] ?? '',
+    isDemo: forceDemo || !!p.isDemo,
   }
 }
 
@@ -43,7 +46,7 @@ export async function queryPosadas(opts: {
   }
   if (!fromDb) {
     const { posadas } = await import('./data')
-    for (const p of posadas) bySlug.set(p.slug, toLite(p))
+    for (const p of posadas) bySlug.set(p.slug, toLite(p, true))
   }
 
   const base = [...bySlug.values()]
