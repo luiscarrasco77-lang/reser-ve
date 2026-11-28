@@ -69,6 +69,14 @@ table.cmp td.us{background:rgba(230,126,34,.07);font-weight:700;}
 table.cmp tr:last-child td{border-bottom:none;}
 .y{color:var(--green);font-weight:800;}
 .n{color:#B42318;font-weight:700;}
+.shot2{border-radius:3.5mm;overflow:hidden;border:1px solid rgba(26,43,76,.16);background:#fff}
+.shot2 .bar{height:6.5mm;background:#F3EEE6;border-bottom:1px solid rgba(26,43,76,.1);display:flex;align-items:center;gap:1.3mm;padding:0 3mm}
+.shot2 .bar i{width:2.1mm;height:2.1mm;border-radius:50%;display:block}
+.shot2 .bar span{margin-left:2.5mm;flex:1;height:3.6mm;border-radius:99px;background:#fff;font-size:6.4pt;color:#7A8699;display:flex;align-items:center;padding-left:2.5mm}
+.shot2 img{display:block;width:100%}
+.pmsf{display:grid;grid-template-columns:repeat(3,1fr);gap:3.5mm;margin-top:5mm}
+.pmsf div{background:var(--sand);border:1px solid var(--line);border-radius:4mm;padding:3.5mm 4mm;font-size:8.8pt;line-height:1.45}
+.pmsf b{display:block;font-size:9.6pt;margin-bottom:1mm}
 .shot{margin-top:6mm;border-radius:4mm;overflow:hidden;border:1px solid rgba(26,43,76,.16);}
 .shot img{display:block;width:100%;}
 .cap{font-size:8.5pt;color:var(--muted);margin-top:2mm;text-align:center;}
@@ -155,9 +163,9 @@ table.t th{font-size:8pt;letter-spacing:.08em;text-transform:uppercase;color:var
   <p class="lead">Las grandes plataformas no se hicieron pensando en Venezuela. Nosotros sí: pagos locales, precios en dólares, chat en español y un equipo que conoce el país y te atiende en persona.</p>
   <div class="grid3">
     <div class="ben"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7z"/><circle cx="12" cy="9" r="2.5"/></svg></div><h3>Te encuentran</h3><p>Apareces en el buscador, en el mapa, en tu página de destino y en las rutas que arma Aurora, nuestra asistente de viajes.</p></div>
-    <div class="ben"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg></div><h3>Cobras como siempre</h3><p>Zelle, Pago Móvil, transferencia, efectivo en dólares o bolívares. El huésped te paga directo a ti.</p></div>
+    <div class="ben"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg></div><h3>Cobramos por ti</h3><p>El huésped le paga a RESER-VE (Zelle, Pago Móvil, Binance…) y te transferimos tu parte el día siguiente a su llegada. Sin perseguir a nadie.</p></div>
     <div class="ben"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg></div><h3>Tu página profesional</h3><p>Fotos, servicios, políticas, ubicación y reseñas. Una web propia sin pagar diseñador ni hosting.</p></div>
-    <div class="ben"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg></div><h3>Cero overbooking</h3><p>Calendario por habitaciones que se sincroniza con Booking, Airbnb y Google Calendar, y donde anotas las reservas de WhatsApp.</p></div>
+    <div class="ben"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg></div><h3>Tu sistema de reservas</h3><p>Plano de habitaciones, check-in, cobros en USD y Bs, informes y huéspedes. Reemplaza el cuaderno, sin pagar nada extra.</p></div>
     <div class="ben"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg></div><h3>Protegido contra fraudes</h3><p>Todo se habla por el chat de la app y queda registrado. Nuestro sistema detecta estafas y te protege a ti y al viajero.</p></div>
     <div class="ben"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg></div><h3>Reseñas reales</h3><p>Solo opinan huéspedes que de verdad se alojaron contigo. Tu buena reputación se convierte en más reservas.</p></div>
   </div>
@@ -201,16 +209,17 @@ table.t th{font-size:8pt;letter-spacing:.08em;text-transform:uppercase;color:var
       <div class="row"><span>El viajero paga</span><b>$150 (tu precio, sin recargos)</b></div>
       <div class="row"><span>Comisión RESER-VE (10%)</span><b>− $15</b></div>
       <div class="row"><span>Tú recibes</span><span class="tot">$135</span></div>
+      <div class="row" style="border:none;font-size:9pt;color:var(--muted)"><span>Te lo transferimos el día siguiente a la llegada del huésped.</span></div>
     </div>
     <div class="big0"><div class="num">$0</div><p>Es lo que cuesta publicar tu posada, mantenerla en línea, usar el calendario, el chat y tu página.</p></div>
   </div>
   <table class="cmp">
     <tr><th></th><th class="us">RESER-VE</th><th>Grandes plataformas internacionales</th><th>Solo WhatsApp e Instagram</th></tr>
     <tr><td><b>Costo por reserva</b></td><td class="us">10%</td><td>Suele ser del 15% al 18%</td><td>0%, pero te encuentran pocos</td></tr>
-    <tr><td><b>Pagos locales</b> (Pago Móvil, efectivo, Zelle)</td><td class="us"><span class="y">✓</span>&nbsp;Los que tú aceptes</td><td><span class="n">Limitados</span></td><td><span class="y">✓</span></td></tr>
+    <tr><td><b>Pagos locales</b> (Pago Móvil, Zelle, Binance)</td><td class="us"><span class="y">✓</span>&nbsp;Cobramos y te pagamos</td><td><span class="n">Limitados</span></td><td><span class="y">✓</span></td></tr>
     <tr><td><b>Pensado para Venezuela</b></td><td class="us"><span class="y">✓</span>&nbsp;Hecho aquí, en español</td><td><span class="n">✕</span></td><td>—</td></tr>
     <tr><td><b>Página profesional y mapa</b></td><td class="us"><span class="y">✓</span></td><td><span class="y">✓</span></td><td><span class="n">✕</span></td></tr>
-    <tr><td><b>Calendario sin overbooking</b></td><td class="us"><span class="y">✓</span>&nbsp;Y se sincroniza con ellas</td><td><span class="y">✓</span></td><td><span class="n">✕</span>&nbsp;Cuaderno y memoria</td></tr>
+    <tr><td><b>Sistema de reservas incluido</b></td><td class="us"><span class="y">✓</span>&nbsp;Plano, cobros, informes</td><td><span class="n">Solo sus reservas</span></td><td><span class="n">✕</span>&nbsp;Cuaderno y memoria</td></tr>
     <tr><td><b>Chat con registro y antifraude</b></td><td class="us"><span class="y">✓</span></td><td><span class="y">✓</span></td><td><span class="n">✕</span></td></tr>
     <tr><td><b>Atención cercana</b></td><td class="us"><span class="y">✓</span>&nbsp;Personas reales</td><td><span class="n">Centros de llamadas</span></td><td>—</td></tr>
   </table>
@@ -226,7 +235,7 @@ table.t th{font-size:8pt;letter-spacing:.08em;text-transform:uppercase;color:var
     <div class="q"><h3><span>¿</span>Y si ya estoy en Booking o Airbnb?</h3><p>Perfecto: RESER-VE no los reemplaza, los complementa. Conectas sus calendarios una sola vez y las fechas se bloquean solas en todos lados. Es un canal más de ventas, con menos comisión.</p></div>
     <div class="q"><h3><span>¿</span>Y si no soy bueno con la tecnología?</h3><p>Se publica desde el teléfono en unos 10 minutos, como llenar un formulario. Y si prefieres, escríbenos y lo hacemos contigo, paso a paso.</p></div>
     <div class="q"><h3><span>¿</span>Cuánto pierdo si no me funciona?</h3><p>Nada. Publicar es gratis y no hay mensualidad. Si no recibes reservas, no pagas ni un dólar. Puedes pausar tu posada cuando quieras.</p></div>
-    <div class="q"><h3><span>¿</span>Cómo y cuándo cobro?</h3><p>El huésped te paga directamente a ti, con los métodos que tú aceptes. RESER-VE no retiene tu dinero.</p></div>
+    <div class="q"><h3><span>¿</span>Cómo y cuándo cobro?</h3><p>El huésped paga la reserva a RESER-VE al confirmarla. Te transferimos tu parte (total − 10%) el día siguiente a su llegada, por Zelle, Pago Móvil, transferencia o Binance. Y si no paga en 48 h, la reserva se libera sola.</p></div>
     <div class="q"><h3><span>¿</span>Quién me asegura que el huésped es serio?</h3><p>Cada solicitud llega con nombre, fechas y número de huéspedes, y tú decides si la confirmas. Todo queda escrito en el chat, que nuestro sistema vigila contra fraudes.</p></div>
     <div class="q"><h3><span>¿</span>Tengo que bajar mis precios?</h3><p>No. Tú pones tu precio. Solo pedimos que sea el mismo que en tus otros canales y que, si haces una oferta en otro lado, también la pongas aquí. Así el viajero confía.</p></div>
     <div class="q"><h3><span>¿</span>Por qué todo por el chat de la app?</h3><p>Porque te protege: si hay un malentendido, queda registro de lo acordado. Y evita que alguien se haga pasar por ti para estafar a tus huéspedes.</p></div>
@@ -245,7 +254,7 @@ table.t th{font-size:8pt;letter-spacing:.08em;text-transform:uppercase;color:var
     <div class="ben"><h3>📸 Tus fotos</h3><p>5 o más, horizontales y con buena luz: habitaciones, baño, áreas comunes y la vista.</p></div>
     <div class="ben"><h3>💵 Tu precio</h3><p>Precio por noche en dólares, igual al de tus otros canales, y cuántas habitaciones tienes.</p></div>
     <div class="ben"><h3>📋 Tus reglas</h3><p>Hora de llegada y salida, cancelación, anticipo y si aceptas mascotas o niños. Se eligen en menús.</p></div>
-    <div class="ben"><h3>💳 Cómo cobras</h3><p>Zelle, Pago Móvil, transferencia, efectivo en dólares o bolívares…</p></div>
+    <div class="ben"><h3>💳 Dónde te pagamos</h3><p>Tu Zelle, Pago Móvil, cuenta bancaria o Binance, para transferirte lo de cada reserva.</p></div>
     <div class="ben"><h3>📍 Tu ubicación</h3><p>Si quieres el punto exacto, mantén pulsado sobre tu posada en Google Maps y copia los números.</p></div>
     <div class="ben"><h3>✍️ Una descripción</h3><p>Qué hace especial tu posada y su entorno. Sin teléfonos, correos ni redes: todo va por el chat.</p></div>
   </div>
@@ -257,12 +266,12 @@ table.t th{font-size:8pt;letter-spacing:.08em;text-transform:uppercase;color:var
     <div class="steps">
       <div class="st"><div class="n2">1</div><p><b>Recibes la solicitud</b> por correo y en <code>Panel → Reservas</code>.</p></div>
       <div class="st"><div class="n2">2</div><p><b>Confirmas o rechazas en menos de 24 h.</b> Sin respuesta, se cancela sola.</p></div>
-      <div class="st"><div class="n2">3</div><p><b>Le llega tu mensaje automático</b> al chat: lo preparas una vez (con tus datos de pago, si quieres) y lo ajustas antes de confirmar.</p></div>
+      <div class="st"><div class="n2">3</div><p><b>El huésped paga a RESER-VE</b> en 48 horas. Te avisamos cuando la reserva queda pagada y asegurada.</p></div>
     </div>
     <div class="steps">
-      <div class="st"><div class="n2">4</div><p><b>El viajero te paga</b> directamente a ti.</p></div>
-      <div class="st"><div class="n2">5</div><p><b>Lo recibes</b> y, al irse, puede dejarte una reseña ⭐.</p></div>
-      <div class="st"><div class="n2">6</div><p><b>Comisión:</b> te enviaremos el resumen de reservas confirmadas y el 10% a pagar. Te explicaremos cómo pagarla antes del lanzamiento.</p></div>
+      <div class="st"><div class="n2">4</div><p><b>Lo recibes</b> y haces el check-in desde tu panel.</p></div>
+      <div class="st"><div class="n2">5</div><p><b>Al irse</b>, puede dejarte una reseña ⭐ que suma a tu reputación.</p></div>
+      <div class="st"><div class="n2">6</div><p><b>Te pagamos</b> el día siguiente a su llegada: total − 10%. Lo ves en <b>Pagos</b>.</p></div>
     </div>
   </div>
   <div class="foot"><span><b>RESER-VE</b> · Guía para posaderos</span><span>reser-ve.com/posaderos</span></div>
@@ -278,8 +287,8 @@ table.t th{font-size:8pt;letter-spacing:.08em;text-transform:uppercase;color:var
     <div class="ss-img"><div class="bar"><i></i><i></i><i></i><span>reser-ve.com/register</span></div><img src="img/paso-1.jpg" alt="Crear cuenta"/></div>
   </div>
   <div class="ss">
-    <div class="ss-txt"><div class="n2">2</div><div><h3>Llegas a tu panel</h3><p>Es tu centro de control: reservas, posadas, calendario y mensajes. Pulsa <b>“+ Nueva posada”</b> (o “Publicar mi primera posada”).</p></div></div>
-    <div class="ss-img"><div class="bar"><i></i><i></i><i></i><span>reser-ve.com/dashboard</span></div><img src="img/paso-2.jpg" alt="Panel del posadero"/></div>
+    <div class="ss-txt"><div class="n2">2</div><div><h3>Llegas a tu panel</h3><p>Es tu centro de control. La primera vez está vacío: pulsa <b>“Publicar mi primera posada”</b>. Cuando tengas reservas, aquí verás tu día de un vistazo.</p></div></div>
+    <div class="ss-img"><div class="bar"><i></i><i></i><i></i><span>reser-ve.com/dashboard</span></div><img class="fit" src="img/paso-2.jpg" alt="Panel del posadero"/></div>
   </div>
   <div class="ss">
     <div class="ss-txt"><div class="n2">3</div><div><h3>Escribe lo básico</h3><p><b>Nombre</b> de la posada, <b>destino</b> (si no está, elige “Otro” y escríbelo), <b>tipo</b> y una <b>descripción</b> corta y honesta. Más abajo pones el <b>precio por noche</b>, las <b>habitaciones</b> y la <b>capacidad</b>.</p></div></div>
@@ -341,13 +350,57 @@ table.t th{font-size:8pt;letter-spacing:.08em;text-transform:uppercase;color:var
   <div class="foot"><span><b>RESER-VE</b> · Guía para posaderos</span><span>reser-ve.com/posaderos</span></div>
 </section>
 
+<!-- 6b · SISTEMA DE RESERVAS (1/2) -->
+<section class="page">
+  <div class="eyebrow">Incluido gratis</div>
+  <h2>Tu sistema de reservas, <em>en un solo lugar</em></h2>
+  <p class="lead" style="margin-bottom:4mm">Todas tus reservas, vengan de RESER-VE, WhatsApp, Instagram, Booking o Airbnb, en un panel pensado para posadas. Reemplaza el cuaderno y los programas que hayas usado, sin pagar mensualidad.</p>
+  <div class="shot2"><div class="bar"><i style="background:#F28B6E"></i><i style="background:#F5C451"></i><i style="background:#7FCB8C"></i><span>reser-ve.com/dashboard/planning</span></div><img src="img/pms-plano.jpg" alt="Plano de habitaciones"/></div>
+  <p class="muted" style="font-size:8.6pt;margin-top:2mm;text-align:center">El <b>Plano</b>: cada fila es una habitación y cada barra una reserva, con el color del canal de donde vino.</p>
+  <div class="pmsf">
+    <div><b>☀️ Hoy</b>Quién llega, quién sale, quién está en casa, ocupación y cuánto te deben. Lo primero que ves cada mañana.</div>
+    <div><b>🗓️ Plano</b>Toca un día vacío para anotar una reserva. Toca una barra para cobrarla o hacer check-in.</div>
+    <div><b>🚫 Cero overbooking</b>Si una habitación ya está ocupada esas noches, el sistema te avisa antes de guardar.</div>
+    <div><b>💵 Cobros en USD y Bs</b>Anota anticipos y saldos. Los bolívares se convierten solos con la tasa BCV del día.</div>
+    <div><b>📊 Informes</b>Ocupación, ingresos, tarifa promedio y qué canal te trae más clientes, mes a mes.</div>
+    <div><b>👥 Huéspedes</b>Tu libreta de clientes se arma sola, con su WhatsApp a un toque. Exporta todo a Excel.</div>
+  </div>
+  <div class="foot"><span><b>RESER-VE</b> · Guía para posaderos</span><span>reser-ve.com/posaderos</span></div>
+</section>
+
+<!-- 6c · SISTEMA DE RESERVAS (2/2) -->
+<section class="page">
+  <div class="eyebrow">Paso a paso</div>
+  <h2>Así se usa <em>cada día</em></h2>
+  <div class="two" style="margin-top:4mm;align-items:start">
+    <div>
+      <div class="shot2"><div class="bar"><i style="background:#F28B6E"></i><i style="background:#F5C451"></i><i style="background:#7FCB8C"></i><span>reser-ve.com/dashboard</span></div><img src="img/pms-hoy.jpg" alt="Hoy"/></div>
+    </div>
+    <div class="steps">
+      <div class="st"><div class="n2">1</div><p><b>Configura una vez</b> tus habitaciones (nombre y capacidad) y dónde quieres recibir tus pagos.</p></div>
+      <div class="st"><div class="n2">2</div><p><b>Anota cada reserva</b> que te llegue por fuera con <b>+ Nueva reserva</b>: fechas, habitación, huésped, de dónde viene y el precio. Menos de 30 segundos.</p></div>
+      <div class="st"><div class="n2">3</div><p><b>Cada mañana abre “Hoy”:</b> haz check-in a los que llegan y check-out a los que se van.</p></div>
+      <div class="st"><div class="n2">4</div><p><b>Anota los pagos</b> (anticipo, saldo, en dólares o bolívares) y el sistema te dice quién te debe.</p></div>
+      <div class="st"><div class="n2">5</div><p><b>A fin de mes, mira Informes</b> y descubre qué canal te trae más clientes.</p></div>
+    </div>
+  </div>
+  <div class="two" style="margin-top:5mm;align-items:start">
+    <div class="shot2"><div class="bar"><i style="background:#F28B6E"></i><i style="background:#F5C451"></i><i style="background:#7FCB8C"></i><span>Ficha de la reserva</span></div><img src="img/pms-ficha.jpg" alt="Ficha de reserva" style="max-height:92mm;object-fit:cover;object-position:top"/></div>
+    <div>
+      <div class="shot2"><div class="bar"><i style="background:#F28B6E"></i><i style="background:#F5C451"></i><i style="background:#7FCB8C"></i><span>reser-ve.com/dashboard/informes</span></div><img src="img/pms-informes.jpg" alt="Informes"/></div>
+      <div class="note ok" style="margin-top:4mm">¿Te trabaste? Dentro del panel, en <b>Ayuda</b>, tienes esta guía paso a paso. Y si prefieres, lo configuramos contigo.</div>
+    </div>
+  </div>
+  <div class="foot"><span><b>RESER-VE</b> · Guía para posaderos</span><span>reser-ve.com/posaderos</span></div>
+</section>
+
 <!-- 7 · PANEL, REGLAS Y CONSEJOS -->
 <section class="page">
   <div class="eyebrow">Tu panel</div>
   <h2>Todo bajo control</h2>
   <div class="grid3" style="margin-top:5mm">
     <div class="ben"><h3>Mis posadas</h3><p>Edita datos, precios y fotos cuando quieras. Pausa tu posada si no quieres recibir viajeros; al reactivarla pasa por una revisión rápida.</p></div>
-    <div class="ben"><h3>Reservas y calendario</h3><p>Confirma, rechaza o cancela, abre el chat con el huésped y mira tus habitaciones libres por noche.</p></div>
+    <div class="ben"><h3>Reservas y pagos</h3><p>Todas tus reservas (de cualquier canal), cobros, saldos y lo que te transfiere RESER-VE.</p></div>
     <div class="ben"><h3>Mensajes y cuenta</h3><p>Todas tus conversaciones en un lugar. En <b>Mi cuenta</b> cambias tu contraseña o eliminas tu cuenta.</p></div>
   </div>
   <div class="hr"></div>
@@ -355,7 +408,7 @@ table.t th{font-size:8pt;letter-spacing:.08em;text-transform:uppercase;color:var
   <h2 style="font-size:20pt">Lo que pedimos a cambio</h2>
   <div class="steps" style="margin-top:3mm">
     <div class="st"><div class="n2">=</div><p><b>Mismo precio y mismas ofertas</b> que en tus otros canales (WhatsApp, redes, tu web, Booking, Airbnb). Si haces una promoción fuera, también va aquí.</p></div>
-    <div class="st"><div class="n2">💬</div><p><b>Todo por la app:</b> no invites a los viajeros que te llegaron por RESER-VE a reservar o pagar por fuera.</p></div>
+    <div class="st"><div class="n2">💬</div><p><b>Todo por la app:</b> no invites a los viajeros que te llegaron por RESER-VE a reservar o pagar por fuera, ni les pidas que te paguen el alojamiento a ti.</p></div>
     <div class="st"><div class="n2">✓</div><p><b>Información veraz:</b> fotos reales, precios y servicios al día.</p></div>
   </div>
   <div class="note warn">Incumplir estas reglas puede llevar a un aviso y, si se repite, a la suspensión de la posada. Los chats se revisan de forma automática para proteger a todos.</div>
