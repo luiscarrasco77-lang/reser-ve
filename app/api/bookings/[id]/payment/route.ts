@@ -5,7 +5,7 @@ import { getDb } from '@/lib/db'
 import { bookings, payments, posadas, users } from '@/lib/db/schema'
 import { parseId, rateLimit, readJson } from '@/lib/http'
 import { currentRate, toBs } from '@/lib/fx'
-import { GUEST_METHODS, method as methodInfo, recalcBooking, reserveAccounts, round2 } from '@/lib/payments'
+import { GUEST_METHODS, dueOnline, method as methodInfo, recalcBooking, reserveAccounts, round2 } from '@/lib/payments'
 import { emailAdminPaymentReported } from '@/lib/email'
 
 const MAX_PROOF = 1_500_000 // ~1,1 MB de imagen en base64
@@ -36,13 +36,15 @@ export async function GET(_: NextRequest, { params }: { params: Promise<{ id: st
     reference: payments.reference, status: payments.status, note: payments.note, createdAt: payments.createdAt, hasProof: payments.proofMime,
   }).from(payments).where(and(eq(payments.bookingId, b.id), eq(payments.kind, 'cobro'))).orderBy(desc(payments.createdAt))
   const paid = round2(rows.filter(x => x.status === 'confirmado').reduce((s, x) => s + x.amountUsd, 0))
-  const pending = round2(Math.max(0, b.totalPrice - paid))
+  const due = dueOnline(b)
+  const pending = round2(Math.max(0, due - paid))
   const canPay = b.status === 'confirmed' && ['pendiente', 'reportado', 'parcial'].includes(b.paymentStatus) && (isGuest || role === 'admin')
   const rate = await currentRate()
   return NextResponse.json({
     booking: {
       id: b.id, code: b.bookingCode, status: b.status, paymentStatus: b.paymentStatus, payDueAt: b.payDueAt,
       checkIn: b.checkIn, checkOut: b.checkOut, nights: b.nights, guests: b.guestCount, total: b.totalPrice,
+      deposit: b.depositUsd ?? null, due, balanceAtPosada: b.depositUsd != null ? round2(b.totalPrice - b.depositUsd) : 0, balanceStatus: b.balanceStatus,
       posada: p?.nombre ?? '', posadaSlug: p?.slug ?? '', img: ((p?.imgs as string[]) ?? [])[0] ?? '',
     },
     paid, pending,
@@ -74,7 +76,7 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ id:
   const db = getDb()
   const prev = await db.select({ amountUsd: payments.amountUsd, status: payments.status }).from(payments).where(and(eq(payments.bookingId, b.id), eq(payments.kind, 'cobro')))
   const committed = prev.filter(x => x.status !== 'rechazado').reduce((s, x) => s + x.amountUsd, 0)
-  const remaining = round2(b.totalPrice - committed)
+  const remaining = round2(dueOnline(b) - committed)
   const amountUsd = round2(Number(body.amountUsd ?? remaining))
   if (!(amountUsd > 0) || amountUsd > remaining + 0.01) return NextResponse.json({ error: `El monto debe ser mayor que 0 y como máximo ${remaining} USD` }, { status: 400 })
 

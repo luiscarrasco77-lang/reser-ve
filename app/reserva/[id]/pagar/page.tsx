@@ -8,7 +8,7 @@ import { useLang } from '@/components/LangProvider'
 import { METHODS, type Account } from '@/lib/payments-client'
 
 type Data = {
-  booking: { id: number; code: string; status: string; paymentStatus: string; payDueAt: string | null; checkIn: string; checkOut: string; nights: number; guests: number; total: number; posada: string; posadaSlug: string; img: string }
+  booking: { id: number; code: string; status: string; paymentStatus: string; payDueAt: string | null; checkIn: string; checkOut: string; nights: number; guests: number; total: number; deposit: number | null; due: number; balanceAtPosada: number; balanceStatus: string; posada: string; posadaSlug: string; img: string }
   paid: number; pending: number
   rate: { usd: number; fechaValor: string } | null
   accounts: Account[]
@@ -111,7 +111,9 @@ export default function PagarPage() {
             </div>
 
             {b.paymentStatus === 'pagado' ? (
-              <div className="ok">✓ {t('Tu reserva está pagada y asegurada. No tienes que pagar nada más por el alojamiento.')}</div>
+              <div className="ok">✓ {b.deposit != null && b.balanceAtPosada > 0
+                ? t('Tu anticipo está pagado y tu reserva asegurada. El resto ({n} USD) lo pagas en la posada al llegar, en dólares o en bolívares a la tasa BCV.', { n: money(b.balanceAtPosada) })
+                : t('Tu reserva está pagada y asegurada. No tienes que pagar nada más por el alojamiento.')}</div>
             ) : b.status === 'pending' ? (
               <div className="note">{t('El posadero todavía no confirma tu solicitud. Cuando la confirme, podrás pagar aquí.')}</div>
             ) : b.status === 'cancelled' ? (
@@ -125,6 +127,9 @@ export default function PagarPage() {
                 )}
                 {reported.length > 0 && (
                   <div className="note">🔎 {t('Recibimos tu reporte de pago. Lo verificamos en pocas horas y te avisamos por correo.')}</div>
+                )}
+                {b.deposit != null && b.balanceAtPosada > 0 && (
+                  <div className="note">💡 {t('Esta posada pide un anticipo: ahora pagas {d} USD a RESER-VE y el resto ({r} USD) en la posada al llegar.', { d: money(b.deposit), r: money(b.balanceAtPosada) })}</div>
                 )}
                 {data.pending > 0 && (
                   <>
@@ -204,8 +209,12 @@ export default function PagarPage() {
           {b.img && <img src={b.img} alt="" />}
           <div className="sum"><span>{t('Total de la reserva')}</span><b>{money(b.total)} USD</b></div>
           {data.rate && <div className="sum muted small"><span>{t('En bolívares (tasa BCV)')}</span><span>Bs {bs(b.total * data.rate.usd)}</span></div>}
+          {b.deposit != null && b.balanceAtPosada > 0 && <>
+            <div className="sum"><span>{t('Anticipo (a RESER-VE)')}</span><b>{money(b.deposit)} USD</b></div>
+            <div className="sum muted small"><span>{t('Resto en la posada')}</span><span>{money(b.balanceAtPosada)} USD</span></div>
+          </>}
           <div className="sum"><span>{t('Pagado')}</span><b style={{ color: '#0E9F6E' }}>{money(data.paid)} USD</b></div>
-          <div className="sum total"><span>{t('Por pagar')}</span><b>{money(data.pending)} USD</b></div>
+          <div className="sum total"><span>{t(b.deposit != null ? 'Por pagar ahora' : 'Por pagar')}</span><b>{money(data.pending)} USD</b></div>
           <div className="shield">🛡️ {t('Pagas a RESER-VE, no a la posada. Le pagamos a la posada después de tu llegada: si algo sale mal, tu dinero está protegido.')}</div>
           <Link href="/mis-reservas" className="link small">{t('← Volver a mis reservas')}</Link>
         </aside>

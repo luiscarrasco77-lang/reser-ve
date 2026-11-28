@@ -11,7 +11,7 @@ const LINKS = [
   { href: '/dashboard/pagos', label: 'Pagos' },
   { href: '/dashboard/informes', label: 'Informes' },
   { href: '/dashboard/huespedes', label: 'Huéspedes' },
-  { href: '/dashboard/calendario', label: 'Calendario' },
+  { href: '/dashboard/canales', label: 'Canales' },
   { href: '/dashboard/posadas', label: 'Mis posadas' },
   { href: '/mensajes', label: 'Mensajes' },
   { href: '/dashboard/ayuda', label: 'Ayuda' },
@@ -37,7 +37,7 @@ export default function DashboardNav() {
         <Link href="/" className="dnav-logo">RESER<span>-VE</span></Link>
         <div className="dnav-links">
           {LINKS.map(l => (
-            <Link key={l.href} href={l.href} className={`dnav-a${path === l.href || (l.href === '/dashboard/reservas' && path === '/dashboard/solicitudes') ? ' on' : ''}`}>{l.label}</Link>
+            <Link key={l.href} href={l.href} className={`dnav-a${path === l.href || (l.href === '/dashboard/reservas' && path === '/dashboard/solicitudes') || (l.href === '/dashboard/canales' && path === '/dashboard/calendario') ? ' on' : ''}`}>{l.label}</Link>
           ))}
           <button className="dnav-a" onClick={() => signOut({ callbackUrl: '/' })}>Cerrar sesión</button>
         </div>

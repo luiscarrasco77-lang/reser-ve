@@ -26,9 +26,12 @@ export type Reservation = {
   paymentStatus: string
   notes: string | null
   createdAt: string
+  feedId: number | null // iCal: conexión de la que vino
+  depositUsd: number | null // RESER-VE con anticipo: lo que se pagó online
+  balanceStatus: string // anticipo: no_aplica | pendiente | pagado | no_pagado | no_show
 }
 
-export type Room = { id: number; name: string; capacity: number; sort: number }
+export type Room = { id: number; name: string; capacity: number; sort: number; housekeeping: string }
 
 const nightsBetween = (a: string, b: string) => Math.max(0, Math.round((Date.parse(b) - Date.parse(a)) / 86_400_000))
 
@@ -42,7 +45,7 @@ export async function getRooms(p: { id: number; habitaciones: number; capacidad:
       posadaId: p.id, name: `Habitación ${i + 1}`, capacity: per, sort: i,
     }))).returning()
   }
-  return rows.map(r => ({ id: r.id, name: r.name, capacity: r.capacity, sort: r.sort }))
+  return rows.map(r => ({ id: r.id, name: r.name, capacity: r.capacity, sort: r.sort, housekeeping: r.housekeeping }))
 }
 
 function stayStatus(start: string, end: string, today: string, explicit?: string | null): ResStatus {
@@ -81,14 +84,18 @@ export async function listReservations(p: { id: number; habitaciones: number; ca
   const out: Reservation[] = []
   for (const b of bk) {
     const status: ResStatus = b.status === 'pending' ? 'solicitud' : b.status === 'cancelled' ? 'cancelada' : stayStatus(b.checkIn, b.checkOut, today, b.stayStatus)
-    const income = b.payoutUsd ?? round2(b.totalPrice * (1 - b.commissionRate))
-    const paid = b.paymentStatus === 'pagado' ? income : 0
+    // Lo que recibe la posada: total − comisión. Con anticipo, RESER-VE liquida (anticipo − comisión)
+    // y el resto lo cobra el posadero en la posada.
+    const income = round2(b.totalPrice * (1 - b.commissionRate))
+    const onlineNet = b.payoutUsd ?? round2((b.depositUsd ?? b.totalPrice) - b.totalPrice * b.commissionRate)
+    const paid = round2((b.paymentStatus === 'pagado' ? onlineNet : 0) + (b.depositUsd != null && b.balanceStatus === 'pagado' ? b.totalPrice - b.depositUsd : 0))
     out.push({
       key: `b-${b.id}`, kind: 'reserve', id: b.id, code: b.bookingCode, start: b.checkIn, end: b.checkOut, nights: b.nights,
       rooms: ((b.roomIds as number[]) ?? []).length || roomsForGuests(p, b.guestCount), roomIds: (b.roomIds as number[]) ?? [],
       guestName: gMap.get(b.guestId) ?? 'Huésped', guestPhone: null, guestEmail: null, guestDoc: null, guests: b.guestCount,
       source: 'reserve', status, totalUsd: b.totalPrice, incomeUsd: income, paidUsd: paid, balanceUsd: round2(income - paid),
       paymentStatus: b.paymentStatus, notes: b.notes, createdAt: b.createdAt.toISOString(),
+      feedId: null, depositUsd: b.depositUsd ?? null, balanceStatus: b.balanceStatus,
     })
   }
   for (const m of bl) {
@@ -104,6 +111,7 @@ export async function listReservations(p: { id: number; habitaciones: number; ca
       totalUsd: total, incomeUsd: total, paidUsd: paid, balanceUsd: total != null ? round2(Math.max(0, total - paid)) : 0,
       paymentStatus: total == null ? 'no_aplica' : paid >= total - 0.01 ? 'pagado' : paid > 0 ? 'parcial' : 'sin_pagar',
       notes: m.note, createdAt: m.createdAt.toISOString(),
+      feedId: m.feedId ?? null, depositUsd: null, balanceStatus: 'no_aplica',
     })
   }
   return out.sort((a, b) => a.start.localeCompare(b.start) || a.key.localeCompare(b.key))

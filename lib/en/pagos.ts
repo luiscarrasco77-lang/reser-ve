@@ -70,4 +70,9 @@ export const pagos: Record<string, string> = {
   "Esta reserva no tiene pagos pendientes": "This booking has no pending payments",
   "Solo el huésped puede reportar el pago": "Only the guest can report the payment",
   "No se pudo enviar. Intenta de nuevo.": "Couldn't send. Please try again.",
+  "Tu anticipo está pagado y tu reserva asegurada. El resto ({n} USD) lo pagas en la posada al llegar, en dólares o en bolívares a la tasa BCV.": "Your deposit is paid and your booking is secured. You pay the rest ({n} USD) at the posada on arrival, in dollars or in bolívars at the BCV rate.",
+  "Esta posada pide un anticipo: ahora pagas {d} USD a RESER-VE y el resto ({r} USD) en la posada al llegar.": "This posada asks for a deposit: you pay {d} USD to RESER-VE now and the rest ({r} USD) at the posada on arrival.",
+  "Anticipo (a RESER-VE)": "Deposit (to RESER-VE)",
+  "Resto en la posada": "Rest at the posada",
+  "Por pagar ahora": "Due now",
 }

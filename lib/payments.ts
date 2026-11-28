@@ -13,7 +13,7 @@ export { METHODS, method, type Account, type MethodKey }
 // Métodos con los que el huésped puede pagarle a RESER-VE.
 export const GUEST_METHODS: MethodKey[] = ['zelle', 'pago_movil', 'transferencia', 'binance', 'tarjeta']
 
-export const PAY_WINDOW_HOURS = 48
+export const PAY_WINDOW_HOURS = 24
 export const COMMISSION_RATE = 0.1
 
 export async function getSetting<T>(key: string, fallback: T): Promise<T> {
@@ -34,6 +34,16 @@ export async function reserveAccounts(): Promise<Account[]> {
 export const round2 = (n: number) => Math.round(n * 100) / 100
 export const payoutFor = (total: number, rate = COMMISSION_RATE) => round2(total * (1 - rate))
 
+// Modalidades de pago (como Estei): todo a RESER-VE, o un anticipo a RESER-VE y el resto en la posada.
+export const ANTICIPO_PCTS = [30, 50]
+export const depositFor = (total: number, modalidad: string, pct: number) =>
+  modalidad === 'anticipo' && ANTICIPO_PCTS.includes(pct) ? round2(total * pct / 100) : null
+// Lo que el huésped le paga a RESER-VE (el anticipo, o el total).
+export const dueOnline = (b: { totalPrice: number; depositUsd: number | null }) => b.depositUsd ?? b.totalPrice
+// Lo que RESER-VE le transfiere a la posada: lo cobrado online menos la comisión sobre el total.
+export const payoutOnline = (b: { totalPrice: number; depositUsd: number | null; commissionRate: number }) =>
+  round2(dueOnline(b) - b.totalPrice * b.commissionRate)
+
 // Suma de cobros confirmados de una reserva y estado derivado.
 export async function recalcBooking(bookingId: number) {
   const db = getDb()
@@ -44,12 +54,13 @@ export async function recalcBooking(bookingId: number) {
   const reported = rows.some(r => r.status === 'reportado')
   let paymentStatus = b.paymentStatus
   if (paymentStatus !== 'reembolsado' && paymentStatus !== 'no_aplica') {
-    paymentStatus = paid >= b.totalPrice - 0.5 ? 'pagado' : reported ? 'reportado' : paid > 0 ? 'parcial' : 'pendiente'
+    paymentStatus = paid >= dueOnline(b) - 0.5 ? 'pagado' : reported ? 'reportado' : paid > 0 ? 'parcial' : 'pendiente'
   }
   const set: Partial<typeof bookings.$inferInsert> = { paymentStatus, updatedAt: new Date() }
   if (paymentStatus === 'pagado' && b.payoutStatus === 'no_aplica') {
     set.payoutStatus = 'pendiente'
-    set.payoutUsd = payoutFor(b.totalPrice, b.commissionRate)
+    set.payoutUsd = payoutOnline(b)
+    if (b.depositUsd != null && b.balanceStatus === 'no_aplica') set.balanceStatus = 'pendiente'
   }
   const [updated] = await db.update(bookings).set(set).where(eq(bookings.id, bookingId)).returning()
   return { booking: updated, paid }
@@ -58,6 +69,9 @@ export async function recalcBooking(bookingId: number) {
 export const PAYMENT_STATUS_LABEL: Record<string, string> = {
   no_aplica: '—', pendiente: 'Pendiente de pago', reportado: 'Pago en verificación', parcial: 'Pago parcial',
   pagado: 'Pagada', reembolsado: 'Reembolsada',
+}
+export const BALANCE_STATUS_LABEL: Record<string, string> = {
+  no_aplica: '—', pendiente: 'Resto por cobrar en la posada', pagado: 'Resto cobrado', no_pagado: 'No pagó el resto', no_show: 'No se presentó',
 }
 
 // Cancela las reservas confirmadas cuyo plazo de pago venció sin pago reportado.

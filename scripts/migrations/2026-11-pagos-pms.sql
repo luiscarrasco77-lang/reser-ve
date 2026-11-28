@@ -40,3 +40,15 @@ alter table bookings add column if not exists payout_status text not null defaul
 alter table bookings add column if not exists payout_at timestamp;
 alter table payments drop column if exists payee;
 alter table payments add column if not exists kind text not null default 'directo';
+
+-- 2026-11b: canales por habitación (iCal bidireccional), limpieza, anticipo + resto en la posada.
+alter table posada_rooms add column if not exists ical_token text unique;
+alter table posada_rooms add column if not exists housekeeping text not null default 'limpia';
+alter table calendar_feeds add column if not exists room_ids json not null default '[]';
+alter table calendar_feeds add column if not exists export_token text unique;
+alter table calendar_feeds alter column url drop not null;
+alter table calendar_feeds add column if not exists conflicts integer not null default 0;
+alter table posadas add column if not exists pago_modalidad text not null default 'completo';
+alter table posadas add column if not exists anticipo_pct integer not null default 50;
+alter table bookings add column if not exists deposit_usd real;
+alter table bookings add column if not exists balance_status text not null default 'no_aplica';

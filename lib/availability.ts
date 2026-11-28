@@ -37,6 +37,7 @@ export type OccupancyItem = {
   source: string
   status?: string
   synced?: boolean
+  roomIds?: number[]
 }
 
 // Ocupación de una posada entre [from, to): items y habitaciones usadas por noche.
@@ -57,19 +58,25 @@ export async function getOccupancy(p: PosadaRooms, from: string, to: string, exc
   const items: OccupancyItem[] = [
     ...bk.filter(b => b.id !== excludeBookingId).map(b => ({
       kind: 'booking' as const, id: b.id, start: b.checkIn, end: b.checkOut,
-      rooms: roomsForGuests(p, b.guestCount), label: b.bookingCode, source: 'reserve', status: b.status,
+      rooms: ((b.roomIds as number[]) ?? []).length || roomsForGuests(p, b.guestCount), roomIds: (b.roomIds as number[]) ?? [], label: b.bookingCode, source: 'reserve', status: b.status,
     })),
     ...bl.filter(b => b.id !== excludeBlockId).map(b => ({
       kind: 'block' as const, id: b.id, start: b.startDate, end: b.endDate,
-      rooms: b.rooms, label: b.note ?? '', source: b.source, synced: b.feedId != null,
+      rooms: ((b.roomIds as number[]) ?? []).length || b.rooms, roomIds: (b.roomIds as number[]) ?? [], label: b.note ?? '', source: b.source, synced: b.feedId != null,
     })),
   ]
-  const used = new Map<string, number>()
+  // Habitaciones usadas por noche: las asignadas cuentan una sola vez aunque haya dos reservas
+  // en la misma (un choque no ocupa dos habitaciones); las reservas sin asignar suman las que piden.
+  const assigned = new Map<string, Set<number>>()
+  const loose = new Map<string, number>()
   for (const it of items) {
     for (const d of nights(it.start < from ? from : it.start, it.end > to ? to : it.end)) {
-      used.set(d, (used.get(d) ?? 0) + it.rooms)
+      if (it.roomIds?.length) { const s = assigned.get(d) ?? new Set<number>(); it.roomIds.forEach(id => s.add(id)); assigned.set(d, s) }
+      else loose.set(d, (loose.get(d) ?? 0) + it.rooms)
     }
   }
+  const used = new Map<string, number>()
+  for (const d of new Set([...assigned.keys(), ...loose.keys()])) used.set(d, (assigned.get(d)?.size ?? 0) + (loose.get(d) ?? 0))
   return { items, used }
 }
 
@@ -147,6 +154,12 @@ export async function syncFeed(feedId: number): Promise<{ ok: boolean; count: nu
   if (!feed) return { ok: false, count: 0, error: 'No existe' }
   let status = ''
   let count = 0
+  let conflicts = 0
+  // Conexión solo de exportación (p. ej. Google Calendar): no hay nada que leer.
+  if (!feed.url) {
+    await db.update(calendarFeeds).set({ lastSyncAt: new Date(), lastStatus: 'Solo exportación', conflicts: 0 }).where(eq(calendarFeeds.id, feed.id))
+    return { ok: true, count: 0 }
+  }
   try {
     if (!isSafeFeedUrl(feed.url)) throw new Error('Enlace no válido')
     const res = await fetch(feed.url, { signal: AbortSignal.timeout(10_000), headers: { 'User-Agent': 'RESER-VE calendar sync (https://reser-ve.com)' } })
@@ -156,19 +169,27 @@ export async function syncFeed(feedId: number): Promise<{ ok: boolean; count: nu
     const today = new Date().toISOString().slice(0, 10)
     const limit = addDays(today, 730)
     const events = parseIcal(text).filter(e => e.end > today && e.start < limit)
+    // Habitaciones: las de la conexión; si no tiene, se conserva la asignación que hizo el posadero.
+    const feedRooms = (feed.roomIds as number[]) ?? []
+    const prev = await db.select({ uid: calendarBlocks.externalUid, roomIds: calendarBlocks.roomIds }).from(calendarBlocks).where(eq(calendarBlocks.feedId, feed.id))
+    const prevRooms = new Map(prev.map(x => [x.uid, (x.roomIds as number[]) ?? []]))
     await db.delete(calendarBlocks).where(eq(calendarBlocks.feedId, feed.id))
     if (events.length) {
-      await db.insert(calendarBlocks).values(events.map(e => ({
-        posadaId: feed.posadaId, startDate: e.start, endDate: e.end, rooms: feed.rooms,
+      await db.insert(calendarBlocks).values(events.map(e => {
+        const roomIds = feedRooms.length ? feedRooms : prevRooms.get(e.uid) ?? []
+        return {
+        posadaId: feed.posadaId, startDate: e.start, endDate: e.end, rooms: roomIds.length || feed.rooms, roomIds, kind: 'ical',
         source: feed.source, note: e.summary && !/^(reserved|not available|closed|blocked|ocupado)/i.test(e.summary) ? `${feed.name} · ${e.summary}`.slice(0, 120) : feed.name, feedId: feed.id, externalUid: e.uid,
-      })))
+      }}))
     }
     count = events.length
-    status = `OK · ${count} reserva${count === 1 ? '' : 's'}`
+    const [p] = await db.select({ id: posadas.id, habitaciones: posadas.habitaciones, capacidad: posadas.capacidad }).from(posadas).where(eq(posadas.id, feed.posadaId))
+    conflicts = p ? (await (await import('./canales')).feedConflicts(p, feed.id)).length : 0
+    status = `OK · ${count} reserva${count === 1 ? '' : 's'}${conflicts ? ` · ${conflicts} choque${conflicts === 1 ? '' : 's'}` : ''}`
   } catch (e: any) {
     status = `Error: ${e?.name === 'TimeoutError' ? 'el calendario tardó demasiado' : e?.message ?? 'no se pudo leer'}`
   }
-  await db.update(calendarFeeds).set({ lastSyncAt: new Date(), lastStatus: status }).where(eq(calendarFeeds.id, feed.id))
+  await db.update(calendarFeeds).set({ lastSyncAt: new Date(), lastStatus: status, conflicts }).where(eq(calendarFeeds.id, feed.id))
   return status.startsWith('OK') ? { ok: true, count } : { ok: false, count: 0, error: status.slice(7) }
 }
 
@@ -187,22 +208,8 @@ export async function syncAllFeeds() {
   return { total: feeds.length, ok }
 }
 
-// Calendario de la posada en formato iCal (para importar en Booking, Airbnb o Google Calendar).
-export async function buildIcal(posadaId: number, nombre: string): Promise<string> {
-  const today = new Date().toISOString().slice(0, 10)
-  const p = (await getDb().select().from(posadas).where(eq(posadas.id, posadaId)))[0]
-  const { items } = await getOccupancy({ id: posadaId, habitaciones: p?.habitaciones ?? 1, capacidad: p?.capacidad ?? 2 }, addDays(today, -30), addDays(today, 730))
-  const fmt = (d: string) => d.replace(/-/g, '')
-  const stamp = new Date().toISOString().replace(/[-:]/g, '').slice(0, 15) + 'Z'
-  const esc = (s: string) => s.replace(/[\\;,]/g, m => '\\' + m).replace(/\n/g, ' ')
-  const ev = items.map(it => [
-    'BEGIN:VEVENT',
-    `UID:${it.kind}-${it.id}@reser-ve.com`,
-    `DTSTAMP:${stamp}`,
-    `DTSTART;VALUE=DATE:${fmt(it.start)}`,
-    `DTEND;VALUE=DATE:${fmt(it.end)}`,
-    `SUMMARY:${esc(it.kind === 'booking' ? `RESER-VE ${it.label} (${it.rooms} hab.)` : `Ocupado (${it.rooms} hab.)`)}`,
-    'END:VEVENT',
-  ].join('\r\n'))
-  return ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//RESER-VE//Calendario//ES', 'CALSCALE:GREGORIAN', `X-WR-CALNAME:${esc(nombre)} · RESER-VE`, ...ev, 'END:VCALENDAR'].join('\r\n') + '\r\n'
+// Calendario de la posada completa en formato iCal: noches sin habitaciones libres.
+export async function buildIcal(posadaId: number, _nombre?: string): Promise<string> {
+  const [p] = await getDb().select({ icalToken: posadas.icalToken }).from(posadas).where(eq(posadas.id, posadaId))
+  return (p?.icalToken && await (await import('./canales')).icalForToken(p.icalToken)) || ''
 }

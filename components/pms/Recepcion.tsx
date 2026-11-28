@@ -21,10 +21,20 @@ function RecepcionInner() {
     const proximas = live.filter(r => r.start > today && r.start <= addDays(today, 7) && r.status !== 'solicitud')
     const solicitudes = live.filter(r => r.status === 'solicitud')
     const ocupadas = data.reservations.filter(r => r.status !== 'cancelada' && r.start <= today && today < r.end && r.status !== 'solicitud').reduce((s, r) => s + r.rooms, 0)
-    const porCobrar = live.filter(r => r.kind === 'manual' && r.balanceUsd > 0 && r.end >= addDays(today, -30))
+    // Por cobrar: saldos de reservas anotadas a mano y el resto de las de RESER-VE con anticipo.
+    const porCobrar = live.filter(r => r.end >= addDays(today, -30) && (
+      (r.kind === 'manual' && r.balanceUsd > 0) ||
+      (r.kind === 'reserve' && r.depositUsd != null && r.paymentStatus === 'pagado' && r.balanceStatus === 'pendiente' && r.start <= addDays(today, 7))))
     const deuda = porCobrar.reduce((s, r) => s + r.balanceUsd, 0)
     const sinAsignar = live.filter(r => r.roomIds.length === 0 && r.end > today && r.status !== 'solicitud')
-    return { llegadas, salidas, enCasa, proximas, solicitudes, ocupadas, porCobrar, deuda, sinAsignar }
+    // Choques: dos reservas en la misma habitación la misma noche (desde hoy).
+    const choques = new Set<string>()
+    const fut = live.filter(r => r.end > today && r.kind !== 'cierre')
+    for (let i = 0; i < fut.length; i++) for (let j = i + 1; j < fut.length; j++) {
+      const a = fut[i], b = fut[j]
+      if (a.start < b.end && b.start < a.end && a.roomIds.some(id => b.roomIds.includes(id))) { choques.add(a.key); choques.add(b.key) }
+    }
+    return { llegadas, salidas, enCasa, proximas, solicitudes, ocupadas, porCobrar, deuda, sinAsignar, choques: choques.size }
   }, [data, today])
 
   if (!data?.posada || !v) return null
@@ -33,6 +43,18 @@ function RecepcionInner() {
   const d = new Date(today + 'T12:00:00Z')
   const roomName = (r: Res) => r.roomIds.map(id => data.rooms.find(x => x.id === id)?.name).filter(Boolean).join(', ') || 'Sin asignar'
 
+  async function setHk(id: number, housekeeping: string) {
+    await fetch('/api/host/rooms', { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ posada: data!.posada!.slug, id, housekeeping }) })
+    reload()
+  }
+  const HK: Record<string, { l: string; c: string; bg: string; next: string }> = {
+    limpia: { l: 'Lista', c: '#067647', bg: 'rgba(14,159,110,.1)', next: 'sucia' },
+    sucia: { l: 'Por limpiar', c: '#B54708', bg: 'rgba(245,158,11,.14)', next: 'limpia' },
+    revisar: { l: 'Por revisar', c: '#1A2B4C', bg: 'rgba(26,43,76,.08)', next: 'limpia' },
+    fuera_servicio: { l: 'Fuera de servicio', c: '#B42318', bg: 'rgba(180,35,24,.08)', next: 'limpia' },
+  }
+  const occupiedNow = new Set(data.reservations.filter(r => r.status === 'en_casa' || (r.status === 'confirmada' && r.start <= today && today < r.end)).flatMap(r => r.roomIds))
+
   const Item = ({ r, action }: { r: Res; action?: string }) => (
     <button className="rc-item" onClick={() => setOpen(r)}>
       <span className="pms-dot" style={{ background: channel(r.source).color }} />
@@ -40,7 +62,7 @@ function RecepcionInner() {
         <b>{r.guestName}</b>
         <span className="pms-muted pms-small" style={{ display: 'block' }}>{roomName(r)} · {fmtDay(r.start)} → {fmtDay(r.end)}{r.guests ? ` · ${r.guests} pers.` : ''}</span>
       </span>
-      {r.kind === 'manual' && r.balanceUsd > 0 && <span className="pms-tag" style={{ background: 'rgba(245,158,11,.12)', color: '#B54708' }}>debe {usd(r.balanceUsd)}</span>}
+      {((r.kind === 'manual' && r.balanceUsd > 0) || (r.kind === 'reserve' && r.depositUsd != null && r.paymentStatus === 'pagado' && r.balanceStatus === 'pendiente')) && <span className="pms-tag" style={{ background: 'rgba(245,158,11,.12)', color: '#B54708' }}>{r.kind === 'reserve' ? 'cobrar' : 'debe'} {usd(r.balanceUsd)}</span>}
       {action && <span className="rc-go">{action} →</span>}
     </button>
   )
@@ -58,6 +80,9 @@ function RecepcionInner() {
         .rc-go{font-size:.75rem;font-weight:800;color:#E67E22;white-space:nowrap}
         .rc-empty{color:#7A8699;font-size:.84rem;padding:.4rem 0}
         .rc-bar{height:8px;border-radius:99px;background:#F0ECE6;overflow:hidden;margin-top:.4rem}.rc-bar div{height:100%;background:#0E9F6E;border-radius:99px}
+        .rc-rooms{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:.5rem}
+        .rc-room{display:flex;flex-direction:column;align-items:flex-start;gap:.3rem;text-align:left;background:#FDFBF7;border:1px solid rgba(26,43,76,.07);border-radius:12px !important;padding:.6rem .7rem;cursor:pointer;font-family:inherit;color:#1A2B4C}
+        .rc-room:hover{border-color:rgba(230,126,34,.4)}.rc-room small{color:#7A8699;font-size:.72rem}
         .rc-alert{display:flex;justify-content:space-between;align-items:center;gap:.8rem;border-radius:12px;padding:.7rem .9rem;margin-bottom:.6rem;font-size:.88rem;text-decoration:none;color:inherit}
       `}</style>
       <div className="rc-top">
@@ -73,6 +98,7 @@ function RecepcionInner() {
       </div>
 
       {v.solicitudes.length > 0 && <Link href="/dashboard/solicitudes" className="rc-alert" style={{ background: 'rgba(245,158,11,.1)' }}><span>📩 <b>{v.solicitudes.length} {v.solicitudes.length === 1 ? 'solicitud' : 'solicitudes'} de RESER-VE</b> esperando tu respuesta (24 h).</span><span className="rc-go">Responder →</span></Link>}
+      {v.choques > 0 && <Link href="/dashboard/planning" className="rc-alert" style={{ background: 'rgba(180,35,24,.08)', color: '#B42318' }}><span>⚠️ <b>Posible overbooking:</b> {v.choques} reservas comparten habitación las mismas noches.</span><span className="rc-go">Resolver en el plano →</span></Link>}
       {v.sinAsignar.length > 0 && <Link href="/dashboard/planning" className="rc-alert" style={{ background: 'rgba(26,43,76,.05)' }}><span>🛏️ {v.sinAsignar.length} {v.sinAsignar.length === 1 ? 'reserva sin habitación asignada' : 'reservas sin habitación asignada'}.</span><span className="rc-go">Asignar →</span></Link>}
 
       <div className="pms-kpis">
@@ -89,6 +115,21 @@ function RecepcionInner() {
           {v.salidas.length ? v.salidas.map(r => <Item key={r.key} r={r} action="Check-out" />) : <div className="rc-empty">Nadie sale hoy.</div>}</div>
         <div className="pms-card rc-col"><h3><span>🏡 En casa</span><span className="pms-muted">{v.enCasa.length}</span></h3>
           {v.enCasa.length ? v.enCasa.map(r => <Item key={r.key} r={r} />) : <div className="rc-empty">No hay huéspedes con check-in hecho.</div>}</div>
+      </div>
+      <div className="pms-card" style={{ marginBottom: '1rem' }}>
+        <div className="rc-col"><h3><span>🧹 Habitaciones</span><span className="pms-muted" style={{ textTransform: 'none', letterSpacing: 0, fontWeight: 500 }}>Toca para cambiar el estado</span></h3></div>
+        <div className="rc-rooms">
+          {data.rooms.map(room => {
+            const h = HK[room.housekeeping] ?? HK.limpia
+            return (
+              <button key={room.id} className="rc-room" onClick={() => setHk(room.id, h.next)} title={`Marcar como ${HK[h.next].l.toLowerCase()}`}>
+                <b>{room.name}</b>
+                <span className="pms-tag" style={{ color: h.c, background: h.bg }}>{h.l}</span>
+                <small>{occupiedNow.has(room.id) ? 'Ocupada' : 'Libre hoy'}</small>
+              </button>
+            )
+          })}
+        </div>
       </div>
       <div className="rc-grid rc-two">
         <div className="pms-card rc-col"><h3><span>📅 Próximos 7 días</span><Link href="/dashboard/reservas" className="rc-go" style={{ textDecoration: 'none' }}>Todas →</Link></h3>

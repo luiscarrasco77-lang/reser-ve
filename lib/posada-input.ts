@@ -73,6 +73,9 @@ export function parsePosadaInput(body: any, partial = false): Result {
       .filter((x: any) => x && typeof x.metodo === 'string' && PAYOUT_METHODS.includes(x.metodo))
       .map((x: any) => ({ metodo: x.metodo, datos: Object.fromEntries(Object.entries(x.datos ?? {}).slice(0, 8).map(([k, v]) => [String(k).slice(0, 30), String(v ?? '').trim().slice(0, 120)])) }))
   }
+  // Cómo paga el huésped: todo a RESER-VE, o anticipo (30% o 50%) y el resto en la posada.
+  if (has('pagoModalidad')) d.pagoModalidad = body.pagoModalidad === 'anticipo' ? 'anticipo' : 'completo'
+  if (has('anticipoPct')) d.anticipoPct = [30, 50].includes(Number(body.anticipoPct)) ? Number(body.anticipoPct) : 50
   for (const k of ['tags', 'servicios', 'politicas', 'imgs', 'metodoPago'] as const) {
     if (!partial || has(k)) d[k] = arr(body[k])
   }

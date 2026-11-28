@@ -12,7 +12,7 @@ export async function GET() {
   if (!session?.user) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
   const userId = parseInt((session.user as any).id)
   const db = getDb()
-  const mine = await db.select({ id: posadas.id, slug: posadas.slug, nombre: posadas.nombre, datosPago: posadas.datosPago }).from(posadas).where(eq(posadas.hostId, userId))
+  const mine = await db.select({ id: posadas.id, slug: posadas.slug, nombre: posadas.nombre, datosPago: posadas.datosPago, pagoModalidad: posadas.pagoModalidad, anticipoPct: posadas.anticipoPct }).from(posadas).where(eq(posadas.hostId, userId))
   const ids = mine.map(p => p.id)
   const bk = ids.length ? await db.select().from(bookings).where(and(inArray(bookings.posadaId, ids), inArray(bookings.paymentStatus, ['pendiente', 'reportado', 'parcial', 'pagado', 'reembolsado']))).orderBy(desc(bookings.checkIn)) : []
   const guests = bk.length ? await db.select({ id: users.id, name: users.name }).from(users).where(inArray(users.id, [...new Set(bk.map(b => b.guestId))])) : []

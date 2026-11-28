@@ -306,7 +306,9 @@ function ReservarContent() {
                   {submitting ? t('Enviando solicitud…') : t('Confirmar reserva')}
                 </button>
                 <p className="nota">
-                  {t('Cuando el posadero confirme, pagas a RESER-VE (Zelle, Pago Móvil, transferencia o Binance).')}<br />{t('Nada se cobra ahora.')}
+                  {(posada as any).pagoModalidad === 'anticipo' && noches > 0
+                    ? t('Cuando el posadero confirme, pagas un anticipo de {d} USD a RESER-VE en 24 horas y el resto en la posada al llegar.', { d: String(Math.round(total * ((posada as any).anticipoPct ?? 50)) / 100) })
+                    : t('Cuando el posadero confirme, pagas a RESER-VE (Zelle, Pago Móvil, transferencia o Binance).')}<br />{t('Nada se cobra ahora.')}
                 </p>
                 <div className="trust-row">
                   <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>

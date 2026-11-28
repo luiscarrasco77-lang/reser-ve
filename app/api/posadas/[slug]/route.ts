@@ -91,7 +91,7 @@ async function update(req: NextRequest, slug: string) {
     .where(eq(posadas.id, posada.id)).returning()
   // Una posada publicada que se edita queda visible, pero los admins reciben aviso para revisarla.
   if (posada.status === 'active' && role !== 'admin') {
-    const changed = Object.keys(parsed.data).filter(k => k !== 'mensajeConfirmacion' && k !== 'datosPago').filter(k => JSON.stringify((posada as any)[k]) !== JSON.stringify(parsed.data[k]))
+    const changed = Object.keys(parsed.data).filter(k => !['mensajeConfirmacion', 'datosPago', 'pagoModalidad', 'anticipoPct'].includes(k)).filter(k => JSON.stringify((posada as any)[k]) !== JSON.stringify(parsed.data[k]))
     if (changed.length) after(() => notifyAdmins(posada.id, 'edited', changed))
   }
   return NextResponse.json(updated)

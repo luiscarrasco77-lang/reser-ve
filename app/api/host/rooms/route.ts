@@ -28,3 +28,16 @@ export async function PUT(req: NextRequest) {
   await db.update(posadas).set({ habitaciones: list.length, capacidad, updatedAt: new Date() }).where(eq(posadas.id, p.id))
   return NextResponse.json({ ok: true, habitaciones: list.length, capacidad })
 }
+
+// Estado de limpieza de una habitación: { posada, id, housekeeping }
+export async function PATCH(req: NextRequest) {
+  const body = await readJson(req)
+  const p = await getOwnedPosada(body.posada)
+  const id = parseInt(String(body.id))
+  if (!p || !Number.isInteger(id)) return NextResponse.json({ error: 'No encontrada' }, { status: 404 })
+  if (!['limpia', 'sucia', 'revisar', 'fuera_servicio'].includes(body.housekeeping)) return NextResponse.json({ error: 'Estado inválido' }, { status: 400 })
+  const [row] = await getDb().update(posadaRooms).set({ housekeeping: body.housekeeping })
+    .where(and(eq(posadaRooms.id, id), eq(posadaRooms.posadaId, p.id))).returning({ id: posadaRooms.id })
+  if (!row) return NextResponse.json({ error: 'No encontrada' }, { status: 404 })
+  return NextResponse.json({ ok: true })
+}

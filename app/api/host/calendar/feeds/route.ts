@@ -6,6 +6,7 @@ import { getOwnedPosada } from '@/lib/host-auth'
 import { parseId, readJson, rateLimit } from '@/lib/http'
 import { isSafeFeedUrl, syncFeed } from '@/lib/availability'
 import { FEED_CHANNELS, channel } from '@/lib/channels'
+import { newToken } from '@/lib/canales'
 
 // Conectar un calendario externo: { posada, name, url, rooms } — o sincronizar: { posada, action:'sync' }
 export async function POST(req: NextRequest) {
@@ -29,7 +30,7 @@ export async function POST(req: NextRequest) {
   const source = FEED_CHANNELS.includes(body.source) ? body.source : 'otro'
   const name = String(body.name ?? '').trim().slice(0, 40) || channel(source).label
   const rooms = Math.min(p.habitaciones, Math.max(1, parseInt(body.rooms) || 1))
-  const [feed] = await db.insert(calendarFeeds).values({ posadaId: p.id, name, source, url, rooms }).returning()
+  const [feed] = await db.insert(calendarFeeds).values({ posadaId: p.id, name, source, url, rooms, exportToken: newToken() }).returning()
   const result = await syncFeed(feed.id)
   if (!result.ok) {
     await db.delete(calendarFeeds).where(eq(calendarFeeds.id, feed.id))

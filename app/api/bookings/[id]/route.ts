@@ -5,7 +5,8 @@ import { parseId, readJson } from '@/lib/http'
 import { getDb } from '@/lib/db'
 import { bookings, messages, posadas, users, conversations } from '@/lib/db/schema'
 import { ensureBookingConversation } from '@/lib/booking-chat'
-import { PAY_WINDOW_HOURS } from '@/lib/payments'
+import { PAY_WINDOW_HOURS, depositFor } from '@/lib/payments'
+import { autoAssign } from '@/lib/canales'
 import { moderateMessage } from '@/lib/moderation'
 import { eq } from 'drizzle-orm'
 import { auth } from '@/auth'
@@ -69,7 +70,7 @@ export async function PATCH(req: NextRequest, { params }: { params: Promise<{ id
   const db = getDb()
   const [booking] = await db.select().from(bookings).where(eq(bookings.id, bookingId))
   if (!booking) return NextResponse.json({ error: 'Not found' }, { status: 404 })
-  const [posada] = await db.select({ hostId: posadas.hostId, nombre: posadas.nombre }).from(posadas).where(eq(posadas.id, booking.posadaId))
+  const [posada] = await db.select({ hostId: posadas.hostId, nombre: posadas.nombre, pagoModalidad: posadas.pagoModalidad, anticipoPct: posadas.anticipoPct }).from(posadas).where(eq(posadas.id, booking.posadaId))
 
   const isHost = !!posada && posada.hostId === userId
   const isGuest = booking.guestId === userId
@@ -100,14 +101,22 @@ export async function PATCH(req: NextRequest, { params }: { params: Promise<{ id
     }
   }
 
-  // Al confirmar empieza el plazo para pagar a RESER-VE (48 h, o hasta la víspera si llega antes).
+  // Si la reserva no tiene habitación, se le asigna una libre al confirmarla.
+  let roomsToAssign: number[] = []
+  if (status === 'confirmed' && ((booking.roomIds as number[]) ?? []).length === 0) {
+    const [p] = await db.select({ id: posadas.id, habitaciones: posadas.habitaciones, capacidad: posadas.capacidad }).from(posadas).where(eq(posadas.id, booking.posadaId))
+    if (p) roomsToAssign = await autoAssign(p, booking.checkIn, booking.checkOut, roomsForGuests(p, booking.guestCount), `b-${booking.id}`).catch(() => [])
+  }
+
+  // Al confirmar empieza el plazo para pagar a RESER-VE (24 h, o hasta la víspera si llega antes).
   const payDue = status === 'confirmed' && booking.status === 'pending'
     ? new Date(Math.max(Date.now() + 6 * 3600_000, Math.min(Date.now() + PAY_WINDOW_HOURS * 3600_000, Date.parse(booking.checkIn + 'T04:00:00Z'))))
     : null
   const [updated] = await db.update(bookings)
     .set({
       status: status as any, hostNotes: actor === 'guest' ? booking.hostNotes : (hostNotes ?? booking.hostNotes), updatedAt: new Date(),
-      ...(payDue ? { paymentStatus: 'pendiente', payDueAt: payDue } : {}),
+      ...(payDue ? { paymentStatus: 'pendiente', payDueAt: payDue, depositUsd: depositFor(booking.totalPrice, posada?.pagoModalidad ?? 'completo', posada?.anticipoPct ?? 50) } : {}),
+      ...(payDue && ((booking.roomIds as number[]) ?? []).length === 0 && roomsToAssign.length ? { roomIds: roomsToAssign } : {}),
     })
     .where(eq(bookings.id, bookingId))
     .returning()
@@ -136,6 +145,7 @@ export async function PATCH(req: NextRequest, { params }: { params: Promise<{ id
         nights: booking.nights, totalPrice: booking.totalPrice,
         paymentMethod: booking.paymentMethod, hostNotes, bookingId: booking.id,
         payHours: payDue ? Math.round((payDue.getTime() - Date.now()) / 3600_000) : undefined,
+        depositUsd: updated.depositUsd ?? null,
       })
     } else if (status === 'cancelled' && actor === 'guest') {
       if (!posada.hostId) return

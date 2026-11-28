@@ -8,6 +8,8 @@ export const CHANNELS: { key: string; label: string; color: string }[] = [
   { key: 'booking', label: 'Booking', color: '#003580' },
   { key: 'airbnb', label: 'Airbnb', color: '#FF385C' },
   { key: 'expedia', label: 'Expedia', color: '#E6A700' },
+  { key: 'vrbo', label: 'Vrbo', color: '#245ABC' },
+  { key: 'hostelworld', label: 'Hostelworld', color: '#F25C1F' },
   { key: 'google', label: 'Google Calendar', color: '#4285F4' },
   { key: 'agencia', label: 'Agencia u operador', color: '#7B4FA0' },
   { key: 'otro', label: 'Otro', color: '#7A8699' },
@@ -18,4 +20,4 @@ export const CHANNEL_KEYS = CHANNELS.map(c => c.key)
 export const channel = (key: string) => CHANNELS.find(c => c.key === key) ?? { key, label: key, color: '#7A8699' }
 
 // Calendarios iCal que se pueden conectar (nombre visible → canal).
-export const FEED_CHANNELS = ['booking', 'airbnb', 'expedia', 'google', 'otro']
+export const FEED_CHANNELS = ['booking', 'airbnb', 'expedia', 'vrbo', 'hostelworld', 'google', 'otro']

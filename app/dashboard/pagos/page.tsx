@@ -10,7 +10,7 @@ type Row = {
   total: number; commission: number; payoutUsd: number; payoutStatus: string; payableFrom: string
   payout: { method: string; reference: string | null; amountUsd: number; createdAt: string } | null
 }
-type Data = { posadas: { id: number; slug: string; nombre: string; datosPago: Acc[] }[]; rows: Row[]; porRecibir: number; recibido: number }
+type Data = { posadas: { id: number; slug: string; nombre: string; datosPago: Acc[]; pagoModalidad: string; anticipoPct: number }[]; rows: Row[]; porRecibir: number; recibido: number }
 
 const PAYOUT = METHODS.filter(m => ['zelle', 'pago_movil', 'transferencia', 'binance'].includes(m.key))
 const money = (n: number) => '$' + n.toLocaleString('en-US', { maximumFractionDigits: 2 })
@@ -38,6 +38,15 @@ export default function PagosPosadero() {
     setEdit(Object.fromEntries(d.posadas.map(p => [p.slug, p.datosPago.length ? p.datosPago : [{ metodo: 'zelle', datos: {} }]])))
   }, [])
   useEffect(() => { load() }, [load])
+
+  const [modo, setModo] = useState<Record<string, { m: string; pct: number }>>({})
+  useEffect(() => { if (data) setModo(Object.fromEntries(data.posadas.map(p => [p.slug, { m: p.pagoModalidad, pct: p.anticipoPct }]))) }, [data])
+  async function saveModo(slug: string, v: { m: string; pct: number }) {
+    setModo(x => ({ ...x, [slug]: v }))
+    const r = await fetch(`/api/posadas/${slug}`, { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ pagoModalidad: v.m, anticipoPct: v.pct }) })
+    setMsg(m => ({ ...m, ['modo-' + slug]: r.ok ? '✓ Guardado' : 'No se pudo guardar' }))
+    setTimeout(() => setMsg(m => ({ ...m, ['modo-' + slug]: '' })), 2500)
+  }
 
   async function save(slug: string) {
     setSaving(slug)
@@ -72,15 +81,20 @@ export default function PagosPosadero() {
         .tag{font-size:.72rem;font-weight:700;padding:.2rem .55rem;border-radius:999px;white-space:nowrap}
         .tag.green{background:rgba(14,159,110,.1);color:#067647}.tag.orange{background:rgba(230,126,34,.12);color:#C96510}.tag.gray{background:#F0ECE6;color:#7A8699}
         .tablewrap{overflow-x:auto}
+        .modes{display:grid;grid-template-columns:1fr 1fr;gap:.7rem}@media(max-width:700px){.modes{grid-template-columns:1fr}}
+        .modes button{text-align:left;background:#FDFBF7;border:1.5px solid rgba(26,43,76,.1);border-radius:14px !important;padding:.9rem 1rem;font-family:inherit;color:#1A2B4C;cursor:pointer}
+        .modes button.on{border-color:#E67E22;background:rgba(230,126,34,.06);box-shadow:0 0 0 3px rgba(230,126,34,.12)}
+        .modes b{display:block;margin-bottom:.25rem}.modes span{font-size:.8rem;color:#5B6B82;line-height:1.45}.modes em{color:#0E9F6E;font-style:normal;font-weight:700}
+        .pct{background:white;border:1.5px solid rgba(26,43,76,.12);padding:.4rem .9rem;font-weight:700;font-family:inherit;cursor:pointer;color:#1A2B4C}.pct.on{background:#1A2B4C;color:white;border-color:#1A2B4C}
       `}</style>
       <div className="w">
         <h1>Pagos</h1>
         <p className="muted" style={{ margin: 0 }}>El huésped le paga la reserva a RESER-VE y nosotros te pagamos a ti, sin que tengas que perseguir a nadie.</p>
         <div className="how">
           <div><b>1 · Confirmas</b>Aceptas la solicitud desde Reservas.</div>
-          <div><b>2 · El huésped paga</b>A RESER-VE, en 48 h. Si no paga, la reserva se libera sola.</div>
+          <div><b>2 · El huésped paga</b>A RESER-VE, en 24 h. Si no paga, la reserva se libera sola.</div>
           <div><b>3 · Llega tu huésped</b>La reserva ya está pagada y asegurada.</div>
-          <div><b>4 · Te pagamos</b>El día siguiente a su llegada: total − 10%.</div>
+          <div><b>4 · Te pagamos</b>El día siguiente a su llegada: lo cobrado − 10% del total.</div>
         </div>
         {!data ? <p className="muted">Cargando…</p> : (
           <>
@@ -88,6 +102,29 @@ export default function PagosPosadero() {
               <div className="kpi"><span>Por recibir</span><b style={{ color: '#C96510' }}>{money(data.porRecibir)}</b></div>
               <div className="kpi"><span>Recibido</span><b style={{ color: '#0E9F6E' }}>{money(data.recibido)}</b></div>
             </div>
+
+            {data.posadas.map(p => { const v = modo[p.slug] ?? { m: p.pagoModalidad, pct: p.anticipoPct }; return (
+              <div className="card" key={'modo' + p.slug}>
+                <div style={{ fontWeight: 800 }}>¿Cómo te paga el huésped? · {p.nombre}</div>
+                <p className="muted small" style={{ margin: '.3rem 0 .7rem' }}>Se aplica a las reservas que confirmes desde ahora.</p>
+                <div className="modes">
+                  <button className={v.m === 'completo' ? 'on' : ''} onClick={() => saveModo(p.slug, { ...v, m: 'completo' })}>
+                    <b>Todo por RESER-VE</b><span>El huésped paga el 100% al reservar. Te transferimos todo (− 10%) el día siguiente a su llegada. <em>Recomendado.</em></span>
+                  </button>
+                  <button className={v.m === 'anticipo' ? 'on' : ''} onClick={() => saveModo(p.slug, { ...v, m: 'anticipo' })}>
+                    <b>Anticipo + resto en la posada</b><span>El huésped paga un anticipo a RESER-VE y el resto te lo paga a ti al llegar (USD o Bs a tasa BCV). La comisión sale del anticipo.</span>
+                  </button>
+                </div>
+                {v.m === 'anticipo' && (
+                  <div style={{ display: 'flex', gap: '.5rem', alignItems: 'center', marginTop: '.7rem', flexWrap: 'wrap' }}>
+                    <span className="small">Anticipo:</span>
+                    {[30, 50].map(n => <button key={n} className={`pct${v.pct === n ? ' on' : ''}`} onClick={() => saveModo(p.slug, { ...v, pct: n })}>{n}%</button>)}
+                    <span className="muted small">Al llegar, marca en la ficha de la reserva si te pagó el resto, si no pagó o si no se presentó.</span>
+                  </div>
+                )}
+                {msg['modo-' + p.slug] && <div className="small" style={{ marginTop: '.5rem' }}>{msg['modo-' + p.slug]}</div>}
+              </div>
+            ) })}
 
             {data.posadas.map(p => (
               <div className="card" key={p.slug}>

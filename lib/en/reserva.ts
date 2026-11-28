@@ -71,4 +71,5 @@ export const reserva: Record<string, string> = {
   "{n} huéspedes": "{n} guests",
   "{n} huésped": "{n} guest",
   "Instrucciones": "Instructions",
+  "Cuando el posadero confirme, pagas un anticipo de {d} USD a RESER-VE en 24 horas y el resto en la posada al llegar.": "Once the host confirms, you pay a {d} USD deposit to RESER-VE within 24 hours and the rest at the posada on arrival.",
 }

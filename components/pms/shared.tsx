@@ -6,7 +6,7 @@ import { CHANNELS, channel } from '@/lib/channels'
 import { METHODS } from '@/lib/payments-client'
 
 // ─── Tipos (espejo de lib/pms.ts) ─────────────────────────────────────────────
-export type Room = { id: number; name: string; capacity: number; sort: number }
+export type Room = { id: number; name: string; capacity: number; sort: number; housekeeping: string }
 export type Res = {
   key: string; kind: 'reserve' | 'manual' | 'ical' | 'cierre'; id: number; code: string | null
   start: string; end: string; nights: number; rooms: number; roomIds: number[]
@@ -14,6 +14,7 @@ export type Res = {
   source: string; status: 'solicitud' | 'confirmada' | 'en_casa' | 'salio' | 'cancelada'
   totalUsd: number | null; incomeUsd: number | null; paidUsd: number; balanceUsd: number; paymentStatus: string
   notes: string | null; createdAt: string
+  feedId: number | null; depositUsd: number | null; balanceStatus: string
 }
 export type PmsData = {
   posadas: { slug: string; nombre: string; status: string; isDemo?: boolean }[]
@@ -142,7 +143,8 @@ export function ReservationForm({ data, initial, editing, onDone, onCancel }: {
   const set = (v: Partial<FormState>) => setF(x => ({ ...x, ...v }))
   const nights = Math.max(0, Math.round((Date.parse(f.end) - Date.parse(f.start)) / 86_400_000))
   const suggested = data.posada ? nights * data.posada.precio * Math.max(1, f.roomIds.length) : 0
-  const isRes = editing?.kind === 'reserve'
+  // RESER-VE e importadas de un canal: solo se elige la habitación.
+  const isRes = editing?.kind === 'reserve' || editing?.kind === 'ical'
 
   async function save(force = false) {
     setBusy(true); setErr(null)
@@ -184,6 +186,7 @@ export function ReservationForm({ data, initial, editing, onDone, onCancel }: {
             return <button type="button" key={r.id} className={`pms-chip${on ? ' on' : ''}`} onClick={() => set({ roomIds: on ? f.roomIds.filter(x => x !== r.id) : [...f.roomIds, r.id] })}>{r.name} <span style={{ opacity: .6 }}>· {r.capacity}p</span></button>
           })}
         </div>
+        {!editing && f.kind === 'reserva' && f.roomIds.length === 0 && <div className="pms-muted" style={{ textTransform: 'none', letterSpacing: 0, fontWeight: 500, marginTop: '.4rem' }}>Si no eliges, le asignamos la primera habitación libre.</div>}
       </div>
 
       {f.kind === 'reserva' && !isRes && (
@@ -317,9 +320,24 @@ export function ReservationDrawer({ data, res, onClose, onChanged }: { data: Pms
             {res.kind === 'reserve' && (
               <>
                 <div className="pms-sec">Dinero</div>
-                <div className="pms-row"><span>Paga el huésped (a RESER-VE)</span><b>{usd(res.totalUsd)}</b></div>
-                <div className="pms-row"><span>Recibes tú</span><b>{usd(res.incomeUsd)}</b></div>
-                <div className="pms-row"><span>Estado del pago</span><b style={{ color: res.paymentStatus === 'pagado' ? '#0E9F6E' : '#B54708' }}>{res.paymentStatus === 'pagado' ? 'Pagada ✓' : res.paymentStatus === 'reportado' ? 'Verificando el pago' : res.status === 'solicitud' ? 'Responde la solicitud' : 'Esperando el pago'}</b></div>
+                <div className="pms-row"><span>Total de la estadía</span><b>{usd(res.totalUsd)}</b></div>
+                {res.depositUsd != null && res.totalUsd != null ? <>
+                  <div className="pms-row"><span>Anticipo (lo paga a RESER-VE)</span><b>{usd(res.depositUsd)}</b></div>
+                  <div className="pms-row"><span>Resto (te lo paga a ti al llegar)</span><b>{usd(Math.round((res.totalUsd - res.depositUsd) * 100) / 100)}{data.rate ? <span className="pms-muted" style={{ fontWeight: 500 }}> · {bs((res.totalUsd - res.depositUsd) * data.rate.usd)}</span> : null}</b></div>
+                  <div className="pms-row"><span>Te transfiere RESER-VE</span><b>{usd(Math.round((res.depositUsd - (res.totalUsd - (res.incomeUsd ?? 0))) * 100) / 100)}</b></div>
+                </> : <div className="pms-row"><span>Recibes tú (total − 10%)</span><b>{usd(res.incomeUsd)}</b></div>}
+                <div className="pms-row"><span>{res.depositUsd != null ? 'Anticipo' : 'Estado del pago'}</span><b style={{ color: res.paymentStatus === 'pagado' ? '#0E9F6E' : '#B54708' }}>{res.paymentStatus === 'pagado' ? 'Pagado ✓' : res.paymentStatus === 'reportado' ? 'Verificando el pago' : res.status === 'solicitud' ? 'Responde la solicitud' : 'Esperando el pago (24 h)'}</b></div>
+                {res.depositUsd != null && res.paymentStatus === 'pagado' && (
+                  <div style={{ background: '#FFFCF8', border: '1px dashed rgba(230,126,34,.4)', borderRadius: 12, padding: '.8rem', marginTop: '.7rem' }}>
+                    <div className="pms-small" style={{ fontWeight: 800, marginBottom: '.5rem' }}>¿Te pagó el resto al llegar?</div>
+                    <div className="pms-chips">
+                      {([['pagado', '✓ Me pagó'], ['no_pagado', 'No me pagó'], ['no_show', 'No se presentó']] as const).map(([k, l]) => (
+                        <button key={k} className={`pms-chip${res.balanceStatus === k ? ' on' : ''}`} disabled={busy} onClick={() => patch({ balanceStatus: res.balanceStatus === k ? 'pendiente' : k })}>{l}</button>
+                      ))}
+                    </div>
+                    {(res.balanceStatus === 'no_pagado' || res.balanceStatus === 'no_show') && <div className="pms-muted pms-small" style={{ marginTop: '.5rem' }}>Lo vemos nosotros: escríbenos por Ayuda y te acompañamos.</div>}
+                  </div>
+                )}
                 <div className="pms-muted pms-small" style={{ marginTop: '.5rem' }}>Te pagamos el día siguiente a la llegada. Detalle en <a href="/dashboard/pagos" style={{ color: '#E67E22' }}>Pagos</a>.</div>
                 {res.status === 'solicitud' && <div className="pms-actions"><a className="pms-btn" style={{ textDecoration: 'none' }} href="/dashboard/solicitudes">Responder la solicitud →</a></div>}
               </>
@@ -362,7 +380,8 @@ export function ReservationDrawer({ data, res, onClose, onChanged }: { data: Pms
               {res.kind === 'reserve' && res.status !== 'cancelada' && res.status !== 'solicitud' && <button className="pms-btn ghost" onClick={() => setMode('edit')}>Asignar habitaciones</button>}
               {(manual || res.kind === 'cierre') && res.status !== 'cancelada' && <button className="pms-btn red" disabled={busy} onClick={() => { if (confirm(res.kind === 'cierre' ? '¿Reabrir estas fechas?' : '¿Cancelar esta reserva? Las habitaciones quedan libres.')) patch({ status: 'cancelada' }) }}>{res.kind === 'cierre' ? 'Reabrir fechas' : 'Cancelar reserva'}</button>}
               {manual && res.status === 'cancelada' && <button className="pms-btn ghost" disabled={busy} onClick={() => patch({ status: 'confirmada' })}>Reactivar</button>}
-              {res.kind === 'ical' && <div className="pms-muted pms-small">Esta reserva viene de {channel(res.source).label}: se edita allá y se actualiza sola.</div>}
+              {res.kind === 'ical' && <button className="pms-btn ghost" onClick={() => setMode('edit')}>Asignar habitación</button>}
+              {res.kind === 'ical' && <div className="pms-muted pms-small" style={{ width: '100%' }}>Esta reserva viene de {channel(res.source).label}: fechas y huésped se cambian allá y se actualizan solos.</div>}
               {res.kind === 'reserve' && <a href="/mensajes" className="pms-btn ghost" style={{ textDecoration: 'none' }}>Escribirle por el chat</a>}
             </div>
           </>

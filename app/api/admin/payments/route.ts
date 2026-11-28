@@ -37,7 +37,7 @@ export async function GET() {
     const p = pMap.get(b.posadaId)
     return {
       id: b.id, code: b.bookingCode, status: b.status, paymentStatus: b.paymentStatus, payoutStatus: b.payoutStatus,
-      total: b.totalPrice, payoutUsd: b.payoutUsd, commission: round2(b.totalPrice * b.commissionRate),
+      total: b.totalPrice, deposit: b.depositUsd ?? null, payoutUsd: b.payoutUsd, commission: round2(b.totalPrice * b.commissionRate),
       checkIn: b.checkIn, checkOut: b.checkOut, payDueAt: b.payDueAt,
       posada: p?.nombre ?? '', guest: uMap.get(b.guestId)?.name ?? '', guestEmail: uMap.get(b.guestId)?.email ?? '',
       host: p?.hostId ? uMap.get(p.hostId)?.name ?? '' : '', hostEmail: p?.hostId ? uMap.get(p.hostId)?.email ?? '' : '',

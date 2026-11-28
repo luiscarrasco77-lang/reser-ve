@@ -34,7 +34,7 @@ const faqs = [
     items: [
       {
         q: '¿Cómo funciona el proceso de reserva?',
-        a: 'Durante la fase privada las reservas aún no están abiertas: puedes crear tu cuenta y guardar tus favoritas. Cuando abran: encuentra tu posada, elige fechas y huéspedes y envía tu solicitud. El posadero la confirma en menos de 24 horas y tienes 48 horas para pagarle la reserva a RESER-VE. Le pagamos a la posada después de tu llegada, así que tu dinero está protegido. La llegada y los detalles se coordinan por el chat de RESER-VE.',
+        a: 'Durante la fase privada las reservas aún no están abiertas: puedes crear tu cuenta y guardar tus favoritas. Cuando abran: encuentra tu posada, elige fechas y huéspedes y envía tu solicitud. El posadero la confirma en menos de 24 horas y tienes 24 horas para pagarle la reserva a RESER-VE. Le pagamos a la posada después de tu llegada, así que tu dinero está protegido. La llegada y los detalles se coordinan por el chat de RESER-VE.',
       },
       {
         q: '¿Qué métodos de pago se aceptan?',

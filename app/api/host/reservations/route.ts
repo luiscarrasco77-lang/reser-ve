@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from 'next/server'
 import { and, eq } from 'drizzle-orm'
 import { auth } from '@/auth'
 import { getDb } from '@/lib/db'
-import { bookings, calendarBlocks, payments } from '@/lib/db/schema'
+import { bookings, calendarBlocks, payments, posadaRooms } from '@/lib/db/schema'
 import { getOwnedPosada } from '@/lib/host-auth'
 import { readJson } from '@/lib/http'
 import { CHANNEL_KEYS } from '@/lib/channels'
@@ -10,6 +10,13 @@ import { isRangeAvailable } from '@/lib/availability'
 import { getRooms, listReservations } from '@/lib/pms'
 import { METHODS, round2 } from '@/lib/payments'
 import { currentRate, toBs } from '@/lib/fx'
+import { autoAssign } from '@/lib/canales'
+import { inArray } from 'drizzle-orm'
+
+// Al hacer check-out, las habitaciones quedan por limpiar.
+async function markDirty(roomIds: number[]) {
+  if (roomIds.length) await getDb().update(posadaRooms).set({ housekeeping: 'sucia' }).where(inArray(posadaRooms.id, roomIds))
+}
 
 const DATE = /^\d{4}-\d{2}-\d{2}$/
 const SOURCES = CHANNEL_KEYS.filter(k => k !== 'reserve' && k !== 'google')
@@ -59,8 +66,10 @@ export async function POST(req: NextRequest) {
   const cierre = body.kind === 'cierre'
   if (!cierre && !f.guestName) return NextResponse.json({ error: 'Escribe el nombre del huésped' }, { status: 400 })
   const rooms = await getRooms(p)
-  const roomIds = cierre && f.roomIds.length === 0 ? rooms.map(r => r.id) : f.roomIds
+  let roomIds = cierre && f.roomIds.length === 0 ? rooms.map(r => r.id) : f.roomIds
   const count = roomIds.length || Math.min(p.habitaciones, Math.max(1, parseInt(body.rooms) || 1))
+  // Sin habitación elegida: se asigna sola la primera libre (así los canales por habitación quedan exactos).
+  if (!cierre && roomIds.length === 0 && /^\d{4}-\d{2}-\d{2}$/.test(f.start) && /^\d{4}-\d{2}-\d{2}$/.test(f.end)) roomIds = await autoAssign(p, f.start, f.end, count)
   const err = await checkRooms(p, f.start, f.end, roomIds, count, {})
   if (err && !body.force) return NextResponse.json({ error: err, conflict: true }, { status: 409 })
 
@@ -112,12 +121,27 @@ export async function PATCH(req: NextRequest) {
       if (!['confirmada', 'en_casa', 'salio'].includes(body.status)) return NextResponse.json({ error: 'Estado inválido' }, { status: 400 })
       set.stayStatus = body.status === 'confirmada' ? null : body.status
     }
+    // Anticipo: el posadero marca si cobró el resto en la posada.
+    if (body.balanceStatus !== undefined) {
+      if (b.depositUsd == null || !['pendiente', 'pagado', 'no_pagado', 'no_show'].includes(body.balanceStatus)) return NextResponse.json({ error: 'Estado inválido' }, { status: 400 })
+      set.balanceStatus = body.balanceStatus
+    }
     await db.update(bookings).set(set).where(eq(bookings.id, b.id))
+    if (set.stayStatus === 'salio') await markDirty((set.roomIds ?? b.roomIds) as number[])
     return NextResponse.json({ ok: true })
   }
 
   const [m] = await db.select().from(calendarBlocks).where(and(eq(calendarBlocks.id, id), eq(calendarBlocks.posadaId, p.id)))
-  if (!m || m.feedId != null) return NextResponse.json({ error: 'Esta reserva no se puede editar aquí' }, { status: 404 })
+  if (!m) return NextResponse.json({ error: 'No encontrada' }, { status: 404 })
+  // Reservas importadas de un canal: solo se puede elegir la habitación (lo demás viene del canal).
+  if (m.feedId != null) {
+    if (!Array.isArray(body.roomIds)) return NextResponse.json({ error: 'Esta reserva viene de otro canal: cámbiala allí' }, { status: 400 })
+    const f = readFields({ ...body, start: m.startDate, end: m.endDate })
+    const err = await checkRooms(p, m.startDate, m.endDate, f.roomIds, f.roomIds.length || m.rooms, { blockId: m.id })
+    if (err && !body.force) return NextResponse.json({ error: err, conflict: true }, { status: 409 })
+    await db.update(calendarBlocks).set({ roomIds: f.roomIds, rooms: f.roomIds.length || m.rooms }).where(eq(calendarBlocks.id, m.id))
+    return NextResponse.json({ ok: true })
+  }
   const set: Partial<typeof calendarBlocks.$inferInsert> = { updatedAt: new Date() }
   if (body.status !== undefined) {
     if (!STATUSES.includes(body.status)) return NextResponse.json({ error: 'Estado inválido' }, { status: 400 })
@@ -142,5 +166,6 @@ export async function PATCH(req: NextRequest) {
     })
   }
   await db.update(calendarBlocks).set(set).where(eq(calendarBlocks.id, m.id))
+  if (set.status === 'salio') await markDirty(((set.roomIds ?? m.roomIds) as number[]) ?? [])
   return NextResponse.json({ ok: true })
 }

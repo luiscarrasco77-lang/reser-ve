@@ -5,7 +5,7 @@ import Link from 'next/link'
 import { METHODS } from '@/lib/payments-client'
 
 type BookingCard = {
-  id: number; code: string; status: string; paymentStatus: string; payoutStatus: string; total: number; payoutUsd: number | null; commission: number
+  id: number; code: string; status: string; paymentStatus: string; payoutStatus: string; total: number; deposit: number | null; payoutUsd: number | null; commission: number
   checkIn: string; checkOut: string; payDueAt: string | null; posada: string; guest: string; guestEmail: string; host: string; hostEmail: string
   hostAccounts: { metodo: string; datos: Record<string, string> }[]
 }
@@ -77,7 +77,7 @@ export default function AdminPagos() {
         <div className="card" key={p.id}>
           <div className="head"><div><b>{money(p.amountUsd)}</b>{p.amountBs ? <span className="muted"> · Bs {p.amountBs.toLocaleString('es-VE')} (tasa {p.rate})</span> : null}<div className="muted small">{p.method} · Ref. <b>{p.reference}</b> · {new Date(p.createdAt).toLocaleString('es-VE')}</div></div>
             {p.hasProof && <button className="ghost" onClick={() => setProof(proof === p.id ? null : p.id)}>{proof === p.id ? 'Ocultar comprobante' : 'Ver comprobante'}</button>}</div>
-          {p.booking && <div className="muted small">{p.booking.code} · {p.booking.posada} · {p.booking.guest} ({p.booking.guestEmail}) · Total {money(p.booking.total)}</div>}
+          {p.booking && <div className="muted small">{p.booking.code} · {p.booking.posada} · {p.booking.guest} ({p.booking.guestEmail}) · Total {money(p.booking.total)}{p.booking.deposit != null && <> · <b>anticipo {money(p.booking.deposit)}</b> (resto en la posada)</>}</div>}
           {proof === p.id && <img src={`/api/payments/${p.id}/proof`} alt="Comprobante" className="proof" />}
           <div className="note small">Revisa que el pago esté en la cuenta (monto y referencia) antes de confirmarlo.</div>
           <div className="actions">
@@ -89,7 +89,7 @@ export default function AdminPagos() {
 
       {tab === 'liquidar' && (data.porLiquidar.length === 0 ? <Empty>No hay pagos pendientes a posaderos.</Empty> : data.porLiquidar.map(b => (
         <div className={`card${b.due ? '' : ' later'}`} key={b.id}>
-          <div className="head"><div><b>{money(b.payoutUsd ?? 0)}</b> para <b>{b.host}</b> <span className="muted">({b.hostEmail})</span><div className="muted small">{b.code} · {b.posada} · llegada {b.checkIn} · total {money(b.total)} − comisión {money(b.commission)}</div></div>
+          <div className="head"><div><b>{money(b.payoutUsd ?? 0)}</b> para <b>{b.host}</b> <span className="muted">({b.hostEmail})</span><div className="muted small">{b.code} · {b.posada} · llegada {b.checkIn} · {b.deposit != null ? <>anticipo {money(b.deposit)} de {money(b.total)}</> : <>total {money(b.total)}</>} − comisión {money(b.commission)}</div></div>
             <span className={`pill ${b.due ? 'due' : ''}`}>{b.due ? 'Pagar ya' : `Desde el ${b.payableFrom}`}</span></div>
           {b.hostAccounts.length === 0 ? <div className="warn small">El posadero no ha indicado dónde recibir sus pagos (Panel → Pagos). Escríbele.</div> : (
             <div className="accts">{b.hostAccounts.map((a, i) => <div key={i}><b>{label(a.metodo)}</b>{Object.entries(a.datos).filter(([, v]) => v).map(([k, v]) => <div key={k} className="small"><span className="muted">{k}:</span> {v}</div>)}</div>)}</div>
@@ -103,12 +103,12 @@ export default function AdminPagos() {
       )))}
 
       {tab === 'esperando' && (data.esperandoPago.length === 0 ? <Empty>No hay reservas esperando pago.</Empty> : data.esperandoPago.map(b => (
-        <div className="card" key={b.id}><b>{b.code}</b> · {b.posada} · {b.guest} ({b.guestEmail}) · {money(b.total)}<div className="muted small">Vence: {b.payDueAt ? new Date(b.payDueAt).toLocaleString('es-VE') : '—'} · si no paga, se cancela sola.</div></div>
+        <div className="card" key={b.id}><b>{b.code}</b> · {b.posada} · {b.guest} ({b.guestEmail}) · {money(b.deposit ?? b.total)}{b.deposit != null && <span className="muted"> (anticipo)</span>}<div className="muted small">Vence: {b.payDueAt ? new Date(b.payDueAt).toLocaleString('es-VE') : '—'} · si no paga, se cancela sola.</div></div>
       )))}
 
       {tab === 'reembolsos' && (data.reembolsos.length === 0 ? <Empty>No hay reembolsos pendientes.</Empty> : data.reembolsos.map(b => (
         <div className="card" key={b.id}>
-          <div><b>{b.code}</b> · {b.posada} · {b.guest} ({b.guestEmail}) · pagó {money(b.total)}</div>
+          <div><b>{b.code}</b> · {b.posada} · {b.guest} ({b.guestEmail}) · pagó {money(b.deposit ?? b.total)}{b.deposit != null && ' (anticipo)'}</div>
           <div className="note small">Reserva cancelada con pago recibido. Calcula el reembolso según la política de cancelación de la posada.</div>
           <div className="actions">
             <input type="number" placeholder="Monto a devolver (USD)" value={f(`r${b.id}`).amount ?? ''} onChange={e => setF(`r${b.id}`, { amount: e.target.value })} />

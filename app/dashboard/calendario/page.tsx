@@ -23,10 +23,6 @@ type Data = {
 const MONTHS = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre']
 // Orígenes que el posadero puede elegir al anotar una reserva externa.
 const SOURCES = CHANNELS.filter(c => !['reserve', 'google'].includes(c.key))
-const FEED_SOURCES = [
-  { key: 'booking', label: 'Booking' }, { key: 'airbnb', label: 'Airbnb' }, { key: 'expedia', label: 'Expedia' },
-  { key: 'google', label: 'Google Calendar' }, { key: 'otro', label: 'Otro' },
-]
 
 function shiftMonth(m: string, n: number) {
   const [y, mo] = m.split('-').map(Number)
@@ -62,13 +58,6 @@ function CalendarioInner() {
   const [msg, setMsg] = useState('')
 
   // Sincronización
-  const [feedSource, setFeedSource] = useState('booking')
-  const [feedUrl, setFeedUrl] = useState('')
-  const [feedRooms, setFeedRooms] = useState(1)
-  const [feedBusy, setFeedBusy] = useState(false)
-  const [feedMsg, setFeedMsg] = useState('')
-  const [copied, setCopied] = useState(false)
-  const [showHelp, setShowHelp] = useState(false)
 
   const load = useCallback(async () => {
     setLoading(true)
@@ -138,31 +127,9 @@ function CalendarioInner() {
     load()
   }
 
-  async function addFeed() {
-    if (!data?.posada) return
-    setFeedBusy(true); setFeedMsg('')
-    const res = await fetch('/api/host/calendar/feeds', {
-      method: 'POST', headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ posada: data.posada.slug, source: feedSource, name: FEED_SOURCES.find(f => f.key === feedSource)?.label, url: feedUrl, rooms: feedRooms }),
-    })
-    const out = await res.json().catch(() => ({}))
-    setFeedBusy(false)
-    if (!res.ok) { setFeedMsg(out.error ?? 'No se pudo conectar'); return }
-    setFeedUrl(''); setFeedMsg(`Conectado: ${out.count} reserva${out.count === 1 ? '' : 's'} importada${out.count === 1 ? '' : 's'}.`)
-    load()
-  }
-  async function syncNow() {
-    if (!data?.posada) return
-    setFeedBusy(true); setFeedMsg('')
-    await fetch('/api/host/calendar/feeds', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ posada: data.posada.slug, action: 'sync' }) })
-    setFeedBusy(false); setFeedMsg('Calendarios actualizados.')
-    load()
-  }
-  async function removeFeed(id: number) {
-    if (!data?.posada || !confirm('¿Desconectar este calendario? Se quitarán sus reservas importadas.')) return
-    await fetch(`/api/host/calendar/feeds?id=${id}&posada=${data.posada.slug}`, { method: 'DELETE' })
-    load()
-  }
+
+
+
 
   const [y, m] = month.split('-').map(Number)
   const monthItems = [...(data?.items ?? [])].sort((a, b) => a.start.localeCompare(b.start))
@@ -403,63 +370,12 @@ function CalendarioInner() {
               </div>
             </div>
 
-            <div className="card" style={{ marginTop: '1.25rem' }}>
-              <div className="h3">Sincronizar con Booking, Airbnb o Google Calendar</div>
-              <p className="muted">Conecta tus calendarios para que las reservas se bloqueen solas en ambos lados. Se actualizan automáticamente; también puedes forzarlo con “Sincronizar ahora”.</p>
-              <div className="grid" style={{ marginTop: '1rem', gridTemplateColumns: 'repeat(auto-fit,minmax(280px,1fr))' }}>
-                <div>
-                  <div style={{ fontWeight: 700, fontSize: '.86rem', marginBottom: '.3rem' }}>1. Lleva RESER-VE a tus otras plataformas</div>
-                  <p className="muted" style={{ marginBottom: '.5rem' }}>Copia este enlace y pégalo en Booking, Airbnb o Google Calendar como “calendario importado”.</p>
-                  <div className="copy">
-                    <input readOnly value={data.exportUrl} onFocus={e => e.target.select()} />
-                    <button className="btn ghost" onClick={() => { navigator.clipboard.writeText(data.exportUrl); setCopied(true); setTimeout(() => setCopied(false), 2000) }}>{copied ? 'Copiado' : 'Copiar'}</button>
-                  </div>
-                </div>
-                <div>
-                  <div style={{ fontWeight: 700, fontSize: '.86rem', marginBottom: '.3rem' }}>2. Trae tus reservas de otras plataformas</div>
-                  <div className="row" style={{ marginBottom: '.5rem' }}>
-                    <select value={feedSource} onChange={e => setFeedSource(e.target.value)}>
-                      {FEED_SOURCES.map(f => <option key={f.key} value={f.key}>{f.label}</option>)}
-                    </select>
-                    <span className="muted">bloquea</span>
-                    <div className="stepper">
-                      <button onClick={() => setFeedRooms(r => Math.max(1, r - 1))}>−</button>
-                      <span>{feedRooms}</span>
-                      <button onClick={() => setFeedRooms(r => Math.min(total, r + 1))}>+</button>
-                    </div>
-                    <span className="muted">hab. por reserva</span>
-                  </div>
-                  <div className="copy">
-                    <input placeholder="Pega aquí el enlace iCal (https://…)" value={feedUrl} onChange={e => setFeedUrl(e.target.value)} />
-                    <button className="btn" onClick={addFeed} disabled={feedBusy || !feedUrl.trim()}>{feedBusy ? '…' : 'Conectar'}</button>
-                  </div>
-                </div>
+            <div className="card" style={{ marginTop: '1.25rem', display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '1rem', flexWrap: 'wrap' }}>
+              <div>
+                <div className="h3">Booking, Airbnb, Expedia y Google Calendar</div>
+                <p className="muted" style={{ margin: 0 }}>Conéctalos por habitación en <b>Canales</b>: lo que se reserve en un lado se cierra solo en los demás.{data.feeds.length ? ` Tienes ${data.feeds.length} ${data.feeds.length === 1 ? 'conexión' : 'conexiones'}.` : ''}</p>
               </div>
-
-              {data.feeds.length > 0 && (
-                <div className="list" style={{ marginTop: '1rem' }}>
-                  {data.feeds.map(f => (
-                    <div key={f.id} className="li">
-                      <div>
-                        <div style={{ fontWeight: 600 }}>{f.name} · {f.rooms} hab. por reserva</div>
-                        <div className="muted" style={{ fontSize: '.75rem' }}>{f.lastStatus ?? 'Pendiente'}{f.lastSyncAt ? ` · ${new Date(f.lastSyncAt).toLocaleString('es-VE', { dateStyle: 'short', timeStyle: 'short' })}` : ''}</div>
-                      </div>
-                      <button className="x" onClick={() => removeFeed(f.id)}>Desconectar</button>
-                    </div>
-                  ))}
-                  <div><button className="btn ghost" onClick={syncNow} disabled={feedBusy}>{feedBusy ? 'Sincronizando…' : 'Sincronizar ahora'}</button></div>
-                </div>
-              )}
-              {feedMsg && <div className={feedMsg.startsWith('No') ? 'err' : 'ok'}>{feedMsg}</div>}
-
-              <details style={{ marginTop: '1rem' }} open={showHelp} onToggle={e => setShowHelp((e.target as HTMLDetailsElement).open)}>
-                <summary>¿Dónde encuentro el enlace iCal?</summary>
-                <ul className="muted help" style={{ paddingLeft: '1.1rem' }}>
-                  <li><strong>Booking:</strong> Extranet → Tarifas y disponibilidad → Sincronizar calendarios → Exportar calendario. Para importar, ahí mismo pega el enlace de RESER-VE.</li>
-                  <li><strong>Airbnb:</strong> Calendario → Disponibilidad → Conectar calendarios → Exportar calendario. Para importar, “Importar calendario” y pega el enlace de RESER-VE.</li>
-                  <li><strong>Google Calendar:</strong> Configuración del calendario → “Dirección secreta en formato iCal”. Para ver RESER-VE en Google: Otros calendarios → Desde URL.</li>
-                </ul>
-              </details>
+              <a className="btn" href={`/dashboard/canales?posada=${data.posada.slug}`} style={{ textDecoration: 'none' }}>Ir a Canales →</a>
             </div>
           </>
         )}

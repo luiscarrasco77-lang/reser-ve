@@ -202,13 +202,14 @@ export async function emailGuestBookingConfirmed(opts: {
   posadaNombre: string; bookingCode: string;
   checkIn: string; checkOut: string; nights: number;
   totalPrice: number; paymentMethod: string | null;
-  hostNotes?: string | null; bookingId?: number; payHours?: number;
+  hostNotes?: string | null; bookingId?: number; payHours?: number; depositUsd?: number | null;
 }) {
   const resend = getResend()
   if (!resend && !process.env.BREVO_API_KEY) return false
+  const dep = opts.depositUsd != null && opts.depositUsd < opts.totalPrice ? opts.depositUsd : null
 
   const payUrl = opts.bookingId ? `${SITE_URL}/reserva/${opts.bookingId}/pagar` : `${SITE_URL}/mis-reservas`
-  const instruccion = `Paga tu reserva <strong>a RESER-VE</strong> en las próximas ${opts.payHours ?? 48} horas: Zelle, Pago Móvil, transferencia, Binance o tarjeta (según disponibilidad), con el monto en dólares o en bolívares a la tasa BCV del día. Le pagamos a la posada después de tu llegada. Nunca le pagues a nadie por fuera de RESER-VE.`
+  const instruccion = `Paga tu reserva <strong>a RESER-VE</strong> en las próximas ${opts.payHours ?? 24} horas: Zelle, Pago Móvil, transferencia, Binance o tarjeta (según disponibilidad), con el monto en dólares o en bolívares a la tasa BCV del día. ${dep != null ? `Ahora solo pagas el <strong>anticipo de $${dep} USD</strong>; el resto ($${Math.round((opts.totalPrice - dep) * 100) / 100} USD) lo pagas en la posada al llegar, en dólares o en bolívares a la tasa BCV. ` : ''}Le pagamos a la posada después de tu llegada. Nunca le pagues a nadie por fuera de RESER-VE.`
 
   const html = baseHtml(`
     <div class="card">
@@ -223,7 +224,7 @@ export async function emailGuestBookingConfirmed(opts: {
       <div class="row"><span>Check-out</span><strong>${esc(opts.checkOut)}</strong></div>
       <div class="row"><span>Noches</span><strong>${opts.nights}</strong></div>
       <div class="divider"></div>
-      <div class="total"><span>Total a pagar</span><span>$${opts.totalPrice} USD</span></div>
+      <div class="total"><span>${dep != null ? 'Anticipo a pagar ahora' : 'Total a pagar'}</span><span>$${dep ?? opts.totalPrice} USD</span></div>${dep != null ? `<div class="row"><span>Total de la estadía</span><strong>$${opts.totalPrice} USD</strong></div>` : ''}
       <div class="info-box"><strong>Cómo pagar:</strong><br/>${instruccion}</div>
       <a class="btn" href="${payUrl}">Pagar mi reserva</a>
       ${opts.hostNotes ? `<div class="info-box" style="margin-top:0.75rem"><strong>Mensaje del posadero:</strong><br/>${esc(opts.hostNotes).replace(/\n/g, '<br/>')}</div>` : ''}

@@ -48,6 +48,9 @@ export const posadas = pgTable('posadas', {
   // Mensaje que se envía al huésped al confirmar una reserva (privado: puede incluir datos de pago).
   mensajeConfirmacion: text('mensaje_confirmacion'),
   // Datos de cobro del posadero (privados): se muestran al huésped solo con la reserva confirmada.
+  // Cómo paga el huésped: todo a RESER-VE, o un anticipo a RESER-VE y el resto en la posada.
+  pagoModalidad: text('pago_modalidad').notNull().default('completo'), // completo | anticipo
+  anticipoPct: integer('anticipo_pct').notNull().default(50), // 30 | 50
   datosPago: json('datos_pago').$type<{ metodo: string; datos: Record<string, string> }[]>().notNull().default([]),
   hostNombre: text('host_nombre'),
   hostDesde: text('host_desde'),
@@ -81,6 +84,9 @@ export const bookings = pgTable('bookings', {
   payoutUsd: real('payout_usd'), // lo que recibe la posada
   payoutStatus: text('payout_status').notNull().default('no_aplica'), // no_aplica | pendiente | pagado
   payoutAt: timestamp('payout_at'),
+  // Anticipo: el huésped paga a RESER-VE solo `depositUsd` y el resto en la posada al llegar.
+  depositUsd: real('deposit_usd'), // null = pago completo
+  balanceStatus: text('balance_status').notNull().default('no_aplica'), // no_aplica | pendiente | pagado | no_pagado | no_show
   createdAt: timestamp('created_at').defaultNow().notNull(),
   updatedAt: timestamp('updated_at').defaultNow().notNull(),
 })
@@ -160,8 +166,13 @@ export const calendarFeeds = pgTable('calendar_feeds', {
   posadaId: integer('posada_id').references(() => posadas.id).notNull(),
   name: text('name').notNull(),
   source: text('source').notNull().default('otro'), // canal: booking | airbnb | expedia | google | otro
-  url: text('url').notNull(),
+  url: text('url'), // enlace iCal del canal (vacío = solo exportamos)
   rooms: integer('rooms').notNull().default(1),
+  // Habitaciones que vende este anuncio en el canal. Lo importado ocupa esas habitaciones
+  // y el enlace de exportación de la conexión solo marca ocupado cuando alguna lo está.
+  roomIds: json('room_ids').$type<number[]>().notNull().default([]),
+  exportToken: text('export_token').unique(),
+  conflicts: integer('conflicts').notNull().default(0),
   lastSyncAt: timestamp('last_sync_at'),
   lastStatus: text('last_status'),
   createdAt: timestamp('created_at').defaultNow().notNull(),
@@ -234,6 +245,8 @@ export const posadaRooms = pgTable('posada_rooms', {
   name: text('name').notNull(),
   capacity: integer('capacity').notNull().default(2),
   sort: integer('sort').notNull().default(0),
+  icalToken: text('ical_token').unique(),
+  housekeeping: text('housekeeping').notNull().default('limpia'), // limpia | sucia | revisar | fuera_servicio
 })
 
 // Pagos de una reserva (de RESER-VE o manual). Los reporta el huésped o los anota el posadero.

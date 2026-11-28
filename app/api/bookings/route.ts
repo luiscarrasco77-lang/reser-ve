@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse, after } from 'next/server'
 import { isRangeAvailable, roomsForGuests, syncStaleFeeds } from '@/lib/availability'
+import { autoAssign } from '@/lib/canales'
 import { parseId, readJson } from '@/lib/http'
 import { BOOKINGS_OPEN, PRIVATE_PHASE_MSG } from '@/lib/constants'
 import { getDb } from '@/lib/db'
@@ -135,8 +136,11 @@ export async function POST(req: NextRequest) {
   // Código legible y con margen amplio para evitar colisiones (6 caracteres alfanuméricos).
   const bookingCode = `RV-${year}-${Math.random().toString(36).slice(2, 8).toUpperCase()}`
 
+  // Habitación asignada automáticamente (el posadero puede moverla en el plano).
+  const roomIds = await autoAssign(posada, String(checkIn), String(checkOut), roomsForGuests(posada, guests)).catch(() => [] as number[])
+
   const [booking] = await db.insert(bookings).values({
-    bookingCode, posadaId, checkIn, checkOut, nights, totalPrice,
+    bookingCode, posadaId, checkIn, checkOut, nights, totalPrice, roomIds,
     paymentMethod, guestCount: guests, notes,
     guestId: parseInt((session.user as any).id),
     status: 'pending',
