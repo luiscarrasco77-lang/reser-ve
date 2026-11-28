@@ -7,6 +7,17 @@ import { users } from '@/lib/db/schema'
 import { eq } from 'drizzle-orm'
 import bcrypt from 'bcryptjs'
 
+// Intentos de inicio de sesión recientes (ventana de 15 minutos).
+const attempts = new Map<string, number[]>()
+function tooManyAttempts(key: string, max: number) {
+  const now = Date.now()
+  const list = (attempts.get(key) ?? []).filter(t => now - t < 15 * 60_000)
+  list.push(now)
+  attempts.set(key, list)
+  if (attempts.size > 10_000) attempts.clear()
+  return list.length > max
+}
+
 // Only build the adapter when DATABASE_URL is present (guards against build-time crash)
 const adapter = process.env.DATABASE_URL ? DrizzleAdapter(getDb()) : undefined
 
@@ -33,15 +44,19 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
         email: { label: 'Email', type: 'email' },
         password: { label: 'Contraseña', type: 'password' },
       },
-      async authorize(credentials) {
+      async authorize(credentials, request) {
         if (!credentials?.email || !credentials?.password) return null
         if (!process.env.DATABASE_URL) return null
         const db = getDb()
         const email = String(credentials.email).trim().toLowerCase()
+        // Freno a los intentos de adivinar contraseñas: por correo y por IP.
+        const ip = (request?.headers?.get('x-forwarded-for') ?? '').split(',')[0].trim() || 'anon'
+        if (tooManyAttempts(`e:${email}`, 8) || tooManyAttempts(`i:${ip}`, 30)) return null
         const [user] = await db.select().from(users).where(eq(users.email, email))
         if (!user || !user.passwordHash) return null
         const ok = await bcrypt.compare(credentials.password as string, user.passwordHash)
         if (!ok) return null
+        attempts.delete(`e:${email}`)
         return { id: String(user.id), name: user.name, email: user.email, role: user.role }
       },
     }),

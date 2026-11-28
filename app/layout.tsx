@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Geist, Geist_Mono, Inter, Playfair_Display } from "next/font/google";
 import "./globals.css";
 import SessionProviderWrapper from "@/components/SessionProviderWrapper";
+import MobileTabBar from '@/components/MobileTabBar'
 import SupportChat from "@/components/SupportChat";
 import { PrivatePhaseBar } from "@/components/PrivatePhase";
 import { LangProvider } from "@/components/LangProvider";
@@ -94,6 +95,7 @@ export default async function RootLayout({
             <PrivatePhaseBar />
             {children}
             <SupportChat />
+            <MobileTabBar />
             </LangProvider>
           </SessionProviderWrapper>
         </body>

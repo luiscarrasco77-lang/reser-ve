@@ -60,3 +60,15 @@ input, select, textarea, button {
 /* Sin textura de grano (estética más limpia). */
 .grain { display: none !important; }
 @media (max-width: 480px) { .tasa-extra { display: none; } }
+
+/* Barra inferior del teléfono: el botón del asistente sube para no taparla. */
+@media (max-width: 767px) {
+  html.has-mtb .sc-fab { bottom: calc(76px + env(safe-area-inset-bottom)) !important; right: 1rem !important; width: 52px !important; height: 52px !important; }
+}
+
+/* Cabeceras de texto: el logo no se parte y en el teléfono se esconde el "Volver". */
+.logo { white-space: nowrap; }
+@media (max-width: 600px) {
+  .nav-back { display: none !important; }
+  nav.nav { padding-left: 1rem !important; padding-right: 1rem !important; }
+}

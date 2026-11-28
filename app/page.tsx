@@ -1131,6 +1131,22 @@ export default function Home() {
         .footer-col h4 { letter-spacing:0; text-transform:none; font-size:0.9rem; color:rgba(255,255,255,0.85); margin-bottom:0.8rem; }
         @media(max-width:768px){ .section{padding:2.25rem 1rem;} .posadero-section{padding:1.25rem;} .split-section{grid-template-columns:1fr; gap:1.5rem;} }
         @media(max-width:480px){ .hero-h1{font-size:2.5rem;} .hero{padding:5.5rem 1rem 2rem;} }
+        @media(max-width:600px){
+          .hero{min-height:auto; padding:5.25rem 1rem 1.25rem;}
+          .hero-sub{font-size:0.92rem; line-height:1.5; margin-bottom:1rem;}
+          .hero-btns .btn-secondary, .slide-dots{display:none;}
+          .hero-btns .btn-primary{flex:1; justify-content:center;}
+          .search-wrap{margin-top:1rem;}
+          .mosaic-grid{grid-template-columns:repeat(3,72%); grid-template-rows:220px; overflow-x:auto; scroll-snap-type:x mandatory; -webkit-overflow-scrolling:touch;}
+          .mosaic-item{scroll-snap-align:start;}
+          .mosaic-item:last-child{grid-column:auto;}
+          .dest-grid{grid-template-columns:repeat(2,minmax(0,1fr)); gap:0.5rem;}
+          .dest-card, .dest-card.featured, .dest-card-wide{grid-column:auto; aspect-ratio:1/1.05;}
+          .dest-card.featured{grid-column:1/-1; aspect-ratio:16/10;}
+          .dest-card-wide{grid-column:1/-1; aspect-ratio:16/8;}
+          .dest-name, .dest-card.featured .dest-name{font-size:1.15rem;}
+          .dest-info{padding:0.75rem;}
+        }
 
         @media(prefers-reduced-motion:reduce){
           .reveal, .reveal-left, .reveal-right, .reveal-scale { transition:none; }

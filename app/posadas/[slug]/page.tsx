@@ -174,7 +174,7 @@ export default function FichaPosada() {
         .gallery.n4 .g-cell:nth-child(4){grid-column:2/4;}
         .g-all{position:absolute;right:12px;bottom:12px;background:#fff;color:var(--indigo);border:1px solid rgba(0,0,0,.15) !important;border-radius:8px !important;padding:.45rem .8rem;font:600 .8rem 'Inter',sans-serif;cursor:pointer;}
         @media(max-width:768px){
-          .gallery,.gallery.n2,.gallery.n3,.gallery.n4{grid-template-columns:1fr;grid-template-rows:1fr;height:260px;margin-left:-1.25rem;margin-right:-1.25rem;border-radius:0;}
+          .gallery,.gallery.n2,.gallery.n3,.gallery.n4{grid-template-columns:1fr;grid-template-rows:1fr;height:250px;}
           .g-cell:not(.main){display:none;}
         }
 
@@ -233,6 +233,18 @@ export default function FichaPosada() {
         .reseña-texto{font-size:0.85rem;color:var(--muted);line-height:1.7;font-style:italic;}
 
         /* BOOKING CARD */
+        .m-book{display:none}
+        @media(max-width:900px){
+          .m-book{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:880;background:#fff;border-top:1px solid #E6E6E6;padding:10px 16px calc(10px + env(safe-area-inset-bottom));align-items:center;justify-content:space-between;gap:12px;font-family:'Inter',sans-serif}
+          .m-book-price{display:flex;flex-direction:column;line-height:1.25;min-width:0}
+          .m-book-price strong{font-size:1rem;color:var(--indigo)}
+          .m-book-price span{font-size:.8rem;color:var(--muted);margin-left:0}
+          .m-book-price em{font-style:normal;font-size:.78rem;color:var(--indigo);text-decoration:underline;font-weight:600}
+          .m-book-btn{background:var(--cacao);color:#fff;border:none;border-radius:8px !important;padding:.85rem 1.4rem;font:700 .95rem 'Inter',sans-serif;cursor:pointer;white-space:nowrap}
+          body{padding-bottom:calc(76px + env(safe-area-inset-bottom))}
+          .sc-fab{bottom:calc(84px + env(safe-area-inset-bottom)) !important;right:1rem !important;width:52px !important;height:52px !important}
+          .booking-card{position:static !important}
+        }
         .booking-card{position:sticky;top:calc(var(--pp-h,0px) + 5.5rem);background:linear-gradient(180deg,white 0%,rgba(253,251,247,0.5) 100%);border:1px solid var(--line);border-radius:12px;padding:1.75rem;box-shadow:0 8px 32px rgba(26,43,76,0.10);}
         .booking-precio{font-family:'Playfair Display',serif;font-size:2.4rem;font-weight:700;letter-spacing:-0.03em;color:var(--indigo);margin-bottom:0.2rem;line-height:1;}
         .booking-precio span{font-family:'Inter',sans-serif;font-size:0.82rem;font-weight:400;color:var(--muted);}
@@ -292,6 +304,18 @@ export default function FichaPosada() {
             </div>
           ))}
           {posada.imgs.length > 1 && <button type="button" className="g-all" onClick={() => setLightbox(0)}>{t('Ver las {n} fotos', { n: posada.imgs.length })}</button>}
+        </div>
+
+        <div className="m-book">
+          <div className="m-book-price">
+            <strong>${noches > 0 && porNoche ? porNoche * noches : (desde ?? posada.precio)}</strong>
+            <span>{noches > 0 && porNoche ? t(noches > 1 ? '{n} noches' : '{n} noche', { n: noches }) : t('noche')}{desde != null && offers!.length > 1 && !(noches > 0) ? ` · ${t('desde')}` : ''}</span>
+            {fechaEntrada && fechaSalida ? <em>{fechaEntrada.slice(8)}/{fechaEntrada.slice(5, 7)} – {fechaSalida.slice(8)}/{fechaSalida.slice(5, 7)}</em> : <em>{t('Elige tus fechas')}</em>}
+          </div>
+          <button type="button" className="m-book-btn" onClick={() => {
+            if (bookingsOpen && noches > 0) handleReservar()
+            else document.getElementById('reservar')?.scrollIntoView({ behavior: 'smooth', block: 'center' })
+          }}>{bookingsOpen && noches > 0 ? t('Reservar') : t('Ver disponibilidad')}</button>
         </div>
 
         {/* LIGHTBOX */}
@@ -397,7 +421,7 @@ export default function FichaPosada() {
           </div>
 
           <div>
-            <div className="booking-card">
+            <div className="booking-card" id="reservar">
               <div className="booking-precio">{desde != null && offers!.length > 1 && <span style={{ marginRight: '.3rem' }}>{t('desde')}</span>}${desde ?? posada.precio} <span>{t('USD / noche')}</span></div>
               <div className="booking-rating"><strong>{ratingText(posada.rating, posada.reviews, false, t)}</strong></div>
               <div className="booking-fields">
