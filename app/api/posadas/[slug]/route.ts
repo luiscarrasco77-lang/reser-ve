@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse, after } from 'next/server'
 import { readJson } from '@/lib/http'
 import { getDb } from '@/lib/db'
-import { posadas, users } from '@/lib/db/schema'
+import { posadaRooms, posadas, users } from '@/lib/db/schema'
 import { emailAdminPosadaPending, emailAdminPosadaEdited } from '@/lib/email'
 import { restoreDemoOf } from '@/lib/demo'
 import { eq, and, desc } from 'drizzle-orm'
@@ -87,6 +87,20 @@ async function update(req: NextRequest, slug: string) {
 
   const parsed = parsePosadaInput(body, true)
   if (!parsed.ok) return NextResponse.json({ error: parsed.error }, { status: 400 })
+  // Si la posada ya tiene habitaciones, ellas mandan: el número y la capacidad salen de la lista
+  // (Habitaciones). El precio se cambia aquí solo si todas cuestan lo mismo; si tienen precios
+  // distintos, el de la posada es el "desde" (la más barata) y se edita en Habitaciones.
+  const rooms = await db.select({ id: posadaRooms.id, precio: posadaRooms.precio }).from(posadaRooms).where(eq(posadaRooms.posadaId, posada.id))
+  if (rooms.length) {
+    delete (parsed.data as any).habitaciones
+    delete (parsed.data as any).capacidad
+    const nuevo = (parsed.data as any).precio as number | undefined
+    if (nuevo != null && nuevo !== posada.precio) {
+      const precios = new Set(rooms.map(r => r.precio ?? posada.precio))
+      if (precios.size === 1) await db.update(posadaRooms).set({ precio: nuevo }).where(eq(posadaRooms.posadaId, posada.id))
+      else delete (parsed.data as any).precio
+    }
+  }
   const [updated] = await db.update(posadas).set({ ...parsed.data, updatedAt: new Date() } as any)
     .where(eq(posadas.id, posada.id)).returning()
   // Una posada publicada que se edita queda visible, pero los admins reciben aviso para revisarla.

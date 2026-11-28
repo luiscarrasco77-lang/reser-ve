@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse, after } from 'next/server'
-import { isRangeAvailable, roomsForGuests, syncStaleFeeds } from '@/lib/availability'
-import { autoAssign } from '@/lib/canales'
+import { isRangeAvailable, syncStaleFeeds } from '@/lib/availability'
+import { roomOffers } from '@/lib/canales'
+import { bestCombo } from '@/lib/room-types'
 import { parseId, readJson } from '@/lib/http'
 import { BOOKINGS_OPEN, PRIVATE_PHASE_MSG } from '@/lib/constants'
 import { getDb } from '@/lib/db'
@@ -121,26 +122,51 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: `Esta posada admite hasta ${posada.capacidad} huéspedes` }, { status: 400 })
   }
 
-  // Disponibilidad por habitaciones: reservas de RESER-VE + ocupación externa (WhatsApp, Booking, Airbnb…).
+  // Habitaciones: el huésped elige tipos y cantidades (como en Booking). Si no elige, se toma
+  // la combinación más barata que aloja a todos. Precio y disponibilidad se calculan aquí.
   await syncStaleFeeds(posada.id).catch(() => {})
-  const available = await isRangeAvailable(posada, String(checkIn), String(checkOut), roomsForGuests(posada, guests))
+  const offers = await roomOffers(posada, String(checkIn), String(checkOut))
+  let pick: Record<string, number> | null = null
+  if (Array.isArray(body.rooms) && body.rooms.length) {
+    pick = {}
+    for (const r of body.rooms.slice(0, 20)) {
+      const qty = Math.max(0, Math.min(50, parseInt(r?.qty) || 0))
+      if (qty && typeof r?.key === 'string') pick[r.key] = (pick[r.key] ?? 0) + qty
+    }
+  } else {
+    pick = bestCombo(offers, guests)
+  }
+  const chosen = Object.entries(pick ?? {}).map(([key, qty]) => ({ o: offers.find(o => o.key === key), qty }))
+  if (!chosen.length || chosen.some(c => !c.o)) {
+    return NextResponse.json({ error: offers.length ? 'Esas fechas ya no están disponibles' : 'Esta posada aún no tiene habitaciones' }, { status: 409 })
+  }
+  if (chosen.some(c => c.qty > c.o!.libres)) {
+    return NextResponse.json({ error: 'Ya no quedan suficientes habitaciones de ese tipo en esas fechas' }, { status: 409 })
+  }
+  const roomCount = chosen.reduce((n, c) => n + c.qty, 0)
+  const cap = chosen.reduce((n, c) => n + c.qty * c.o!.capacity, 0)
+  if (guests > cap) {
+    return NextResponse.json({ error: `Las habitaciones elegidas son para ${cap} ${cap === 1 ? 'persona' : 'personas'}: agrega otra habitación` }, { status: 400 })
+  }
+  const available = await isRangeAvailable(posada, String(checkIn), String(checkOut), roomCount)
   if (!available) {
     return NextResponse.json({ error: 'Esas fechas ya no están disponibles' }, { status: 409 })
   }
 
-  // Recompute price on the server (10% service fee) — never trust the client total
-  // El viajero paga solo noches × precio. La comisión la asume la posada (no se cobra al cliente).
-  const totalPrice = nights * posada.precio
+  // Precio calculado en el servidor: noches × precio de cada habitación elegida.
+  // El viajero paga solo eso; la comisión la asume la posada (no se cobra al cliente).
+  const totalPrice = nights * chosen.reduce((n, c) => n + c.qty * c.o!.precio, 0)
+  const roomSelection = chosen.map(c => ({ tipo: c.o!.tipo, label: c.o!.label, qty: c.qty, precio: c.o!.precio, capacity: c.o!.capacity }))
 
   const year = new Date().getFullYear()
   // Código legible y con margen amplio para evitar colisiones (6 caracteres alfanuméricos).
   const bookingCode = `RV-${year}-${Math.random().toString(36).slice(2, 8).toUpperCase()}`
 
-  // Habitación asignada automáticamente (el posadero puede moverla en el plano).
-  const roomIds = await autoAssign(posada, String(checkIn), String(checkOut), roomsForGuests(posada, guests)).catch(() => [] as number[])
+  // Habitaciones concretas de los tipos elegidos (el posadero puede moverlas en el plano).
+  const roomIds = chosen.flatMap(c => c.o!.freeIds.slice(0, c.qty))
 
   const [booking] = await db.insert(bookings).values({
-    bookingCode, posadaId, checkIn, checkOut, nights, totalPrice, roomIds,
+    bookingCode, posadaId, checkIn, checkOut, nights, totalPrice, roomIds, roomSelection,
     paymentMethod, guestCount: guests, notes,
     guestId: parseInt((session.user as any).id),
     status: 'pending',

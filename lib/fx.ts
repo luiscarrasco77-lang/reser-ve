@@ -1,7 +1,7 @@
 import https from 'node:https'
-import { desc, lte } from 'drizzle-orm'
+import { desc, eq, lte } from 'drizzle-orm'
 import { getDb } from './db'
-import { exchangeRates } from './db/schema'
+import { appSettings, exchangeRates } from './db/schema'
 
 // ─── Tasa oficial del BCV ─────────────────────────────────────────────────────
 // Fuente principal: www.bcv.org.ve (publica la tasa con su "fecha valor", a veces la del
@@ -81,14 +81,91 @@ export async function refreshRates(): Promise<Rate[]> {
   return found
 }
 
+// ─── Tasa Binance (la que usa RESER-VE para cobrar en bolívares) ───────────────
+// RESER-VE convierte a USDT lo que recibe en Bs, así que cobra a la tasa a la que puede
+// comprar USDT: mediana de los 10 mejores anuncios de venta de USDT por Pago Móvil en
+// Binance P2P (para montos de ~20.000 Bs). Se fija una vez al día (hora de Caracas) para
+// que el precio en Bs no cambie durante el día. Respaldo: promedio "paralelo" de DolarAPI.
+
+async function fromBinanceP2P(): Promise<number | null> {
+  try {
+    const r = await fetch('https://p2p.binance.com/bapi/c2c/v2/friendly/c2c/adv/search', {
+      method: 'POST', cache: 'no-store', signal: AbortSignal.timeout(10_000),
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ fiat: 'VES', asset: 'USDT', tradeType: 'BUY', page: 1, rows: 10, payTypes: ['PagoMovil'], publisherType: null, transAmount: '20000' }),
+    })
+    if (!r.ok) return null
+    const d = await r.json()
+    const prices = (d?.data ?? []).map((x: any) => Number(x?.adv?.price)).filter((n: number) => n > 0).sort((a: number, b: number) => a - b)
+    if (prices.length < 3) return null
+    const m = prices.length >> 1
+    return prices.length % 2 ? prices[m] : (prices[m - 1] + prices[m]) / 2
+  } catch (e) { console.error('[fx] binance', (e as Error).message); return null }
+}
+
+async function fromParalelo(): Promise<number | null> {
+  try {
+    const r = await fetch('https://ve.dolarapi.com/v1/dolares/paralelo', { signal: AbortSignal.timeout(10_000), cache: 'no-store' })
+    const d = r.ok ? await r.json() : null
+    return d?.promedio ? Number(d.promedio) : null
+  } catch { return null }
+}
+
+type Stored = { fecha: string; usd: number; source: string; at: string }
+
+async function readBinance(): Promise<Stored | null> {
+  const [row] = await getDb().select().from(appSettings).where(eq(appSettings.key, 'tasa_binance'))
+  return (row?.value as Stored) ?? null
+}
+
+// Fija la tasa del día (si ya hay una de hoy, la deja salvo `force`).
+export async function refreshBinance(force = false): Promise<Rate | null> {
+  const today = todayCaracas()
+  if (process.env.DATABASE_URL && !force) {
+    const cur = await readBinance()
+    if (cur?.fecha === today) return { fechaValor: cur.fecha, usd: cur.usd, eur: null, source: cur.source }
+  }
+  let usd = await fromBinanceP2P(), source = 'binance'
+  if (!usd) { usd = await fromParalelo(); source = 'paralelo' }
+  if (!usd) return null
+  usd = Math.round(usd * 100) / 100
+  if (process.env.DATABASE_URL) {
+    const value: Stored = { fecha: today, usd, source, at: new Date().toISOString() }
+    await getDb().insert(appSettings).values({ key: 'tasa_binance', value, updatedAt: new Date() })
+      .onConflictDoUpdate({ target: appSettings.key, set: { value, updatedAt: new Date() } })
+  }
+  return { fechaValor: today, usd, eur: null, source }
+}
+
 let cache: { at: number; rate: Rate } | null = null
 
-// Tasa vigente hoy. Usa la guardada y, si tiene más de 3 horas, vuelve a consultar.
+// Tasa del día con la que RESER-VE cobra y registra pagos en bolívares (Binance).
 export async function currentRate(): Promise<Rate | null> {
+  if (cache && cache.rate.fechaValor === todayCaracas() && Date.now() - cache.at < 10 * 60_000) return cache.rate
+  let rate: Rate | null = null
+  if (process.env.DATABASE_URL) {
+    const cur = await readBinance()
+    if (cur?.fecha === todayCaracas()) rate = { fechaValor: cur.fecha, usd: cur.usd, eur: null, source: cur.source }
+  }
+  if (!rate) rate = await refreshBinance(true)
+  if (!rate && process.env.DATABASE_URL) {
+    // Sin conexión con Binance ni DolarAPI: la última conocida.
+    const cur = await readBinance()
+    if (cur) rate = { fechaValor: cur.fecha, usd: cur.usd, eur: null, source: cur.source }
+  }
+  if (rate) cache = { at: Date.now(), rate }
+  return rate
+}
+
+let bcvCache: { at: number; rate: Rate } | null = null
+
+// Tasa oficial BCV (referencia). Usa la guardada y, si tiene más de 3 horas, vuelve a consultar.
+export async function bcvRate(): Promise<Rate | null> {
+  const cache = bcvCache
   if (cache && Date.now() - cache.at < 10 * 60_000) return cache.rate
   if (!process.env.DATABASE_URL) {
     const fresh = await fromDolarApi()
-    if (fresh) cache = { at: Date.now(), rate: fresh }
+    if (fresh) bcvCache = { at: Date.now(), rate: fresh }
     return fresh
   }
   const db = getDb()
@@ -104,7 +181,7 @@ export async function currentRate(): Promise<Rate | null> {
   }
   if (!row) return null
   const rate = { fechaValor: row.fechaValor, usd: row.usd, eur: row.eur, source: row.source }
-  cache = { at: Date.now(), rate }
+  bcvCache = { at: Date.now(), rate }
   return rate
 }
 

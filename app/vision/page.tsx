@@ -317,7 +317,7 @@ export default async function VisionPage() {
             {t("En RESER-VE cada posada tiene su página con fotos, precio por noche, servicios, políticas y ubicación. Nuestro equipo revisa cada una antes de publicarla. El viajero paga exactamente el precio publicado y coordina todo con el posadero por un chat dentro de la plataforma, que deja registro de lo acordado.")}
           </p>
           <p className="vis-p">
-            {t("Los pagos se hacen como ya funciona en Venezuela: Zelle, Pago Móvil, transferencia o efectivo, según lo que acepte cada posada.")}
+            {t("Pagas una sola vez a RESER-VE, como ya se paga en Venezuela: Zelle, Pago Móvil (en bolívares a la tasa Binance del día), Binance o tarjeta internacional.")}
           </p>
           <p className="vis-p">
             {t('RESER-VE es un proyecto respaldado por')} <a href="https://www.instagram.com/doslocosdeviaje/" target="_blank" rel="noopener noreferrer" style={{ color: 'inherit', textDecoration: 'underline' }}>Dos Locos de Viaje</a>{t(', una comunidad de viajeros venezolanos.')}

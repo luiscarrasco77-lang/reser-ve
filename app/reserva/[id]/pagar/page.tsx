@@ -112,7 +112,7 @@ export default function PagarPage() {
 
             {b.paymentStatus === 'pagado' ? (
               <div className="ok">✓ {b.deposit != null && b.balanceAtPosada > 0
-                ? t('Tu anticipo está pagado y tu reserva asegurada. El resto ({n} USD) lo pagas en la posada al llegar, en dólares o en bolívares a la tasa BCV.', { n: money(b.balanceAtPosada) })
+                ? t('Tu anticipo está pagado y tu reserva asegurada. El resto ({n} USD) lo pagas en la posada al llegar, en dólares o en bolívares.', { n: money(b.balanceAtPosada) })
                 : t('Tu reserva está pagada y asegurada. No tienes que pagar nada más por el alojamiento.')}</div>
             ) : b.status === 'pending' ? (
               <div className="note">{t('El posadero todavía no confirma tu solicitud. Cuando la confirme, podrás pagar aquí.')}</div>
@@ -149,7 +149,7 @@ export default function PagarPage() {
                             {info.bs && amountBs != null ? (
                               <>
                                 <div className="big">Bs {bs(amountBs)}</div>
-                                <div className="muted small">= {money(amountNum)} USD × {t('tasa BCV')} {bs(data.rate!.usd)} ({data.rate!.fechaValor})</div>
+                                <div className="muted small">= {money(amountNum)} USD × {t('tasa Binance')} {bs(data.rate!.usd)} ({data.rate!.fechaValor})</div>
                                 <button type="button" className="copy" onClick={() => copy(bs(amountBs), 'monto')}>{copied === 'monto' ? t('¡Copiado!') : t('Copiar monto')}</button>
                               </>
                             ) : (
@@ -166,7 +166,7 @@ export default function PagarPage() {
                               {!(metodo === 'tarjeta' && f.key === 'enlace') && <button type="button" className="copy" onClick={() => copy(acc.datos[f.key], f.key)}>{copied === f.key ? '✓' : t('Copiar')}</button>}
                             </div>
                           ) : null)}
-                          {info.bs && <div className="muted small" style={{ marginTop: '.6rem' }}>{t('Paga el mismo día: la tasa BCV cambia cada día hábil.')}</div>}
+                          {info.bs && <div className="muted small" style={{ marginTop: '.6rem' }}>{t('Paga el mismo día: la tasa se fija cada mañana.')}</div>}
                         </div>
 
                         <h2>{t('3. Avísanos que pagaste')}</h2>
@@ -208,7 +208,7 @@ export default function PagarPage() {
         <aside className="card side">
           {b.img && <img src={b.img} alt="" />}
           <div className="sum"><span>{t('Total de la reserva')}</span><b>{money(b.total)} USD</b></div>
-          {data.rate && <div className="sum muted small"><span>{t('En bolívares (tasa BCV)')}</span><span>Bs {bs(b.total * data.rate.usd)}</span></div>}
+          {data.rate && <div className="sum muted small"><span>{t('En bolívares (tasa Binance)')}</span><span>Bs {bs(b.total * data.rate.usd)}</span></div>}
           {b.deposit != null && b.balanceAtPosada > 0 && <>
             <div className="sum"><span>{t('Anticipo (a RESER-VE)')}</span><b>{money(b.deposit)} USD</b></div>
             <div className="sum muted small"><span>{t('Resto en la posada')}</span><span>{money(b.balanceAtPosada)} USD</span></div>

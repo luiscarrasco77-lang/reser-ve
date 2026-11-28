@@ -31,7 +31,7 @@ export type Reservation = {
   balanceStatus: string // anticipo: no_aplica | pendiente | pagado | no_pagado | no_show
 }
 
-export type Room = { id: number; name: string; capacity: number; sort: number; housekeeping: string }
+export type Room = { id: number; name: string; capacity: number; sort: number; housekeeping: string; tipo: string | null; precio: number | null }
 
 const nightsBetween = (a: string, b: string) => Math.max(0, Math.round((Date.parse(b) - Date.parse(a)) / 86_400_000))
 
@@ -45,7 +45,7 @@ export async function getRooms(p: { id: number; habitaciones: number; capacidad:
       posadaId: p.id, name: `Habitación ${i + 1}`, capacity: per, sort: i,
     }))).returning()
   }
-  return rows.map(r => ({ id: r.id, name: r.name, capacity: r.capacity, sort: r.sort, housekeeping: r.housekeeping }))
+  return rows.map(r => ({ id: r.id, name: r.name, capacity: r.capacity, sort: r.sort, housekeeping: r.housekeeping, tipo: r.tipo, precio: r.precio }))
 }
 
 function stayStatus(start: string, end: string, today: string, explicit?: string | null): ResStatus {

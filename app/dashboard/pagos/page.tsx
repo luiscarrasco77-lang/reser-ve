@@ -12,7 +12,7 @@ type Row = {
 }
 type Data = { posadas: { id: number; slug: string; nombre: string; datosPago: Acc[]; pagoModalidad: string; anticipoPct: number }[]; rows: Row[]; porRecibir: number; recibido: number }
 
-const PAYOUT = METHODS.filter(m => ['zelle', 'pago_movil', 'transferencia', 'binance'].includes(m.key))
+const PAYOUT = METHODS.filter(m => ['zelle', 'binance'].includes(m.key)) // a las posadas se les paga en dólares
 const money = (n: number) => '$' + n.toLocaleString('en-US', { maximumFractionDigits: 2 })
 
 function estado(r: Row): { l: string; c: string } {
@@ -112,7 +112,7 @@ export default function PagosPosadero() {
                     <b>Todo por RESER-VE</b><span>El huésped paga el 100% al reservar. Te transferimos todo (− 10%) el día siguiente a su llegada. <em>Recomendado.</em></span>
                   </button>
                   <button className={v.m === 'anticipo' ? 'on' : ''} onClick={() => saveModo(p.slug, { ...v, m: 'anticipo' })}>
-                    <b>Anticipo + resto en la posada</b><span>El huésped paga un anticipo a RESER-VE y el resto te lo paga a ti al llegar (USD o Bs a tasa BCV). La comisión sale del anticipo.</span>
+                    <b>Anticipo + resto en la posada</b><span>El huésped paga un anticipo a RESER-VE y el resto te lo paga a ti al llegar (en USD o Bs, como acuerden). La comisión sale del anticipo.</span>
                   </button>
                 </div>
                 {v.m === 'anticipo' && (
@@ -128,7 +128,7 @@ export default function PagosPosadero() {
 
             {data.posadas.map(p => (
               <div className="card" key={p.slug}>
-                <div style={{ fontWeight: 800 }}>¿Dónde quieres recibir tus pagos? · {p.nombre}</div>
+                <div style={{ fontWeight: 800 }}>¿Dónde quieres recibir tus pagos? · {p.nombre}</div><div className="muted small">Te pagamos en dólares, por Zelle o Binance (USDT).</div>
                 <p className="muted small" style={{ margin: '.3rem 0 .6rem' }}>Solo lo vemos nosotros. Puedes poner varias opciones; usamos la primera.</p>
                 {(edit[p.slug] ?? []).map((a, i) => {
                   const m = PAYOUT.find(x => x.key === a.metodo) ?? PAYOUT[0]
@@ -142,7 +142,7 @@ export default function PagosPosadero() {
                 })}
                 <div style={{ display: 'flex', gap: '1rem', alignItems: 'center', marginTop: '.8rem' }}>
                   <button className="btn" disabled={saving === p.slug} onClick={() => save(p.slug)}>{saving === p.slug ? 'Guardando…' : 'Guardar'}</button>
-                  {(edit[p.slug]?.length ?? 0) < 4 && <button className="lnk" onClick={() => setEdit(e => ({ ...e, [p.slug]: [...(e[p.slug] ?? []), { metodo: 'pago_movil', datos: {} }] }))}>+ Agregar otra opción</button>}
+                  {(edit[p.slug]?.length ?? 0) < 4 && <button className="lnk" onClick={() => setEdit(e => ({ ...e, [p.slug]: [...(e[p.slug] ?? []), { metodo: 'binance', datos: {} }] }))}>+ Agregar otra opción</button>}
                   {msg[p.slug] && <span className="small">{msg[p.slug]}</span>}
                 </div>
               </div>

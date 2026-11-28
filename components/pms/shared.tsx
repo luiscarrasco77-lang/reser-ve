@@ -6,7 +6,7 @@ import { CHANNELS, channel } from '@/lib/channels'
 import { METHODS } from '@/lib/payments-client'
 
 // ─── Tipos (espejo de lib/pms.ts) ─────────────────────────────────────────────
-export type Room = { id: number; name: string; capacity: number; sort: number; housekeeping: string }
+export type Room = { id: number; name: string; capacity: number; sort: number; housekeeping: string; tipo?: string | null; precio?: number | null }
 export type Res = {
   key: string; kind: 'reserve' | 'manual' | 'ical' | 'cierre'; id: number; code: string | null
   start: string; end: string; nights: number; rooms: number; roomIds: number[]
@@ -209,7 +209,7 @@ export function ReservationForm({ data, initial, editing, onDone, onCancel }: {
             <label className="pms-field">Total de la estadía (USD)<input type="number" min={0} step="0.01" className="pms-in" value={f.totalUsd} onChange={e => set({ totalUsd: e.target.value })} placeholder={suggested ? String(suggested) : ''} /></label>
             <div className="pms-field" style={{ alignSelf: 'end' }}>
               {suggested > 0 && !f.totalUsd && <button type="button" className="pms-chip" onClick={() => set({ totalUsd: String(suggested) })}>Usar tarifa: {usd(suggested)}</button>}
-              {data.rate && Number(f.totalUsd) > 0 && <div className="pms-muted" style={{ textTransform: 'none', letterSpacing: 0, fontWeight: 500 }}>≈ {bs(Number(f.totalUsd) * data.rate.usd)} (BCV)</div>}
+              {data.rate && Number(f.totalUsd) > 0 && <div className="pms-muted" style={{ textTransform: 'none', letterSpacing: 0, fontWeight: 500 }}>≈ {bs(Number(f.totalUsd) * data.rate.usd)} (tasa del día)</div>}
             </div>
           </div>
           {!editing && (
@@ -363,7 +363,7 @@ export function ReservationDrawer({ data, res, onClose, onChanged }: { data: Pms
                         {METHODS.find(m => m.key === pm.method)?.bs && <select className="pms-select" value={pm.currency} onChange={e => setPm(x => ({ ...x, currency: e.target.value }))}><option value="bs">Bs</option><option value="usd">USD</option></select>}
                       </div>
                     </div>
-                    {pm.currency === 'bs' && data.rate && Number(pm.amount) > 0 && <div className="pms-muted pms-small" style={{ marginTop: '.3rem' }}>= {usd(Math.round(Number(pm.amount) / data.rate.usd * 100) / 100)} a tasa BCV {data.rate.usd.toLocaleString('es-VE')}</div>}
+                    {pm.currency === 'bs' && data.rate && Number(pm.amount) > 0 && <div className="pms-muted pms-small" style={{ marginTop: '.3rem' }}>= {usd(Math.round(Number(pm.amount) / data.rate.usd * 100) / 100)} a tasa del día {data.rate.usd.toLocaleString('es-VE')}</div>}
                     <div style={{ display: 'flex', gap: '.4rem', marginTop: '.5rem' }}>
                       <input className="pms-in" style={{ flex: 1 }} placeholder="Referencia (opcional)" value={pm.ref} onChange={e => setPm(x => ({ ...x, ref: e.target.value }))} />
                       <button className="pms-btn green" disabled={busy || !(Number(pm.amount) > 0)} onClick={addPay}>Anotar</button>

@@ -28,13 +28,13 @@ RESER-VE está en fase privada. Los posaderos ya pueden registrarse y publicar s
 1. Busca por destino o fechas en /buscar.
 2. Abre una posada y elige fechas y número de huéspedes.
 3. Pulsa "Reservar" — necesitas una cuenta gratuita (correo y contraseña).
-4. Envía la solicitud: no se cobra nada en ese momento.
+4. Elige las habitaciones: la posada muestra sus tipos (individual, matrimonial, doble, triple, cuádruple, familiar, suite, cabaña) con precio por noche y cuántas quedan libres en tus fechas. Según cuántos huéspedes sean, se sugiere la combinación más económica y puedes cambiarla. Envía la solicitud: no se cobra nada en ese momento.
 5. El posadero confirma en menos de 24 h. Desde ese momento el viajero tiene 24 h para pagar la reserva A RESER-VE (botón "Pagar" en /mis-reservas o el enlace del correo). Si no paga a tiempo, la reserva se cancela sola.
-6. Paga con Zelle, Pago Móvil, transferencia en bolívares (a la tasa BCV del día) o Binance, y reporta el pago con la referencia y el comprobante. RESER-VE lo verifica en pocas horas.
+6. Paga con Zelle, Pago Móvil en bolívares (a la tasa Binance del día) o Binance, y reporta el pago con la referencia y el comprobante. RESER-VE lo verifica en pocas horas.
 7. RESER-VE le paga a la posada el día siguiente a la llegada del huésped: si algo sale mal, el dinero del viajero está protegido.
 
 # Métodos de pago
-El viajero le paga la reserva a RESER-VE en un solo pago: Zelle (USD), Pago Móvil o transferencia en bolívares (a la tasa oficial del BCV del día) o Binance (USDT); tarjeta internacional próximamente. El viajero NO paga comisión: el precio que ve es el precio final. NUNCA se le paga el alojamiento al posadero directamente; si un posadero pide eso, el viajero debe avisar. Los extras en la posada (comidas, tours) sí se pagan allá.
+El viajero le paga la reserva a RESER-VE en un solo pago: Zelle (USD), Pago Móvil en bolívares (a la tasa Binance del día, fijada cada mañana y publicada en la página principal) o Binance (USDT); tarjeta internacional próximamente. RESER-VE convierte a dólares lo que recibe en bolívares y le paga a las posadas en dólares. El viajero NO paga comisión: el precio que ve es el precio final. NUNCA se le paga el alojamiento al posadero directamente; si un posadero pide eso, el viajero debe avisar. Los extras en la posada (comidas, tours) sí se pagan allá.
 
 # Cancelaciones
 Cada posada define su política (aparece en la página de la posada, sección "Políticas"). Lo común es cancelación gratuita 48–72h antes. Una reserva "pendiente" se puede cancelar desde /mis-reservas.
@@ -44,9 +44,10 @@ Cada posada define su política (aparece en la página de la posada, sección "P
 - El equipo RESER-VE revisa cada posada antes de publicarla (estado "en revisión").
 - Gestionas reservas, confirmas o rechazas solicitudes y respondes mensajes desde /dashboard.
 - Condiciones: publicar es gratis y sin mensualidad; la posada paga un 10% solo sobre reservas confirmadas (nunca el viajero). Paridad de precio: el precio publicado debe ser el mismo que en otros canales, y cualquier oferta o promoción que hagan fuera también debe estar en RESER-VE; incumplirlo puede llevar a la suspensión. Toda la comunicación con huéspedes va por el chat de la app. Si un POSADERO pregunta por comisiones, explícalo; a un viajero nunca le menciones la comisión.
+- Habitaciones (/dashboard/habitaciones): el posadero carga cuántas habitaciones tiene de cada tipo (individual, matrimonial, doble, triple, cuádruple, familiar, suite, cabaña), para cuántas personas y a qué precio por noche. El huésped elige tipos y cantidades al reservar; el precio "desde" de la posada es el de la habitación más barata.
 - Calendario (/dashboard/calendario): el posadero ve cuántas habitaciones le quedan libres cada noche, anota reservas que recibe por WhatsApp, teléfono u otras plataformas (o cierra la posada unos días) y sincroniza calendarios iCal: importa el enlace de Booking, Airbnb o Google Calendar y exporta el de RESER-VE para pegarlo allá. Así evita el overbooking. Si un día tiene más reservas que habitaciones, aparece una alerta.
 - Guía para posaderos: /docs/Guia-Posaderos-RESER-VE.pdf. Más info en /posaderos.
-- Cobros: RESER-VE cobra la reserva al huésped y le paga al posadero el total menos el 10%, el día siguiente a la llegada del huésped, a la cuenta que indique en /dashboard/pagos (Zelle, Pago Móvil, transferencia o Binance).
+- Cobros: RESER-VE cobra la reserva al huésped y le paga al posadero el total menos el 10%, el día siguiente a la llegada del huésped, a la cuenta que indique en /dashboard/pagos. Siempre en dólares: Zelle o Binance (USDT).
 - Seguridad: el viajero solo paga a las cuentas oficiales de RESER-VE que aparecen en su reserva; nunca a datos recibidos por chat, WhatsApp o redes.
 
 # Cuentas y soporte

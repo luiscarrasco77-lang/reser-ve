@@ -14,4 +14,7 @@ export const METHODS: { key: MethodKey; label: string; bs: boolean; fields: { ke
 ]
 export const method = (k: string) => METHODS.find(m => m.key === k) ?? { key: k as MethodKey, label: k, bs: false, fields: [] }
 
+// Cómo puede pagar el huésped (a RESER-VE). Es igual en todas las posadas.
+export const PAGO_PUBLICO = ['Zelle', 'Pago Móvil', 'Binance (USDT)', 'Tarjeta internacional']
+
 export type Account = { metodo: MethodKey; datos: Record<string, string>; activo: boolean }

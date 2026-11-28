@@ -38,7 +38,7 @@ const faqs = [
       },
       {
         q: '¿Qué métodos de pago se aceptan?',
-        a: 'Le pagas la reserva a RESER-VE, en un solo pago: Zelle (USD), Pago Móvil o transferencia en bolívares (a la tasa oficial del BCV del día) o Binance (USDT). Pronto también con tarjeta internacional. Los extras que pidas en la posada (comidas, tours) se pagan allá.',
+        a: 'Le pagas la reserva a RESER-VE, en un solo pago: Zelle (USD), Pago Móvil en bolívares (a la tasa Binance del día, publicada en la página principal) o Binance (USDT). Pronto también con tarjeta internacional. Los extras que pidas en la posada (comidas, tours) se pagan allá.',
       },
       {
         q: '¿Puedo cancelar mi reserva?',

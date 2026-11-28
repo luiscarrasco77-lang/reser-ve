@@ -3,6 +3,7 @@ import { posadas as posadasTable, bookings } from './db/schema'
 import { eq, and, inArray } from 'drizzle-orm'
 import { normalizeStr } from './search'
 import { isRangeAvailable } from './availability'
+import { PAGO_PUBLICO } from './payments-client'
 
 export type PosadaLite = {
   slug: string; nombre: string; destino: string; destinoSlug: string; tipo: string
@@ -15,7 +16,7 @@ function toLite(p: any): PosadaLite {
     slug: p.slug, nombre: p.nombre, destino: p.destino, destinoSlug: p.destinoSlug, tipo: p.tipo,
     precio: p.precio, rating: p.rating ?? 0, reviews: p.reviews ?? 0, capacidad: p.capacidad ?? 2,
     tags: (p.tags as string[]) ?? [], servicios: (p.servicios as string[]) ?? [],
-    metodoPago: (p.metodoPago as string[]) ?? [],
+    metodoPago: PAGO_PUBLICO,
     descripcion: p.descripcion ?? '',
     img: ((p.imgs as string[]) ?? [])[0] ?? '',
   }

@@ -23,6 +23,7 @@ type Booking = {
   status: 'pending' | 'confirmed' | 'cancelled' | 'completed'
   paymentMethod: string | null
   guestCount: number
+  roomSelection?: { label: string; qty: number; precio: number }[]
   notes: string | null
   hostNotes: string | null
   confirmTemplate?: string | null
@@ -276,6 +277,12 @@ export default function ReservasPage() {
                           <label>Huéspedes</label>
                           <span>{b.guestCount} personas</span>
                         </div>
+                        {b.roomSelection && b.roomSelection.length > 0 && (
+                          <div className="expand-field">
+                            <label>Habitaciones</label>
+                            <span>{b.roomSelection.map(r => `${r.qty} × ${r.label} ($${r.precio}/noche)`).join(' + ')}</span>
+                          </div>
+                        )}
                         <div className="expand-field">
                           <label>Tu ingreso</label>
                           <span style={{fontWeight:700}}>${hostNet(b.totalPrice)}</span>

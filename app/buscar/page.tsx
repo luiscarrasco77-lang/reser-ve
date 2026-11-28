@@ -10,6 +10,7 @@ import { searchPosadas, resolveLocation, type SearchOptions } from '@/lib/search
 import { regions, findRegionsByQuery, type Region } from '@/lib/regions'
 import NavUser from '@/components/NavUser'
 import { ratingText } from '@/lib/rating'
+import { PAGO_PUBLICO } from '@/lib/payments-client'
 import { useBookingsOpen, PrivatePhaseNotice } from '@/components/PrivatePhase'
 import { useLang, useT } from '@/components/LangProvider'
 import { LOCALE, type Lang } from '@/lib/i18n'
@@ -232,7 +233,7 @@ function PosadaDrawer({ posada, onClose }: { posada: Posada; onClose: ()=>void }
   const nights = checkIn&&checkOut ? Math.round((checkOut.getTime()-checkIn.getTime())/86400000) : 0
   const total  = nights * posada.precio
 
-  const PAGO_OPTS = ['Zelle','Transferencia bancaria','Efectivo USD','Efectivo Bs','Tarjeta de crédito']
+  const PAGO_OPTS = PAGO_PUBLICO
 
   function handleReserve() {
     const params = new URLSearchParams()
@@ -314,7 +315,7 @@ function PosadaDrawer({ posada, onClose }: { posada: Posada; onClose: ()=>void }
           </div>
         )}
         <div className="drw-accepted">
-          {posada.metodoPago.map(m=><span key={m} className="drw-pay-badge">{t(m)}</span>)}
+          {PAGO_PUBLICO.map(m=><span key={m} className="drw-pay-badge">{t(m)}</span>)}
         </div>
         <div className="drw-div"/>
         {nights>0 && (
@@ -359,10 +360,9 @@ type NominatimResult = {
 const PAY_OPTS = [
   {value:'',label:'Cualquier opción'},
   {value:'Zelle',label:'Zelle'},
-  {value:'Transferencia',label:'Transferencia bancaria'},
-  {value:'Efectivo USD',label:'Efectivo USD'},
-  {value:'Efectivo Bs',label:'Efectivo Bs'},
-  {value:'Tarjeta',label:'Tarjeta de crédito'},
+  {value:'Pago Móvil',label:'Pago Móvil'},
+  {value:'Binance',label:'Binance (USDT)'},
+  {value:'Tarjeta',label:'Tarjeta internacional'},
 ]
 
 // ─── Main ─────────────────────────────────────────────────────────────────────
@@ -548,7 +548,7 @@ function BuscarContent() {
     const extra = allPosadas
       .filter(p => viewportSlugs.includes(p.slug) && !inSearch.has(p.slug))
       .filter(p => p.precio <= precioMax)
-      .filter(p => !metodoPago || p.metodoPago.some(m => m.toLowerCase().includes(metodoPago.toLowerCase())))
+      .filter(p => !metodoPago || PAGO_PUBLICO.some(m => m.toLowerCase().includes(metodoPago.toLowerCase())))
       .map(p => ({ posada: p, distanceKm: null as number | null, isProximity: true }))
     return [...searchResults, ...extra]
   }, [searchResults, viewportSlugs, allPosadas, precioMax, metodoPago]) // eslint-disable-line react-hooks/exhaustive-deps
@@ -1001,7 +1001,7 @@ function BuscarContent() {
                       <span className="c-rnum">{ratingText(p.rating, p.reviews, true, t)}</span>
                     </div>
                     <div className="c-tags">{p.tags.map(tg=><span key={tg} className="ctag">{t(tg)}</span>)}</div>
-                    <div className="c-pay">{p.metodoPago.map(m=><span key={m} className="ptag">{t(m)}</span>)}</div>
+                    <div className="c-pay">{PAGO_PUBLICO.map(m=><span key={m} className="ptag">{t(m)}</span>)}</div>
                     <div className="c-foot">
                       <div className="c-dist">
                         {distanceKm!==null

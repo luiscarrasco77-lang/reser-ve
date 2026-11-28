@@ -136,7 +136,7 @@ function RecepcionInner() {
           {v.proximas.length ? v.proximas.map(r => <Item key={r.key} r={r} />) : <div className="rc-empty">No hay llegadas en la próxima semana.</div>}</div>
         <div className="pms-card rc-col"><h3><span>💵 Saldos por cobrar</span></h3>
           {v.porCobrar.length ? v.porCobrar.slice(0, 6).map(r => <Item key={r.key} r={r} />) : <div className="rc-empty">Todo cobrado. 👌</div>}
-          {data.rate && <div className="pms-muted pms-small" style={{ marginTop: '.5rem' }}>Tasa BCV: Bs {data.rate.usd.toLocaleString('es-VE', { maximumFractionDigits: 2 })} por USD ({data.rate.fechaValor})</div>}</div>
+          {data.rate && <div className="pms-muted pms-small" style={{ marginTop: '.5rem' }}>Tasa del día (Binance): Bs {data.rate.usd.toLocaleString('es-VE', { maximumFractionDigits: 2 })} por USD ({data.rate.fechaValor})</div>}</div>
       </div>
       {open && <ReservationDrawer data={data} res={open} onClose={() => setOpen(null)} onChanged={async () => { await reload(); setOpen(null) }} />}
       {create && <NewReservationModal data={data} onClose={() => setCreate(false)} onDone={reload} />}

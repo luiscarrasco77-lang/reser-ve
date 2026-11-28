@@ -133,7 +133,7 @@ export default function AdminPagos() {
             const m = data.methods.find(x => x.key === c.metodo)!
             return (
               <div key={c.metodo} className="acct">
-                <label className="tog"><input type="checkbox" checked={c.activo} onChange={e => setCuentas(cs => cs.map((x, j) => j === i ? { ...x, activo: e.target.checked } : x))} /> <b>{m.label}</b> {m.bs ? <span className="muted small">(cobro en bolívares a tasa BCV)</span> : <span className="muted small">(cobro en USD)</span>}</label>
+                <label className="tog"><input type="checkbox" checked={c.activo} onChange={e => setCuentas(cs => cs.map((x, j) => j === i ? { ...x, activo: e.target.checked } : x))} /> <b>{m.label}</b> {m.bs ? <span className="muted small">(cobro en bolívares a tasa Binance del día)</span> : <span className="muted small">(cobro en USD)</span>}</label>
                 <div className="fields">{m.fields.map(fl => <input key={fl.key} placeholder={fl.label} value={c.datos[fl.key] ?? ''} onChange={e => setCuentas(cs => cs.map((x, j) => j === i ? { ...x, datos: { ...x.datos, [fl.key]: e.target.value } } : x))} />)}</div>
               </div>
             )

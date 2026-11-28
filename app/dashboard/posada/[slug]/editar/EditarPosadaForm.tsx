@@ -27,7 +27,7 @@ const serviciosOpciones = [
 ]
 
 const metodosOpciones = [
-  'Zelle', 'Pago Móvil', 'Transferencia bancaria', 'Efectivo USD', 'Efectivo Bs', 'Binance / USDT', 'Zinli', 'Tarjeta de crédito',
+  'Efectivo USD', 'Efectivo Bs', 'Pago Móvil', 'Zelle', 'Binance / USDT', 'Punto de venta (tarjeta)',
 ]
 
 type Posada = {
@@ -297,6 +297,7 @@ export default function EditarPosadaForm({ posada }: { posada: Posada }) {
           {/* Pricing & capacity */}
           <div className="form-section">
             <div className="section-head">Precio y capacidad</div>
+            <p style={{ fontSize: '.8rem', color: '#7A8699', margin: '-.4rem 0 .8rem', lineHeight: 1.5 }}>Los <strong>tipos de habitación</strong> (individual, matrimonial, cuádruple…), cuántas tienes de cada una y su precio se editan en <a href={`/dashboard/habitaciones?posada=${posada.slug}`} style={{ color: '#E67E22', fontWeight: 700 }}>Habitaciones</a>. Si todas tus habitaciones cuestan lo mismo, puedes cambiar el precio aquí; si tienen precios distintos, cámbialos en Habitaciones (aquí se muestra el más barato).</p>
             <div className="field-row">
               <div className="field">
                 <label>Precio por noche (USD) *</label>
@@ -339,7 +340,8 @@ export default function EditarPosadaForm({ posada }: { posada: Posada }) {
 
           {/* Métodos de pago */}
           <div className="form-section">
-            <div className="section-head">Métodos de pago aceptados</div>
+            <div className="section-head">Cómo cobras el resto en la posada</div>
+            <p style={{ fontSize: '.8rem', color: '#7A8699', margin: '-.4rem 0 .8rem', lineHeight: 1.5 }}>Solo si en <strong>Pagos</strong> eliges cobrar con anticipo. El huésped siempre le paga a RESER-VE por Zelle, Pago Móvil, Binance o tarjeta internacional.</p>
             <div className="checkbox-grid">
               {metodosOpciones.map(m => (
                 <div key={m} className={`cb-item${metodosPago.includes(m) ? ' checked' : ''}`} onClick={() => setMetodosPago(toggle(metodosPago, m))}>

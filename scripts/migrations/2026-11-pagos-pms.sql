@@ -52,3 +52,8 @@ alter table posadas add column if not exists pago_modalidad text not null defaul
 alter table posadas add column if not exists anticipo_pct integer not null default 50;
 alter table bookings add column if not exists deposit_usd real;
 alter table bookings add column if not exists balance_status text not null default 'no_aplica';
+
+-- 2026-11c: tipos de habitación con precio propio (selección tipo Booking).
+alter table posada_rooms add column if not exists tipo text;
+alter table posada_rooms add column if not exists precio integer;
+alter table bookings add column if not exists room_selection json not null default '[]';

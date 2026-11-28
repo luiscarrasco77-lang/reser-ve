@@ -11,7 +11,7 @@ function Flag({ lang }: { lang: Lang }) {
     // Venezuela: amarillo, azul con el arco de 8 estrellas, rojo.
     const stars = Array.from({ length: 8 }, (_, i) => {
       const a = Math.PI * (0.9 - (i * 0.8) / 7)
-      return <circle key={i} cx={15 + 6.2 * Math.cos(a)} cy={17.6 - 6.2 * Math.sin(a)} r={0.85} fill="#fff" />
+      return <circle key={i} cx={Math.round((15 + 6.2 * Math.cos(a)) * 1000) / 1000} cy={Math.round((17.6 - 6.2 * Math.sin(a)) * 1000) / 1000} r={0.85} fill="#fff" />
     })
     return (
       <svg viewBox="0 0 30 30" width="100%" height="100%" aria-hidden="true">

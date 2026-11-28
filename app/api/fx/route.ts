@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server'
 import { currentRate } from '@/lib/fx'
 
-// Tasa oficial BCV vigente (Bs por USD y por EUR).
+// Tasa del día con la que RESER-VE cobra en bolívares (Binance P2P, fijada cada mañana).
 export async function GET() {
   const rate = await currentRate()
   if (!rate) return NextResponse.json({ error: 'Tasa no disponible' }, { status: 503 })

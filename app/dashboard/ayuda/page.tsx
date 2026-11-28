@@ -11,9 +11,10 @@ const SECCIONES: { id: string; icon: string; t: string; intro: string; pasos: st
     id: 'empezar', icon: '🏁', t: 'Primeros pasos (5 minutos, una sola vez)',
     intro: 'Antes de anotar reservas, deja tu posada lista.',
     pasos: [
-      'Entra a **Habitaciones** (desde el Plano) y ponle nombre a cada habitación o cabaña: “Hab. 1”, “Cabaña Azul”, “Matrimonial vista al mar”… y cuántas personas caben.',
-      'Entra a **Pagos** y escribe dónde quieres recibir tu dinero de RESER-VE (Zelle, Pago Móvil, transferencia o Binance).',
-      'Si también estás en Booking o Airbnb, entra a **Calendario** y conecta sus calendarios (te explicamos cómo ahí mismo). Así esas reservas aparecen solas.',
+      'Entra a **Habitaciones** y carga lo que tienes: por ejemplo “Agregar **3 Matrimonial**, 2 personas, $40” y “Agregar **1 Cuádruple**, 4 personas, $70”. Ponle nombre a cada una si quieres (“Cabaña Azul”).',
+      'El huésped verá esos tipos con su precio y cuántos quedan libres en sus fechas, y elegirá la combinación que le sirva (como en Booking). Si son 5 personas, el sistema le sugiere la opción más económica, p. ej. 1 Cuádruple + 1 Individual.',
+      'Entra a **Pagos** y escribe dónde quieres recibir tu dinero de RESER-VE: te pagamos siempre en **dólares**, por Zelle o Binance (USDT).',
+      'Si también estás en Booking o Airbnb, entra a **Canales** y conecta sus calendarios (te explicamos cómo ahí mismo). Así esas reservas aparecen solas.',
       'Anota las reservas que ya tienes de aquí en adelante (las del cuaderno o WhatsApp) con **+ Nueva reserva**. ¡Listo! Desde ahora todo está en un solo lugar.',
     ],
     link: { href: '/dashboard/habitaciones', l: 'Configurar habitaciones' },
@@ -61,7 +62,7 @@ const SECCIONES: { id: string; icon: string; t: string; intro: string; pasos: st
     intro: 'En las reservas que anotas tú, el sistema lleva la cuenta de lo pagado y lo que falta.',
     pasos: [
       'Abre la reserva y, en **Anotar un pago**, elige cómo te pagó (Zelle, Pago Móvil, efectivo…) y el monto.',
-      'Si te pagaron en **bolívares**, escribe el monto en Bs: el sistema lo convierte a dólares con la **tasa BCV del día**, que se actualiza sola.',
+      'Si te pagaron en **bolívares**, escribe el monto en Bs: el sistema lo convierte a dólares con la **tasa Binance del día** (la misma que usa RESER-VE), que se actualiza sola cada mañana.',
       'El **saldo pendiente** se calcula solo. En Reservas → “Con saldo pendiente” ves a todos los que te deben.',
       'Las reservas de **RESER-VE** no las cobras tú: el huésped nos paga a nosotros y te transferimos el día siguiente a su llegada (total − 10%). Lo ves en **Pagos**.',
       'Si en **Pagos** elegiste **Anticipo**, el huésped nos paga el 30% o 50% y el resto te lo paga a ti al llegar. En la ficha de la reserva marca **Me pagó**, **No me pagó** o **No se presentó**.',

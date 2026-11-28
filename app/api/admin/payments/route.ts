@@ -67,7 +67,7 @@ export async function GET() {
     porVerificar, porLiquidar, reembolsos, esperandoPago,
     historial: recent.map(r => ({ ...r, method: methodInfo(r.method).label, code: r.bookingId ? bMap.get(r.bookingId)?.bookingCode ?? `#${r.bookingId}` : '' })),
     cuentas: await getSetting<Account[]>('cuentas_cobro', []),
-    methods: METHODS.filter(m => ['zelle', 'pago_movil', 'transferencia', 'binance', 'tarjeta'].includes(m.key)),
+    methods: METHODS.filter(m => ['zelle', 'pago_movil', 'binance', 'tarjeta'].includes(m.key)),
     ganadoMes: ganado,
   })
 }

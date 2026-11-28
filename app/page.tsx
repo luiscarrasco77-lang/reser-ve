@@ -2,6 +2,7 @@
 
 import React, { useEffect, useState, useRef, useCallback } from 'react'
 import { useRouter } from 'next/navigation'
+import TasaDelDia from '@/components/TasaDelDia'
 import { venezuelaLocations } from '@/lib/locations-ve'
 import { normalizeStr } from '@/lib/search'
 import { regions, findRegionsByQuery, type Region } from '@/lib/regions'
@@ -1145,6 +1146,7 @@ export default function Home() {
               <a href="/buscar" className="btn-primary">{t('Ver posadas')}</a>
               <a href="/posaderos" className="btn-secondary">{t('Publica tu posada')}</a>
             </div>
+            <div className={loaded ? 'anim-3' : ''} style={{ marginTop: '1rem' }}><TasaDelDia dark /></div>
             {/* Slide indicators — inline below buttons, no overlap with search bar */}
             <div className="slide-dots">
               {heroSlides.map((_, i) => (
@@ -1369,10 +1371,9 @@ export default function Home() {
                   {[
                     { v: '', l: t('Cualquier opción') },
                     { v: 'Zelle', l: 'Zelle' },
-                    { v: 'Transferencia', l: t('Transferencia bancaria') },
-                    { v: 'Efectivo USD', l: t('Efectivo USD') },
-                    { v: 'Efectivo Bs', l: t('Efectivo Bs') },
-                    { v: 'Tarjeta', l: t('Tarjeta de crédito') },
+                    { v: 'Pago Móvil', l: 'Pago Móvil' },
+                    { v: 'Binance', l: 'Binance (USDT)' },
+                    { v: 'Tarjeta', l: t('Tarjeta internacional') },
                   ].map(({ v, l }) => (
                     <div key={v} className={`sb-pay-opt ${sbPago === v ? 'sel' : ''}`}
                       onMouseDown={() => { setSbPago(v); setSbShowPay(false) }}>
@@ -1460,7 +1461,7 @@ export default function Home() {
                 },
                 {
                   icon: <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="var(--cacao)" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><rect x="1" y="4" width="22" height="16" rx="2" ry="2"/><line x1="1" y1="10" x2="23" y2="10"/></svg>,
-                  title:t('Pago en USD o Bs'), desc:t('Zelle, Pago Móvil, transferencia o efectivo, según la posada')
+                  title:t('Pago en USD o Bs'), desc:t('Zelle, Pago Móvil (Bs a tasa Binance), Binance o tarjeta internacional')
                 },
                 {
                   icon: <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="var(--cacao)" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><polyline points="9 12 11 14 15 10"/></svg>,
@@ -1503,7 +1504,7 @@ export default function Home() {
             {[
               [t('Busca'), t('Filtra por destino, precio y forma de pago, o mira las posadas en el mapa.')],
               [t('Compara'), t('Revisa fotos, servicios, políticas y ubicación de cada posada.')],
-              [t('Solicita'), t('El posadero confirma en menos de 24 horas y pagas tu reserva a RESER-VE: Zelle, Pago Móvil, transferencia o Binance.')],
+              [t('Solicita'), t('El posadero confirma en menos de 24 horas y pagas tu reserva a RESER-VE: Zelle, Pago Móvil, Binance o tarjeta internacional.')],
               [t('Viaja'), t('Le pagamos a la posada después de tu llegada: tu dinero está protegido. Al volver, deja tu reseña.')],
             ].map(([t, d], i) => (
               <div className={`step-card anim-${i+1}`} key={i}>

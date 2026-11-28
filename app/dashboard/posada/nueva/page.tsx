@@ -27,7 +27,7 @@ const serviciosOpciones = [
 ]
 
 const metodosOpciones = [
-  'Zelle', 'Pago Móvil', 'Transferencia bancaria', 'Efectivo USD', 'Efectivo Bs', 'Binance / USDT', 'Zinli', 'Tarjeta de crédito',
+  'Efectivo USD', 'Efectivo Bs', 'Pago Móvil', 'Zelle', 'Binance / USDT', 'Punto de venta (tarjeta)',
 ]
 
 export default function NuevaPosadaPage() {
@@ -280,7 +280,8 @@ export default function NuevaPosadaPage() {
 
           {/* Métodos de pago */}
           <div className="form-section">
-            <div className="section-head">Métodos de pago aceptados</div>
+            <div className="section-head">Cómo cobras el resto en la posada</div>
+            <p style={{ fontSize: '.8rem', color: '#7A8699', margin: '-.4rem 0 .8rem', lineHeight: 1.5 }}>Solo si en <strong>Pagos</strong> eliges cobrar con anticipo. El huésped siempre le paga a RESER-VE por Zelle, Pago Móvil, Binance o tarjeta internacional.</p>
             <div className="checkbox-grid">
               {metodosOpciones.map(m => (
                 <div key={m} className={`cb-item${metodosPago.includes(m) ? ' checked' : ''}`} onClick={() => toggleItem(metodosPago, setMetodosPago, m)}>

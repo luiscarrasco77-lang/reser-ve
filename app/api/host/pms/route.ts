@@ -7,7 +7,7 @@ import { syncStaleFeeds } from '@/lib/availability'
 
 const DATE = /^\d{4}-\d{2}-\d{2}$/
 
-// Recepción: posadas, habitaciones, reservas del rango y tasa BCV.
+// Recepción: posadas, habitaciones, reservas del rango y tasa del día (Binance).
 // GET ?posada=<slug>&from=YYYY-MM-DD&to=YYYY-MM-DD (sin rango: todas, incluidas canceladas)
 export async function GET(req: NextRequest) {
   const session = await auth()

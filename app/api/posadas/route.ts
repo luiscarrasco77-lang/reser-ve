@@ -7,6 +7,7 @@ import { parsePosadaInput } from '@/lib/posada-input'
 import { eq } from 'drizzle-orm'
 import { auth } from '@/auth'
 import { normalizeStr } from '@/lib/search'
+import { PAGO_PUBLICO } from '@/lib/payments-client'
 
 export async function GET(req: NextRequest) {
   const { searchParams } = req.nextUrl
@@ -54,7 +55,7 @@ export async function GET(req: NextRequest) {
       imgs: p.imgs as string[] ?? [],
       lat: p.lat,
       lng: p.lng,
-      metodoPago: p.metodoPago as string[] ?? [],
+      metodoPago: PAGO_PUBLICO,
       host: { nombre: p.hostNombre ?? '', desde: p.hostDesde ?? '', idiomas: p.hostIdiomas as string[] ?? [] },
       reseñas: [],
     })

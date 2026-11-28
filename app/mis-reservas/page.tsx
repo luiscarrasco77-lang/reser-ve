@@ -12,6 +12,7 @@ type Booking = {
   checkIn: string; checkOut: string; nights: number; totalPrice: number
   status: 'pending' | 'confirmed' | 'cancelled' | 'completed'
   paymentMethod: string | null; guestCount: number; notes: string | null
+  roomSelection?: { label: string; qty: number }[]
   hostNotes: string | null; createdAt: string
   paymentStatus?: string; payDueAt?: string | null
 }
@@ -232,7 +233,7 @@ function BookingCard({ b, onCancel, cancelling }: { b: Booking; onCancel: (id: n
         </div>
         <div className="card-dates">
           <strong>{fmt(b.checkIn, lang)}</strong> → <strong>{fmt(b.checkOut, lang)}</strong>
-          &nbsp;·&nbsp;{t(b.nights > 1 ? '{n} noches' : '{n} noche', { n: b.nights })}&nbsp;·&nbsp;{t(b.guestCount > 1 ? '{n} huéspedes' : '{n} huésped', { n: b.guestCount })}
+          &nbsp;·&nbsp;{t(b.nights > 1 ? '{n} noches' : '{n} noche', { n: b.nights })}&nbsp;·&nbsp;{t(b.guestCount > 1 ? '{n} huéspedes' : '{n} huésped', { n: b.guestCount })}{b.roomSelection?.length ? <>&nbsp;·&nbsp;{b.roomSelection.map(r => `${r.qty} × ${t(r.label)}`).join(' + ')}</> : null}
         </div>
         <div className="card-footer">
           <span className="card-price">${b.totalPrice} USD</span>

@@ -87,6 +87,8 @@ export const bookings = pgTable('bookings', {
   // Anticipo: el huésped paga a RESER-VE solo `depositUsd` y el resto en la posada al llegar.
   depositUsd: real('deposit_usd'), // null = pago completo
   balanceStatus: text('balance_status').notNull().default('no_aplica'), // no_aplica | pendiente | pagado | no_pagado | no_show
+  // Habitaciones elegidas por el huésped (tipo, cantidad y precio por noche al reservar).
+  roomSelection: json('room_selection').$type<{ tipo: string; label: string; qty: number; precio: number; capacity: number }[]>().notNull().default([]),
   createdAt: timestamp('created_at').defaultNow().notNull(),
   updatedAt: timestamp('updated_at').defaultNow().notNull(),
 })
@@ -247,6 +249,8 @@ export const posadaRooms = pgTable('posada_rooms', {
   sort: integer('sort').notNull().default(0),
   icalToken: text('ical_token').unique(),
   housekeeping: text('housekeeping').notNull().default('limpia'), // limpia | sucia | revisar | fuera_servicio
+  tipo: text('tipo'), // individual | doble | matrimonial | triple | cuadruple | familiar | suite | cabana | null (estándar)
+  precio: integer('precio'), // USD por noche; null = precio base de la posada
 })
 
 // Pagos de una reserva (de RESER-VE o manual). Los reporta el huésped o los anota el posadero.
@@ -261,7 +265,7 @@ export const payments = pgTable('payments', {
   method: text('method').notNull(), // zelle | pago_movil | transferencia | binance | efectivo_usd | efectivo_bs | tarjeta | otro
   amountUsd: real('amount_usd').notNull(),
   amountBs: real('amount_bs'),
-  rate: real('rate'), // tasa BCV usada (Bs por USD)
+  rate: real('rate'), // tasa usada (Bs por USD; Binance del día)
   reference: text('reference'),
   proofMime: text('proof_mime'),
   proofData: text('proof_data'), // comprobante (base64), solo lo ven las partes

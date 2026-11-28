@@ -11,7 +11,7 @@ import { METHODS, method, type Account, type MethodKey } from './payments-client
 export { METHODS, method, type Account, type MethodKey }
 
 // Métodos con los que el huésped puede pagarle a RESER-VE.
-export const GUEST_METHODS: MethodKey[] = ['zelle', 'pago_movil', 'transferencia', 'binance', 'tarjeta']
+export const GUEST_METHODS: MethodKey[] = ['zelle', 'pago_movil', 'binance', 'tarjeta']
 
 export const PAY_WINDOW_HOURS = 24
 export const COMMISSION_RATE = 0.1

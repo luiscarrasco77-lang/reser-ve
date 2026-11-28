@@ -4,6 +4,7 @@ import { getDb } from './db'
 import { calendarFeeds, posadaRooms, posadas } from './db/schema'
 import { addDays } from './availability'
 import { getRooms, listReservations, type Reservation, type Room } from './pms'
+import { offerKey, roomTipo, type RoomOffer } from './room-types'
 
 // ─── Canales (gestor de canales por iCal) ──────────────────────────────────────
 // Cada "conexión" une un anuncio de Booking/Airbnb/Expedia/Google con una o varias
@@ -28,6 +29,25 @@ export async function freeRooms(p: P, start: string, end: string, excludeKey?: s
   const res = (list ?? await listReservations(p, start, end)).filter(r => r.key !== excludeKey && r.start < end && r.end > start && r.status !== 'cancelada')
   const busy = new Set(res.flatMap(r => r.roomIds))
   return rooms.filter(r => !busy.has(r.id))
+}
+
+// Habitaciones agrupadas por tipo (tipo + capacidad + precio), con cuántas quedan libres en
+// [start, end). Sin fechas, "libres" = todas. `freeIds` solo para uso interno (no exponer).
+export async function roomOffers(p: P & { precio: number }, start?: string, end?: string) {
+  const rooms = await getRooms(p)
+  const usable = rooms.filter(r => r.housekeeping !== 'fuera_servicio')
+  const free = start && end ? new Set((await freeRooms(p, start, end, undefined, undefined, usable)).map(r => r.id)) : new Set(usable.map(r => r.id))
+  const map = new Map<string, RoomOffer & { freeIds: number[] }>()
+  for (const r of rooms) {
+    const t = roomTipo(r.tipo)
+    const precio = r.precio ?? p.precio
+    const key = offerKey(t.key, r.capacity, precio)
+    const o = map.get(key) ?? { key, tipo: t.key, label: t.label, camas: t.camas, capacity: r.capacity, precio, total: 0, libres: 0, freeIds: [] }
+    o.total++
+    if (free.has(r.id)) { o.libres++; o.freeIds.push(r.id) }
+    map.set(key, o)
+  }
+  return [...map.values()].sort((a, b) => a.precio - b.precio || a.capacity - b.capacity)
 }
 
 // Asigna automáticamente habitaciones libres (las primeras del plano que quepan).

@@ -9,6 +9,8 @@ import { useBookingsOpen, PrivatePhaseNotice } from '@/components/PrivatePhase'
 import { BOOKINGS_OPEN } from '@/lib/constants'
 import { useLang, useT } from '@/components/LangProvider'
 import type { Lang } from '@/lib/i18n'
+import { bestCombo, type RoomOffer } from '@/lib/room-types'
+import { PAGO_PUBLICO } from '@/lib/payments-client'
 
 const MONTHS: Record<Lang, string[]> = {
   es: ['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'],
@@ -35,8 +37,11 @@ function ReservarContent() {
 
   const [llegada, setLlegada] = useState(searchParams.get('llegada') || '')
   const [salida, setSalida] = useState(searchParams.get('salida') || '')
-  const [huespedes] = useState(Number(searchParams.get('huespedes') || 2))
-  const [metodoPago, setMetodoPago] = useState<'zelle'|'zinli'|'pagomovil'|'tarjeta'>('zelle')
+  const [huespedes, setHuespedes] = useState(Math.max(1, Number(searchParams.get('huespedes') || 2)))
+  // Tipos de habitación con precio y disponibilidad en las fechas; selección { tipo: cantidad }.
+  const [offers, setOffers] = useState<RoomOffer[] | null>(null)
+  const [sel, setSel] = useState<Record<string, number>>({})
+  const [touched, setTouched] = useState(false)
   const [notes, setNotes] = useState('')
   const [submitting, setSubmitting] = useState(false)
   const [error, setError] = useState('')
@@ -52,6 +57,22 @@ function ReservarContent() {
   }, [slug])
 
   const fechasOcupadas = llegada && salida && bookedRanges.some(r => llegada < r.checkOut && salida > r.checkIn)
+
+  useEffect(() => {
+    if (!slug) return
+    const q = llegada && salida && salida > llegada ? `?checkIn=${llegada}&checkOut=${salida}` : ''
+    let off = false
+    fetch(`/api/posadas/${slug}/rooms${q}`).then(r => r.ok ? r.json() : null).then(d => {
+      if (!off && Array.isArray(d?.types)) { setOffers(d.types); setTouched(false) }
+    }).catch(() => {})
+    return () => { off = true }
+  }, [slug, llegada, salida])
+
+  // Sugerencia automática: la combinación más barata para el número de huéspedes.
+  useEffect(() => {
+    if (!offers || touched) return
+    setSel(bestCombo(offers, huespedes) ?? {})
+  }, [offers, huespedes, touched])
 
   // Fetch posada from API
   useEffect(() => {
@@ -84,15 +105,14 @@ function ReservarContent() {
   const noches = llegada && salida
     ? Math.max(0, Math.round((new Date(salida).getTime() - new Date(llegada).getTime()) / 86400000))
     : 0
-  const subtotal = noches * (posada?.precio ?? 0)
-  const total = subtotal // el viajero paga solo noches × precio; la comisión la asume la posada
+  const chosen = (offers ?? []).filter(o => (sel[o.key] ?? 0) > 0).map(o => ({ o, qty: sel[o.key] }))
+  const porNoche = chosen.reduce((n, c) => n + c.qty * c.o.precio, 0)
+  const capSel = chosen.reduce((n, c) => n + c.qty * c.o.capacity, 0)
+  const total = noches * porNoche // el viajero paga solo noches × precio; la comisión la asume la posada
+  const sinCupo = !!offers && offers.length > 0 && llegada && salida && offers.every(o => o.libres === 0)
+  const faltaCupo = chosen.length > 0 && capSel < huespedes
+  const setQty = (k: string, q: number) => { setTouched(true); setSel(s0 => ({ ...s0, [k]: q })) }
 
-  const metodos: Record<typeof metodoPago, { label: string; desc: string; icon: string }> = {
-    zelle:     { label: 'Zelle',      desc: t('USD desde EE.UU. o internacionalmente'), icon: '$' },
-    zinli:     { label: 'Zinli',      desc: t('Billetera digital en USD'),              icon: 'Ƶ' },
-    pagomovil: { label: 'Pago Móvil', desc: t('Transferencia en bolívares'),            icon: 'PM' },
-    tarjeta:   { label: 'Tarjeta',    desc: 'Visa / Mastercard',                     icon: 'CC' },
-  }
 
   const handleConfirmar = async (e: React.FormEvent) => {
     e.preventDefault()
@@ -109,7 +129,7 @@ function ReservarContent() {
           checkOut: salida,
           nights: noches,
           totalPrice: total,
-          paymentMethod: metodos[metodoPago].label,
+          rooms: chosen.map(c => ({ key: c.o.key, qty: c.qty })),
           guestCount: huespedes,
           notes: notes || undefined,
         }),
@@ -190,6 +210,33 @@ function ReservarContent() {
         .form-input::placeholder{color:rgba(26,43,76,0.25);}
         .form-row{display:grid;grid-template-columns:1fr 1fr;gap:1rem;}
         @media(max-width:500px){.form-row{grid-template-columns:1fr;}}
+        .hab-guests{display:flex;align-items:center;justify-content:space-between;background:white;border:1.5px solid var(--line);border-radius:14px;padding:.7rem 1rem;margin-bottom:.9rem;font-weight:600;font-size:.9rem;}
+        .stepper{display:flex;align-items:center;gap:.8rem;}
+        .stepper button{width:34px;height:34px;border-radius:50%;border:1.5px solid var(--line);background:white;font-size:1.1rem;cursor:pointer;color:var(--indigo);}
+        .stepper button:disabled{opacity:.35;cursor:not-allowed;}
+        .hab-list{display:flex;flex-direction:column;gap:.6rem;}
+        .hab{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:.8rem;align-items:center;background:white;border:1.5px solid var(--line);border-radius:14px;padding:.85rem 1rem;transition:border-color .2s;}
+        .hab.on{border-color:var(--cacao);background:rgba(230,126,34,0.04);}
+        .hab.off{opacity:.55;}
+        .hab-name{font-weight:700;font-size:.92rem;color:var(--indigo);}
+        .hab-cap{font-size:.7rem;margin-left:.3rem;letter-spacing:-.1em;}
+        .hab-meta{font-size:.75rem;color:var(--muted);margin-top:.15rem;}
+        .hab-left{font-size:.72rem;color:#15803d;font-weight:600;margin-top:.25rem;}
+        .hab-left.warn{color:#C2410C;}
+        .hab.off .hab-left{color:var(--muted);}
+        .hab-price{text-align:right;line-height:1.15;}
+        .hab-price strong{display:block;font-size:1rem;color:var(--indigo);}
+        .hab-price span{font-size:.68rem;color:var(--muted);}
+        .hab-qty{padding:.5rem .4rem;border:1.5px solid var(--line);border-radius:10px;font-family:inherit;font-size:.85rem;background:white;color:var(--indigo);max-width:110px;}
+        @media(max-width:520px){.hab{grid-template-columns:minmax(0,1fr) auto;}.hab-qty{grid-column:1/-1;max-width:none;width:100%;}}
+        .hab-empty{font-size:.85rem;color:var(--muted);font-style:italic;padding:.5rem 0;}
+        .hab-status{margin-top:.8rem;font-size:.82rem;color:#15803d;font-weight:600;display:flex;flex-wrap:wrap;gap:.5rem;align-items:center;justify-content:space-between;}
+        .hab-status.bad{color:#B42318;}
+        .hab-reset{background:none;border:none;color:var(--cacao);font-weight:700;cursor:pointer;font-family:inherit;font-size:.78rem;text-decoration:underline;}
+        .pay-info{background:white;border:1.5px solid var(--line);border-radius:14px;padding:.9rem 1rem;margin-bottom:1.25rem;}
+        .pay-chips{display:flex;flex-wrap:wrap;gap:.4rem;margin-bottom:.5rem;}
+        .pay-chips span{font-size:.75rem;font-weight:700;background:rgba(26,43,76,.05);border-radius:999px;padding:.3rem .65rem;color:var(--indigo);}
+        .pay-info p{font-size:.78rem;color:var(--muted);line-height:1.5;}
         .metodos{display:grid;grid-template-columns:1fr 1fr;gap:0.65rem;margin-bottom:1.5rem;}
         .metodo-btn{padding:0.9rem 1rem;border:1.5px solid var(--line);border-radius:14px;background:white;cursor:pointer;transition:all 0.22s;text-align:left;font-family:'Inter',sans-serif;position:relative;overflow:hidden;}
         .metodo-btn:hover{border-color:rgba(230,126,34,0.3);background:rgba(230,126,34,0.02);}
@@ -271,6 +318,53 @@ function ReservarContent() {
               <hr />
 
               <div className="form-section">
+                <div className="section-label">{t("Huéspedes y habitaciones")}</div>
+                <div className="hab-guests">
+                  <span>{t('Huéspedes')}</span>
+                  <div className="stepper">
+                    <button type="button" onClick={() => { setTouched(false); setHuespedes(h => Math.max(1, h - 1)) }} disabled={huespedes <= 1} aria-label="-">−</button>
+                    <strong>{huespedes}</strong>
+                    <button type="button" onClick={() => { setTouched(false); setHuespedes(h => Math.min(posada.capacidad || 50, h + 1)) }} disabled={huespedes >= (posada.capacidad || 50)} aria-label="+">+</button>
+                  </div>
+                </div>
+                {!offers ? <div className="hab-empty">{t('Cargando…')}</div> : offers.length === 0 ? (
+                  <div className="hab-empty">{t('Esta posada aún no tiene habitaciones cargadas.')}</div>
+                ) : (
+                  <div className="hab-list">
+                    {offers.map(o => {
+                      const q = sel[o.key] ?? 0
+                      return (
+                        <div key={o.key} className={`hab${q > 0 ? ' on' : ''}${o.libres === 0 ? ' off' : ''}`}>
+                          <div className="hab-info">
+                            <div className="hab-name">{t(o.label)} <span className="hab-cap">{'👤'.repeat(Math.min(o.capacity, 6))}{o.capacity > 6 ? ` ${o.capacity}` : ''}</span></div>
+                            <div className="hab-meta">{t('Para {n} personas', { n: o.capacity })}{o.camas ? ` · ${t(o.camas)}` : ''}</div>
+                            <div className={`hab-left${o.libres > 0 && o.libres <= 2 ? ' warn' : ''}`}>
+                              {o.libres === 0 ? t('No disponible en tus fechas') : o.libres === 1 ? t('¡Solo queda 1!') : t('{n} disponibles', { n: o.libres })}
+                            </div>
+                          </div>
+                          <div className="hab-price"><strong>${o.precio}</strong><span>{t('por noche')}</span></div>
+                          <select className="hab-qty" value={q} disabled={o.libres === 0} onChange={e => setQty(o.key, Number(e.target.value))} aria-label={t('Cantidad')}>
+                            {Array.from({ length: o.libres + 1 }, (_, n) => <option key={n} value={n}>{n === 0 ? '0' : `${n} · $${n * o.precio}`}</option>)}
+                          </select>
+                        </div>
+                      )
+                    })}
+                  </div>
+                )}
+                {offers && offers.length > 0 && (
+                  <div className={`hab-status${faltaCupo ? ' bad' : ''}`}>
+                    {sinCupo ? t('No quedan habitaciones en esas fechas. Prueba con otras.')
+                      : chosen.length === 0 ? t('Elige al menos una habitación.')
+                      : faltaCupo ? t('Las habitaciones elegidas son para {c} personas y son {g} huéspedes: agrega otra.', { c: capSel, g: huespedes })
+                      : `✓ ${chosen.map(c => `${c.qty} × ${t(c.o.label)}`).join(' + ')} · ${t('para {n} personas', { n: capSel })}`}
+                    {touched && <button type="button" className="hab-reset" onClick={() => setTouched(false)}>{t('Usar la opción más económica')}</button>}
+                  </div>
+                )}
+              </div>
+
+              <hr />
+
+              <div className="form-section">
                 <div className="section-label">{t("Notas para el posadero (opcional)")}</div>
                 <div className="form-group">
                   <textarea
@@ -287,28 +381,23 @@ function ReservarContent() {
               <hr />
 
               <div className="form-section">
-                <div className="section-label">{t("Método de pago preferido")}</div>
-                <div className="metodos">
-                  {(Object.entries(metodos) as [typeof metodoPago, {label:string;desc:string;icon:string}][]).map(([key, info]) => (
-                    <button type="button" key={key} className={`metodo-btn${metodoPago===key?' active':''}`} onClick={() => setMetodoPago(key)}>
-                      <span className="metodo-icon">{info.icon}</span>
-                      <div className="metodo-name">{t(info.label)}</div>
-                      <div className="metodo-desc">{info.desc}</div>
-                    </button>
-                  ))}
+                <div className="section-label">{t("Cómo pagas")}</div>
+                <div className="pay-info">
+                  <div className="pay-chips">{PAGO_PUBLICO.map(m => <span key={m}>{t(m)}</span>)}</div>
+                  <p>{t('Pagas una sola vez a RESER-VE cuando el posadero confirme. En bolívares, a la tasa Binance del día.')}</p>
                 </div>
                 {fechasOcupadas && (
                   <div className="error-banner" style={{ marginBottom: '1rem' }}>
                     {t("Esas fechas no están disponibles para esta posada. Por favor elige otras.")}
                   </div>
                 )}
-                <button type="submit" className="btn-confirmar" disabled={!llegada || !salida || noches < 1 || submitting || !!fechasOcupadas}>
+                <button type="submit" className="btn-confirmar" disabled={!llegada || !salida || noches < 1 || submitting || !!fechasOcupadas || chosen.length === 0 || faltaCupo}>
                   {submitting ? t('Enviando solicitud…') : t('Confirmar reserva')}
                 </button>
                 <p className="nota">
                   {(posada as any).pagoModalidad === 'anticipo' && noches > 0
                     ? t('Cuando el posadero confirme, pagas un anticipo de {d} USD a RESER-VE en 24 horas y el resto en la posada al llegar.', { d: String(Math.round(total * ((posada as any).anticipoPct ?? 50)) / 100) })
-                    : t('Cuando el posadero confirme, pagas a RESER-VE (Zelle, Pago Móvil, transferencia o Binance).')}<br />{t('Nada se cobra ahora.')}
+                    : t('Cuando el posadero confirme, pagas a RESER-VE (Zelle, Pago Móvil, Binance o tarjeta internacional).')}<br />{t('Nada se cobra ahora.')}
                 </p>
                 <div className="trust-row">
                   <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
@@ -331,7 +420,10 @@ function ReservarContent() {
                     <>
                       <div className="resumen-hr" />
                       <div className="resumen-linea"><span>{fmt(llegada, lang)} → {fmt(salida, lang)}</span><span>{t(noches>1?'{n} noches':'{n} noche', { n: noches })}</span></div>
-                      <div className="resumen-linea"><span>${posada.precio} × {t(noches>1?'{n} noches':'{n} noche', { n: noches })}</span><span>${subtotal}</span></div>
+                      {chosen.map(c => (
+                        <div className="resumen-linea" key={c.o.key}><span>{c.qty} × {t(c.o.label)} · ${c.o.precio} × {t(noches>1?'{n} noches':'{n} noche', { n: noches })}</span><span>${c.qty * c.o.precio * noches}</span></div>
+                      ))}
+                      <div className="resumen-linea"><span>{t('{n} huéspedes', { n: huespedes })}</span><span /></div>
                       <div className="resumen-total"><span>{t("Total")}</span><span>${total} USD</span></div>
                     </>
                   ) : (

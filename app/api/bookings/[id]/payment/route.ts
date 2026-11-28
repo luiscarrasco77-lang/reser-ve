@@ -26,7 +26,7 @@ async function load(id: string) {
   return { b, p, userId, role, isGuest, session }
 }
 
-// Datos para pagar una reserva: montos (USD y Bs a la tasa BCV), cuentas de RESER-VE y pagos hechos.
+// Datos para pagar una reserva: montos (USD y Bs a la tasa Binance del día), cuentas de RESER-VE y pagos hechos.
 export async function GET(_: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   const r = await load((await params).id)
   if ('error' in r) return r.error
@@ -90,7 +90,7 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ id:
 
   const info = methodInfo(m)
   const rate = info.bs ? await currentRate() : null
-  if (info.bs && !rate) return NextResponse.json({ error: 'No pudimos obtener la tasa BCV. Intenta en unos minutos.' }, { status: 503 })
+  if (info.bs && !rate) return NextResponse.json({ error: 'No pudimos obtener la tasa del día. Intenta en unos minutos.' }, { status: 503 })
 
   const [row] = await db.insert(payments).values({
     posadaId: b.posadaId, bookingId: b.id, kind: 'cobro', method: m, amountUsd,

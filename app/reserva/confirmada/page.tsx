@@ -178,10 +178,12 @@ function ConfirmadaContent() {
               <div className="card-header-title">{t("Detalle del pago")}</div>
             </div>
             <div className="card-body">
-              <div className="linea"><span>${precio} × {t(noches>1?'{n} noches':'{n} noche', { n: noches })}</span><span>${subtotal}</span></div>
+              {Array.isArray(b.roomSelection) && b.roomSelection.length > 0
+                ? b.roomSelection.map((r: any, i: number) => <div className="linea" key={i}><span>{r.qty} × {t(r.label)} · ${r.precio} × {t(noches>1?'{n} noches':'{n} noche', { n: noches })}</span><span>${r.qty * r.precio * noches}</span></div>)
+                : <div className="linea"><span>${precio} × {t(noches>1?'{n} noches':'{n} noche', { n: noches })}</span><span>${subtotal}</span></div>}
               <div className="linea-total"><span>{t("Total")}</span><span>${total} USD</span></div>
               <div className="instrucciones-box">
-                <div className="instrucciones-label">{t('Instrucciones')} · {t(metodoLabel)}</div>
+                <div className="instrucciones-label">{t('Instrucciones')}{metodoLabel ? ` · ${t(metodoLabel)}` : ''}</div>
                 <p className="instrucciones-text">{instrucciones(metodo, total, code, t)}</p>
               </div>
             </div>
