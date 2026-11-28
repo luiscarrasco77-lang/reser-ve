@@ -60,8 +60,8 @@ function LoginForm() {
         .field label{display:block;font-size:0.75rem;font-weight:700;letter-spacing:0;color:var(--muted);margin-bottom:0.4rem;}
         .field input{width:100%;padding:0.82rem 1rem;border:1.5px solid var(--line);border-radius:12px;font-size:0.9rem;font-family:inherit;color:var(--indigo);background:white;transition:border-color 0.2s;outline:none;}
         .field input:focus{border-color:var(--cacao);}
-        .btn-submit{width:100%;padding:0.95rem;border-radius:12px;background:var(--cacao);color:white;border:none;font-size:0.93rem;font-weight:700;font-family:inherit;cursor:pointer;transition:all 0.2s;margin-top:0.5rem;}
-        .btn-submit:hover:not(:disabled){background:var(--cacao-dark);transform:translateY(-1px);}
+        .btn-submit{width:100%;padding:0.95rem;border-radius:12px;background:var(--cacao);color:white;border:none;font-size:0.93rem;font-weight:700;font-family:inherit;cursor:pointer;transition:transform 0.2s var(--ease-out),background-color 0.2s ease,color 0.2s ease,border-color 0.2s ease,box-shadow 0.2s ease,opacity 0.2s ease;margin-top:0.5rem;}
+        @media(hover:hover) and (pointer:fine){ .btn-submit:hover:not(:disabled){background:var(--cacao-dark);transform:translateY(-1px);} }
         .btn-submit:disabled{opacity:0.6;cursor:not-allowed;}
         .auth-error{background:rgba(220,38,38,0.07);border:1px solid rgba(220,38,38,0.2);border-radius:10px;padding:0.7rem 1rem;font-size:0.84rem;color:#dc2626;margin-bottom:1rem;text-align:center;}
         .auth-footer{text-align:center;margin-top:1.5rem;font-size:0.84rem;color:var(--muted);}

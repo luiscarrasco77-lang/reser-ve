@@ -134,7 +134,7 @@ export default function ReservasPage() {
         .page-title{font-family:'Playfair Display',Georgia,serif;font-size:1.8rem;font-weight:700;margin-bottom:0.4rem;}
         .page-sub{font-size:0.9rem;color:var(--muted);margin-bottom:2rem;}
         .tabs{display:flex;gap:0.5rem;margin-bottom:1.5rem;border-bottom:1.5px solid var(--line);padding-bottom:0;overflow-x:auto;scrollbar-width:none;}
-        .tab{padding:0.6rem 1.1rem;font-size:0.85rem;font-weight:600;font-family:inherit;background:none;border:none;border-bottom:2.5px solid transparent;cursor:pointer;color:var(--muted);transition:all 0.15s;margin-bottom:-1.5px;}
+        .tab{padding:0.6rem 1.1rem;font-size:0.85rem;font-weight:600;font-family:inherit;background:none;border:none;border-bottom:2.5px solid transparent;cursor:pointer;color:var(--muted);transition:transform 0.15s var(--ease-out),background-color 0.15s ease,color 0.15s ease,border-color 0.15s ease,box-shadow 0.15s ease,opacity 0.15s ease;margin-bottom:-1.5px;}
         .tab.active{color:var(--cacao);border-bottom-color:var(--cacao);}
         .tab:hover:not(.active){color:var(--indigo);}
         .table-wrap{background:white;border:1.5px solid var(--line);border-radius:10px;overflow:hidden;box-shadow:0 8px 32px rgba(26,43,76,0.06);}
@@ -144,7 +144,7 @@ export default function ReservasPage() {
         .t-row:hover{background:rgba(26,43,76,0.015);}
         .badge{display:inline-flex;align-items:center;padding:0.25rem 0.65rem;border-radius:99px;font-size:0.72rem;font-weight:700;}
         .actions{display:flex;gap:0.4rem;flex-wrap:wrap;}
-        .act-btn{padding:0.35rem 0.7rem;border-radius:8px;font-size:0.76rem;font-weight:700;font-family:inherit;border:none;cursor:pointer;transition:all 0.15s;}
+        .act-btn{padding:0.35rem 0.7rem;border-radius:8px;font-size:0.76rem;font-weight:700;font-family:inherit;border:none;cursor:pointer;transition:transform 0.15s var(--ease-out),background-color 0.15s ease,color 0.15s ease,border-color 0.15s ease,box-shadow 0.15s ease,opacity 0.15s ease;}
         .act-btn:disabled{opacity:0.5;cursor:not-allowed;}
         .act-confirm{background:rgba(16,185,129,0.1);color:#10b981;}
         .act-confirm:hover:not(:disabled){background:rgba(16,185,129,0.2);}

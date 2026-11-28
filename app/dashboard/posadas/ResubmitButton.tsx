@@ -50,7 +50,7 @@ export default function ResubmitButton({ slug, status, action = 'resubmit' }: { 
         boxShadow: action === 'pause' ? 'inset 0 0 0 1.5px rgba(26,43,76,0.12)' : 'none',
         fontSize: '0.82rem', fontWeight: 700,
         fontFamily: 'inherit', border: 'none', cursor: loading ? 'not-allowed' : 'pointer',
-        transition: 'all 0.15s',
+        transition: 'transform 0.15s var(--ease-out), background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease, opacity 0.15s ease',
       }}
     >
       {loading ? 'Un momento…' : action === 'pause' ? '⏸ Pausar' : status === 'rejected' ? '↩ Reenviar a revisión' : status === 'suspended' ? '▶ Reactivar' : '→ Enviar a revisión'}

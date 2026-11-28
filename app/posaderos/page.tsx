@@ -130,11 +130,10 @@ export default async function PosaderosPage() {
           padding:0.65rem 1.2rem; border-radius:8px;
           background:var(--cacao); color:white;
           font-size:0.84rem; font-weight:700;
-          text-decoration:none; transition:all 0.2s;
+          text-decoration:none; transition:transform 0.2s var(--ease-out),background-color 0.2s ease,color 0.2s ease,border-color 0.2s ease,box-shadow 0.2s ease,opacity 0.2s ease;
           box-shadow:0 6px 20px rgba(230,126,34,0.25);
         }
-        .nav-cta:hover { background:var(--cacao-dark); transform:translateY(-1px); }
-
+        @media(hover:hover) and (pointer:fine){ .nav-cta:hover { background:var(--cacao-dark); transform:translateY(-1px); } }
         /* Hero */
         .hero {
           position:relative; overflow:hidden;
@@ -173,15 +172,15 @@ export default async function PosaderosPage() {
           padding:1rem 1.8rem; border-radius:8px;
           background:var(--cacao); color:white;
           font-size:0.92rem; font-weight:700; text-decoration:none;
-          box-shadow:none; transition:all 0.22s;
+          box-shadow:none; transition:transform 0.22s var(--ease-out),background-color 0.22s ease,color 0.22s ease,border-color 0.22s ease,box-shadow 0.22s ease,opacity 0.22s ease;
         }
-        .btn-primary:hover { background:var(--cacao-dark); transform:translateY(-2px); }
+        @media(hover:hover) and (pointer:fine){ .btn-primary:hover { background:var(--cacao-dark); transform:translateY(-2px); } }
         .btn-ghost-white {
           display:inline-flex; align-items:center; gap:0.5rem;
           padding:1rem 1.8rem; border-radius:8px;
           background:rgba(255,255,255,0.1); color:white;
           font-size:0.92rem; font-weight:600; text-decoration:none;
-          border:1.5px solid rgba(255,255,255,0.28); transition:all 0.22s;
+          border:1.5px solid rgba(255,255,255,0.28); transition:transform 0.22s var(--ease-out),background-color 0.22s ease,color 0.22s ease,border-color 0.22s ease,box-shadow 0.22s ease,opacity 0.22s ease;
         }
         .btn-ghost-white:hover { background:rgba(255,255,255,0.18); }
 
@@ -208,9 +207,9 @@ export default async function PosaderosPage() {
         .benefit-card {
           background:white; border:1.5px solid var(--line);
           border-radius:10px; padding:1.6rem 1.4rem;
-          box-shadow:var(--sh); transition:all 0.24s;
+          box-shadow:var(--sh); transition:transform 0.24s var(--ease-out),background-color 0.24s ease,color 0.24s ease,border-color 0.24s ease,box-shadow 0.24s ease,opacity 0.24s ease;
         }
-        .benefit-card:hover { transform:translateY(-3px); box-shadow:0 16px 48px rgba(26,43,76,0.12); border-color:rgba(230,126,34,0.2); }
+        @media(hover:hover) and (pointer:fine){ .benefit-card:hover { transform:translateY(-3px); box-shadow:0 16px 48px rgba(26,43,76,0.12); border-color:rgba(230,126,34,0.2); } }
         .benefit-icon {
           width:52px; height:52px; border-radius:10px;
           background:rgba(230,126,34,0.08); color:var(--cacao);
@@ -263,11 +262,10 @@ export default async function PosaderosPage() {
           padding:0.8rem 1.5rem; border-radius:999px;
           background:var(--indigo); color:white;
           font-size:0.86rem; font-weight:700;
-          text-decoration:none; white-space:nowrap; transition:all 0.2s;
+          text-decoration:none; white-space:nowrap; transition:transform 0.2s var(--ease-out),background-color 0.2s ease,color 0.2s ease,border-color 0.2s ease,box-shadow 0.2s ease,opacity 0.2s ease;
           flex-shrink:0;
         }
-        .vision-link:hover { background:#1e3a6e; transform:translateY(-1px); }
-
+        @media(hover:hover) and (pointer:fine){ .vision-link:hover { background:#1e3a6e; transform:translateY(-1px); } }
         /* CTA */
         .cta-section { background:var(--cream); padding:4rem 2rem; text-align:center; }
         .cta-box { max-width:580px; margin:0 auto; }
@@ -282,11 +280,10 @@ export default async function PosaderosPage() {
           padding:0.95rem 1.8rem; border-radius:8px;
           background:var(--indigo); color:white;
           font-size:0.92rem; font-weight:700;
-          text-decoration:none; transition:all 0.2s;
+          text-decoration:none; transition:transform 0.2s var(--ease-out),background-color 0.2s ease,color 0.2s ease,border-color 0.2s ease,box-shadow 0.2s ease,opacity 0.2s ease;
           box-shadow:0 8px 24px rgba(26,43,76,0.22);
         }
-        .btn-indigo:hover { background:#1e3a6e; transform:translateY(-1px); }
-
+        @media(hover:hover) and (pointer:fine){ .btn-indigo:hover { background:#1e3a6e; transform:translateY(-1px); } }
         @media(max-width:640px){
           .hero { min-height:75vh; padding:5rem 1.25rem 3rem; }
           .section { padding:3rem 1.25rem; }

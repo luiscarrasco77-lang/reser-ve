@@ -60,7 +60,7 @@ export default async function VisionPage() {
           transition: background 0.2s, transform 0.2s;
           box-shadow: 0 6px 20px rgba(230,126,34,0.28);
         }
-        .vis-nav-cta:hover { background: var(--cacao-dark); transform: translateY(-1px); }
+        @media(hover:hover) and (pointer:fine){ .vis-nav-cta:hover { background: var(--cacao-dark); transform: translateY(-1px); } }
         @media(max-width: 768px) {
           .vis-nav-link, .vis-nav-cta { display: none !important; }
           .vis-nav { padding: 0.85rem 1.25rem; }
@@ -184,8 +184,7 @@ export default async function VisionPage() {
           filter: brightness(0.92) saturate(1.05);
           transition: transform 0.6s ease;
         }
-        .vis-img-block:hover img { transform: scale(1.02); }
-
+        @media(hover:hover) and (pointer:fine){ .vis-img-block:hover img { transform: scale(1.02); } }
         /* CTA SECTION */
         .vis-cta {
           background: var(--indigo);
@@ -216,17 +215,17 @@ export default async function VisionPage() {
           text-decoration: none; padding: 1.05rem 2rem; border-radius:8px;
           font-size: 0.95rem; font-weight: 700;
           background: var(--cacao); color: white;
-          box-shadow:none; transition: all 0.25s;
+          box-shadow:none; transition:transform 0.25s var(--ease-out),background-color 0.25s ease,color 0.25s ease,border-color 0.25s ease,box-shadow 0.25s ease,opacity 0.25s ease;
           font-family: 'Inter', sans-serif;
         }
-        .vis-cta-btn:hover { background: var(--cacao-dark); transform: translateY(-2px); box-shadow:none; }
+        @media(hover:hover) and (pointer:fine){ .vis-cta-btn:hover { background: var(--cacao-dark); transform: translateY(-2px); box-shadow:none; } }
         .vis-cta-sec {
           display: inline-flex; align-items: center; gap: 0.5rem;
           text-decoration: none; padding: 1.05rem 1.8rem; border-radius:8px;
           font-size: 0.93rem; font-weight: 600;
           color: rgba(255,255,255,0.82);
           border: 1.5px solid rgba(255,255,255,0.28);
-          transition: all 0.25s; margin-left: 1rem;
+          transition:transform 0.25s var(--ease-out),background-color 0.25s ease,color 0.25s ease,border-color 0.25s ease,box-shadow 0.25s ease,opacity 0.25s ease; margin-left: 1rem;
           font-family: 'Inter', sans-serif;
         }
         .vis-cta-sec:hover { border-color: rgba(255,255,255,0.65); background: rgba(255,255,255,0.08); }

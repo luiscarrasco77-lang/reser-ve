@@ -54,8 +54,8 @@ export default function FavoritosPage() {
         .page-title{font-family:'Playfair Display',Georgia,serif;font-size:1.9rem;font-weight:700;margin-bottom:0.3rem;}
         .page-sub{font-size:0.9rem;color:var(--muted);margin-bottom:2rem;}
         .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:1.25rem;}
-        .card{background:white;border:1.5px solid var(--line);border-radius:10px;overflow:hidden;text-decoration:none;color:inherit;display:block;transition:all 0.18s;}
-        .card:hover{box-shadow:0 12px 32px rgba(26,43,76,0.12);transform:translateY(-3px);}
+        .card{background:white;border:1.5px solid var(--line);border-radius:10px;overflow:hidden;text-decoration:none;color:inherit;display:block;transition:transform 0.18s var(--ease-out),background-color 0.18s ease,color 0.18s ease,border-color 0.18s ease,box-shadow 0.18s ease,opacity 0.18s ease;}
+        @media(hover:hover) and (pointer:fine){ .card:hover{box-shadow:0 12px 32px rgba(26,43,76,0.12);transform:translateY(-3px);} }
         .card-img{width:100%;height:170px;object-fit:cover;display:block;background:#eee;}
         .card-body{padding:1rem 1.1rem 1.2rem;}
         .card-tipo{font-size:0.74rem;letter-spacing:0;color:var(--cacao);font-weight:700;}

@@ -114,17 +114,15 @@ export default async function DestinoPage({
         .nav-btn {
           padding: 0.7rem 1.1rem; border-radius:8px; font-size: 0.9rem; font-weight: 600;
           text-decoration: none; background: white; color: var(--indigo);
-          border: 1px solid rgba(26,43,76,0.12); transition: all 0.22s;
+          border: 1px solid rgba(26,43,76,0.12); transition:transform 0.22s var(--ease-out),background-color 0.22s ease,color 0.22s ease,border-color 0.22s ease,box-shadow 0.22s ease,opacity 0.22s ease;
         }
-        .nav-btn:hover { background: rgba(255,255,255,0.85); transform: translateY(-1px); }
-
+        @media(hover:hover) and (pointer:fine){ .nav-btn:hover { background: rgba(255,255,255,0.85); transform: translateY(-1px); } }
         .nav-cta {
           padding: 0.75rem 1.15rem; border-radius:8px; font-size: 0.84rem; font-weight: 600;
           text-decoration: none; background: var(--cacao); border: 1px solid var(--cacao); color: white;
-          box-shadow:none; transition: all 0.22s;
+          box-shadow:none; transition:transform 0.22s var(--ease-out),background-color 0.22s ease,color 0.22s ease,border-color 0.22s ease,box-shadow 0.22s ease,opacity 0.22s ease;
         }
-        .nav-cta:hover { background: var(--cacao-dark); transform: translateY(-1px); }
-
+        @media(hover:hover) and (pointer:fine){ .nav-cta:hover { background: var(--cacao-dark); transform: translateY(-1px); } }
         .hero { position: relative; min-height: 62vh; display: flex; align-items: end; overflow: hidden; }
 
         .hero-bg {
@@ -200,7 +198,7 @@ export default async function DestinoPage({
           overflow: hidden; border-radius: 12px;
           background: white; border: 1px solid var(--line);
           border-top: 3px solid transparent;
-          box-shadow: var(--shadow); transition: all 0.32s ease;
+          box-shadow: var(--shadow); transition:transform 0.32s var(--ease-out),background-color 0.32s ease,color 0.32s ease,border-color 0.32s ease,box-shadow 0.32s ease,opacity 0.32s ease;
           text-decoration: none; color: inherit; display: block;
         }
         .card:hover {
@@ -211,8 +209,7 @@ export default async function DestinoPage({
 
         .card-img { position: relative; aspect-ratio: 3/2; overflow: hidden; border-radius: 12px 20px 0 0; }
         .card-img img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform 0.5s ease; }
-        .card:hover .card-img img { transform: scale(1.06); }
-
+        @media(hover:hover) and (pointer:fine){ .card:hover .card-img img { transform: scale(1.06); } }
         .card-tipo {
           position: absolute; top: 0.75rem; left: 0.75rem;
           padding: 0.3rem 0.75rem; border-radius: 999px;
@@ -273,11 +270,10 @@ export default async function DestinoPage({
           padding: 0.85rem 1.5rem; border-radius:8px;
           font-size: 0.88rem; font-weight: 700;
           box-shadow: 0 8px 24px rgba(230,126,34,0.22);
-          transition: all 0.22s; white-space: nowrap; align-self: center; min-height: 44px;
+          transition:transform 0.22s var(--ease-out),background-color 0.22s ease,color 0.22s ease,border-color 0.22s ease,box-shadow 0.22s ease,opacity 0.22s ease; white-space: nowrap; align-self: center; min-height: 44px;
           display: flex; align-items: center;
         }
-        .consejo-btn:hover { background: var(--cacao-dark); transform: translateY(-2px); }
-
+        @media(hover:hover) and (pointer:fine){ .consejo-btn:hover { background: var(--cacao-dark); transform: translateY(-2px); } }
         .divider {
           width: min(1100px, calc(100% - 3rem)); height: 1px; margin: 0 auto;
           background: linear-gradient(to right, transparent, rgba(26,43,76,0.12), transparent);

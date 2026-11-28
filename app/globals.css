@@ -72,3 +72,54 @@ input, select, textarea, button {
   .nav-back { display: none !important; }
   nav.nav { padding-left: 1rem !important; padding-right: 1rem !important; }
 }
+
+/* ── Microinteracciones (sutiles) ─────────────────────────────────────────
+   Curvas fuertes de salida; transiciones solo de propiedades concretas.
+   :where() deja especificidad 0: cualquier regla de la página manda. */
+:root {
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+}
+:where(button, a[class*="btn"], a[class*="cta"], [role="button"]) {
+  -webkit-tap-highlight-color: transparent;
+  transition: transform 160ms var(--ease-out), background-color 160ms ease, color 160ms ease,
+    border-color 160ms ease, box-shadow 160ms ease, opacity 160ms ease;
+}
+/* Al pulsar, el control se hunde un poco: confirma que la interfaz escuchó. */
+:where(button, a[class*="btn"], a[class*="cta"], [role="button"]):not(:disabled):active {
+  transform: scale(0.97);
+}
+/* Los campos que se abren (buscador, fechas) no se encogen al pulsar. */
+:where(.sb-seg, .sb-seg *, .lang-switch button, .maplibregl-ctrl button):active { transform: none; }
+/* Un botón ocupado o deshabilitado no parece clicable. */
+:where(button)[aria-busy="true"] { cursor: progress; }
+:where(button):disabled { cursor: not-allowed; }
+
+/* Indicador de carga dentro de un botón (mismo color que su texto). */
+.btn-spinner {
+  display: inline-block; width: 1em; height: 1em; flex: none;
+  border: 2px solid currentColor; border-right-color: transparent; border-radius: 50% !important;
+  animation: btnSpin 600ms linear infinite; vertical-align: -0.15em;
+}
+@keyframes btnSpin { to { transform: rotate(360deg); } }
+
+/* Favoritos: el corazón late una vez al guardar. */
+.fav-pop svg { animation: favPop 320ms var(--ease-out); }
+@keyframes favPop { 0% { transform: scale(0.8); } 60% { transform: scale(1.18); } 100% { transform: scale(1); } }
+
+/* Mensajes de error y avisos: aparecen sin saltar. */
+.ui-appear { animation: uiAppear 220ms var(--ease-out); }
+@keyframes uiAppear { from { opacity: 0; transform: translateY(-4px); } }
+
+@media (prefers-reduced-motion: reduce) {
+  :where(button, a[class*="btn"], a[class*="cta"], [role="button"]):not(:disabled):active { transform: none; }
+  .fav-pop svg, .ui-appear { animation: none; }
+  .btn-spinner { animation-duration: 1.2s; }
+}
+
+/* Foco visible y coherente en todo el sitio (teclado), con el cacao legible de la marca. */
+:where(a, button, input, select, textarea, [tabindex], summary):focus-visible {
+  outline: 2px solid #B85A0D;
+  outline-offset: 3px;
+}
+:where(input, select, textarea):focus-visible { outline-offset: 1px; }

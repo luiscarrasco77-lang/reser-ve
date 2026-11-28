@@ -66,15 +66,15 @@ function RegisterForm() {
         .field input{width:100%;padding:0.82rem 1rem;border:1.5px solid var(--line);border-radius:12px;font-size:0.9rem;font-family:inherit;color:var(--indigo);background:white;transition:border-color 0.2s;outline:none;}
         .field input:focus{border-color:var(--cacao);}
         .role-grid{display:grid;grid-template-columns:1fr 1fr;gap:0.75rem;margin-bottom:1.2rem;}
-        .role-card{border:2px solid var(--line);border-radius:10px;padding:1rem 0.75rem;cursor:pointer;text-align:center;transition:all 0.18s;background:white;}
+        .role-card{border:2px solid var(--line);border-radius:10px;padding:1rem 0.75rem;cursor:pointer;text-align:center;transition:transform 0.18s var(--ease-out),background-color 0.18s ease,color 0.18s ease,border-color 0.18s ease,box-shadow 0.18s ease,opacity 0.18s ease;background:white;}
         .role-card:hover{border-color:rgba(230,126,34,0.4);background:rgba(253,251,247,0.7);}
         .role-card.active{border-color:var(--cacao);background:rgba(230,126,34,0.05);}
         .role-card .role-icon{margin-bottom:0.4rem;color:var(--cacao);display:flex;justify-content:center;}
         .role-card .role-label{font-size:0.82rem;font-weight:700;color:var(--indigo);}
         .role-card .role-desc{font-size:0.73rem;color:var(--muted);margin-top:0.2rem;}
         .role-section-label{font-size:0.75rem;font-weight:700;letter-spacing:0;color:var(--muted);margin-bottom:0.6rem;}
-        .btn-submit{width:100%;padding:0.95rem;border-radius:12px;background:var(--cacao);color:white;border:none;font-size:0.93rem;font-weight:700;font-family:inherit;cursor:pointer;transition:all 0.2s;margin-top:0.5rem;}
-        .btn-submit:hover:not(:disabled){background:var(--cacao-dark);transform:translateY(-1px);}
+        .btn-submit{width:100%;padding:0.95rem;border-radius:12px;background:var(--cacao);color:white;border:none;font-size:0.93rem;font-weight:700;font-family:inherit;cursor:pointer;transition:transform 0.2s var(--ease-out),background-color 0.2s ease,color 0.2s ease,border-color 0.2s ease,box-shadow 0.2s ease,opacity 0.2s ease;margin-top:0.5rem;}
+        @media(hover:hover) and (pointer:fine){ .btn-submit:hover:not(:disabled){background:var(--cacao-dark);transform:translateY(-1px);} }
         .btn-submit:disabled{opacity:0.6;cursor:not-allowed;}
         .auth-error{background:rgba(220,38,38,0.07);border:1px solid rgba(220,38,38,0.2);border-radius:10px;padding:0.7rem 1rem;font-size:0.84rem;color:#dc2626;margin-bottom:1rem;text-align:center;}
         .auth-footer{text-align:center;margin-top:1.5rem;font-size:0.84rem;color:var(--muted);}

@@ -108,10 +108,14 @@ function ConfirmadaContent() {
         .instrucciones-label{font-size:0.74rem;font-weight:700;letter-spacing:0;color:var(--cacao);margin-bottom:0.5rem;}
         .instrucciones-text{font-size:0.88rem;color:var(--text);line-height:1.7;}
         .btns{display:flex;gap:0.75rem;flex-wrap:wrap;margin-top:2rem;justify-content:center;}
-        .btn-primary{padding:0.95rem 2rem;background:var(--cacao);color:white;font-size:0.88rem;font-weight:700;border-radius:8px;text-decoration:none;display:inline-block;box-shadow:none;transition:all 0.22s;}
-        .btn-primary:hover{background:var(--cacao-dark);transform:translateY(-1px);}
-        .btn-secondary{padding:0.95rem 2rem;background:white;border:1.5px solid rgba(26,43,76,0.15);color:var(--indigo);font-size:0.88rem;font-weight:600;border-radius:8px;text-decoration:none;display:inline-block;transition:all 0.22s;}
-        .btn-secondary:hover{border-color:rgba(26,43,76,0.3);box-shadow:var(--shadow);transform:translateY(-1px);}
+        .btn-primary{padding:0.95rem 2rem;background:var(--cacao);color:white;font-size:0.88rem;font-weight:700;border-radius:8px;text-decoration:none;display:inline-block;box-shadow:none;transition:transform 0.22s var(--ease-out),background-color 0.22s ease,color 0.22s ease,border-color 0.22s ease,box-shadow 0.22s ease,opacity 0.22s ease;}
+        @media(hover:hover) and (pointer:fine){ .btn-primary:hover{background:var(--cacao-dark);transform:translateY(-1px);} }
+        .btn-secondary{padding:0.95rem 2rem;background:white;border:1.5px solid rgba(26,43,76,0.15);color:var(--indigo);font-size:0.88rem;font-weight:600;border-radius:8px;text-decoration:none;display:inline-block;transition:transform 0.22s var(--ease-out),background-color 0.22s ease,color 0.22s ease,border-color 0.22s ease,box-shadow 0.22s ease,opacity 0.22s ease;}
+        @media(hover:hover) and (pointer:fine){ .btn-secondary:hover{border-color:rgba(26,43,76,0.3);box-shadow:var(--shadow);transform:translateY(-1px);} }
+
+        /* Pulsación: el botón se hunde un poco (gana al hover que lo levanta). */
+        .btn-primary:active{transform:scale(0.97);}
+        .btn-secondary:active{transform:scale(0.97);}
       `}</style>
       <div className="grain" />
       <nav className="nav">

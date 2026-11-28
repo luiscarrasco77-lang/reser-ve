@@ -186,9 +186,9 @@ export default function PagarPage() {
                             <input type="file" accept="image/*" onChange={async e => { const f = e.target.files?.[0]; if (f) setProof(await compress(f)) }} />
                           </label>
                           {proof && <img src={proof} alt="" className="proof" />}
-                          {msg && msg !== 'ok' && <div className="warn">{msg}</div>}
-                          {msg === 'ok' && <div className="ok">✓ {t('¡Listo! Verificaremos tu pago y te avisaremos por correo.')}</div>}
-                          <button className="btn" disabled={busy || !reference || amountNum <= 0}>{busy ? t('Enviando…') : t('Ya pagué: enviar comprobante')}</button>
+                          {msg && msg !== 'ok' && <div className="warn ui-appear" role="alert">{msg}</div>}
+                          {msg === 'ok' && <div className="ok ui-appear" role="status">✓ {t('¡Listo! Verificaremos tu pago y te avisaremos por correo.')}</div>}
+                          <button className="btn" aria-busy={busy} disabled={busy || !reference || amountNum <= 0}>{busy ? <span style={{ display: 'inline-flex', alignItems: 'center', gap: '.55rem' }}><span className="btn-spinner" aria-hidden="true" />{t('Enviando…')}</span> : t('Ya pagué: enviar comprobante')}</button>
                         </form>
                       </>
                     )}
@@ -269,6 +269,9 @@ function Shell({ children }: { children: React.ReactNode }) {
         .proof{max-width:180px;border-radius:10px;border:1px solid rgba(26,43,76,.1);margin-bottom:.8rem}
         .btn{width:100%;padding:.95rem;background:#E67E22;color:white;border:none;border-radius:12px !important;font-weight:800;font-size:.95rem;font-family:inherit;cursor:pointer}
         .btn:disabled{opacity:.55;cursor:not-allowed}
+        .btn[aria-busy="true"]{opacity:1;cursor:progress}
+        @media(hover:hover) and (pointer:fine){ .btn:hover:not(:disabled){background:#D9711A} .method:hover:not(.on),.copy:hover{border-color:rgba(26,43,76,.35)} }
+        .method.on{transition:border-color 160ms ease,background-color 160ms ease,color 160ms ease}
         .side img{width:100%;height:150px;object-fit:cover;border-radius:12px;margin-bottom:.8rem}
         .sum{display:flex;justify-content:space-between;padding:.35rem 0;font-size:.9rem}
         .sum.total{border-top:1px solid rgba(26,43,76,.08);margin-top:.3rem;padding-top:.6rem;font-size:1rem}

@@ -70,7 +70,7 @@ export default function SupportChat() {
     <>
       <style>{`
         .sc-fab{position:fixed;bottom:1.5rem;right:1.5rem;z-index:900;width:60px;height:60px;border-radius:50%;border:none;cursor:pointer;background:linear-gradient(135deg,#E67E22,#C96510);color:#fff;box-shadow:0 12px 30px rgba(230,126,34,0.4),0 4px 12px rgba(26,43,76,0.2);display:flex;align-items:center;justify-content:center;transition:transform .2s,box-shadow .2s;}
-        .sc-fab:hover{transform:translateY(-3px) scale(1.04);box-shadow:0 18px 42px rgba(230,126,34,0.5);}
+        @media(hover:hover) and (pointer:fine){ .sc-fab:hover{transform:translateY(-3px) scale(1.04);box-shadow:0 18px 42px rgba(230,126,34,0.5);} }
         .sc-fab.sc-fab{border-radius:50% !important;padding:0;width:64px;height:64px;border:3px solid #fff;background:#FBDDB4;}
         .sc-fab-img{width:100%;height:100%;border-radius:50%;display:block;}
         .sc-fab-dot{z-index:1;position:absolute;top:2px;right:2px;width:14px;height:14px;background:#10b981;border:2.5px solid #fff;border-radius:50%;}
@@ -93,7 +93,7 @@ export default function SupportChat() {
         .sc-mini-ava{width:28px;height:28px;border-radius:50%;overflow:hidden;display:flex;align-items:center;justify-content:center;font-size:.78rem;flex-shrink:0;align-self:flex-end;}
         .sc-ticket{align-self:center;background:rgba(16,185,129,.1);border:1px solid rgba(16,185,129,.3);color:#0f9d6b;font-size:.74rem;font-weight:600;padding:.4rem .8rem;border-radius:99px;display:flex;align-items:center;gap:.4rem;}
         .sc-sugs{display:flex;flex-direction:column;gap:.45rem;margin-top:.3rem;}
-        .sc-sug{text-align:left;background:#fff;border:1px solid rgba(26,43,76,0.1);color:#1A2B4C;font-size:.82rem;font-weight:500;padding:.6rem .8rem;border-radius:12px;cursor:pointer;transition:all .15s;font-family:inherit;}
+        .sc-sug{text-align:left;background:#fff;border:1px solid rgba(26,43,76,0.1);color:#1A2B4C;font-size:.82rem;font-weight:500;padding:.6rem .8rem;border-radius:12px;cursor:pointer;transition:transform .15s var(--ease-out),background-color .15s ease,color .15s ease,border-color .15s ease,box-shadow .15s ease,opacity .15s ease;font-family:inherit;}
         .sc-sug:hover{border-color:#E67E22;background:rgba(230,126,34,.05);}
         .sc-dots{display:flex;gap:4px;padding:.3rem .2rem;}
         .sc-dots span{width:7px;height:7px;border-radius:50%;background:#c4ccd8;animation:scBlink 1.2s infinite;}
@@ -106,7 +106,7 @@ export default function SupportChat() {
         .sc-input:focus{border-color:#E67E22;}
         .sc-send{width:40px;height:40px;border-radius:11px;border:none;background:linear-gradient(135deg,#E67E22,#C96510);color:#fff;cursor:pointer;flex-shrink:0;display:flex;align-items:center;justify-content:center;transition:opacity .15s,transform .15s;}
         .sc-send:disabled{opacity:.4;cursor:not-allowed;}
-        .sc-send:not(:disabled):hover{transform:scale(1.06);}
+        @media(hover:hover) and (pointer:fine){ .sc-send:not(:disabled):hover{transform:scale(1.06);} }
         .sc-disc{font-size:.66rem;color:#9aa4b2;text-align:center;margin-top:.5rem;}
       `}</style>
 

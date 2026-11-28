@@ -12,6 +12,7 @@ export default function FavoriteButton({ posadaId, variant = 'card' }: { posadaI
   const t = useT()
   const router = useRouter()
   const [fav, setFav] = useState(false)
+  const [pop, setPop] = useState(false)
   const [busy, setBusy] = useState(false)
   const [ready, setReady] = useState(false)
 
@@ -31,6 +32,7 @@ export default function FavoriteButton({ posadaId, variant = 'card' }: { posadaI
     setBusy(true)
     const next = !fav
     setFav(next)
+    if (next) { setPop(true); setTimeout(() => setPop(false), 340) }
     try {
       await fetch('/api/favorites', {
         method: next ? 'POST' : 'DELETE',
@@ -45,6 +47,7 @@ export default function FavoriteButton({ posadaId, variant = 'card' }: { posadaI
   return (
     <button
       onClick={toggle}
+      className={pop ? 'fav-pop' : undefined}
       aria-label={fav ? t('Quitar de favoritos') : t('Guardar en favoritos')}
       aria-pressed={fav}
       title={fav ? t('Quitar de favoritos') : t('Guardar en favoritos')}
@@ -54,7 +57,7 @@ export default function FavoriteButton({ posadaId, variant = 'card' }: { posadaI
         borderRadius: full ? 999 : '50%',
         border: '1.5px solid rgba(26,43,76,0.12)',
         background: 'rgba(255,255,255,0.95)', cursor: 'pointer',
-        boxShadow: '0 2px 10px rgba(26,43,76,0.12)', transition: 'all 0.15s',
+        boxShadow: '0 2px 10px rgba(26,43,76,0.12)', transition: 'transform 160ms var(--ease-out), border-color 160ms ease, opacity 160ms ease',
         opacity: ready ? 1 : 0.6,
         fontFamily: 'Inter, sans-serif', fontSize: '0.84rem', fontWeight: 600, color: 'var(--indigo, #1A2B4C)',
       }}

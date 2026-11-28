@@ -192,15 +192,15 @@ export default async function FaqPage() {
           padding:0.85rem 1.6rem; border-radius:8px;
           background:var(--cacao); color:white;
           font-size:0.9rem; font-weight:700;
-          text-decoration:none; transition:all 0.2s;
+          text-decoration:none; transition:transform 0.2s var(--ease-out),background-color 0.2s ease,color 0.2s ease,border-color 0.2s ease,box-shadow 0.2s ease,opacity 0.2s ease;
           box-shadow:0 8px 24px rgba(230,126,34,0.3);
         }
-        .btn-primary:hover { background:var(--cacao-dark); transform:translateY(-1px); }
+        @media(hover:hover) and (pointer:fine){ .btn-primary:hover { background:var(--cacao-dark); transform:translateY(-1px); } }
         .btn-ghost {
           padding:0.85rem 1.6rem; border-radius:8px;
           background:rgba(255,255,255,0.1); color:white;
           font-size:0.9rem; font-weight:600; border:1.5px solid rgba(255,255,255,0.25);
-          text-decoration:none; transition:all 0.2s;
+          text-decoration:none; transition:transform 0.2s var(--ease-out),background-color 0.2s ease,color 0.2s ease,border-color 0.2s ease,box-shadow 0.2s ease,opacity 0.2s ease;
         }
         .btn-ghost:hover { background:rgba(255,255,255,0.18); }
 

@@ -48,7 +48,7 @@ function UserMenu({ dark = false }: { dark?: boolean }) {
           fontSize: '0.82rem', fontWeight: 700, textDecoration: 'none',
           background: 'var(--cacao)', color: 'white',
           boxShadow: '0 6px 18px rgba(230,126,34,0.28)',
-          transition: 'all 0.2s',
+          transition: 'transform 0.2s var(--ease-out), background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease, opacity 0.2s ease',
         }}>
           {t('Registrarse')}
         </a>

@@ -97,7 +97,7 @@ export default function MisReservasPage() {
         .card-actions{display:flex;align-items:center;gap:0.5rem;margin-top:0.6rem;flex-wrap:wrap;}
         .btn-view{font-size:0.8rem;font-weight:600;color:var(--cacao);text-decoration:none;padding:0.3rem 0;border-bottom:1px solid transparent;transition:border-color 0.18s;}
         .btn-view:hover{border-color:var(--cacao);}
-        .btn-cancel{font-size:0.78rem;font-weight:600;color:#b91c1c;background:rgba(239,68,68,0.07);border:1px solid rgba(239,68,68,0.2);border-radius:8px;padding:0.28rem 0.75rem;cursor:pointer;font-family:inherit;transition:all 0.18s;}
+        .btn-cancel{font-size:0.78rem;font-weight:600;color:#b91c1c;background:rgba(239,68,68,0.07);border:1px solid rgba(239,68,68,0.2);border-radius:8px;padding:0.28rem 0.75rem;cursor:pointer;font-family:inherit;transition:transform 0.18s var(--ease-out),background-color 0.18s ease,color 0.18s ease,border-color 0.18s ease,box-shadow 0.18s ease,opacity 0.18s ease;}
         .btn-cancel:hover:not(:disabled){background:rgba(239,68,68,0.13);}
         .btn-cancel:disabled{opacity:0.5;cursor:not-allowed;}
         .host-note{white-space:pre-line;background:rgba(16,185,129,0.07);border-left:3px solid #10b981;border-radius:0 8px 8px 0;padding:0.6rem 0.85rem;font-size:0.8rem;color:#047857;margin-top:0.6rem;line-height:1.5;}
@@ -106,8 +106,8 @@ export default function MisReservasPage() {
         .empty-icon{font-size:2.5rem;margin-bottom:0.75rem;}
         .empty-title{font-size:1rem;font-weight:700;margin-bottom:0.4rem;}
         .empty-sub{font-size:0.85rem;color:var(--muted);margin-bottom:1.25rem;}
-        .btn-explore{display:inline-block;padding:0.75rem 1.5rem;background:var(--cacao);color:white;border-radius:12px;text-decoration:none;font-weight:700;font-size:0.88rem;transition:all 0.2s;}
-        .btn-explore:hover{background:var(--cacao-dark);transform:translateY(-1px);}
+        .btn-explore{display:inline-block;padding:0.75rem 1.5rem;background:var(--cacao);color:white;border-radius:12px;text-decoration:none;font-weight:700;font-size:0.88rem;transition:transform 0.2s var(--ease-out),background-color 0.2s ease,color 0.2s ease,border-color 0.2s ease,box-shadow 0.2s ease,opacity 0.2s ease;}
+        @media(hover:hover) and (pointer:fine){ .btn-explore:hover{background:var(--cacao-dark);transform:translateY(-1px);} }
         .loading{text-align:center;padding:3rem;color:var(--muted);font-size:0.9rem;}
       `}</style>
 

@@ -293,11 +293,11 @@ export default function FichaPosada({ initial = null }: { initial?: Record<strin
         .booking-huespedes{border:1px solid var(--line);border-radius:10px;padding:0.75rem 1rem;margin-bottom:1.1rem;}
         .booking-huespedes label{display:block;font-size:0.74rem;letter-spacing:0;color:var(--cacao);font-weight:700;margin-bottom:0.3rem;}
         .booking-huespedes select{background:transparent;border:none;outline:none;font-family:'Inter',sans-serif;font-size:0.85rem;color:var(--text);width:100%;font-weight:500;}
-        .btn-reservar{width:100%;padding:1.1rem;background:var(--cacao);color:white;font-size:0.9rem;font-weight:700;border:none;border-radius:8px;cursor:pointer;font-family:'Inter',sans-serif;box-shadow:none;transition:all 0.22s;margin-bottom:0.65rem;display:flex;align-items:center;justify-content:center;gap:0.5rem;}
-        .btn-reservar:hover{background:var(--cacao-dark);transform:translateY(-1px);}
+        .btn-reservar{width:100%;padding:1.1rem;background:var(--cacao);color:white;font-size:0.9rem;font-weight:700;border:none;border-radius:8px;cursor:pointer;font-family:'Inter',sans-serif;box-shadow:none;transition:transform 0.22s var(--ease-out),background-color 0.22s ease,color 0.22s ease,border-color 0.22s ease,box-shadow 0.22s ease,opacity 0.22s ease;margin-bottom:0.65rem;display:flex;align-items:center;justify-content:center;gap:0.5rem;}
+        @media(hover:hover) and (pointer:fine){ .btn-reservar:hover{background:var(--cacao-dark);transform:translateY(-1px);} }
         .btn-reservar-arrow{margin-left:auto;font-size:1rem;}
         .btn-protegida{display:flex;align-items:center;justify-content:center;gap:0.4rem;font-size:0.72rem;color:var(--muted);margin-bottom:0.75rem;line-height:1.5;}
-        .btn-whatsapp{width:100%;padding:0.85rem;background:transparent;border:1px solid var(--line);color:var(--indigo);font-size:0.82rem;font-weight:600;border-radius:8px;cursor:pointer;font-family:'Inter',sans-serif;transition:all 0.22s;}
+        .btn-whatsapp{width:100%;padding:0.85rem;background:transparent;border:1px solid var(--line);color:var(--indigo);font-size:0.82rem;font-weight:600;border-radius:8px;cursor:pointer;font-family:'Inter',sans-serif;transition:transform 0.22s var(--ease-out),background-color 0.22s ease,color 0.22s ease,border-color 0.22s ease,box-shadow 0.22s ease,opacity 0.22s ease;}
         .btn-whatsapp:hover{border-color:var(--indigo);background:rgba(26,43,76,0.03);}
         .booking-desglose{border-top:1px solid var(--line);padding-top:1rem;margin-top:1rem;}
         .booking-linea{display:flex;justify-content:space-between;font-size:0.82rem;color:var(--muted);margin-bottom:0.45rem;}
@@ -305,6 +305,14 @@ export default function FichaPosada({ initial = null }: { initial?: Record<strin
         .booking-nota{font-size:0.72rem;color:var(--muted);text-align:center;margin-top:0.85rem;line-height:1.6;}
         .booking-badges{display:flex;gap:0.5rem;justify-content:center;margin-top:0.75rem;flex-wrap:wrap;}
         .booking-badge{font-size:0.65rem;padding:0.25rem 0.55rem;border-radius:999px;border:1px solid var(--line);color:var(--muted);}
+
+        /* Pulsación: el botón se hunde un poco (gana al hover que lo levanta). */
+        .btn-reservar:active{transform:scale(0.97);}
+        .m-book-btn:active{transform:scale(0.97);}
+        .g-all:active{transform:scale(0.97);}
+
+        /* Campos sin borde propio: el foco se ve en su contenedor. */
+        .booking-field:focus-within,.booking-huespedes:focus-within{box-shadow:inset 0 0 0 2px #B85A0D;border-radius:10px;}
       `}</style>
       <div className="grain" />
       <nav className="nav">

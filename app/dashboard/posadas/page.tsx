@@ -54,7 +54,7 @@ export default async function MisPosadasPage() {
         .pending-panel{background:rgba(245,158,11,0.04);border-top:1.5px solid rgba(245,158,11,0.15);padding:1rem 1.4rem;font-size:0.85rem;color:#92400e;}
         .active-panel{background:rgba(16,185,129,0.04);border-top:1.5px solid rgba(16,185,129,0.12);padding:1rem 1.4rem;display:flex;align-items:center;justify-content:space-between;gap:1rem;flex-wrap:wrap;}
         .actions{display:flex;gap:0.6rem;flex-wrap:wrap;margin-top:0.9rem;}
-        .btn{display:inline-flex;align-items:center;gap:0.4rem;padding:0.55rem 1.1rem;border-radius:8px;font-size:0.82rem;font-weight:700;font-family:inherit;cursor:pointer;text-decoration:none;transition:all 0.15s;border:none;}
+        .btn{display:inline-flex;align-items:center;gap:0.4rem;padding:0.55rem 1.1rem;border-radius:8px;font-size:0.82rem;font-weight:700;font-family:inherit;cursor:pointer;text-decoration:none;transition:transform 0.15s var(--ease-out),background-color 0.15s ease,color 0.15s ease,border-color 0.15s ease,box-shadow 0.15s ease,opacity 0.15s ease;border:none;}
         .btn-primary{background:var(--cacao);color:white;}
         .btn-primary:hover{background:var(--cacao-dark);}
         .btn-outline{background:white;color:var(--indigo);border:1.5px solid var(--line);}

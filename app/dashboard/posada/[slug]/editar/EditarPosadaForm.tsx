@@ -217,10 +217,10 @@ export default function EditarPosadaForm({ posada }: { posada: Posada }) {
         .field input:focus,.field textarea:focus,.field select:focus{border-color:var(--cacao);}
         .field-row{display:grid;grid-template-columns:1fr 1fr;gap:1rem;}
         .checkbox-grid{display:flex;flex-wrap:wrap;gap:0.5rem;}
-        .cb-item{display:flex;align-items:center;gap:0.4rem;padding:0.4rem 0.75rem;border:1.5px solid var(--line);border-radius:8px;cursor:pointer;font-size:0.82rem;font-weight:500;transition:all 0.15s;user-select:none;}
+        .cb-item{display:flex;align-items:center;gap:0.4rem;padding:0.4rem 0.75rem;border:1.5px solid var(--line);border-radius:8px;cursor:pointer;font-size:0.82rem;font-weight:500;transition:transform 0.15s var(--ease-out),background-color 0.15s ease,color 0.15s ease,border-color 0.15s ease,box-shadow 0.15s ease,opacity 0.15s ease;user-select:none;}
         .cb-item:hover{border-color:rgba(230,126,34,0.4);}
         .cb-item.checked{border-color:var(--cacao);background:rgba(230,126,34,0.07);color:var(--cacao);}
-        .img-drop{border:2px dashed var(--line);border-radius:10px;padding:2rem;text-align:center;cursor:pointer;transition:all 0.2s;position:relative;}
+        .img-drop{border:2px dashed var(--line);border-radius:10px;padding:2rem;text-align:center;cursor:pointer;transition:transform 0.2s var(--ease-out),background-color 0.2s ease,color 0.2s ease,border-color 0.2s ease,box-shadow 0.2s ease,opacity 0.2s ease;position:relative;}
         .img-drop:hover{border-color:rgba(230,126,34,0.4);background:rgba(230,126,34,0.02);}
         .img-drop input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;}
         .img-drop.drag{border-color:var(--cacao);background:rgba(230,126,34,0.06);}
@@ -230,10 +230,10 @@ export default function EditarPosadaForm({ posada }: { posada: Posada }) {
         .img-remove{position:absolute;top:-6px;right:-6px;width:20px;height:20px;border-radius:50%;background:#ef4444;color:white;border:none;cursor:pointer;font-size:0.65rem;font-weight:700;display:flex;align-items:center;justify-content:center;line-height:1;}
         .form-error{background:rgba(220,38,38,0.07);border:1px solid rgba(220,38,38,0.2);border-radius:10px;padding:0.7rem 1rem;font-size:0.84rem;color:#dc2626;margin-bottom:1rem;text-align:center;}
         .actions-bar{display:flex;gap:0.8rem;align-items:center;flex-wrap:wrap;margin-top:0.5rem;}
-        .btn-submit{padding:0.9rem 2rem;border-radius:12px;background:var(--cacao);color:white;border:none;font-size:0.9rem;font-weight:700;font-family:inherit;cursor:pointer;transition:all 0.2s;}
-        .btn-submit:hover:not(:disabled){background:var(--cacao-dark);transform:translateY(-1px);}
+        .btn-submit{padding:0.9rem 2rem;border-radius:12px;background:var(--cacao);color:white;border:none;font-size:0.9rem;font-weight:700;font-family:inherit;cursor:pointer;transition:transform 0.2s var(--ease-out),background-color 0.2s ease,color 0.2s ease,border-color 0.2s ease,box-shadow 0.2s ease,opacity 0.2s ease;}
+        @media(hover:hover) and (pointer:fine){ .btn-submit:hover:not(:disabled){background:var(--cacao-dark);transform:translateY(-1px);} }
         .btn-submit:disabled{opacity:0.6;cursor:not-allowed;}
-        .btn-save{padding:0.9rem 2rem;border-radius:12px;background:white;color:var(--indigo);border:1.5px solid var(--line);font-size:0.9rem;font-weight:700;font-family:inherit;cursor:pointer;transition:all 0.2s;}
+        .btn-save{padding:0.9rem 2rem;border-radius:12px;background:white;color:var(--indigo);border:1.5px solid var(--line);font-size:0.9rem;font-weight:700;font-family:inherit;cursor:pointer;transition:transform 0.2s var(--ease-out),background-color 0.2s ease,color 0.2s ease,border-color 0.2s ease,box-shadow 0.2s ease,opacity 0.2s ease;}
         .btn-save:hover:not(:disabled){border-color:rgba(26,43,76,0.3);}
         .btn-save:disabled{opacity:0.6;cursor:not-allowed;}
         .hint{font-size:0.75rem;color:var(--muted);margin-top:0.3rem;}

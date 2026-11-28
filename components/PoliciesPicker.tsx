@@ -35,7 +35,7 @@ export default function PoliciesPicker({ value, onChange }: { value: PolicyState
                   <button type="button" key={es} onClick={() => toggle(es)} aria-pressed={on} className="pol-chip" style={{
                     padding: '0.45rem 0.8rem', borderRadius: 999, fontSize: '0.8rem', fontFamily: 'inherit', cursor: 'pointer',
                     border: `1.5px solid ${on ? 'var(--cacao)' : 'var(--line)'}`, background: on ? 'rgba(230,126,34,0.08)' : 'white',
-                    color: on ? 'var(--cacao)' : 'var(--indigo)', fontWeight: on ? 700 : 500, transition: 'all .15s', textAlign: 'left',
+                    color: on ? 'var(--cacao)' : 'var(--indigo)', fontWeight: on ? 700 : 500, transition: 'transform .15s var(--ease-out), background-color .15s ease, color .15s ease, border-color .15s ease, box-shadow .15s ease, opacity .15s ease', textAlign: 'left',
                   }}>{on ? '✓ ' : ''}{es}</button>
                 )
               })}

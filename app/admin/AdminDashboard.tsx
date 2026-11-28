@@ -171,7 +171,7 @@ export default function AdminDashboard({ adminName, adminEmail }: { adminName: s
         .sb-admin{padding:0.85rem 1.4rem;font-size:0.78rem;color:rgba(255,255,255,0.45);border-bottom:1px solid rgba(255,255,255,0.08);flex-shrink:0;}
         .sb-admin strong{display:block;color:rgba(255,255,255,0.75);font-size:0.82rem;margin-bottom:0.1rem;}
         .sb-nav{flex:1;padding:0.75rem 0;overflow-y:auto;}
-        .sb-item{display:flex;align-items:center;gap:0.6rem;padding:0.7rem 1.4rem;font-size:0.88rem;font-weight:500;color:rgba(255,255,255,0.6);cursor:pointer;transition:all 0.18s;border-left:3px solid transparent;}
+        .sb-item{display:flex;align-items:center;gap:0.6rem;padding:0.7rem 1.4rem;font-size:0.88rem;font-weight:500;color:rgba(255,255,255,0.6);cursor:pointer;transition:transform 0.18s var(--ease-out),background-color 0.18s ease,color 0.18s ease,border-color 0.18s ease,box-shadow 0.18s ease,opacity 0.18s ease;border-left:3px solid transparent;}
         .sb-item:hover{background:rgba(255,255,255,0.07);color:white;}
         .sb-item.active{background:rgba(230,126,34,0.15);color:white;border-left-color:var(--cacao);}
         .sb-badge-count{margin-left:auto;background:var(--cacao);color:white;font-size:0.65rem;font-weight:700;padding:0.15rem 0.45rem;border-radius:99px;}
@@ -209,7 +209,7 @@ export default function AdminDashboard({ adminName, adminEmail }: { adminName: s
         .tbl-sub{font-size:0.75rem;color:var(--muted);margin-top:0.1rem;}
         .tbl-link{color:var(--cacao);font-size:0.78rem;font-weight:600;}
         .tbl-link:hover{text-decoration:underline;}
-        .action-btn{padding:0.28rem 0.7rem;border-radius:6px;font-size:0.75rem;font-weight:600;cursor:pointer;font-family:inherit;border:1.5px solid;transition:all 0.15s;}
+        .action-btn{padding:0.28rem 0.7rem;border-radius:6px;font-size:0.75rem;font-weight:600;cursor:pointer;font-family:inherit;border:1.5px solid;transition:transform 0.15s var(--ease-out),background-color 0.15s ease,color 0.15s ease,border-color 0.15s ease,box-shadow 0.15s ease,opacity 0.15s ease;}
         .btn-sus{color:var(--red);border-color:rgba(239,68,68,0.3);background:rgba(239,68,68,0.04);}
         .btn-sus:hover{background:rgba(239,68,68,0.1);}
         .btn-act{color:var(--green);border-color:rgba(16,185,129,0.3);background:rgba(16,185,129,0.04);}
@@ -237,11 +237,11 @@ export default function AdminDashboard({ adminName, adminEmail }: { adminName: s
         .rc-notes{width:100%;padding:0.65rem 0.85rem;border:1.5px solid var(--line);border-radius:8px;font-family:inherit;font-size:0.84rem;outline:none;resize:vertical;transition:border-color 0.18s;margin-bottom:0.85rem;}
         .rc-notes:focus{border-color:var(--cacao);}
         .rc-btns{display:flex;align-items:center;gap:0.6rem;}
-        .btn-approve{padding:0.55rem 1.25rem;border-radius:8px;font-size:0.84rem;font-weight:700;border:none;color:white;background:linear-gradient(135deg,var(--green),#059669);cursor:pointer;font-family:inherit;transition:all 0.18s;}
-        .btn-approve:hover:not(:disabled){transform:translateY(-1px);box-shadow:0 6px 16px rgba(16,185,129,0.3);}
-        .btn-reject{padding:0.55rem 1.1rem;border-radius:8px;font-size:0.84rem;font-weight:700;cursor:pointer;font-family:inherit;color:var(--red);background:rgba(239,68,68,0.07);border:1.5px solid rgba(239,68,68,0.25);transition:all 0.18s;}
+        .btn-approve{padding:0.55rem 1.25rem;border-radius:8px;font-size:0.84rem;font-weight:700;border:none;color:white;background:linear-gradient(135deg,var(--green),#059669);cursor:pointer;font-family:inherit;transition:transform 0.18s var(--ease-out),background-color 0.18s ease,color 0.18s ease,border-color 0.18s ease,box-shadow 0.18s ease,opacity 0.18s ease;}
+        @media(hover:hover) and (pointer:fine){ .btn-approve:hover:not(:disabled){transform:translateY(-1px);box-shadow:0 6px 16px rgba(16,185,129,0.3);} }
+        .btn-reject{padding:0.55rem 1.1rem;border-radius:8px;font-size:0.84rem;font-weight:700;cursor:pointer;font-family:inherit;color:var(--red);background:rgba(239,68,68,0.07);border:1.5px solid rgba(239,68,68,0.25);transition:transform 0.18s var(--ease-out),background-color 0.18s ease,color 0.18s ease,border-color 0.18s ease,box-shadow 0.18s ease,opacity 0.18s ease;}
         .btn-reject:hover:not(:disabled){background:rgba(239,68,68,0.14);}
-        .btn-preview{display:inline-flex;align-items:center;gap:0.35rem;font-size:0.8rem;font-weight:600;color:var(--muted);padding:0.4rem 0.75rem;border:1.5px solid var(--line);border-radius:8px;background:white;transition:all 0.18s;margin-left:auto;}
+        .btn-preview{display:inline-flex;align-items:center;gap:0.35rem;font-size:0.8rem;font-weight:600;color:var(--muted);padding:0.4rem 0.75rem;border:1.5px solid var(--line);border-radius:8px;background:white;transition:transform 0.18s var(--ease-out),background-color 0.18s ease,color 0.18s ease,border-color 0.18s ease,box-shadow 0.18s ease,opacity 0.18s ease;margin-left:auto;}
         .btn-preview:hover{color:var(--indigo);border-color:rgba(26,43,76,0.25);}
         :disabled{opacity:0.5;cursor:not-allowed!important;transform:none!important;}
         .alert-banner{background:rgba(245,158,11,0.1);border:1px solid rgba(245,158,11,0.3);border-radius:10px;padding:0.85rem 1.1rem;font-size:0.84rem;color:#92400e;margin-bottom:1.5rem;display:flex;align-items:center;gap:0.6rem;}

@@ -143,12 +143,12 @@ function ReservarContent() {
         }),
       })
       const data = await res.json()
-      if (!res.ok) { setError(t(data.error || 'Error al crear la reserva')); return }
+      if (!res.ok) { setError(t(data.error || 'Error al crear la reserva')); setSubmitting(false); return }
       // Solo pasamos el id; la página de confirmación obtiene los detalles de forma segura.
+      // El botón sigue ocupado hasta que cargue la página de pago (sin parpadeo ni doble envío).
       router.push(`/reserva/${data.id}/pagar`)
     } catch {
       setError(t('Error de red. Intenta de nuevo.'))
-    } finally {
       setSubmitting(false)
     }
   }
@@ -196,7 +196,7 @@ function ReservarContent() {
         .nav-back:hover{color:var(--indigo);}
         .steps{display:flex;align-items:center;gap:0;font-size:0.78rem;color:var(--muted);}
         .step-item{display:flex;align-items:center;}
-        .step{padding:0.3rem 0.85rem;border-radius:999px;font-weight:600;position:relative;transition:all 0.22s;}
+        .step{padding:0.3rem 0.85rem;border-radius:999px;font-weight:600;position:relative;transition:transform 0.22s var(--ease-out),background-color 0.22s ease,color 0.22s ease,border-color 0.22s ease,box-shadow 0.22s ease,opacity 0.22s ease;}
         .step.done{background:rgba(230,126,34,0.12);color:var(--cacao);}
         .step.active{background:var(--cacao);color:white;box-shadow:0 4px 12px rgba(230,126,34,0.3);}
         .step.pending{background:rgba(26,43,76,0.06);color:var(--muted);}
@@ -250,7 +250,7 @@ function ReservarContent() {
         .pay-chips span{font-size:.75rem;font-weight:700;background:rgba(26,43,76,.05);border-radius:999px;padding:.3rem .65rem;color:var(--indigo);}
         .pay-info p{font-size:.78rem;color:var(--muted);line-height:1.5;}
         .metodos{display:grid;grid-template-columns:1fr 1fr;gap:0.65rem;margin-bottom:1.5rem;}
-        .metodo-btn{padding:0.9rem 1rem;border:1.5px solid var(--line);border-radius:10px;background:white;cursor:pointer;transition:all 0.22s;text-align:left;font-family:'Inter',sans-serif;position:relative;overflow:hidden;}
+        .metodo-btn{padding:0.9rem 1rem;border:1.5px solid var(--line);border-radius:10px;background:white;cursor:pointer;transition:transform 0.22s var(--ease-out),background-color 0.22s ease,color 0.22s ease,border-color 0.22s ease,box-shadow 0.22s ease,opacity 0.22s ease;text-align:left;font-family:'Inter',sans-serif;position:relative;overflow:hidden;}
         .metodo-btn:hover{border-color:rgba(230,126,34,0.3);background:rgba(230,126,34,0.02);}
         .metodo-btn.active{border-left:3px solid var(--cacao);background:rgba(230,126,34,0.05);border-color:var(--cacao);}
         .metodo-icon{position:absolute;top:0.7rem;right:0.85rem;font-size:0.9rem;font-weight:800;color:rgba(26,43,76,0.18);font-family:'Inter',sans-serif;letter-spacing:-0.02em;}
@@ -259,9 +259,10 @@ function ReservarContent() {
         .metodo-btn.active .metodo-name{color:var(--cacao);}
         .metodo-desc{font-size:0.72rem;color:var(--muted);line-height:1.4;}
         hr{border:none;border-top:1px solid var(--line);margin:1.75rem 0;}
-        .btn-confirmar{width:100%;padding:1.15rem;background:linear-gradient(135deg,var(--cacao),var(--cacao-dark));color:white;font-size:0.95rem;font-weight:700;border:none;border-radius:8px;cursor:pointer;font-family:'Inter',sans-serif;box-shadow:none;transition:all 0.22s;letter-spacing:0.01em;}
-        .btn-confirmar:hover:not(:disabled){transform:translateY(-2px);box-shadow:none;}
+        .btn-confirmar{width:100%;padding:1.15rem;background:linear-gradient(135deg,var(--cacao),var(--cacao-dark));color:white;font-size:0.95rem;font-weight:700;border:none;border-radius:8px;cursor:pointer;font-family:'Inter',sans-serif;box-shadow:none;transition:transform 0.22s var(--ease-out),background-color 0.22s ease,color 0.22s ease,border-color 0.22s ease,box-shadow 0.22s ease,opacity 0.22s ease;letter-spacing:0.01em;}
+        @media(hover:hover) and (pointer:fine){ .btn-confirmar:hover:not(:disabled){transform:translateY(-1px);box-shadow:none;filter:brightness(1.05);} }
         .btn-confirmar:disabled{opacity:0.4;cursor:not-allowed;transform:none;box-shadow:none;}
+        .btn-confirmar[aria-busy="true"]{opacity:1;cursor:progress;}
         .nota{font-size:0.74rem;color:var(--muted);text-align:center;margin-top:0.75rem;line-height:1.6;}
         .error-banner{background:rgba(239,68,68,0.08);border:1px solid rgba(239,68,68,0.25);border-radius:10px;padding:0.75rem 1rem;font-size:0.84rem;color:#dc2626;margin-bottom:1.25rem;}
         .guest-info{display:flex;align-items:center;gap:0.5rem;font-size:0.83rem;color:var(--muted);padding:0.65rem 1rem;background:rgba(26,43,76,0.03);border-radius:10px;margin-bottom:1.25rem;}
@@ -281,6 +282,9 @@ function ReservarContent() {
         .resumen-rating strong{color:var(--cacao);}
         .trust-row{display:flex;align-items:center;gap:0.4rem;font-size:0.72rem;color:var(--muted);margin-top:0.75rem;}
         .trust-row svg{flex-shrink:0;opacity:0.5;}
+
+        /* Pulsación: el botón se hunde un poco (gana al hover que lo levanta). */
+        .btn-confirmar:not(:disabled):active{transform:scale(0.97);}
       `}</style>
       <div className="grain" />
       <nav className="nav">
@@ -304,7 +308,6 @@ function ReservarContent() {
         <form onSubmit={handleConfirmar}>
           <div className="layout">
             <div>
-              {error && <div className="error-banner">{error}</div>}
 
               {session?.user && (
                 <div className="guest-info">
@@ -432,8 +435,11 @@ function ReservarContent() {
                     {t("Esas fechas no están disponibles para esta posada. Por favor elige otras.")}
                   </div>
                 )}
-                <button type="submit" className="btn-confirmar" disabled={!llegada || !salida || noches < 1 || submitting || !!fechasOcupadas || chosen.length === 0 || faltaCupo}>
-                  {submitting ? t('Enviando solicitud…') : t('Continuar al pago')}
+                {error && <div className="error-banner ui-appear" role="alert" style={{ marginBottom: '1rem' }}>{error}</div>}
+                <button type="submit" className="btn-confirmar" aria-busy={submitting} disabled={!llegada || !salida || noches < 1 || submitting || !!fechasOcupadas || chosen.length === 0 || faltaCupo}>
+                  {submitting
+                    ? <span style={{ display: 'inline-flex', alignItems: 'center', gap: '.55rem' }}><span className="btn-spinner" aria-hidden="true" />{t('Enviando solicitud…')}</span>
+                    : t('Continuar al pago')}
                 </button>
                 <p className="nota">
                   {(posada as any).pagoModalidad === 'anticipo' && noches > 0

@@ -92,9 +92,9 @@ export default async function DashboardPage() {
         .table-row:hover{background:rgba(26,43,76,0.02);}
         .status-badge{display:inline-flex;align-items:center;padding:0.25rem 0.65rem;border-radius:99px;font-size:0.72rem;font-weight:700;}
         .quick-actions{display:flex;gap:1rem;margin-top:2rem;flex-wrap:wrap;}
-        .action-btn{display:inline-flex;align-items:center;gap:0.5rem;padding:0.8rem 1.4rem;border-radius:12px;font-size:0.87rem;font-weight:600;font-family:inherit;text-decoration:none;cursor:pointer;transition:all 0.18s;border:none;}
+        .action-btn{display:inline-flex;align-items:center;gap:0.5rem;padding:0.8rem 1.4rem;border-radius:12px;font-size:0.87rem;font-weight:600;font-family:inherit;text-decoration:none;cursor:pointer;transition:transform 0.18s var(--ease-out),background-color 0.18s ease,color 0.18s ease,border-color 0.18s ease,box-shadow 0.18s ease,opacity 0.18s ease;border:none;}
         .action-btn-primary{background:var(--cacao);color:white;}
-        .action-btn-primary:hover{background:var(--cacao-dark);transform:translateY(-1px);}
+        @media(hover:hover) and (pointer:fine){ .action-btn-primary:hover{background:var(--cacao-dark);transform:translateY(-1px);} }
         .action-btn-secondary{background:white;color:var(--indigo);border:1.5px solid var(--line);}
         .action-btn-secondary:hover{border-color:rgba(26,43,76,0.22);background:rgba(26,43,76,0.02);}
         .empty-state{text-align:center;padding:3rem 1rem;color:var(--muted);}

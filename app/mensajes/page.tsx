@@ -167,11 +167,11 @@ export default function MensajesPage() {
         .page-title{font-family:'Playfair Display',Georgia,serif;font-size:1.8rem;font-weight:700;margin-bottom:0.3rem;}
         .page-sub{font-size:0.9rem;color:var(--muted);margin-bottom:2rem;}
         .tabs{display:flex;gap:0.4rem;margin-bottom:1.5rem;flex-wrap:wrap;}
-        .tab{padding:0.45rem 1rem;border-radius:999px;font-size:0.82rem;font-weight:600;font-family:inherit;border:1.5px solid var(--line);background:white;cursor:pointer;transition:all 0.15s;color:var(--muted);}
+        .tab{padding:0.45rem 1rem;border-radius:999px;font-size:0.82rem;font-weight:600;font-family:inherit;border:1.5px solid var(--line);background:white;cursor:pointer;transition:transform 0.15s var(--ease-out),background-color 0.15s ease,color 0.15s ease,border-color 0.15s ease,box-shadow 0.15s ease,opacity 0.15s ease;color:var(--muted);}
         .tab.active{background:var(--indigo);color:white;border-color:var(--indigo);}
         .conv-list{display:flex;flex-direction:column;gap:0.75rem;}
-        .conv-card{background:white;border:1.5px solid var(--line);border-radius:10px;padding:1.1rem 1.3rem;cursor:pointer;transition:all 0.18s;text-decoration:none;color:inherit;display:block;}
-        .conv-card:hover{box-shadow:0 8px 28px rgba(26,43,76,0.1);border-color:rgba(26,43,76,0.18);transform:translateY(-1px);}
+        .conv-card{background:white;border:1.5px solid var(--line);border-radius:10px;padding:1.1rem 1.3rem;cursor:pointer;transition:transform 0.18s var(--ease-out),background-color 0.18s ease,color 0.18s ease,border-color 0.18s ease,box-shadow 0.18s ease,opacity 0.18s ease;text-decoration:none;color:inherit;display:block;}
+        @media(hover:hover) and (pointer:fine){ .conv-card:hover{box-shadow:0 8px 28px rgba(26,43,76,0.1);border-color:rgba(26,43,76,0.18);transform:translateY(-1px);} }
         .conv-card.unread{border-left:3px solid var(--cacao);}
         .conv-top{display:flex;align-items:flex-start;justify-content:space-between;gap:1rem;margin-bottom:0.4rem;}
         .conv-subject{font-weight:700;font-size:0.95rem;}

@@ -64,8 +64,8 @@ export default function AuroraPage() {
         .a-title em{color:var(--cacao);font-style:italic;}
         .a-sub{font-size:1rem;color:var(--muted);max-width:520px;margin:0 auto;line-height:1.6;}
         .chips{display:flex;flex-wrap:wrap;gap:0.6rem;justify-content:center;margin-top:1.75rem;}
-        .chip{background:white;border:1.5px solid var(--line);border-radius:10px;padding:0.7rem 1rem;font-size:0.85rem;font-weight:500;color:var(--indigo);cursor:pointer;transition:all 0.16s;font-family:inherit;text-align:left;max-width:330px;}
-        .chip:hover{border-color:var(--cacao);background:rgba(230,126,34,0.04);transform:translateY(-2px);box-shadow:0 8px 22px rgba(26,43,76,0.08);}
+        .chip{background:white;border:1.5px solid var(--line);border-radius:10px;padding:0.7rem 1rem;font-size:0.85rem;font-weight:500;color:var(--indigo);cursor:pointer;transition:transform 0.16s var(--ease-out),background-color 0.16s ease,color 0.16s ease,border-color 0.16s ease,box-shadow 0.16s ease,opacity 0.16s ease;font-family:inherit;text-align:left;max-width:330px;}
+        @media(hover:hover) and (pointer:fine){ .chip:hover{border-color:var(--cacao);background:rgba(230,126,34,0.04);transform:translateY(-2px);box-shadow:0 8px 22px rgba(26,43,76,0.08);} }
         /* Chat */
         .msg{margin-bottom:1.4rem;}
         .msg.user{display:flex;justify-content:flex-end;}
@@ -82,8 +82,8 @@ export default function AuroraPage() {
         @keyframes sp{to{transform:rotate(360deg);}}
         .pcards{display:grid;grid-template-columns:1fr 1fr;gap:0.75rem;margin:0.75rem 0;}
         @media(max-width:560px){.pcards{grid-template-columns:1fr;}}
-        .pcard{background:white;border:1px solid var(--line);border-radius:10px;overflow:hidden;text-decoration:none;color:inherit;display:flex;flex-direction:column;transition:all 0.16s;}
-        .pcard:hover{transform:translateY(-3px);box-shadow:0 14px 32px rgba(26,43,76,0.13);border-color:rgba(230,126,34,0.25);}
+        .pcard{background:white;border:1px solid var(--line);border-radius:10px;overflow:hidden;text-decoration:none;color:inherit;display:flex;flex-direction:column;transition:transform 0.16s var(--ease-out),background-color 0.16s ease,color 0.16s ease,border-color 0.16s ease,box-shadow 0.16s ease,opacity 0.16s ease;}
+        @media(hover:hover) and (pointer:fine){ .pcard:hover{transform:translateY(-3px);box-shadow:0 14px 32px rgba(26,43,76,0.13);border-color:rgba(230,126,34,0.25);} }
         .pcard-img{width:100%;height:120px;object-fit:cover;background:#eee;}
         .pcard-b{padding:0.7rem 0.85rem 0.85rem;display:flex;flex-direction:column;gap:0.15rem;flex:1;}
         .pcard-t{font-size:0.74rem;letter-spacing:0;color:var(--cacao);font-weight:700;}
@@ -102,9 +102,9 @@ export default function AuroraPage() {
         .composer-inner{max-width:760px;margin:0 auto;display:flex;gap:0.6rem;align-items:flex-end;background:white;border:1.5px solid var(--line);border-radius:10px;padding:0.55rem 0.55rem 0.55rem 1rem;box-shadow:0 12px 40px rgba(26,43,76,0.12);}
         .composer-inner:focus-within{border-color:var(--cacao);}
         .composer textarea{flex:1;border:none;outline:none;resize:none;font-family:inherit;font-size:0.95rem;color:var(--indigo);max-height:120px;padding:0.5rem 0;background:transparent;}
-        .send{width:44px;height:44px;border-radius:10px;border:none;background:linear-gradient(135deg,var(--cacao),var(--cacao-dark));color:white;cursor:pointer;flex-shrink:0;display:flex;align-items:center;justify-content:center;transition:all 0.15s;}
+        .send{width:44px;height:44px;border-radius:10px;border:none;background:linear-gradient(135deg,var(--cacao),var(--cacao-dark));color:white;cursor:pointer;flex-shrink:0;display:flex;align-items:center;justify-content:center;transition:transform 0.15s var(--ease-out),background-color 0.15s ease,color 0.15s ease,border-color 0.15s ease,box-shadow 0.15s ease,opacity 0.15s ease;}
         .send:disabled{opacity:0.4;cursor:not-allowed;}
-        .send:not(:disabled):hover{transform:scale(1.06);}
+        @media(hover:hover) and (pointer:fine){ .send:not(:disabled):hover{transform:scale(1.06);} }
         .disc{text-align:center;font-size:0.68rem;color:#9aa4b2;margin-top:0.6rem;}
       `}</style>
 
