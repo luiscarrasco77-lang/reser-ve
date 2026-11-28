@@ -54,7 +54,7 @@ export default function PagosPosadero() {
       <DashboardNav />
       <style>{`
         body{background:#FDFBF7;font-family:'Inter',system-ui,sans-serif;color:#1A2B4C;margin:0}
-        .w{max-width:1050px;margin:0 auto;padding:2rem 1.25rem 4rem}
+        .w{max-width:1050px;width:100%;box-sizing:border-box;margin:0 auto;padding:2rem 1.25rem 4rem}
         h1{font-family:'Playfair Display',Georgia,serif;font-size:1.9rem;margin:0 0 .3rem}
         .muted{color:#7A8699}.small{font-size:.8rem}
         .how{display:grid;grid-template-columns:repeat(4,1fr);gap:.6rem;margin:1.2rem 0}@media(max-width:760px){.how{grid-template-columns:1fr 1fr}}

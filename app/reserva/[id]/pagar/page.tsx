@@ -221,7 +221,7 @@ function Shell({ children }: { children: React.ReactNode }) {
         body{background:#FDFBF7;font-family:'Inter',system-ui,sans-serif;color:#1A2B4C;margin:0}
         .nav{display:flex;justify-content:space-between;align-items:center;padding:1rem 1.5rem;background:white;border-bottom:1px solid rgba(26,43,76,.08)}
         .logo{font-weight:800;font-size:1.3rem;letter-spacing:-.04em;color:#1A2B4C;text-decoration:none}.logo span{color:#E67E22}
-        .wrap{max-width:1040px;margin:0 auto;padding:2rem 1.25rem 4rem}
+        .wrap{max-width:1040px;width:100%;box-sizing:border-box;margin:0 auto;padding:2rem 1.25rem 4rem}
         .grid{display:grid;grid-template-columns:1fr 320px;gap:1.25rem;align-items:start}
         @media(max-width:860px){.grid{grid-template-columns:1fr}.side{order:-1}}
         .card{background:white;border:1.5px solid rgba(26,43,76,.08);border-radius:18px;padding:1.4rem;margin-bottom:1rem}

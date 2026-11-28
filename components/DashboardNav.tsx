@@ -5,13 +5,16 @@ import { usePathname } from 'next/navigation'
 import { signOut } from 'next-auth/react'
 
 const LINKS = [
-  { href: '/dashboard', label: 'Panel' },
-  { href: '/dashboard/posadas', label: 'Mis posadas' },
+  { href: '/dashboard', label: 'Hoy' },
+  { href: '/dashboard/planning', label: 'Plano' },
   { href: '/dashboard/reservas', label: 'Reservas' },
-  { href: '/dashboard/calendario', label: 'Calendario' },
   { href: '/dashboard/pagos', label: 'Pagos' },
+  { href: '/dashboard/informes', label: 'Informes' },
+  { href: '/dashboard/huespedes', label: 'Huéspedes' },
+  { href: '/dashboard/calendario', label: 'Calendario' },
+  { href: '/dashboard/posadas', label: 'Mis posadas' },
   { href: '/mensajes', label: 'Mensajes' },
-  { href: '/dashboard/posada/nueva', label: '+ Nueva posada' },
+  { href: '/dashboard/ayuda', label: 'Ayuda' },
 ]
 
 // Navegación común del panel del posadero (se adapta a móvil con scroll horizontal).
@@ -34,7 +37,7 @@ export default function DashboardNav() {
         <Link href="/" className="dnav-logo">RESER<span>-VE</span></Link>
         <div className="dnav-links">
           {LINKS.map(l => (
-            <Link key={l.href} href={l.href} className={`dnav-a${path === l.href ? ' on' : ''}`}>{l.label}</Link>
+            <Link key={l.href} href={l.href} className={`dnav-a${path === l.href || (l.href === '/dashboard/reservas' && path === '/dashboard/solicitudes') ? ' on' : ''}`}>{l.label}</Link>
           ))}
           <button className="dnav-a" onClick={() => signOut({ callbackUrl: '/' })}>Cerrar sesión</button>
         </div>

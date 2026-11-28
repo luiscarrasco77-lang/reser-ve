@@ -1,350 +1,125 @@
 'use client'
 
-import { useState, useEffect, Fragment } from 'react'
-import { useRouter } from 'next/navigation'
+import { Suspense, useMemo, useState } from 'react'
 import DashboardNav from '@/components/DashboardNav'
-import { hostNet } from '@/lib/constants'
-import { DEFAULT_CONFIRM_MESSAGE, renderConfirmMessage } from '@/lib/confirm-message'
+import { channel } from '@/lib/channels'
+import {
+  NewReservationModal, PmsStyles, PosadaPicker, ReservationDrawer, STATUS, fmtDay, todayVE, usd, usePms, type Res,
+} from '@/components/pms/shared'
 
-type Booking = {
-  id: number
-  posadaId: number
-  guestId: number
-  bookingCode: string | null
-  posadaNombre: string
-  posadaSlug: string
-  posadaImg: string | null
-  guestName: string
-  guestEmail: string
-  checkIn: string
-  checkOut: string
-  nights: number
-  totalPrice: number
-  status: 'pending' | 'confirmed' | 'cancelled' | 'completed'
-  paymentMethod: string | null
-  guestCount: number
-  notes: string | null
-  hostNotes: string | null
-  confirmTemplate?: string | null
-  paymentStatus?: string
-  createdAt: string
-}
+type Filter = 'proximas' | 'en_casa' | 'solicitudes' | 'deben' | 'pasadas' | 'canceladas' | 'todas'
 
-const statusColor: Record<string, string> = {
-  pending: '#f59e0b',
-  confirmed: '#10b981',
-  cancelled: '#ef4444',
-  completed: '#6366f1',
-}
-const statusLabel: Record<string, string> = {
-  pending: 'Pendiente',
-  confirmed: 'Confirmada',
-  cancelled: 'Cancelada',
-  completed: 'Completada',
-}
+function ReservasInner() {
+  const { data, loading, reload, setPosada } = usePms()
+  const [filter, setFilter] = useState<Filter>('proximas')
+  const [q, setQ] = useState('')
+  const [src, setSrc] = useState('')
+  const [open, setOpen] = useState<Res | null>(null)
+  const [create, setCreate] = useState(false)
+  const today = todayVE()
 
-type FilterTab = 'all' | 'pending' | 'confirmed' | 'completed' | 'cancelled'
+  const all = useMemo(() => (data?.reservations ?? []).filter(r => r.kind !== 'cierre'), [data])
+  const counts = useMemo(() => ({
+    proximas: all.filter(r => r.end > today && ['confirmada', 'en_casa'].includes(r.status)).length,
+    en_casa: all.filter(r => r.status === 'en_casa').length,
+    solicitudes: all.filter(r => r.status === 'solicitud').length,
+    deben: all.filter(r => r.kind === 'manual' && r.status !== 'cancelada' && r.balanceUsd > 0).length,
+  }), [all, today])
 
-export default function ReservasPage() {
-  const [bookings, setBookings] = useState<Booking[]>([])
-  const [loading, setLoading] = useState(true)
-  const [filter, setFilter] = useState<FilterTab>('all')
-  const [updating, setUpdating] = useState<number | null>(null)
-  const [expanded, setExpanded] = useState<number | null>(null)
-  const [hostNoteInput, setHostNoteInput] = useState<Record<number, string>>({})
-
-  const router = useRouter()
-  const [loadError, setLoadError] = useState(false)
-  const [openingChat, setOpeningChat] = useState<number | null>(null)
-
-  useEffect(() => {
-    fetch('/api/bookings')
-      .then(r => { if (!r.ok) throw new Error(); return r.json() })
-      .then(data => { setBookings(Array.isArray(data) ? data : []); setLoading(false) })
-      .catch(() => { setLoadError(true); setLoading(false) })
-  }, [])
-
-  // Abre/cierra el detalle. En una solicitud pendiente, rellena el mensaje de confirmación
-  // con la plantilla de la posada y los datos de la reserva (se puede editar antes de enviar).
-  function toggle(b: Booking) {
-    const open = expanded !== b.id
-    setExpanded(open ? b.id : null)
-    if (open && b.status === 'pending' && hostNoteInput[b.id] === undefined) {
-      const text = renderConfirmMessage(b.confirmTemplate || DEFAULT_CONFIRM_MESSAGE, {
-        huesped: b.guestName, posada: b.posadaNombre, checkIn: b.checkIn, checkOut: b.checkOut,
-        nights: b.nights, guests: b.guestCount, total: b.totalPrice, metodo: b.paymentMethod, codigo: b.bookingCode ?? '',
-      })
-      setHostNoteInput(prev => ({ ...prev, [b.id]: text }))
-    }
-  }
-
-  // Abre (o crea) el chat con el huésped de esta reserva.
-  async function openChat(id: number) {
-    setOpeningChat(id)
-    const res = await fetch(`/api/bookings/${id}/chat`, { method: 'POST' })
-    const data = await res.json().catch(() => ({}))
-    setOpeningChat(null)
-    if (res.ok && data.id) router.push(`/mensajes/${data.id}`)
-    else alert(data.error ?? 'No se pudo abrir el chat')
-  }
-
-  async function updateStatus(id: number, status: string, hostNotes?: string) {
-    if (status === 'cancelled') {
-      const b = bookings.find(x => x.id === id)
-      const msg = b?.status === 'confirmed'
-        ? '¿Cancelar esta reserva confirmada? El viajero recibirá un correo. Si ya pagó, coordina el reembolso por el chat.'
-        : '¿Rechazar esta solicitud? El viajero recibirá un correo.'
-      if (!confirm(msg)) return
-    }
-    setUpdating(id)
-    const body: Record<string, string> = { status }
-    if (hostNotes) body.hostNotes = hostNotes
-    const res = await fetch(`/api/bookings/${id}`, {
-      method: 'PATCH',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(body),
+  const list = useMemo(() => {
+    const qq = q.trim().toLowerCase()
+    let l = all.filter(r => {
+      if (filter === 'proximas') return r.end > today && ['confirmada', 'en_casa'].includes(r.status)
+      if (filter === 'en_casa') return r.status === 'en_casa'
+      if (filter === 'solicitudes') return r.status === 'solicitud'
+      if (filter === 'deben') return r.kind === 'manual' && r.status !== 'cancelada' && r.balanceUsd > 0
+      if (filter === 'pasadas') return r.end <= today && r.status !== 'cancelada'
+      if (filter === 'canceladas') return r.status === 'cancelada'
+      return true
     })
-    if (res.ok) {
-      const updated = await res.json()
-      setBookings(prev => prev.map(b => b.id === id ? { ...b, ...updated } : b))
-      setExpanded(null)
-    } else {
-      alert((await res.json().catch(() => ({}))).error ?? 'No se pudo actualizar la reserva')
-    }
-    setUpdating(null)
+    if (src) l = l.filter(r => r.source === src)
+    if (qq) l = l.filter(r => [r.guestName, r.guestPhone, r.guestEmail, r.code, r.notes].some(v => v?.toLowerCase().includes(qq)))
+    return filter === 'pasadas' || filter === 'canceladas' || filter === 'todas' ? [...l].sort((a, b) => b.start.localeCompare(a.start)) : l
+  }, [all, filter, q, src, today])
+
+  const roomName = (r: Res) => r.roomIds.map(id => data?.rooms.find(x => x.id === id)?.name).filter(Boolean).join(', ') || `${r.rooms} sin asignar`
+
+  function exportCsv() {
+    const rows = [['Huésped', 'Teléfono', 'Correo', 'Documento', 'Llegada', 'Salida', 'Noches', 'Habitaciones', 'Personas', 'Canal', 'Estado', 'Total USD', 'Cobrado USD', 'Saldo USD', 'Código', 'Notas']]
+    for (const r of list) rows.push([r.guestName, r.guestPhone ?? '', r.guestEmail ?? '', r.guestDoc ?? '', r.start, r.end, String(r.nights), roomName(r), String(r.guests ?? ''), channel(r.source).label, STATUS[r.status].l, String(r.totalUsd ?? ''), String(r.paidUsd), String(r.balanceUsd), r.code ?? '', (r.notes ?? '').replace(/\n/g, ' ')])
+    const csv = '﻿' + rows.map(r => r.map(c => `"${String(c).replace(/"/g, '""')}"`).join(';')).join('\n')
+    const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' })); a.download = `reservas-${data?.posada?.slug}-${today}.csv`; a.click()
   }
 
-  const filtered = filter === 'all' ? bookings : bookings.filter(b => b.status === filter)
+  const tabs: { k: Filter; l: string; n?: number }[] = [
+    { k: 'proximas', l: 'Próximas', n: counts.proximas }, { k: 'en_casa', l: 'En casa', n: counts.en_casa },
+    { k: 'solicitudes', l: 'Solicitudes RESER-VE', n: counts.solicitudes }, { k: 'deben', l: 'Con saldo pendiente', n: counts.deben },
+    { k: 'pasadas', l: 'Pasadas' }, { k: 'canceladas', l: 'Canceladas' }, { k: 'todas', l: 'Todas' },
+  ]
 
   return (
     <>
-      <style>{`
-        :root{--indigo:#1A2B4C;--cacao:#E67E22;--cacao-dark:#C96510;--sand:#FDFBF7;--muted:#7A8699;--line:rgba(26,43,76,0.08);}
-        *,*::before,*::after{box-sizing:border-box;}
-        body{font-family:'Inter',sans-serif;background:var(--sand);color:var(--indigo);margin:0;}
-        .nav{background:white;border-bottom:1.5px solid var(--line);padding:0 2rem;height:64px;display:flex;align-items:center;justify-content:space-between;}
-        .nav-logo{font-size:1.3rem;font-weight:800;letter-spacing:-0.04em;color:var(--indigo);text-decoration:none;}
-        .nav-logo span{color:var(--cacao);}
-        .nav-links{display:flex;align-items:center;gap:1.5rem;}
-        .nav-link{font-size:0.84rem;font-weight:600;color:var(--muted);text-decoration:none;transition:color 0.18s;}
-        .nav-link:hover{color:var(--indigo);}
-        .main{max-width:1100px;margin:0 auto;padding:2.5rem 1.5rem;}
-        .page-title{font-family:'Playfair Display',Georgia,serif;font-size:1.8rem;font-weight:700;margin-bottom:0.4rem;}
-        .page-sub{font-size:0.9rem;color:var(--muted);margin-bottom:2rem;}
-        .tabs{display:flex;gap:0.5rem;margin-bottom:1.5rem;border-bottom:1.5px solid var(--line);padding-bottom:0;}
-        .tab{padding:0.6rem 1.1rem;font-size:0.85rem;font-weight:600;font-family:inherit;background:none;border:none;border-bottom:2.5px solid transparent;cursor:pointer;color:var(--muted);transition:all 0.15s;margin-bottom:-1.5px;}
-        .tab.active{color:var(--cacao);border-bottom-color:var(--cacao);}
-        .tab:hover:not(.active){color:var(--indigo);}
-        .table-wrap{background:white;border:1.5px solid var(--line);border-radius:17px;overflow:hidden;box-shadow:0 8px 32px rgba(26,43,76,0.06);}
-        .t-head{display:grid;grid-template-columns:1fr 1.4fr 1fr 110px 130px;padding:0.8rem 1.4rem;background:rgba(26,43,76,0.03);font-size:0.72rem;font-weight:700;letter-spacing:0.06em;text-transform:uppercase;color:var(--muted);border-bottom:1.5px solid var(--line);}
-        .t-row{display:grid;grid-template-columns:1fr 1.4fr 1fr 110px 130px;padding:1rem 1.4rem;border-bottom:1px solid var(--line);font-size:0.85rem;align-items:start;transition:background 0.15s;cursor:pointer;}
-        .t-row:last-child{border-bottom:none;}
-        .t-row:hover{background:rgba(26,43,76,0.015);}
-        .badge{display:inline-flex;align-items:center;padding:0.25rem 0.65rem;border-radius:99px;font-size:0.72rem;font-weight:700;}
-        .actions{display:flex;gap:0.4rem;flex-wrap:wrap;}
-        .act-btn{padding:0.35rem 0.7rem;border-radius:8px;font-size:0.76rem;font-weight:700;font-family:inherit;border:none;cursor:pointer;transition:all 0.15s;}
-        .act-btn:disabled{opacity:0.5;cursor:not-allowed;}
-        .act-confirm{background:rgba(16,185,129,0.1);color:#10b981;}
-        .act-confirm:hover:not(:disabled){background:rgba(16,185,129,0.2);}
-        .act-cancel{background:rgba(239,68,68,0.08);color:#ef4444;}
-        .act-cancel:hover:not(:disabled){background:rgba(239,68,68,0.16);}
-        .act-expand{background:rgba(26,43,76,0.06);color:var(--indigo);}
-        .act-expand:hover:not(:disabled){background:rgba(26,43,76,0.11);}
-        .empty{text-align:center;padding:3rem;color:var(--muted);font-size:0.9rem;}
-        .loading{text-align:center;padding:3rem;color:var(--muted);}
-        .expand-panel{padding:1rem 1.4rem 1.2rem;background:rgba(26,43,76,0.018);border-bottom:1px solid var(--line);}
-        .expand-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:0.8rem;margin-bottom:1rem;}
-        .expand-field label{font-size:0.7rem;font-weight:700;text-transform:uppercase;letter-spacing:0.06em;color:var(--muted);display:block;margin-bottom:0.2rem;}
-        .expand-field span{font-size:0.85rem;color:var(--indigo);}
-        .note-textarea{width:100%;padding:0.55rem 0.8rem;border:1.5px solid var(--line);border-radius:10px;font-family:inherit;font-size:0.84rem;color:var(--indigo);background:white;resize:vertical;min-height:72px;outline:none;transition:border 0.15s;}
-        .note-textarea:focus{border-color:var(--cacao);}
-        .code-chip{display:inline-block;font-size:0.72rem;font-weight:700;font-family:monospace;background:rgba(26,43,76,0.07);color:var(--indigo);padding:0.15rem 0.5rem;border-radius:6px;letter-spacing:0.04em;}
-        @media(max-width:700px){
-          .t-head,.t-row{grid-template-columns:1fr 100px 120px;}
-          .t-head>*:nth-child(2),.t-row>*:nth-child(2),
-          .t-head>*:nth-child(3),.t-row>*:nth-child(3){display:none;}
-        }
-      `}</style>
-
       <DashboardNav />
-
-      <main className="main">
-        <div className="page-title">Gestión de reservas</div>
-        <div className="page-sub">Confirma, cancela o revisa todas las reservas de tus posadas</div>
-
-        <div className="tabs">
-          {(['all', 'pending', 'confirmed', 'completed', 'cancelled'] as FilterTab[]).map(t => (
-            <button key={t} className={`tab${filter === t ? ' active' : ''}`} onClick={() => setFilter(t)}>
-              {t === 'all' ? 'Todas' : t === 'pending' ? 'Pendientes' : t === 'confirmed' ? 'Confirmadas' : t === 'completed' ? 'Completadas' : 'Canceladas'}
-              <span style={{marginLeft:'0.4rem',fontSize:'0.7rem',fontWeight:600,color:'inherit',opacity:0.7}}>
-                ({t === 'all' ? bookings.length : bookings.filter(b => b.status === t).length})
-              </span>
-            </button>
-          ))}
+      <PmsStyles />
+      <div className="pms">
+        <div className="pms-head">
+          <div><h1>Reservas</h1><p className="pms-sub">Todas tus reservas en un solo lugar: RESER-VE, WhatsApp, teléfono, Booking, Airbnb…</p></div>
+          <div style={{ display: 'flex', gap: '.5rem', flexWrap: 'wrap' }}>
+            {data?.posada && <PosadaPicker data={data} onChange={setPosada} />}
+            {data?.posada && <button className="pms-btn ghost" onClick={exportCsv}>Exportar a Excel</button>}
+            {data?.posada && <button className="pms-btn" onClick={() => setCreate(true)}>+ Nueva reserva</button>}
+          </div>
         </div>
-
-        <div className="table-wrap">
-          {loading ? (
-            <div className="loading">Cargando reservas…</div>
-          ) : loadError ? (
-            <div className="empty">No pudimos cargar tus reservas. Recarga la página.</div>
-          ) : filtered.length === 0 ? (
-            <div className="empty">No hay reservas en esta categoría.</div>
-          ) : (
-            <>
-              <div className="t-head">
-                <span>Huésped</span>
-                <span>Posada</span>
-                <span>Fechas</span>
-                <span>Estado</span>
-                <span>Acciones</span>
-              </div>
-              {filtered.map(b => (
-                <Fragment key={b.id}>
-                  <div className="t-row" onClick={() => toggle(b)}>
-                    <div>
-                      <div style={{fontWeight:600}}>{b.guestName || `Huésped #${b.guestId}`}</div>
-                      {b.bookingCode && <span className="code-chip" style={{marginTop:3,display:'inline-block'}}>{b.bookingCode}</span>}
-                    </div>
-                    <div>
-                      <div style={{fontWeight:500}}>{b.posadaNombre || `Posada #${b.posadaId}`}</div>
-                      <div style={{fontSize:'0.76rem',color:'var(--muted)'}}>{b.guestCount} pers.</div>
-                    </div>
-                    <div>
-                      <div style={{fontSize:'0.84rem'}}>{b.checkIn}</div>
-                      <div style={{fontSize:'0.78rem',color:'var(--muted)'}}>→ {b.checkOut} · {b.nights}n</div>
-                      <div style={{fontWeight:700,marginTop:2}}>${hostNet(b.totalPrice)}</div>
-                    </div>
-                    <span>
-                      <span className="badge" style={{background:`${statusColor[b.status]}18`,color:statusColor[b.status]}}>
-                        {statusLabel[b.status]}
-                      </span>
-                      {b.status === 'confirmed' && b.paymentStatus && b.paymentStatus !== 'no_aplica' && (
-                        <span style={{display:'block',marginTop:4,fontSize:'0.72rem',fontWeight:700,color: b.paymentStatus === 'pagado' ? '#0E9F6E' : '#C96510'}}>
-                          {b.paymentStatus === 'pagado' ? '✓ Pagada' : b.paymentStatus === 'reportado' ? 'Pago en verificación' : 'Esperando pago (48 h)'}
-                        </span>
-                      )}
-                    </span>
-                    <div className="actions" onClick={e => e.stopPropagation()}>
-                      {b.status === 'pending' && (
-                        <>
-                          <button className="act-btn act-expand" onClick={() => toggle(b)}>
-                            {expanded === b.id ? 'Cerrar' : 'Revisar'}
-                          </button>
-                          <button className="act-btn act-cancel" disabled={updating === b.id} onClick={() => updateStatus(b.id, 'cancelled')}>
-                            Rechazar
-                          </button>
-                        </>
-                      )}
-                      {(b.status === 'pending' || b.status === 'confirmed' || b.status === 'completed') && (
-                        <button className="act-btn act-expand" disabled={openingChat === b.id} onClick={() => openChat(b.id)}>
-                          Chat
-                        </button>
-                      )}
-                      {b.status === 'confirmed' && (
-                        <button className="act-btn act-cancel" disabled={updating === b.id} onClick={() => updateStatus(b.id, 'cancelled')}>
-                          Cancelar
-                        </button>
-                      )}
-                    </div>
-                  </div>
-
-                  {expanded === b.id && (
-                    <div key={`exp-${b.id}`} className="expand-panel">
-                      <div className="expand-grid">
-                        <div className="expand-field">
-                          <label>Huésped</label>
-                          <span>{b.guestName}</span>
-                        </div>
-                        <div className="expand-field">
-                          <label>Código</label>
-                          <span className="code-chip">{b.bookingCode ?? '—'}</span>
-                        </div>
-                        <div className="expand-field">
-                          <label>Check-in</label>
-                          <span>{b.checkIn}</span>
-                        </div>
-                        <div className="expand-field">
-                          <label>Check-out</label>
-                          <span>{b.checkOut}</span>
-                        </div>
-                        <div className="expand-field">
-                          <label>Noches</label>
-                          <span>{b.nights}</span>
-                        </div>
-                        <div className="expand-field">
-                          <label>Huéspedes</label>
-                          <span>{b.guestCount} personas</span>
-                        </div>
-                        <div className="expand-field">
-                          <label>Tu ingreso</label>
-                          <span style={{fontWeight:700}}>${hostNet(b.totalPrice)}</span>
-                        </div>
-                        <div className="expand-field">
-                          <label>Precio que paga el huésped</label>
-                          <span>${b.totalPrice}</span>
-                        </div>
-                        {b.paymentMethod && (
-                          <div className="expand-field">
-                            <label>Pago</label>
-                            <span>{b.paymentMethod}</span>
-                          </div>
-                        )}
-                      </div>
-                      {b.notes && (
-                        <div style={{marginBottom:'1rem'}}>
-                          <div style={{fontSize:'0.72rem',fontWeight:700,textTransform:'uppercase',letterSpacing:'0.06em',color:'var(--muted)',marginBottom:'0.3rem'}}>Notas del huésped</div>
-                          <div style={{fontSize:'0.84rem',background:'white',padding:'0.6rem 0.8rem',borderRadius:10,border:'1.5px solid var(--line)'}}>{b.notes}</div>
-                        </div>
-                      )}
-                      {b.status === 'pending' && (
-                        <div>
-                          <div style={{fontSize:'0.72rem',fontWeight:700,textTransform:'uppercase',letterSpacing:'0.06em',color:'var(--muted)',marginBottom:'0.4rem'}}>
-                            Mensaje de confirmación al huésped
-                          </div>
-                          <div style={{ fontSize: '0.78rem', color: 'var(--muted)', marginBottom: '0.5rem', lineHeight: 1.5 }}>Se envía al chat de la reserva y en su correo al confirmar. Puedes editarlo aquí; tu texto predeterminado se cambia en <a href={`/dashboard/posada/${b.posadaSlug}/editar`} style={{ color: 'var(--cacao)', fontWeight: 600 }}>tu posada</a>.</div>
-                          <div style={{ fontSize: '0.78rem', color: '#92400e', background: 'rgba(245,158,11,0.08)', borderRadius: 8, padding: '0.5rem 0.7rem', marginBottom: '0.5rem' }}>Antes de confirmar, revisa que tengas la habitación libre esas fechas (en tu cuaderno, WhatsApp o tu <a href="/dashboard/calendario" style={{ color: 'inherit', fontWeight: 700 }}>calendario</a>).</div>
-                          <textarea
-                            className="note-textarea"
-                            placeholder="Mensaje de bienvenida o instrucciones de llegada."
-                            rows={9}
-                            value={hostNoteInput[b.id] ?? ''}
-                            onChange={e => setHostNoteInput(prev => ({ ...prev, [b.id]: e.target.value }))}
-                          />
-                          <div style={{display:'flex',gap:'0.6rem',marginTop:'0.8rem'}}>
-                            <button
-                              className="act-btn act-confirm"
-                              style={{padding:'0.5rem 1.2rem',fontSize:'0.82rem'}}
-                              disabled={updating === b.id}
-                              onClick={() => updateStatus(b.id, 'confirmed', hostNoteInput[b.id])}
-                            >
-                              {updating === b.id ? 'Confirmando…' : 'Confirmar reserva'}
-                            </button>
-                            <button
-                              className="act-btn act-cancel"
-                              style={{padding:'0.5rem 1.2rem',fontSize:'0.82rem'}}
-                              disabled={updating === b.id}
-                              onClick={() => updateStatus(b.id, 'cancelled')}
-                            >
-                              Rechazar
-                            </button>
-                          </div>
-                        </div>
-                      )}
-                      {b.hostNotes && b.status !== 'pending' && (
-                        <div>
-                          <div style={{fontSize:'0.72rem',fontWeight:700,textTransform:'uppercase',letterSpacing:'0.06em',color:'var(--muted)',marginBottom:'0.3rem'}}>Tu mensaje al huésped</div>
-                          <div style={{fontSize:'0.84rem',background:'white',padding:'0.6rem 0.8rem',borderRadius:10,border:'1.5px solid var(--line)',whiteSpace:'pre-line'}}>{b.hostNotes}</div>
-                        </div>
-                      )}
-                    </div>
-                  )}
-                </Fragment>
-              ))}
-            </>
-          )}
+        {counts.solicitudes > 0 && (
+          <a href="/dashboard/solicitudes" className="pms-card" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', textDecoration: 'none', color: 'inherit', background: 'rgba(245,158,11,.08)', borderColor: 'rgba(245,158,11,.3)', marginBottom: '1rem' }}>
+            <span><b>Tienes {counts.solicitudes} {counts.solicitudes === 1 ? 'solicitud' : 'solicitudes'} de RESER-VE por responder.</b> <span className="pms-muted">Respóndelas en menos de 24 h o se cancelan solas.</span></span>
+            <span className="pms-btn">Responder →</span>
+          </a>
+        )}
+        <div className="pms-chips" style={{ marginBottom: '.8rem' }}>
+          {tabs.map(t => <button key={t.k} className={`pms-chip${filter === t.k ? ' on' : ''}`} onClick={() => setFilter(t.k)}>{t.l}{t.n ? ` (${t.n})` : ''}</button>)}
         </div>
-      </main>
+        <div style={{ display: 'flex', gap: '.5rem', marginBottom: '1rem', flexWrap: 'wrap' }}>
+          <input className="pms-in" style={{ flex: 1, minWidth: 220 }} placeholder="Buscar por nombre, teléfono, correo o código…" value={q} onChange={e => setQ(e.target.value)} />
+          <select className="pms-select" value={src} onChange={e => setSrc(e.target.value)}>
+            <option value="">Todos los canales</option>
+            {[...new Set(all.map(r => r.source))].map(s => <option key={s} value={s}>{channel(s).label}</option>)}
+          </select>
+        </div>
+        {!data ? <div className="pms-card pms-muted">{loading ? 'Cargando…' : 'No tienes posadas todavía.'}</div> : list.length === 0 ? (
+          <div className="pms-card pms-muted" style={{ textAlign: 'center', padding: '2.5rem' }}>
+            No hay reservas aquí.{filter === 'proximas' && <><br /><button className="pms-btn" style={{ marginTop: '1rem' }} onClick={() => setCreate(true)}>+ Anotar mi primera reserva</button></>}
+          </div>
+        ) : (
+          <div className="pms-card" style={{ padding: 0, overflowX: 'auto' }}>
+            <table className="pms-t">
+              <thead><tr><th>Huésped</th><th>Fechas</th><th>Habitación</th><th>Canal</th><th>Estado</th><th style={{ textAlign: 'right' }}>Total</th><th style={{ textAlign: 'right' }}>Saldo</th></tr></thead>
+              <tbody>
+                {list.map(r => {
+                  const st = STATUS[r.status]
+                  return (
+                    <tr key={r.key} className="click" onClick={() => setOpen(r)}>
+                      <td><b>{r.guestName}</b><div className="pms-muted pms-small">{[r.guestPhone ?? r.code, r.guests ? `${r.guests} pers.` : null].filter(Boolean).join(' · ')}</div></td>
+                      <td style={{ whiteSpace: 'nowrap' }}>{fmtDay(r.start)} → {fmtDay(r.end)}<div className="pms-muted pms-small">{r.nights} {r.nights === 1 ? 'noche' : 'noches'}</div></td>
+                      <td className={r.roomIds.length ? '' : 'pms-muted'}>{roomName(r)}</td>
+                      <td style={{ whiteSpace: 'nowrap' }}><span className="pms-dot" style={{ background: channel(r.source).color }} />{channel(r.source).label}</td>
+                      <td><span className="pms-tag" style={{ color: st.c, background: st.bg }}>{st.l}</span></td>
+                      <td style={{ textAlign: 'right', whiteSpace: 'nowrap' }}>{usd(r.kind === 'reserve' ? r.incomeUsd : r.totalUsd)}</td>
+                      <td style={{ textAlign: 'right', whiteSpace: 'nowrap', fontWeight: 700, color: r.kind === 'manual' && r.balanceUsd > 0 ? '#B54708' : '#0E9F6E' }}>
+                        {r.kind === 'reserve' ? (r.paymentStatus === 'pagado' ? 'Pagada' : '—') : r.totalUsd == null ? '—' : r.balanceUsd > 0 ? usd(r.balanceUsd) : 'Pagada'}
+                      </td>
+                    </tr>
+                  )
+                })}
+              </tbody>
+            </table>
+          </div>
+        )}
+      </div>
+      {open && data && <ReservationDrawer data={data} res={open} onClose={() => setOpen(null)} onChanged={async () => { await reload(); setOpen(null) }} />}
+      {create && data && <NewReservationModal data={data} onClose={() => setCreate(false)} onDone={reload} />}
     </>
   )
 }
+
+export default function ReservasPage() { return <Suspense><ReservasInner /></Suspense> }

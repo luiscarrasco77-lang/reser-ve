@@ -151,7 +151,7 @@ function Page({ children }: { children: React.ReactNode }) {
   return (
     <div style={{ minHeight: '100vh', background: '#FDFBF7', fontFamily: "'Inter',system-ui,sans-serif", color: '#1A2B4C' }}>
       <style>{`
-        .wrapA{max-width:1100px;margin:0 auto;padding:2rem 1.25rem 4rem}
+        .wrapA{max-width:1100px;width:100%;box-sizing:border-box;margin:0 auto;padding:2rem 1.25rem 4rem}
         .muted{color:#7A8699}.small{font-size:.8rem}
         .kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:.8rem;margin:1rem 0}@media(max-width:700px){.kpis{grid-template-columns:1fr}}
         .kpi{background:white;border:1.5px solid rgba(26,43,76,.08);border-radius:14px;padding:1rem}.kpi span{display:block;font-size:.72rem;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:#7A8699}.kpi b{font-size:1.5rem}

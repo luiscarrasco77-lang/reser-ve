@@ -1,5 +1,6 @@
 import { auth } from '@/auth'
 import DashboardNav from '@/components/DashboardNav'
+import Recepcion from '@/components/pms/Recepcion'
 import { hostNet } from '@/lib/constants'
 import { redirect } from 'next/navigation'
 import { getDb } from '@/lib/db'
@@ -74,7 +75,7 @@ export default async function DashboardPage() {
         .dash-nav-link{font-size:0.84rem;font-weight:600;color:var(--muted);text-decoration:none;transition:color 0.18s;}
         .dash-nav-link:hover{color:var(--indigo);}
         .dash-nav-link.active{color:var(--cacao);}
-        .dash-main{max-width:1100px;margin:0 auto;padding:2.5rem 1.5rem;}
+        .dash-main{max-width:1100px;width:100%;box-sizing:border-box;margin:0 auto;padding:2.5rem 1.5rem;}@media(max-width:600px){.dash-main{padding:1.5rem 1rem}}
         .dash-header{margin-bottom:2rem;}
         .dash-hello{font-family:'Playfair Display',Georgia,serif;font-size:1.9rem;font-weight:700;margin-bottom:0.3rem;}
         .dash-sub{font-size:0.9rem;color:var(--muted);}
@@ -103,29 +104,12 @@ export default async function DashboardPage() {
       <DashboardNav />
 
       <main className="dash-main">
-        <div className="dash-header">
-          <div className="dash-hello">Hola, {session.user.name?.split(' ')[0]}</div>
-          <div className="dash-sub">Aquí tienes un resumen de tu actividad</div>
-        </div>
-
-        <div className="stats-grid">
-          <div className="stat-card">
-            <div className="stat-label">Total reservas</div>
-            <div className="stat-value">{totalBookings}</div>
+        {hostPosadas.length > 0 ? <Recepcion /> : (
+          <div className="dash-header">
+            <div className="dash-hello">Hola, {session.user.name?.split(' ')[0]}</div>
+            <div className="dash-sub">Publica tu primera posada para empezar a recibir reservas.</div>
           </div>
-          <div className="stat-card">
-            <div className="stat-label">Pendientes</div>
-            <div className="stat-value" style={{color: '#f59e0b'}}>{pendingBookings}</div>
-          </div>
-          <div className="stat-card">
-            <div className="stat-label">Posadas activas</div>
-            <div className="stat-value">{hostPosadas.filter(p => p.status === 'active').length}</div>
-          </div>
-          <div className="stat-card">
-            <div className="stat-label">Tus ingresos</div>
-            <div className="stat-value cacao">${hostNet(totalEarned).toLocaleString()}</div>
-          </div>
-        </div>
+        )}
 
         {/* Posadas status alerts */}
         {hostPosadas.some(p => p.status === 'rejected' || p.status === 'pending_review') && (

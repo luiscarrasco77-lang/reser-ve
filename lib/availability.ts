@@ -40,7 +40,7 @@ export type OccupancyItem = {
 }
 
 // Ocupación de una posada entre [from, to): items y habitaciones usadas por noche.
-export async function getOccupancy(p: PosadaRooms, from: string, to: string, excludeBookingId?: number) {
+export async function getOccupancy(p: PosadaRooms, from: string, to: string, excludeBookingId?: number, excludeBlockId?: number) {
   const db = getDb()
   // Libera antes las reservas confirmadas que no se pagaron a tiempo.
   await import('./payments').then(m => m.expireUnpaid(p.id)).catch(() => {})
@@ -59,7 +59,7 @@ export async function getOccupancy(p: PosadaRooms, from: string, to: string, exc
       kind: 'booking' as const, id: b.id, start: b.checkIn, end: b.checkOut,
       rooms: roomsForGuests(p, b.guestCount), label: b.bookingCode, source: 'reserve', status: b.status,
     })),
-    ...bl.map(b => ({
+    ...bl.filter(b => b.id !== excludeBlockId).map(b => ({
       kind: 'block' as const, id: b.id, start: b.startDate, end: b.endDate,
       rooms: b.rooms, label: b.note ?? '', source: b.source, synced: b.feedId != null,
     })),
@@ -74,8 +74,8 @@ export async function getOccupancy(p: PosadaRooms, from: string, to: string, exc
 }
 
 // ¿Caben `roomsNeeded` habitaciones todas las noches de [checkIn, checkOut)?
-export async function isRangeAvailable(p: PosadaRooms, checkIn: string, checkOut: string, roomsNeeded: number, excludeBookingId?: number) {
-  const { used } = await getOccupancy(p, checkIn, checkOut, excludeBookingId)
+export async function isRangeAvailable(p: PosadaRooms, checkIn: string, checkOut: string, roomsNeeded: number, excludeBookingId?: number, excludeBlockId?: number) {
+  const { used } = await getOccupancy(p, checkIn, checkOut, excludeBookingId, excludeBlockId)
   return nights(checkIn, checkOut).every(d => (used.get(d) ?? 0) + roomsNeeded <= p.habitaciones)
 }
 
