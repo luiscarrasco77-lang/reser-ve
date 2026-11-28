@@ -192,6 +192,9 @@ export default function FichaPosada() {
 
         .layout{display:grid;grid-template-columns:1fr 340px;gap:3rem;align-items:start;}
         @media(max-width:900px){.layout{grid-template-columns:1fr;}}
+        .layout>*{min-width:0}
+        .booking-field{min-width:0}
+        .booking-field input{min-width:0;width:100%;max-width:100%}
 
         /* LEFT */
         .ficha-tipo{font-size:0.74rem;letter-spacing:0;color:var(--cacao);font-weight:700;margin-bottom:0.6rem;}

@@ -199,6 +199,8 @@ function ReservarContent() {
         .page-sub{font-size:0.88rem;color:var(--muted);margin-bottom:2.5rem;}
         .layout{display:grid;grid-template-columns:1fr 320px;gap:2.5rem;align-items:start;}
         @media(max-width:860px){.layout{grid-template-columns:1fr;}}
+        .layout>*{min-width:0}
+        .form-input{min-width:0;max-width:100%}
         .form-section{margin-bottom:2rem;}
         .section-label{font-size:0.74rem;letter-spacing:0;color:var(--cacao);font-weight:700;margin-bottom:1rem;display:flex;align-items:center;gap:0.5rem;}
         .section-label::before{content:'';width:0.9rem;height:2px;background:var(--cacao);border-radius:2px;}
