@@ -86,31 +86,31 @@ function ConfirmadaContent() {
         .page-title{font-size:clamp(2rem,5vw,2.8rem);font-weight:800;color:var(--indigo);margin-bottom:0.5rem;line-height:1.2;letter-spacing:-0.03em;}
         .page-sub{font-size:0.92rem;color:var(--muted);margin-bottom:1.75rem;line-height:1.7;}
         .status-banner{background:rgba(245,158,11,0.08);border:1px solid rgba(245,158,11,0.25);border-radius:12px;padding:0.85rem 1.1rem;font-size:0.84rem;color:#92400e;margin-bottom:2rem;display:flex;align-items:center;gap:0.6rem;line-height:1.5;}
-        .codigo-box{background:linear-gradient(135deg,rgba(230,126,34,0.08),rgba(230,126,34,0.04));border:2px dashed rgba(230,126,34,0.3);border-radius:20px;padding:1.5rem;display:inline-block;min-width:280px;margin-bottom:2.5rem;}
-        .codigo-label{font-size:0.68rem;font-weight:700;text-transform:uppercase;letter-spacing:0.14em;color:var(--muted);margin-bottom:0.5rem;}
+        .codigo-box{background:linear-gradient(135deg,rgba(230,126,34,0.08),rgba(230,126,34,0.04));border:2px dashed rgba(230,126,34,0.3);border-radius:12px;padding:1.5rem;display:inline-block;min-width:280px;margin-bottom:2.5rem;}
+        .codigo-label{font-size:0.74rem;font-weight:700;letter-spacing:0;color:var(--muted);margin-bottom:0.5rem;}
         .codigo-value{font-size:1.8rem;font-weight:800;letter-spacing:0.12em;color:var(--cacao);line-height:1;font-variant-numeric:tabular-nums;}
         .codigo-hint{font-size:0.75rem;color:var(--muted);margin-top:0.6rem;line-height:1.5;}
-        .card{background:white;border:1px solid var(--line);border-radius:24px;overflow:hidden;box-shadow:var(--shadow);margin-bottom:1.25rem;}
+        .card{background:white;border:1px solid var(--line);border-radius:12px;overflow:hidden;box-shadow:var(--shadow);margin-bottom:1.25rem;}
         .card-header{padding:1.1rem 1.5rem;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:0.75rem;}
         .card-header-icon{width:32px;height:32px;border-radius:50%;background:rgba(230,126,34,0.1);display:flex;align-items:center;justify-content:center;font-size:0.9rem;flex-shrink:0;color:var(--cacao);font-weight:700;}
-        .card-header-title{font-size:0.75rem;font-weight:700;text-transform:uppercase;letter-spacing:0.1em;color:var(--muted);}
+        .card-header-title{font-size:0.75rem;font-weight:700;letter-spacing:0;color:var(--muted);}
         .card-body{padding:1.5rem;}
         .posada-grid{display:grid;grid-template-columns:88px 1fr;gap:1rem;align-items:center;margin-bottom:1.25rem;}
         .posada-img{width:88px;height:66px;object-fit:cover;border-radius:12px;}
         .posada-nombre{font-size:1.05rem;font-weight:800;letter-spacing:-0.03em;color:var(--indigo);margin-bottom:0.2rem;}
         .posada-meta{font-size:0.8rem;color:var(--muted);}
         .fechas{display:flex;gap:2.5rem;flex-wrap:wrap;}
-        .fecha-label{font-size:0.68rem;font-weight:700;text-transform:uppercase;letter-spacing:0.1em;color:var(--cacao);margin-bottom:0.2rem;}
+        .fecha-label{font-size:0.74rem;font-weight:700;letter-spacing:0;color:var(--cacao);margin-bottom:0.2rem;}
         .fecha-val{font-size:0.95rem;font-weight:700;color:var(--indigo);}
         .linea{display:flex;justify-content:space-between;font-size:0.85rem;color:var(--muted);margin-bottom:0.4rem;}
         .linea-total{display:flex;justify-content:space-between;font-size:1rem;font-weight:800;color:var(--indigo);border-top:1px solid var(--line);padding-top:0.75rem;margin-top:0.5rem;}
         .instrucciones-box{background:rgba(26,43,76,0.04);border-left:4px solid var(--cacao);border-radius:0 12px 12px 0;padding:1.1rem 1.25rem;margin-top:1.25rem;}
-        .instrucciones-label{font-size:0.68rem;font-weight:700;text-transform:uppercase;letter-spacing:0.1em;color:var(--cacao);margin-bottom:0.5rem;}
+        .instrucciones-label{font-size:0.74rem;font-weight:700;letter-spacing:0;color:var(--cacao);margin-bottom:0.5rem;}
         .instrucciones-text{font-size:0.88rem;color:var(--text);line-height:1.7;}
         .btns{display:flex;gap:0.75rem;flex-wrap:wrap;margin-top:2rem;justify-content:center;}
-        .btn-primary{padding:0.95rem 2rem;background:var(--cacao);color:white;font-size:0.88rem;font-weight:700;border-radius:999px;text-decoration:none;display:inline-block;box-shadow:0 10px 25px rgba(230,126,34,0.25);transition:all 0.22s;}
+        .btn-primary{padding:0.95rem 2rem;background:var(--cacao);color:white;font-size:0.88rem;font-weight:700;border-radius:8px;text-decoration:none;display:inline-block;box-shadow:none;transition:all 0.22s;}
         .btn-primary:hover{background:var(--cacao-dark);transform:translateY(-1px);}
-        .btn-secondary{padding:0.95rem 2rem;background:white;border:1.5px solid rgba(26,43,76,0.15);color:var(--indigo);font-size:0.88rem;font-weight:600;border-radius:999px;text-decoration:none;display:inline-block;transition:all 0.22s;}
+        .btn-secondary{padding:0.95rem 2rem;background:white;border:1.5px solid rgba(26,43,76,0.15);color:var(--indigo);font-size:0.88rem;font-weight:600;border-radius:8px;text-decoration:none;display:inline-block;transition:all 0.22s;}
         .btn-secondary:hover{border-color:rgba(26,43,76,0.3);box-shadow:var(--shadow);transform:translateY(-1px);}
       `}</style>
       <div className="grain" />

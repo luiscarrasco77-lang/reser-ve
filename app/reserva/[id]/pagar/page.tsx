@@ -233,9 +233,9 @@ function Shell({ children }: { children: React.ReactNode }) {
         .wrap{max-width:1040px;width:100%;box-sizing:border-box;margin:0 auto;padding:2rem 1.25rem 4rem}
         .grid{display:grid;grid-template-columns:1fr 320px;gap:1.25rem;align-items:start}
         @media(max-width:860px){.grid{grid-template-columns:1fr}.side{order:-1}}
-        .card{background:white;border:1.5px solid rgba(26,43,76,.08);border-radius:18px;padding:1.4rem;margin-bottom:1rem}
-        .eyebrow{font-size:.72rem;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:#E67E22}
-        h1{font-family:'Playfair Display',Georgia,serif;font-size:1.7rem;margin:.3rem 0 .3rem}
+        .card{background:white;border:1.5px solid rgba(26,43,76,.08);border-radius:10px;padding:1.4rem;margin-bottom:1rem}
+        .eyebrow{font-size:0.74rem;font-weight:800;letter-spacing:0;color:#E67E22}
+        h1{font-family:'Inter',sans-serif;font-size:1.7rem;margin:.3rem 0 .3rem}
         h2{font-size:1rem;margin:1.5rem 0 .7rem}
         .muted{color:#7A8699}.small{font-size:.8rem}
         .steps{display:flex;gap:.4rem;margin:1.1rem 0;flex-wrap:wrap}
@@ -250,13 +250,13 @@ function Shell({ children }: { children: React.ReactNode }) {
         .method{border:1.5px solid rgba(26,43,76,.12);background:white;border-radius:12px !important;padding:.7rem 1rem;font-weight:700;font-family:inherit;font-size:.88rem;cursor:pointer;color:#1A2B4C;display:flex;align-items:center;gap:.5rem}
         .method small{font-size:.65rem;font-weight:800;color:#7A8699;background:#F6F2EC;border-radius:6px;padding:.1rem .35rem}
         .method.on{border-color:#E67E22;background:rgba(230,126,34,.07);color:#C96510}
-        .acct{border:1.5px dashed rgba(230,126,34,.45);border-radius:14px;padding:1rem 1.1rem;background:#FFFCF8}
+        .acct{border:1.5px dashed rgba(230,126,34,.45);border-radius:10px;padding:1rem 1.1rem;background:#FFFCF8}
         .amount{padding-bottom:.8rem;margin-bottom:.6rem;border-bottom:1px solid rgba(26,43,76,.08)}
-        .big{font-family:'Playfair Display',Georgia,serif;font-size:2rem;font-weight:800}
+        .big{font-family:'Inter',sans-serif;font-size:2rem;font-weight:700}
         .row{display:flex;align-items:center;gap:.6rem;padding:.45rem 0;font-size:.9rem}
         .row span{color:#7A8699;min-width:150px}.row b{flex:1;word-break:break-all}
         .copy{border:1.5px solid rgba(26,43,76,.12);background:white;border-radius:8px !important;font-size:.74rem;font-weight:700;padding:.3rem .6rem;cursor:pointer;font-family:inherit;color:#1A2B4C}
-        form label{display:block;font-size:.74rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#7A8699;margin-bottom:.8rem}
+        form label{display:block;font-size:0.74rem;font-weight:700;letter-spacing:0;color:#7A8699;margin-bottom:.8rem}
         form input{display:block;width:100%;margin-top:.35rem;padding:.75rem .9rem;border:1.5px solid rgba(26,43,76,.12);border-radius:10px;font-family:inherit;font-size:.92rem;box-sizing:border-box;text-transform:none;letter-spacing:0;color:#1A2B4C}
         .two{display:grid;grid-template-columns:1fr 1fr;gap:.8rem}@media(max-width:560px){.two{grid-template-columns:1fr}}
         .proof{max-width:180px;border-radius:10px;border:1px solid rgba(26,43,76,.1);margin-bottom:.8rem}

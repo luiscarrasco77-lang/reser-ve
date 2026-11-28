@@ -161,12 +161,12 @@ export default function NuevaPosadaPage() {
         .form-nav-logo{font-size:1.3rem;font-weight:800;letter-spacing:-0.04em;color:var(--indigo);text-decoration:none;}
         .form-nav-logo span{color:var(--cacao);}
         .form-wrap{max-width:720px;margin:0 auto;padding:2.5rem 1.5rem;}
-        .form-title{font-family:'Playfair Display',Georgia,serif;font-size:1.8rem;font-weight:700;margin-bottom:0.4rem;}
+        .form-title{font-family:'Inter',sans-serif;font-size:1.8rem;font-weight:700;margin-bottom:0.4rem;}
         .form-sub{font-size:0.9rem;color:var(--muted);margin-bottom:2rem;}
-        .form-section{background:white;border:1.5px solid var(--line);border-radius:17px;padding:1.8rem;margin-bottom:1.5rem;box-shadow:0 4px 16px rgba(26,43,76,0.05);}
+        .form-section{background:white;border:1.5px solid var(--line);border-radius:10px;padding:1.8rem;margin-bottom:1.5rem;box-shadow:0 4px 16px rgba(26,43,76,0.05);}
         .section-head{font-size:0.95rem;font-weight:700;color:var(--indigo);margin-bottom:1.2rem;padding-bottom:0.8rem;border-bottom:1px solid var(--line);}
         .field{margin-bottom:1.1rem;}
-        .field label{display:block;font-size:0.75rem;font-weight:700;letter-spacing:0.08em;text-transform:uppercase;color:var(--muted);margin-bottom:0.4rem;}
+        .field label{display:block;font-size:0.75rem;font-weight:700;letter-spacing:0;color:var(--muted);margin-bottom:0.4rem;}
         .field input,.field textarea,.field select{width:100%;padding:0.82rem 1rem;border:1.5px solid var(--line);border-radius:12px;font-size:0.9rem;font-family:inherit;color:var(--indigo);background:white;transition:border-color 0.2s;outline:none;resize:vertical;}
         .field input:focus,.field textarea:focus,.field select:focus{border-color:var(--cacao);}
         .field-row{display:grid;grid-template-columns:1fr 1fr;gap:1rem;}
@@ -174,7 +174,7 @@ export default function NuevaPosadaPage() {
         .cb-item{display:flex;align-items:center;gap:0.4rem;padding:0.4rem 0.75rem;border:1.5px solid var(--line);border-radius:8px;cursor:pointer;font-size:0.82rem;font-weight:500;transition:all 0.15s;user-select:none;}
         .cb-item:hover{border-color:rgba(230,126,34,0.4);}
         .cb-item.checked{border-color:var(--cacao);background:rgba(230,126,34,0.07);color:var(--cacao);}
-        .img-drop{border:2px dashed var(--line);border-radius:14px;padding:2rem;text-align:center;cursor:pointer;transition:all 0.2s;position:relative;}
+        .img-drop{border:2px dashed var(--line);border-radius:10px;padding:2rem;text-align:center;cursor:pointer;transition:all 0.2s;position:relative;}
         .img-drop:hover{border-color:rgba(230,126,34,0.4);background:rgba(230,126,34,0.02);}
         .img-drop input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;}
         .img-drop.drag{border-color:var(--cacao);background:rgba(230,126,34,0.06);}

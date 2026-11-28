@@ -154,12 +154,12 @@ function Page({ children }: { children: React.ReactNode }) {
         .wrapA{max-width:1100px;width:100%;box-sizing:border-box;margin:0 auto;padding:2rem 1.25rem 4rem}
         .muted{color:#7A8699}.small{font-size:.8rem}
         .kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:.8rem;margin:1rem 0}@media(max-width:700px){.kpis{grid-template-columns:1fr}}
-        .kpi{background:white;border:1.5px solid rgba(26,43,76,.08);border-radius:14px;padding:1rem}.kpi span{display:block;font-size:.72rem;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:#7A8699}.kpi b{font-size:1.5rem}
+        .kpi{background:white;border:1.5px solid rgba(26,43,76,.08);border-radius:10px;padding:1rem}.kpi span{display:block;font-size:0.74rem;font-weight:700;letter-spacing:0;color:#7A8699}.kpi b{font-size:1.5rem}
         .tabs{display:flex;gap:.4rem;flex-wrap:wrap;margin:1rem 0}
         .tabs button{border:1.5px solid rgba(26,43,76,.12);background:white;padding:.5rem .9rem;border-radius:999px !important;font-weight:700;font-size:.84rem;cursor:pointer;font-family:inherit;color:#1A2B4C;display:flex;gap:.4rem;align-items:center}
         .tabs button.on{background:#1A2B4C;color:white;border-color:#1A2B4C}
         .tabs button span{background:#E67E22;color:white;border-radius:999px;font-size:.7rem;padding:.05rem .45rem}
-        .card{background:white;border:1.5px solid rgba(26,43,76,.08);border-radius:14px;padding:1rem 1.1rem;margin-bottom:.8rem}
+        .card{background:white;border:1.5px solid rgba(26,43,76,.08);border-radius:10px;padding:1rem 1.1rem;margin-bottom:.8rem}
         .card.later{opacity:.7}
         .head{display:flex;justify-content:space-between;gap:1rem;align-items:flex-start;margin-bottom:.4rem}
         .actions{display:flex;flex-wrap:wrap;gap:.5rem;margin-top:.8rem;align-items:center}
@@ -180,7 +180,7 @@ function Page({ children }: { children: React.ReactNode }) {
       `}</style>
       <div className="wrapA">
         <Link href="/admin" style={{ color: '#7A8699', textDecoration: 'none', fontSize: '.85rem' }}>← Volver al panel</Link>
-        <h1 style={{ fontFamily: "'Playfair Display',Georgia,serif", fontSize: '1.8rem', margin: '.6rem 0 .2rem' }}>Cobros y pagos</h1>
+        <h1 style={{ fontFamily: 'Inter, sans-serif', fontSize: '1.8rem', margin: '.6rem 0 .2rem' }}>Cobros y pagos</h1>
         <p className="muted" style={{ margin: 0, fontSize: '.88rem' }}>El huésped paga a RESER-VE; tú verificas el pago y, el día siguiente a su llegada, le pagas a la posada su parte (total − comisión).</p>
         {children}
       </div>

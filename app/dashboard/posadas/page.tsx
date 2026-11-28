@@ -38,9 +38,9 @@ export default async function MisPosadasPage() {
         .nav-link{font-size:0.84rem;font-weight:600;color:var(--muted);text-decoration:none;transition:color 0.18s;}
         .nav-link:hover,.nav-link.active{color:var(--cacao);}
         .main{max-width:900px;margin:0 auto;padding:2.5rem 1.5rem;}
-        .page-title{font-family:'Playfair Display',Georgia,serif;font-size:1.8rem;font-weight:700;margin-bottom:0.3rem;}
+        .page-title{font-family:'Inter',sans-serif;font-size:1.8rem;font-weight:700;margin-bottom:0.3rem;}
         .page-sub{font-size:0.9rem;color:var(--muted);margin-bottom:2rem;}
-        .posada-card{background:white;border:1.5px solid var(--line);border-radius:18px;overflow:hidden;box-shadow:0 4px 20px rgba(26,43,76,0.06);margin-bottom:1.2rem;}
+        .posada-card{background:white;border:1.5px solid var(--line);border-radius:10px;overflow:hidden;box-shadow:0 4px 20px rgba(26,43,76,0.06);margin-bottom:1.2rem;}
         .posada-top{display:flex;gap:1.2rem;padding:1.4rem;align-items:flex-start;}
         .posada-img{width:90px;height:70px;border-radius:10px;object-fit:cover;flex-shrink:0;background:rgba(26,43,76,0.07);}
         .posada-img-placeholder{width:90px;height:70px;border-radius:10px;background:rgba(26,43,76,0.07);display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:1.4rem;}
@@ -49,19 +49,19 @@ export default async function MisPosadasPage() {
         .posada-meta{font-size:0.78rem;color:var(--muted);margin-bottom:0.5rem;}
         .status-badge{display:inline-flex;align-items:center;gap:0.3rem;padding:0.28rem 0.7rem;border-radius:99px;font-size:0.72rem;font-weight:700;}
         .rejection-panel{background:rgba(239,68,68,0.04);border-top:1.5px solid rgba(239,68,68,0.12);padding:1.1rem 1.4rem;}
-        .rejection-title{font-size:0.75rem;font-weight:700;text-transform:uppercase;letter-spacing:0.06em;color:#ef4444;margin-bottom:0.5rem;}
+        .rejection-title{font-size:0.75rem;font-weight:700;letter-spacing:0;color:#ef4444;margin-bottom:0.5rem;}
         .rejection-notes{font-size:0.86rem;color:var(--indigo);background:white;border:1.5px solid rgba(239,68,68,0.15);border-radius:10px;padding:0.75rem 1rem;line-height:1.6;}
         .pending-panel{background:rgba(245,158,11,0.04);border-top:1.5px solid rgba(245,158,11,0.15);padding:1rem 1.4rem;font-size:0.85rem;color:#92400e;}
         .active-panel{background:rgba(16,185,129,0.04);border-top:1.5px solid rgba(16,185,129,0.12);padding:1rem 1.4rem;display:flex;align-items:center;justify-content:space-between;gap:1rem;flex-wrap:wrap;}
         .actions{display:flex;gap:0.6rem;flex-wrap:wrap;margin-top:0.9rem;}
-        .btn{display:inline-flex;align-items:center;gap:0.4rem;padding:0.55rem 1.1rem;border-radius:999px;font-size:0.82rem;font-weight:700;font-family:inherit;cursor:pointer;text-decoration:none;transition:all 0.15s;border:none;}
+        .btn{display:inline-flex;align-items:center;gap:0.4rem;padding:0.55rem 1.1rem;border-radius:8px;font-size:0.82rem;font-weight:700;font-family:inherit;cursor:pointer;text-decoration:none;transition:all 0.15s;border:none;}
         .btn-primary{background:var(--cacao);color:white;}
         .btn-primary:hover{background:var(--cacao-dark);}
         .btn-outline{background:white;color:var(--indigo);border:1.5px solid var(--line);}
         .btn-outline:hover{border-color:rgba(26,43,76,0.25);background:rgba(26,43,76,0.02);}
         .btn-danger{background:rgba(239,68,68,0.08);color:#ef4444;border:1.5px solid rgba(239,68,68,0.15);}
         .empty{text-align:center;padding:4rem 1rem;color:var(--muted);}
-        .new-btn{display:inline-flex;align-items:center;gap:0.5rem;padding:0.7rem 1.4rem;background:var(--cacao);color:white;border-radius:999px;text-decoration:none;font-weight:700;font-size:0.86rem;margin-bottom:1.5rem;transition:background 0.15s;}
+        .new-btn{display:inline-flex;align-items:center;gap:0.5rem;padding:0.7rem 1.4rem;background:var(--cacao);color:white;border-radius:8px;text-decoration:none;font-weight:700;font-size:0.86rem;margin-bottom:1.5rem;transition:background 0.15s;}
         .new-btn:hover{background:var(--cacao-dark);}
       `}</style>
 

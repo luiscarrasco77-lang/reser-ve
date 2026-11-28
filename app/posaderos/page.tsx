@@ -127,7 +127,7 @@ export default async function PosaderosPage() {
         .logo { font-size:1.4rem; font-weight:800; letter-spacing:-0.04em; color:var(--indigo); text-decoration:none; }
         .logo span { color:var(--cacao); }
         .nav-cta {
-          padding:0.65rem 1.2rem; border-radius:999px;
+          padding:0.65rem 1.2rem; border-radius:8px;
           background:var(--cacao); color:white;
           font-size:0.84rem; font-weight:700;
           text-decoration:none; transition:all 0.2s;
@@ -155,30 +155,30 @@ export default async function PosaderosPage() {
         .hero-panel { max-width:620px; color:white; }
         .hero-eyebrow {
           display:inline-flex; align-items:center; gap:0.5rem;
-          font-size:0.76rem; font-weight:700; letter-spacing:0.1em; text-transform:uppercase;
+          font-size:0.76rem; font-weight:700; letter-spacing:0; 
           background:rgba(230,126,34,0.9); color:white;
           padding:0.45rem 1rem; border-radius:999px; margin-bottom:1.5rem;
         }
         .hero h1 {
-          font-family:'Playfair Display',Georgia,serif;
+          font-family:'Inter',sans-serif;
           font-size:clamp(2.8rem,6vw,5rem);
-          font-weight:800; line-height:0.95; letter-spacing:-0.04em;
+          font-weight:700; line-height:0.95; letter-spacing:-0.02em;
           margin-bottom:1.4rem;
         }
-        .hero h1 em { font-style:italic; color:#ffc88a; }
+        .hero h1 em { font-style:normal; color:inherit; }
         .hero-sub { font-size:1.05rem; color:rgba(255,255,255,0.8); line-height:1.75; margin-bottom:2.2rem; max-width:500px; }
         .hero-btns { display:flex; gap:1rem; flex-wrap:wrap; }
         .btn-primary {
           display:inline-flex; align-items:center; gap:0.5rem;
-          padding:1rem 1.8rem; border-radius:999px;
+          padding:1rem 1.8rem; border-radius:8px;
           background:var(--cacao); color:white;
           font-size:0.92rem; font-weight:700; text-decoration:none;
-          box-shadow:0 10px 28px rgba(230,126,34,0.32); transition:all 0.22s;
+          box-shadow:none; transition:all 0.22s;
         }
         .btn-primary:hover { background:var(--cacao-dark); transform:translateY(-2px); }
         .btn-ghost-white {
           display:inline-flex; align-items:center; gap:0.5rem;
-          padding:1rem 1.8rem; border-radius:999px;
+          padding:1rem 1.8rem; border-radius:8px;
           background:rgba(255,255,255,0.1); color:white;
           font-size:0.92rem; font-weight:600; text-decoration:none;
           border:1.5px solid rgba(255,255,255,0.28); transition:all 0.22s;
@@ -188,13 +188,13 @@ export default async function PosaderosPage() {
         /* Benefits */
         .section { padding:4rem 2rem; max-width:1100px; margin:0 auto; }
         .sec-eyebrow {
-          font-size:0.7rem; font-weight:700; letter-spacing:0.12em; text-transform:uppercase;
+          font-size:0.74rem; font-weight:700; letter-spacing:0; 
           color:var(--cacao); margin-bottom:0.7rem;
         }
         .sec-title {
-          font-family:'Playfair Display',Georgia,serif;
+          font-family:'Inter',sans-serif;
           font-size:clamp(1.9rem,4vw,2.9rem); font-weight:700;
-          letter-spacing:-0.03em; line-height:1.1;
+          letter-spacing:-0.02em; line-height:1.1;
           margin-bottom:1rem; color:var(--indigo);
         }
         .sec-sub { font-size:1rem; color:var(--muted); line-height:1.7; max-width:540px; margin-bottom:3rem; }
@@ -207,12 +207,12 @@ export default async function PosaderosPage() {
 
         .benefit-card {
           background:white; border:1.5px solid var(--line);
-          border-radius:18px; padding:1.6rem 1.4rem;
+          border-radius:10px; padding:1.6rem 1.4rem;
           box-shadow:var(--sh); transition:all 0.24s;
         }
         .benefit-card:hover { transform:translateY(-3px); box-shadow:0 16px 48px rgba(26,43,76,0.12); border-color:rgba(230,126,34,0.2); }
         .benefit-icon {
-          width:52px; height:52px; border-radius:14px;
+          width:52px; height:52px; border-radius:10px;
           background:rgba(230,126,34,0.08); color:var(--cacao);
           display:flex; align-items:center; justify-content:center;
           margin-bottom:1rem;
@@ -224,11 +224,11 @@ export default async function PosaderosPage() {
         .terms-grid { display:grid; grid-template-columns:repeat(4,1fr); gap:1.2rem; }
         @media(max-width:860px){ .terms-grid { grid-template-columns:repeat(2,1fr); } }
         @media(max-width:480px){ .terms-grid { grid-template-columns:1fr; } }
-        .term { background:white; border:1.5px solid var(--line); border-radius:18px; padding:1.5rem 1.3rem; box-shadow:var(--sh); }
-        .term-big { font-family:'Playfair Display',Georgia,serif; font-size:2.1rem; font-weight:800; color:var(--cacao); line-height:1; margin-bottom:.7rem; }
+        .term { background:white; border:1.5px solid var(--line); border-radius:10px; padding:1.5rem 1.3rem; box-shadow:var(--sh); }
+        .term-big { font-family:'Inter',sans-serif; font-size:2.1rem; font-weight:700; color:var(--cacao); line-height:1; margin-bottom:.7rem; }
         .term-t { font-size:.95rem; font-weight:700; margin-bottom:.4rem; }
         .term p { font-size:.84rem; color:var(--muted); line-height:1.6; }
-        .mvp-note { margin-top:1.6rem; background:var(--cream); border:1.5px solid rgba(230,126,34,0.18); border-radius:16px; padding:1.1rem 1.3rem; font-size:.88rem; line-height:1.65; color:var(--indigo); }
+        .mvp-note { margin-top:1.6rem; background:var(--cream); border:1.5px solid rgba(230,126,34,0.18); border-radius:10px; padding:1.1rem 1.3rem; font-size:.88rem; line-height:1.65; color:var(--indigo); }
         .mvp-note a { color:var(--cacao-dark); font-weight:700; text-decoration:none; }
 
         /* Steps */
@@ -240,21 +240,21 @@ export default async function PosaderosPage() {
         .steps-grid { display:grid; grid-template-columns:repeat(4,1fr); gap:1.2rem; }
         @media(max-width:860px){ .steps-grid { grid-template-columns:repeat(2,1fr); } }
         @media(max-width:480px){ .steps-grid { grid-template-columns:1fr; } }
-        .step-card { background:rgba(255,255,255,0.05); border:1px solid rgba(255,255,255,0.1); border-radius:16px; padding:1.5rem 1.3rem; }
-        .step-num { font-family:'Playfair Display',Georgia,serif; font-size:2.2rem; font-weight:800; color:rgba(230,126,34,0.5); line-height:1; margin-bottom:0.8rem; }
+        .step-card { background:rgba(255,255,255,0.05); border:1px solid rgba(255,255,255,0.1); border-radius:10px; padding:1.5rem 1.3rem; }
+        .step-num { font-family:'Inter',sans-serif; font-size:2.2rem; font-weight:700; color:rgba(230,126,34,0.5); line-height:1; margin-bottom:0.8rem; }
         .step-title { font-size:0.97rem; font-weight:700; color:white; margin-bottom:0.4rem; }
         .step-desc { font-size:0.83rem; color:rgba(255,255,255,0.55); line-height:1.6; }
 
         /* Vision callout */
         .vision-callout {
           background:var(--cream); border:1.5px solid rgba(230,126,34,0.18);
-          border-radius:22px; padding:2.4rem 2.2rem;
+          border-radius:12px; padding:2.4rem 2.2rem;
           display:flex; align-items:center; gap:2rem;
           margin-top:3rem; flex-wrap:wrap;
         }
         .vision-text { flex:1; min-width:260px; }
         .vision-text h3 {
-          font-family:'Playfair Display',Georgia,serif;
+          font-family:'Inter',sans-serif;
           font-size:1.35rem; font-weight:700; color:var(--indigo);
           margin-bottom:0.5rem;
         }
@@ -272,14 +272,14 @@ export default async function PosaderosPage() {
         .cta-section { background:var(--cream); padding:4rem 2rem; text-align:center; }
         .cta-box { max-width:580px; margin:0 auto; }
         .cta-box h2 {
-          font-family:'Playfair Display',Georgia,serif;
+          font-family:'Inter',sans-serif;
           font-size:clamp(1.8rem,4vw,2.6rem); font-weight:700;
-          letter-spacing:-0.03em; color:var(--indigo); margin-bottom:0.8rem;
+          letter-spacing:-0.02em; color:var(--indigo); margin-bottom:0.8rem;
         }
         .cta-box p { font-size:1rem; color:var(--muted); line-height:1.7; margin-bottom:2rem; }
         .cta-btns { display:flex; gap:0.8rem; justify-content:center; flex-wrap:wrap; }
         .btn-indigo {
-          padding:0.95rem 1.8rem; border-radius:999px;
+          padding:0.95rem 1.8rem; border-radius:8px;
           background:var(--indigo); color:white;
           font-size:0.92rem; font-weight:700;
           text-decoration:none; transition:all 0.2s;

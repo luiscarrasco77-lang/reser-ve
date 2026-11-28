@@ -126,9 +126,9 @@ export default async function FaqPage() {
           color:white;
         }
         .hero-faq h1 {
-          font-family:'Playfair Display',Georgia,serif;
+          font-family:'Inter',sans-serif;
           font-size:clamp(2.2rem,5vw,3.5rem);
-          font-weight:800; letter-spacing:-0.03em;
+          font-weight:700; letter-spacing:-0.02em;
           margin-bottom:0.9rem;
         }
         .hero-faq p { font-size:1.05rem; color:rgba(255,255,255,0.72); max-width:520px; margin:0 auto; line-height:1.7; }
@@ -137,15 +137,15 @@ export default async function FaqPage() {
 
         .faq-category { margin-bottom:3rem; }
         .cat-title {
-          font-size:0.72rem; font-weight:700; letter-spacing:0.12em;
-          text-transform:uppercase; color:var(--cacao);
+          font-size:0.74rem; font-weight:700; letter-spacing:0;
+           color:var(--cacao);
           margin-bottom:1.2rem; padding-bottom:0.7rem;
           border-bottom:2px solid rgba(230,126,34,0.18);
         }
 
         details {
           border:1.5px solid var(--line);
-          border-radius:14px;
+          border-radius:10px;
           margin-bottom:0.7rem;
           background:white;
           overflow:hidden;
@@ -179,17 +179,17 @@ export default async function FaqPage() {
 
         .cta-box {
           background:linear-gradient(135deg, var(--indigo) 0%, #1e3a6e 100%);
-          border-radius:22px; padding:3rem 2rem;
+          border-radius:12px; padding:3rem 2rem;
           text-align:center; color:white; margin-top:3rem;
         }
         .cta-box h2 {
-          font-family:'Playfair Display',Georgia,serif;
+          font-family:'Inter',sans-serif;
           font-size:1.8rem; font-weight:700; margin-bottom:0.7rem;
         }
         .cta-box p { color:rgba(255,255,255,0.72); margin-bottom:1.6rem; font-size:0.95rem; }
         .cta-btns { display:flex; gap:0.8rem; justify-content:center; flex-wrap:wrap; }
         .btn-primary {
-          padding:0.85rem 1.6rem; border-radius:999px;
+          padding:0.85rem 1.6rem; border-radius:8px;
           background:var(--cacao); color:white;
           font-size:0.9rem; font-weight:700;
           text-decoration:none; transition:all 0.2s;
@@ -197,7 +197,7 @@ export default async function FaqPage() {
         }
         .btn-primary:hover { background:var(--cacao-dark); transform:translateY(-1px); }
         .btn-ghost {
-          padding:0.85rem 1.6rem; border-radius:999px;
+          padding:0.85rem 1.6rem; border-radius:8px;
           background:rgba(255,255,255,0.1); color:white;
           font-size:0.9rem; font-weight:600; border:1.5px solid rgba(255,255,255,0.25);
           text-decoration:none; transition:all 0.2s;

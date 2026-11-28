@@ -42,15 +42,15 @@ export default function CuentaPage() {
         .logo{font-size:1.25rem;font-weight:800;letter-spacing:-0.04em;color:var(--indigo);text-decoration:none;}
         .logo span{color:var(--cacao);}
         .wrap{max-width:640px;margin:0 auto;padding:2.5rem 1.25rem 4rem;}
-        h1{font-family:'Playfair Display',Georgia,serif;font-size:1.9rem;margin:0 0 1.5rem;}
-        .card{background:white;border:1px solid var(--line);border-radius:16px;padding:1.2rem 1.3rem;margin-bottom:1.2rem;}
+        h1{font-family:'Inter',sans-serif;font-size:1.9rem;margin:0 0 1.5rem;}
+        .card{background:white;border:1px solid var(--line);border-radius:10px;padding:1.2rem 1.3rem;margin-bottom:1.2rem;}
         .row{display:flex;justify-content:space-between;padding:.55rem 0;border-bottom:1px solid var(--line);font-size:.9rem;}
         .row:last-child{border-bottom:none;}
         .row span:first-child{color:var(--muted);}
         .h{font-weight:700;margin-bottom:.4rem;}
         .muted{color:var(--muted);font-size:.86rem;line-height:1.55;}
         .danger{border-color:rgba(220,38,38,.25);}
-        .btn{padding:.65rem 1.1rem;border-radius:999px;border:none;font-weight:700;font-size:.86rem;cursor:pointer;font-family:inherit;}
+        .btn{padding:.65rem 1.1rem;border-radius:8px;border:none;font-weight:700;font-size:.86rem;cursor:pointer;font-family:inherit;}
         .btn-red{background:#DC2626;color:white;}
         .btn-red:disabled{opacity:.45;cursor:not-allowed;}
         .btn-ghost{background:white;border:1.5px solid var(--line);color:var(--indigo);}

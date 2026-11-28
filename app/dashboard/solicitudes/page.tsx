@@ -130,14 +130,14 @@ export default function ReservasPage() {
         .nav-link{font-size:0.84rem;font-weight:600;color:var(--muted);text-decoration:none;transition:color 0.18s;}
         .nav-link:hover{color:var(--indigo);}
         .main{max-width:1100px;width:100%;box-sizing:border-box;margin:0 auto;padding:2.5rem 1.5rem;}@media(max-width:600px){.main{padding:1.5rem 1rem}}
-        .page-title{font-family:'Playfair Display',Georgia,serif;font-size:1.8rem;font-weight:700;margin-bottom:0.4rem;}
+        .page-title{font-family:'Inter',sans-serif;font-size:1.8rem;font-weight:700;margin-bottom:0.4rem;}
         .page-sub{font-size:0.9rem;color:var(--muted);margin-bottom:2rem;}
         .tabs{display:flex;gap:0.5rem;margin-bottom:1.5rem;border-bottom:1.5px solid var(--line);padding-bottom:0;overflow-x:auto;scrollbar-width:none;}
         .tab{padding:0.6rem 1.1rem;font-size:0.85rem;font-weight:600;font-family:inherit;background:none;border:none;border-bottom:2.5px solid transparent;cursor:pointer;color:var(--muted);transition:all 0.15s;margin-bottom:-1.5px;}
         .tab.active{color:var(--cacao);border-bottom-color:var(--cacao);}
         .tab:hover:not(.active){color:var(--indigo);}
-        .table-wrap{background:white;border:1.5px solid var(--line);border-radius:17px;overflow:hidden;box-shadow:0 8px 32px rgba(26,43,76,0.06);}
-        .t-head{display:grid;grid-template-columns:1fr 1.4fr 1fr 110px 130px;padding:0.8rem 1.4rem;background:rgba(26,43,76,0.03);font-size:0.72rem;font-weight:700;letter-spacing:0.06em;text-transform:uppercase;color:var(--muted);border-bottom:1.5px solid var(--line);}
+        .table-wrap{background:white;border:1.5px solid var(--line);border-radius:10px;overflow:hidden;box-shadow:0 8px 32px rgba(26,43,76,0.06);}
+        .t-head{display:grid;grid-template-columns:1fr 1.4fr 1fr 110px 130px;padding:0.8rem 1.4rem;background:rgba(26,43,76,0.03);font-size:0.74rem;font-weight:700;letter-spacing:0;color:var(--muted);border-bottom:1.5px solid var(--line);}
         .t-row{display:grid;grid-template-columns:1fr 1.4fr 1fr 110px 130px;padding:1rem 1.4rem;border-bottom:1px solid var(--line);font-size:0.85rem;align-items:start;transition:background 0.15s;cursor:pointer;}
         .t-row:last-child{border-bottom:none;}
         .t-row:hover{background:rgba(26,43,76,0.015);}
@@ -155,7 +155,7 @@ export default function ReservasPage() {
         .loading{text-align:center;padding:3rem;color:var(--muted);}
         .expand-panel{padding:1rem 1.4rem 1.2rem;background:rgba(26,43,76,0.018);border-bottom:1px solid var(--line);}
         .expand-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:0.8rem;margin-bottom:1rem;}
-        .expand-field label{font-size:0.7rem;font-weight:700;text-transform:uppercase;letter-spacing:0.06em;color:var(--muted);display:block;margin-bottom:0.2rem;}
+        .expand-field label{font-size:0.74rem;font-weight:700;letter-spacing:0;color:var(--muted);display:block;margin-bottom:0.2rem;}
         .expand-field span{font-size:0.85rem;color:var(--indigo);}
         .note-textarea{width:100%;padding:0.55rem 0.8rem;border:1.5px solid var(--line);border-radius:10px;font-family:inherit;font-size:0.84rem;color:var(--indigo);background:white;resize:vertical;min-height:72px;outline:none;transition:border 0.15s;}
         .note-textarea:focus{border-color:var(--cacao);}

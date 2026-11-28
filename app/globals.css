@@ -56,3 +56,7 @@ input, select, textarea, button {
 }
 /* Opciones de políticas en el formulario de posadas (pastillas). */
 .pol-chip { border-radius: 999px !important; }
+
+/* Sin textura de grano (estética más limpia). */
+.grain { display: none !important; }
+@media (max-width: 480px) { .tasa-extra { display: none; } }

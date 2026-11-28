@@ -145,7 +145,7 @@ export default function FichaPosada() {
         }) }}
       />
       <style>{`
-        @import url('https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;0,700;0,800;1,700&family=Inter:wght@300;400;500;600;700;800&display=swap');
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap');
         :root{--indigo:#1A2B4C;--cacao:#E67E22;--cacao-dark:#C96510;--sand:#FDFBF7;--cream:#F5EFE0;--text:#1A2B4C;--muted:#7A8699;--line:rgba(26,43,76,0.08);}
         *{margin:0;padding:0;box-sizing:border-box;}
         body{font-family:'Inter',sans-serif;background:radial-gradient(circle at top left,rgba(230,126,34,0.05) 0%,transparent 30%),linear-gradient(180deg,#fffefb 0%,var(--sand) 100%);color:var(--text);}
@@ -161,21 +161,21 @@ export default function FichaPosada() {
         .breadcrumb a:hover{color:var(--indigo);}
         .breadcrumb span{color:var(--cacao);font-weight:600;}
 
-        /* GALLERY — full-width featured + 3 thumbs row */
-        .gallery{border-radius:24px;overflow:hidden;margin-bottom:2.5rem;}
-        .gallery-main{width:100%;height:480px;overflow:hidden;cursor:pointer;position:relative;}
-        .gallery-main img{width:100%;height:100%;object-fit:cover;transition:transform 0.5s ease;}
-        .gallery-main:hover img{transform:scale(1.03);}
-        .gallery-thumbs{display:flex;flex-direction:row;gap:0.5rem;margin-top:0.5rem;}
-        .gallery-thumb{flex:1;height:140px;overflow:hidden;cursor:pointer;position:relative;border-radius:14px;}
-        .gallery-thumb img{width:100%;height:100%;object-fit:cover;transition:all 0.4s ease;filter:brightness(0.88);}
-        .gallery-thumb:hover img{filter:brightness(1);transform:scale(1.04);}
-        .gallery-thumb.active img{filter:brightness(1);}
-        .gallery-thumb.active{outline:3px solid var(--cacao);outline-offset:2px;}
+        /* GALERÍA — cuadrícula: una grande + hasta 4 pequeñas (como Airbnb) */
+        .gallery{display:grid;grid-template-columns:2fr 1fr 1fr;grid-template-rows:1fr 1fr;gap:6px;height:420px;border-radius:10px;overflow:hidden;margin-bottom:1.75rem;position:relative;}
+        .gallery.n1{grid-template-columns:1fr;grid-template-rows:1fr;}
+        .gallery.n2{grid-template-columns:2fr 1fr;grid-template-rows:1fr;}
+        .gallery.n3{grid-template-columns:2fr 1fr;}
+        .gallery.n4{grid-template-columns:2fr 1fr 1fr;}
+        .g-cell{overflow:hidden;cursor:zoom-in;background:#eee;border-radius:0;}
+        .g-cell img{width:100%;height:100%;object-fit:cover;display:block;transition:filter .2s;}
+        .g-cell:hover img{filter:brightness(.92);}
+        .g-cell.main{grid-row:1/-1;}
+        .gallery.n4 .g-cell:nth-child(4){grid-column:2/4;}
+        .g-all{position:absolute;right:12px;bottom:12px;background:#fff;color:var(--indigo);border:1px solid rgba(0,0,0,.15) !important;border-radius:8px !important;padding:.45rem .8rem;font:600 .8rem 'Inter',sans-serif;cursor:pointer;}
         @media(max-width:768px){
-          .gallery-main{height:280px;}
-          .gallery-thumbs{gap:0.35rem;}
-          .gallery-thumb{height:100px;}
+          .gallery,.gallery.n2,.gallery.n3,.gallery.n4{grid-template-columns:1fr;grid-template-rows:1fr;height:260px;margin-left:-1.25rem;margin-right:-1.25rem;border-radius:0;}
+          .g-cell:not(.main){display:none;}
         }
 
         /* LIGHTBOX */
@@ -194,14 +194,14 @@ export default function FichaPosada() {
         @media(max-width:900px){.layout{grid-template-columns:1fr;}}
 
         /* LEFT */
-        .ficha-tipo{font-size:0.72rem;letter-spacing:0.16em;text-transform:uppercase;color:var(--cacao);font-weight:700;margin-bottom:0.6rem;}
-        .ficha-nombre{font-family:'Playfair Display',Georgia,serif;font-size:clamp(2rem,5vw,3rem);font-weight:700;letter-spacing:-0.02em;color:var(--indigo);margin-bottom:0.75rem;line-height:1.1;}
+        .ficha-tipo{font-size:0.74rem;letter-spacing:0;color:var(--cacao);font-weight:700;margin-bottom:0.6rem;}
+        .ficha-nombre{font-family:'Inter',sans-serif;font-size:clamp(2rem,5vw,3rem);font-weight:700;letter-spacing:-0.02em;color:var(--indigo);margin-bottom:0.75rem;line-height:1.1;}
         .ficha-meta{display:flex;align-items:center;gap:1rem;margin-bottom:1.5rem;flex-wrap:wrap;}
         .ficha-rating{font-size:0.88rem;color:var(--cacao);font-weight:700;}
         .ficha-reviews{font-size:0.82rem;color:var(--muted);}
         .ficha-hab{font-size:0.82rem;color:var(--muted);padding-left:1rem;border-left:1px solid var(--line);}
         hr{border:none;border-top:1px solid var(--line);margin:1.75rem 0;}
-        .section-label{font-size:0.7rem;letter-spacing:0.14em;text-transform:uppercase;color:var(--cacao);font-weight:700;margin-bottom:0.9rem;}
+        .section-label{font-size:0.74rem;letter-spacing:0;color:var(--cacao);font-weight:700;margin-bottom:0.9rem;}
         .descripcion{font-size:0.94rem;line-height:1.85;color:var(--muted);margin-bottom:1.5rem;}
 
         /* SERVICIOS — pill chips */
@@ -211,8 +211,8 @@ export default function FichaPosada() {
         .servicio-dot{width:6px;height:6px;border-radius:50%;background:var(--cacao);flex-shrink:0;}
 
         /* HOST CARD */
-        .host-card{display:flex;align-items:flex-start;gap:1.25rem;padding:1.25rem;background:white;border:1px solid var(--line);border-radius:20px;box-shadow:0 8px 32px rgba(26,43,76,0.10);margin-bottom:1.5rem;}
-        .host-avatar{width:56px;height:56px;border-radius:50%;background:linear-gradient(135deg,var(--cacao),var(--cacao-dark));display:flex;align-items:center;justify-content:center;font-size:1.4rem;font-weight:800;color:white;flex-shrink:0;font-family:'Playfair Display',serif;}
+        .host-card{display:flex;align-items:flex-start;gap:1.25rem;padding:1.25rem;background:white;border:1px solid var(--line);border-radius:12px;box-shadow:0 8px 32px rgba(26,43,76,0.10);margin-bottom:1.5rem;}
+        .host-avatar{width:56px;height:56px;border-radius:50%;background:linear-gradient(135deg,var(--cacao),var(--cacao-dark));display:flex;align-items:center;justify-content:center;font-size:1.4rem;font-weight:700;color:white;flex-shrink:0;font-family:'Inter',sans-serif;}
         .host-nombre-wrap{display:flex;align-items:center;gap:0.5rem;flex-wrap:wrap;margin-bottom:0.25rem;}
         .host-nombre{font-size:0.95rem;font-weight:700;color:var(--indigo);}
         .host-badge{font-size:0.65rem;padding:0.2rem 0.55rem;border-radius:999px;background:linear-gradient(135deg,rgba(230,126,34,0.15),rgba(230,126,34,0.08));color:var(--cacao);font-weight:700;letter-spacing:0.04em;border:1px solid rgba(230,126,34,0.2);}
@@ -224,8 +224,8 @@ export default function FichaPosada() {
         /* REVIEWS — 2-col grid */
         .reseñas{display:grid;grid-template-columns:1fr 1fr;gap:1rem;}
         @media(max-width:640px){.reseñas{grid-template-columns:1fr;}}
-        .reseña{padding:1.25rem;background:white;border:1px solid var(--line);border-radius:16px;box-shadow:0 2px 10px rgba(26,43,76,0.04);}
-        .reseña-quote{font-size:3rem;color:rgba(230,126,34,0.1);line-height:0.8;margin-bottom:0.5rem;font-family:'Playfair Display',serif;}
+        .reseña{padding:1.25rem;background:white;border:1px solid var(--line);border-radius:10px;box-shadow:0 2px 10px rgba(26,43,76,0.04);}
+        .reseña-quote{font-size:3rem;color:rgba(230,126,34,0.1);line-height:0.8;margin-bottom:0.5rem;font-family:'Inter',sans-serif;}
         .reseña-header{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:0.6rem;}
         .reseña-autor{font-size:0.88rem;font-weight:700;color:var(--indigo);}
         .reseña-pais{font-size:0.75rem;color:var(--muted);}
@@ -233,19 +233,19 @@ export default function FichaPosada() {
         .reseña-texto{font-size:0.85rem;color:var(--muted);line-height:1.7;font-style:italic;}
 
         /* BOOKING CARD */
-        .booking-card{position:sticky;top:calc(var(--pp-h,0px) + 5.5rem);background:linear-gradient(180deg,white 0%,rgba(253,251,247,0.5) 100%);border:1px solid var(--line);border-radius:24px;padding:1.75rem;box-shadow:0 8px 32px rgba(26,43,76,0.10);}
-        .booking-precio{font-family:'Playfair Display',serif;font-size:2.4rem;font-weight:700;letter-spacing:-0.03em;color:var(--indigo);margin-bottom:0.2rem;line-height:1;}
+        .booking-card{position:sticky;top:calc(var(--pp-h,0px) + 5.5rem);background:linear-gradient(180deg,white 0%,rgba(253,251,247,0.5) 100%);border:1px solid var(--line);border-radius:12px;padding:1.75rem;box-shadow:0 8px 32px rgba(26,43,76,0.10);}
+        .booking-precio{font-family:'Inter',sans-serif;font-size:2.4rem;font-weight:700;letter-spacing:-0.02em;color:var(--indigo);margin-bottom:0.2rem;line-height:1;}
         .booking-precio span{font-family:'Inter',sans-serif;font-size:0.82rem;font-weight:400;color:var(--muted);}
         .booking-rating{font-size:0.8rem;color:var(--muted);margin-bottom:1.25rem;}
         .booking-rating strong{color:var(--cacao);}
-        .booking-fields{border:1px solid var(--line);border-radius:14px;overflow:hidden;margin-bottom:0.75rem;}
+        .booking-fields{border:1px solid var(--line);border-radius:10px;overflow:hidden;margin-bottom:0.75rem;}
         .booking-row{display:grid;grid-template-columns:1fr 1fr;}
         .booking-field{padding:0.75rem 1rem;}
         .booking-field:first-child{border-right:1px solid var(--line);}
-        .booking-field label{display:block;font-size:0.62rem;letter-spacing:0.12em;text-transform:uppercase;color:var(--cacao);font-weight:700;margin-bottom:0.3rem;}
+        .booking-field label{display:block;font-size:0.74rem;letter-spacing:0;color:var(--cacao);font-weight:700;margin-bottom:0.3rem;}
         .booking-field input,.booking-field select{background:transparent;border:none;outline:none;font-family:'Inter',sans-serif;font-size:0.85rem;color:var(--text);width:100%;font-weight:500;}
         .hab-tabla{display:flex;flex-direction:column;gap:.5rem;margin-bottom:1.75rem;}
-        .hab-fila{display:flex;justify-content:space-between;gap:1rem;align-items:center;border:1px solid var(--line);border-radius:14px;padding:.8rem 1rem;background:white;}
+        .hab-fila{display:flex;justify-content:space-between;gap:1rem;align-items:center;border:1px solid var(--line);border-radius:10px;padding:.8rem 1rem;background:white;}
         .hab-n{font-weight:700;font-size:.92rem;color:var(--indigo);}
         .hab-x{font-weight:500;color:var(--muted);font-size:.78rem;}
         .hab-d{font-size:.76rem;color:var(--muted);margin-top:.15rem;}
@@ -253,14 +253,14 @@ export default function FichaPosada() {
         .hab-l.no{color:var(--muted);}
         .hab-p{font-weight:800;color:var(--indigo);text-align:right;white-space:nowrap;}
         .hab-p span{display:block;font-size:.66rem;font-weight:500;color:var(--muted);}
-        .booking-huespedes{border:1px solid var(--line);border-radius:14px;padding:0.75rem 1rem;margin-bottom:1.1rem;}
-        .booking-huespedes label{display:block;font-size:0.62rem;letter-spacing:0.12em;text-transform:uppercase;color:var(--cacao);font-weight:700;margin-bottom:0.3rem;}
+        .booking-huespedes{border:1px solid var(--line);border-radius:10px;padding:0.75rem 1rem;margin-bottom:1.1rem;}
+        .booking-huespedes label{display:block;font-size:0.74rem;letter-spacing:0;color:var(--cacao);font-weight:700;margin-bottom:0.3rem;}
         .booking-huespedes select{background:transparent;border:none;outline:none;font-family:'Inter',sans-serif;font-size:0.85rem;color:var(--text);width:100%;font-weight:500;}
-        .btn-reservar{width:100%;padding:1.1rem;background:var(--cacao);color:white;font-size:0.9rem;font-weight:700;border:none;border-radius:999px;cursor:pointer;font-family:'Inter',sans-serif;box-shadow:0 10px 28px rgba(230,126,34,0.28);transition:all 0.22s;margin-bottom:0.65rem;display:flex;align-items:center;justify-content:center;gap:0.5rem;}
+        .btn-reservar{width:100%;padding:1.1rem;background:var(--cacao);color:white;font-size:0.9rem;font-weight:700;border:none;border-radius:8px;cursor:pointer;font-family:'Inter',sans-serif;box-shadow:none;transition:all 0.22s;margin-bottom:0.65rem;display:flex;align-items:center;justify-content:center;gap:0.5rem;}
         .btn-reservar:hover{background:var(--cacao-dark);transform:translateY(-1px);}
         .btn-reservar-arrow{margin-left:auto;font-size:1rem;}
         .btn-protegida{display:flex;align-items:center;justify-content:center;gap:0.4rem;font-size:0.72rem;color:var(--muted);margin-bottom:0.75rem;line-height:1.5;}
-        .btn-whatsapp{width:100%;padding:0.85rem;background:transparent;border:1px solid var(--line);color:var(--indigo);font-size:0.82rem;font-weight:600;border-radius:999px;cursor:pointer;font-family:'Inter',sans-serif;transition:all 0.22s;}
+        .btn-whatsapp{width:100%;padding:0.85rem;background:transparent;border:1px solid var(--line);color:var(--indigo);font-size:0.82rem;font-weight:600;border-radius:8px;cursor:pointer;font-family:'Inter',sans-serif;transition:all 0.22s;}
         .btn-whatsapp:hover{border-color:var(--indigo);background:rgba(26,43,76,0.03);}
         .booking-desglose{border-top:1px solid var(--line);padding-top:1rem;margin-top:1rem;}
         .booking-linea{display:flex;justify-content:space-between;font-size:0.82rem;color:var(--muted);margin-bottom:0.45rem;}
@@ -284,22 +284,14 @@ export default function FichaPosada() {
           <span>{posada.destino}</span>
         </div>
 
-        {/* GALLERY: full-width featured + 3 thumbs row */}
-        <div className="gallery">
-          <div className="gallery-main" onClick={() => setLightbox(imgActiva)} style={{cursor:'zoom-in'}}>
-            <img src={posada.imgs[imgActiva]} alt={posada.nombre} />
-          </div>
-          <div className="gallery-thumbs">
-            {posada.imgs.slice(0, 3).map((img, i) => (
-              <div
-                key={i}
-                className={`gallery-thumb ${imgActiva === i ? 'active' : ''}`}
-                onClick={() => { setImgActiva(i); setLightbox(i) }}
-              >
-                <img src={img} alt={`${posada.nombre} ${i + 1}`} />
-              </div>
-            ))}
-          </div>
+        {/* GALERÍA: una grande + hasta 4 pequeñas */}
+        <div className={`gallery n${Math.min(5, posada.imgs.length)}`}>
+          {posada.imgs.slice(0, 5).map((img, i) => (
+            <div key={i} className={`g-cell${i === 0 ? ' main' : ''}`} onClick={() => { setImgActiva(i); setLightbox(i) }}>
+              <img src={img} alt={`${posada.nombre} ${i + 1}`} />
+            </div>
+          ))}
+          {posada.imgs.length > 1 && <button type="button" className="g-all" onClick={() => setLightbox(0)}>{t('Ver las {n} fotos', { n: posada.imgs.length })}</button>}
         </div>
 
         {/* LIGHTBOX */}

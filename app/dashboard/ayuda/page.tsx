@@ -117,10 +117,10 @@ export default function AyudaPage() {
       <DashboardNav />
       <PmsStyles />
       <style>{`
-        .ay-hero{background:linear-gradient(135deg,#1A2B4C,#24406E);color:white;border-radius:20px;padding:1.6rem 1.8rem;margin-bottom:1.2rem}
-        .ay-hero h1{font-family:'Playfair Display',Georgia,serif;font-size:1.9rem;margin:0 0 .4rem}
+        .ay-hero{background:linear-gradient(135deg,#1A2B4C,#24406E);color:white;border-radius:12px;padding:1.6rem 1.8rem;margin-bottom:1.2rem}
+        .ay-hero h1{font-family:'Inter',sans-serif;font-size:1.9rem;margin:0 0 .4rem}
         .ay-hero p{margin:0;color:rgba(255,255,255,.85);line-height:1.55;max-width:720px}
-        .ay-sec{background:white;border:1.5px solid rgba(26,43,76,.08);border-radius:16px;margin-bottom:.7rem;overflow:hidden}
+        .ay-sec{background:white;border:1.5px solid rgba(26,43,76,.08);border-radius:10px;margin-bottom:.7rem;overflow:hidden}
         .ay-q{width:100%;display:flex;align-items:center;gap:.8rem;background:none;border:none;padding:1rem 1.2rem;font-family:inherit;font-size:1rem;font-weight:700;color:#1A2B4C;cursor:pointer;text-align:left}
         .ay-q span.i{font-size:1.4rem}.ay-q span.c{margin-left:auto;color:#7A8699;transition:transform .2s}
         .ay-body{padding:0 1.2rem 1.2rem 3.4rem}

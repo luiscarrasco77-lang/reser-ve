@@ -51,14 +51,14 @@ export default function FavoritosPage() {
         .nav-logo{font-size:1.25rem;font-weight:800;letter-spacing:-0.04em;color:var(--indigo);text-decoration:none;}
         .nav-logo span{color:var(--cacao);}
         .main{max-width:1100px;margin:0 auto;padding:2.5rem 1.5rem 5rem;}
-        .page-title{font-family:'Playfair Display',Georgia,serif;font-size:1.9rem;font-weight:700;margin-bottom:0.3rem;}
+        .page-title{font-family:'Inter',sans-serif;font-size:1.9rem;font-weight:700;margin-bottom:0.3rem;}
         .page-sub{font-size:0.9rem;color:var(--muted);margin-bottom:2rem;}
         .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:1.25rem;}
-        .card{background:white;border:1.5px solid var(--line);border-radius:18px;overflow:hidden;text-decoration:none;color:inherit;display:block;transition:all 0.18s;}
+        .card{background:white;border:1.5px solid var(--line);border-radius:10px;overflow:hidden;text-decoration:none;color:inherit;display:block;transition:all 0.18s;}
         .card:hover{box-shadow:0 12px 32px rgba(26,43,76,0.12);transform:translateY(-3px);}
         .card-img{width:100%;height:170px;object-fit:cover;display:block;background:#eee;}
         .card-body{padding:1rem 1.1rem 1.2rem;}
-        .card-tipo{font-size:0.68rem;letter-spacing:0.12em;text-transform:uppercase;color:var(--cacao);font-weight:700;}
+        .card-tipo{font-size:0.74rem;letter-spacing:0;color:var(--cacao);font-weight:700;}
         .card-nombre{font-weight:700;font-size:1rem;margin:0.2rem 0;}
         .card-meta{font-size:0.8rem;color:var(--muted);display:flex;justify-content:space-between;align-items:center;margin-top:0.6rem;}
         .card-precio{font-weight:800;color:var(--indigo);}

@@ -135,9 +135,9 @@ function CanalesInner() {
       <PmsStyles />
       <style>{`
         .cn-how{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.7rem;margin-bottom:1rem}@media(max-width:760px){.cn-how{grid-template-columns:minmax(0,1fr)}}
-        .cn-how div{background:white;border:1.5px solid rgba(26,43,76,.08);border-radius:14px;padding:.85rem 1rem;font-size:.82rem;line-height:1.45;color:#5B6B82}
+        .cn-how div{background:white;border:1.5px solid rgba(26,43,76,.08);border-radius:10px;padding:.85rem 1rem;font-size:.82rem;line-height:1.45;color:#5B6B82}
         .cn-how b{display:block;color:#1A2B4C;font-size:.9rem;margin-bottom:.15rem}
-        .cn-room{background:white;border:1.5px solid rgba(26,43,76,.08);border-radius:16px;padding:1rem 1.1rem;margin-bottom:.7rem}
+        .cn-room{background:white;border:1.5px solid rgba(26,43,76,.08);border-radius:10px;padding:1rem 1.1rem;margin-bottom:.7rem}
         .cn-room h3{margin:0;font-size:1rem;display:flex;justify-content:space-between;align-items:center;gap:.6rem;flex-wrap:wrap}
         .cn-feed{display:flex;align-items:center;gap:.7rem;padding:.65rem 0;border-top:1px solid rgba(26,43,76,.06);flex-wrap:wrap}
         .cn-feed:first-of-type{margin-top:.6rem}
@@ -145,7 +145,7 @@ function CanalesInner() {
         .cn-acts{display:flex;gap:.35rem;align-items:center;flex-wrap:wrap}
         .cn-copy{padding:.4rem .7rem;font-size:.78rem}
         .cn-empty{color:#7A8699;font-size:.84rem;margin-top:.5rem}
-        .cn-alert{background:rgba(180,35,24,.06);border:1.5px solid rgba(180,35,24,.25);border-radius:14px;padding:.9rem 1rem;margin-bottom:1rem;font-size:.86rem}
+        .cn-alert{background:rgba(180,35,24,.06);border:1.5px solid rgba(180,35,24,.25);border-radius:10px;padding:.9rem 1rem;margin-bottom:1rem;font-size:.86rem}
         .cn-step{display:flex;gap:.7rem;align-items:flex-start;margin:.9rem 0}
         .cn-n{width:26px;height:26px;border-radius:50%;background:#1A2B4C;color:white;font-weight:800;font-size:.8rem;display:flex;align-items:center;justify-content:center;flex-shrink:0}
         .cn-url{display:flex;gap:.4rem;margin-top:.4rem}.cn-url input{flex:1;min-width:0}

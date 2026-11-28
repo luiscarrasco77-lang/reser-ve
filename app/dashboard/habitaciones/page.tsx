@@ -57,9 +57,9 @@ function HabitacionesInner() {
       <PmsStyles />
       <style>{`
         .hb-row{display:grid;grid-template-columns:22px minmax(0,1.4fr) minmax(0,1fr) 70px 86px auto;gap:.5rem;align-items:center;padding:.45rem 0;border-bottom:1px solid rgba(26,43,76,.06)}
-        .hb-head{font-size:.68rem;text-transform:uppercase;letter-spacing:.08em;color:#7A8699;font-weight:700;border-bottom:1px solid rgba(26,43,76,.12)}
+        .hb-head{font-size:0.74rem;letter-spacing:0;color:#7A8699;font-weight:700;border-bottom:1px solid rgba(26,43,76,.12)}
         .hb-btns{display:flex;gap:.25rem}
-        .hb-add{display:flex;flex-wrap:wrap;gap:.6rem;align-items:flex-end;background:#FBF6EE;border-radius:14px;padding:.9rem;margin-bottom:1rem}
+        .hb-add{display:flex;flex-wrap:wrap;gap:.6rem;align-items:flex-end;background:#FBF6EE;border-radius:10px;padding:.9rem;margin-bottom:1rem}
         .hb-add label{display:flex;flex-direction:column;gap:.25rem;font-size:.72rem;font-weight:700;color:#1A2B4C}
         .hb-sum{display:flex;flex-wrap:wrap;gap:.5rem;margin:.25rem 0 1rem}
         .hb-pill{background:white;border:1px solid rgba(26,43,76,.1);border-radius:12px;padding:.5rem .75rem;font-size:.8rem}

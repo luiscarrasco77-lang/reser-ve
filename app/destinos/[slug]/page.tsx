@@ -63,7 +63,7 @@ export default async function DestinoPage({
   return (
     <>
       <style>{`
-        @import url('https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;0,700;0,800;1,700&family=Inter:wght@300;400;500;600;700;800&display=swap');
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap');
 
         :root {
           --indigo: #1A2B4C;
@@ -112,16 +112,16 @@ export default async function DestinoPage({
         .nav-actions { display: flex; align-items: center; gap: 0.8rem; }
 
         .nav-btn {
-          padding: 0.7rem 1.1rem; border-radius: 999px; font-size: 0.9rem; font-weight: 600;
+          padding: 0.7rem 1.1rem; border-radius:8px; font-size: 0.9rem; font-weight: 600;
           text-decoration: none; background: white; color: var(--indigo);
           border: 1px solid rgba(26,43,76,0.12); transition: all 0.22s;
         }
         .nav-btn:hover { background: rgba(255,255,255,0.85); transform: translateY(-1px); }
 
         .nav-cta {
-          padding: 0.75rem 1.15rem; border-radius: 999px; font-size: 0.84rem; font-weight: 600;
+          padding: 0.75rem 1.15rem; border-radius:8px; font-size: 0.84rem; font-weight: 600;
           text-decoration: none; background: var(--cacao); border: 1px solid var(--cacao); color: white;
-          box-shadow: 0 12px 30px rgba(230,126,34,0.22); transition: all 0.22s;
+          box-shadow:none; transition: all 0.22s;
         }
         .nav-cta:hover { background: var(--cacao-dark); transform: translateY(-1px); }
 
@@ -153,11 +153,11 @@ export default async function DestinoPage({
         }
 
         .hero-title {
-          font-family: 'Playfair Display', Georgia, serif;
+          font-family:'Inter',sans-serif;
           font-size: clamp(2.8rem, 7vw, 5.2rem); line-height: 0.95;
-          letter-spacing: -0.03em; font-weight: 800; margin: 0 0 1rem;
+          letter-spacing:-0.02em; font-weight:700; margin: 0 0 1rem;
         }
-        .hero-title em { font-style: italic; color: #ffe1c4; }
+        .hero-title em { font-style:normal; color:inherit; }
 
         .hero-sub { max-width: 640px; font-size: 1rem; line-height: 1.8; color: rgba(255,255,255,0.86); margin: 0; }
 
@@ -170,11 +170,11 @@ export default async function DestinoPage({
         }
 
         .section-h2 {
-          font-family: 'Playfair Display', Georgia, serif;
+          font-family:'Inter',sans-serif;
           font-size: clamp(2rem, 5vw, 3.5rem); line-height: 1.02;
-          letter-spacing: -0.02em; font-weight: 800; color: var(--indigo); margin: 0 0 0.8rem;
+          letter-spacing: -0.02em; font-weight:700; color: var(--indigo); margin: 0 0 0.8rem;
         }
-        .section-h2 em { font-style: italic; color: var(--cacao); }
+        .section-h2 em { font-style:normal; color:inherit; }
 
         .section-sub { font-size: 1rem; line-height: 1.78; color: var(--muted); max-width: 760px; margin: 0 0 2.4rem; }
 
@@ -185,7 +185,7 @@ export default async function DestinoPage({
         }
 
         .stat-card {
-          min-width: 160px; flex: 1; padding: 1.2rem 1.4rem; border-radius: 20px;
+          min-width: 160px; flex: 1; padding: 1.2rem 1.4rem; border-radius: 12px;
           background: rgba(255,255,255,0.92); border: 1px solid rgba(26,43,76,0.08);
           box-shadow: var(--shadow); text-align: center; backdrop-filter: blur(12px);
         }
@@ -197,7 +197,7 @@ export default async function DestinoPage({
         .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 1.5rem; }
 
         .card {
-          overflow: hidden; border-radius: 24px;
+          overflow: hidden; border-radius: 12px;
           background: white; border: 1px solid var(--line);
           border-top: 3px solid transparent;
           box-shadow: var(--shadow); transition: all 0.32s ease;
@@ -209,7 +209,7 @@ export default async function DestinoPage({
           border-top-color: var(--cacao);
         }
 
-        .card-img { position: relative; aspect-ratio: 3/2; overflow: hidden; border-radius: 20px 20px 0 0; }
+        .card-img { position: relative; aspect-ratio: 3/2; overflow: hidden; border-radius: 12px 20px 0 0; }
         .card-img img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform 0.5s ease; }
         .card:hover .card-img img { transform: scale(1.06); }
 
@@ -228,7 +228,7 @@ export default async function DestinoPage({
 
         .card-body { padding: 1.25rem 1.25rem 1.3rem; }
         .card-title {
-          font-family: 'Playfair Display', Georgia, serif;
+          font-family:'Inter',sans-serif;
           font-size: 1.15rem; font-weight: 700;
           letter-spacing: -0.01em; color: var(--indigo); margin: 0 0 0.25rem; line-height: 1.3;
         }
@@ -254,7 +254,7 @@ export default async function DestinoPage({
         .consejo-card {
           background: rgba(230,126,34,0.06);
           border: 1px solid rgba(230,126,34,0.18);
-          border-radius: 20px;
+          border-radius: 12px;
           padding: 2.2rem 2.5rem;
           display: flex; align-items: flex-start; justify-content: space-between;
           gap: 2rem; flex-wrap: wrap;
@@ -262,7 +262,7 @@ export default async function DestinoPage({
         .consejo-content { flex: 1; min-width: 240px; }
         .consejo-icon { font-size: 1.6rem; margin-bottom: 0.6rem; }
         .consejo-title {
-          font-family: 'Playfair Display', Georgia, serif;
+          font-family:'Inter',sans-serif;
           font-size: 1.35rem; font-weight: 700; color: var(--indigo);
           margin: 0 0 0.6rem; line-height: 1.3;
         }
@@ -270,7 +270,7 @@ export default async function DestinoPage({
         .consejo-btn {
           display: inline-block; text-decoration: none;
           background: var(--cacao); color: white;
-          padding: 0.85rem 1.5rem; border-radius: 999px;
+          padding: 0.85rem 1.5rem; border-radius:8px;
           font-size: 0.88rem; font-weight: 700;
           box-shadow: 0 8px 24px rgba(230,126,34,0.22);
           transition: all 0.22s; white-space: nowrap; align-self: center; min-height: 44px;

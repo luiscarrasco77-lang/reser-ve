@@ -141,19 +141,19 @@ function CalendarioInner() {
         body{font-family:'Inter',system-ui,sans-serif;background:var(--sand);color:var(--indigo);margin:0;}
         .wrap{max-width:1080px;width:100%;box-sizing:border-box;margin:0 auto;padding:2rem 1.25rem 4rem;}
         .head{display:flex;align-items:flex-end;justify-content:space-between;gap:1rem;flex-wrap:wrap;margin-bottom:1.25rem;}
-        .title{font-family:'Playfair Display',Georgia,serif;font-size:1.9rem;font-weight:700;letter-spacing:-0.02em;}
+        .title{font-family:'Inter',sans-serif;font-size:1.9rem;font-weight:700;letter-spacing:-0.02em;}
         .sub{color:var(--muted);font-size:.9rem;margin-top:.25rem;}
         select,input,textarea{font-family:inherit;font-size:.9rem;color:var(--indigo);border:1.5px solid var(--line);border-radius:10px;padding:.6rem .8rem;background:white;outline:none;}
         select:focus,input:focus{border-color:var(--cacao);}
         .grid{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:1.25rem;align-items:start;}
         @media(max-width:900px){.grid{grid-template-columns:minmax(0,1fr);}}
-        .card{background:white;border:1px solid var(--line);border-radius:16px;padding:1.1rem 1.2rem;box-shadow:0 2px 10px rgba(26,43,76,.04);}
+        .card{background:white;border:1px solid var(--line);border-radius:10px;padding:1.1rem 1.2rem;box-shadow:0 2px 10px rgba(26,43,76,.04);}
         .mnav{display:flex;align-items:center;justify-content:space-between;margin-bottom:.8rem;}
         .mnav h2{font-size:1.05rem;font-weight:700;text-transform:capitalize;margin:0;}
         .mbtn{width:34px;height:34px;border-radius:50%;border:1.5px solid var(--line);background:white;cursor:pointer;font-size:1rem;color:var(--indigo);}
         .mbtn:hover{border-color:var(--indigo);}
         .dow{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;margin-bottom:6px;}
-        .dow div{text-align:center;font-size:.7rem;font-weight:700;letter-spacing:.06em;color:var(--muted);text-transform:uppercase;}
+        .dow div{text-align:center;font-size:0.74rem;font-weight:700;letter-spacing:0;color:var(--muted);}
         .cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;}@media(max-width:480px){.cal,.dow{gap:3px}}
         .day{position:relative;min-height:70px;border-radius:10px;border:1.5px solid var(--line);background:white;padding:.4rem .45rem;cursor:pointer;text-align:left;font-family:inherit;color:var(--indigo);transition:border-color .12s, transform .12s;display:flex;flex-direction:column;justify-content:space-between;}
         .day:hover{border-color:rgba(230,126,34,.6);}
@@ -183,7 +183,7 @@ function CalendarioInner() {
         .stepper{display:inline-flex;align-items:center;border:1.5px solid var(--line);border-radius:10px;overflow:hidden;}
         .stepper button{width:34px;height:34px;border:none;background:white;font-size:1.05rem;cursor:pointer;color:var(--indigo);}
         .stepper span{min-width:34px;text-align:center;font-weight:700;}
-        .btn{display:inline-flex;align-items:center;justify-content:center;gap:.4rem;padding:.65rem 1.1rem;border-radius:999px;border:none;background:var(--cacao);color:white;font-weight:700;font-size:.86rem;cursor:pointer;font-family:inherit;}
+        .btn{display:inline-flex;align-items:center;justify-content:center;gap:.4rem;padding:.65rem 1.1rem;border-radius:8px;border:none;background:var(--cacao);color:white;font-weight:700;font-size:.86rem;cursor:pointer;font-family:inherit;}
         .btn:disabled{opacity:.5;cursor:not-allowed;}
         .btn.ghost{background:white;color:var(--indigo);border:1.5px solid var(--line);}
         .row{display:flex;gap:.5rem;align-items:center;flex-wrap:wrap;}

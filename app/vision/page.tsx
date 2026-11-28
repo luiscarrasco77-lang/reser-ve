@@ -54,7 +54,7 @@ export default async function VisionPage() {
         }
         .vis-nav-link:hover { color: var(--indigo); }
         .vis-nav-cta {
-          padding: 0.65rem 1.2rem; border-radius: 999px;
+          padding: 0.65rem 1.2rem; border-radius:8px;
           font-size: 0.84rem; font-weight: 700; text-decoration: none;
           background: var(--cacao); color: white;
           transition: background 0.2s, transform 0.2s;
@@ -91,18 +91,18 @@ export default async function VisionPage() {
         .vis-hero-label {
           display: inline-block; margin-bottom: 1.2rem;
           padding: 0.44rem 0.9rem; border-radius: 999px;
-          font-size: 0.74rem; font-weight: 700; letter-spacing: 0.1em;
-          text-transform: uppercase;
+          font-size:0.74rem; font-weight: 700; letter-spacing:0;
+          
           background: rgba(230,126,34,0.9); color: white;
           box-shadow: 0 4px 16px rgba(230,126,34,0.3);
         }
         .vis-hero-h1 {
-          font-family: 'Playfair Display', Georgia, serif;
+          font-family:'Inter',sans-serif;
           font-size: clamp(3rem, 8vw, 5.5rem);
-          line-height: 1.0; letter-spacing: -0.04em;
-          font-weight: 800; margin-bottom: 1.2rem;
+          line-height: 1.0; letter-spacing:-0.02em;
+          font-weight:700; margin-bottom: 1.2rem;
         }
-        .vis-hero-h1 em { font-style: italic; color: #ffc88a; }
+        .vis-hero-h1 em { font-style:normal; color:inherit; }
         .vis-hero-sub {
           font-size: 1.12rem; line-height: 1.8;
           color: rgba(255,255,255,0.78); max-width: 560px;
@@ -119,8 +119,8 @@ export default async function VisionPage() {
         .vis-section-label {
           display: inline-flex; align-items: center; gap: 0.5rem;
           padding: 0.4rem 0.85rem; border-radius: 999px;
-          font-size: 0.72rem; font-weight: 700; letter-spacing: 0.08em;
-          text-transform: uppercase;
+          font-size:0.74rem; font-weight: 700; letter-spacing:0;
+          
           color: var(--cacao); background: rgba(230,126,34,0.08);
           border: 1px solid rgba(230,126,34,0.18);
           margin-bottom: 1rem;
@@ -129,13 +129,13 @@ export default async function VisionPage() {
           content: ''; width: 6px; height: 6px; border-radius: 50%; background: var(--cacao);
         }
         .vis-h2 {
-          font-family: 'Playfair Display', Georgia, serif;
+          font-family:'Inter',sans-serif;
           font-size: clamp(1.9rem, 4.5vw, 2.8rem);
-          line-height: 1.1; letter-spacing: -0.03em;
-          font-weight: 800; color: var(--indigo);
+          line-height: 1.1; letter-spacing:-0.02em;
+          font-weight:700; color: var(--indigo);
           margin-bottom: 1.1rem;
         }
-        .vis-h2 em { font-style: italic; color: var(--cacao); }
+        .vis-h2 em { font-style:normal; color:inherit; }
         .vis-p {
           font-size: 1.05rem; line-height: 1.88;
           color: var(--muted); margin-bottom: 1.3rem;
@@ -152,8 +152,8 @@ export default async function VisionPage() {
           box-shadow: var(--shadow);
         }
         .vis-quote blockquote {
-          font-family: 'Playfair Display', Georgia, serif;
-          font-size: 1.45rem; font-style: italic;
+          font-family:'Inter',sans-serif;
+          font-size: 1.45rem; 
           line-height: 1.65; color: var(--indigo);
           margin-bottom: 0.9rem;
         }
@@ -174,7 +174,7 @@ export default async function VisionPage() {
 
         /* IMAGE BLOCK */
         .vis-img-block {
-          border-radius: 24px; overflow: hidden;
+          border-radius: 12px; overflow: hidden;
           margin: 2.5rem 0; box-shadow: var(--shadow-lg);
           max-height: 420px;
         }
@@ -189,7 +189,7 @@ export default async function VisionPage() {
         /* CTA SECTION */
         .vis-cta {
           background: var(--indigo);
-          border-radius: 28px;
+          border-radius: 12px;
           padding: 3.5rem 3rem;
           text-align: center;
           position: relative; overflow: hidden;
@@ -203,26 +203,26 @@ export default async function VisionPage() {
         }
         .vis-cta-inner { position: relative; z-index: 1; }
         .vis-cta h2 {
-          font-family: 'Playfair Display', Georgia, serif;
+          font-family:'Inter',sans-serif;
           font-size: clamp(1.8rem, 4vw, 2.8rem);
-          font-weight: 800; color: white;
-          letter-spacing: -0.03em; line-height: 1.1;
+          font-weight:700; color: white;
+          letter-spacing:-0.02em; line-height: 1.1;
           margin-bottom: 0.9rem;
         }
-        .vis-cta h2 em { font-style: italic; color: #ffc88a; }
+        .vis-cta h2 em { font-style:normal; color:inherit; }
         .vis-cta p { font-size: 1rem; line-height: 1.7; color: rgba(255,255,255,0.65); margin-bottom: 2rem; }
         .vis-cta-btn {
           display: inline-flex; align-items: center; gap: 0.5rem;
-          text-decoration: none; padding: 1.05rem 2rem; border-radius: 999px;
+          text-decoration: none; padding: 1.05rem 2rem; border-radius:8px;
           font-size: 0.95rem; font-weight: 700;
           background: var(--cacao); color: white;
-          box-shadow: 0 10px 28px rgba(230,126,34,0.35); transition: all 0.25s;
+          box-shadow:none; transition: all 0.25s;
           font-family: 'Inter', sans-serif;
         }
-        .vis-cta-btn:hover { background: var(--cacao-dark); transform: translateY(-2px); box-shadow: 0 16px 40px rgba(230,126,34,0.45); }
+        .vis-cta-btn:hover { background: var(--cacao-dark); transform: translateY(-2px); box-shadow:none; }
         .vis-cta-sec {
           display: inline-flex; align-items: center; gap: 0.5rem;
-          text-decoration: none; padding: 1.05rem 1.8rem; border-radius: 999px;
+          text-decoration: none; padding: 1.05rem 1.8rem; border-radius:8px;
           font-size: 0.93rem; font-weight: 600;
           color: rgba(255,255,255,0.82);
           border: 1.5px solid rgba(255,255,255,0.28);
@@ -232,7 +232,7 @@ export default async function VisionPage() {
         .vis-cta-sec:hover { border-color: rgba(255,255,255,0.65); background: rgba(255,255,255,0.08); }
         .vis-cta-btns { display: flex; gap: 0.75rem; justify-content: center; flex-wrap: wrap; }
         @media(max-width: 600px) {
-          .vis-cta { padding: 2.5rem 1.5rem; border-radius: 20px; }
+          .vis-cta { padding: 2.5rem 1.5rem; border-radius: 12px; }
           .vis-cta-sec { margin-left: 0; }
         }
 

@@ -107,7 +107,7 @@ function PlanningInner() {
         .pl-nav{display:flex;align-items:center;gap:.3rem}
         .pl-nav button{width:36px;height:36px;border:1.5px solid rgba(26,43,76,.12);background:white;border-radius:10px !important;cursor:pointer;font-size:1rem;color:#1A2B4C}
         .pl-wrap *:not(.pl-bar){border-radius:0}
-        .pl-wrap{background:white;border:1.5px solid rgba(26,43,76,.08);border-radius:16px;overflow-x:auto}
+        .pl-wrap{background:white;border:1.5px solid rgba(26,43,76,.08);border-radius:10px;overflow-x:auto}
         .pl{display:grid;min-width:max-content}
         .pl-cell{border-right:1px solid rgba(26,43,76,.06);border-bottom:1px solid rgba(26,43,76,.07);box-sizing:border-box}
         .pl-room{position:sticky;left:0;z-index:3;background:white;padding:.55rem .8rem;border-right:1.5px solid rgba(26,43,76,.1);border-bottom:1px solid rgba(26,43,76,.07);min-width:170px}

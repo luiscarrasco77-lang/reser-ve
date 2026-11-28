@@ -110,4 +110,5 @@ export const reserva: Record<string, string> = {
   "Varias camas para la familia": "Several beds for the family",
   "Cama matrimonial grande y espacio extra": "Large double bed and extra space",
   "Cabaña independiente": "Private cabin",
+  "Ver las {n} fotos": "Show all {n} photos",
 }

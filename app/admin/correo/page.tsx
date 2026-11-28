@@ -56,7 +56,7 @@ export default async function CorreoPage({ searchParams }: { searchParams: Promi
     <div style={{ minHeight: '100vh', background: '#FDFBF7', fontFamily: "'Inter',system-ui,sans-serif", color: '#1A2B4C' }}>
       <div style={{ maxWidth: 1150, margin: '0 auto', padding: '2rem 1.25rem' }}>
         <Link href="/admin" style={{ color: '#7A8699', textDecoration: 'none', fontSize: '.85rem' }}>← Volver al panel</Link>
-        <h1 style={{ fontFamily: "'Playfair Display',Georgia,serif", fontSize: '1.8rem', margin: '.6rem 0 .2rem' }}>Correo</h1>
+        <h1 style={{ fontFamily: 'Inter, sans-serif', fontSize: '1.8rem', margin: '.6rem 0 .2rem' }}>Correo</h1>
         <p style={{ color: '#7A8699', fontSize: '.88rem', margin: '0 0 1rem', lineHeight: 1.55 }}>
           <b>Recibidos</b>: lo que la gente escribe a hola@reser-ve.com (también llega reenviado a tu Gmail). <b>Avisos al equipo</b>: los correos automáticos que la web manda a los admins. <b>Enviados</b>: todo lo que envía la plataforma, con su estado de entrega.
         </p>
