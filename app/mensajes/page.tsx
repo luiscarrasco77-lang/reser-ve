@@ -164,7 +164,7 @@ export default function MensajesPage() {
         .nav-logo{font-size:1.25rem;font-weight:800;letter-spacing:-0.04em;color:var(--indigo);text-decoration:none;}
         .nav-logo span{color:var(--cacao);}
         .main{max-width:820px;margin:0 auto;padding:2.5rem 1.5rem;}
-        .page-title{font-family:'Inter',sans-serif;font-size:1.8rem;font-weight:700;margin-bottom:0.3rem;}
+        .page-title{font-family:'Playfair Display',Georgia,serif;font-size:1.8rem;font-weight:700;margin-bottom:0.3rem;}
         .page-sub{font-size:0.9rem;color:var(--muted);margin-bottom:2rem;}
         .tabs{display:flex;gap:0.4rem;margin-bottom:1.5rem;flex-wrap:wrap;}
         .tab{padding:0.45rem 1rem;border-radius:999px;font-size:0.82rem;font-weight:600;font-family:inherit;border:1.5px solid var(--line);background:white;cursor:pointer;transition:all 0.15s;color:var(--muted);}

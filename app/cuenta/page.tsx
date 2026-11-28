@@ -42,7 +42,7 @@ export default function CuentaPage() {
         .logo{font-size:1.25rem;font-weight:800;letter-spacing:-0.04em;color:var(--indigo);text-decoration:none;}
         .logo span{color:var(--cacao);}
         .wrap{max-width:640px;margin:0 auto;padding:2.5rem 1.25rem 4rem;}
-        h1{font-family:'Inter',sans-serif;font-size:1.9rem;margin:0 0 1.5rem;}
+        h1{font-family:'Playfair Display',Georgia,serif;font-size:1.9rem;margin:0 0 1.5rem;}
         .card{background:white;border:1px solid var(--line);border-radius:10px;padding:1.2rem 1.3rem;margin-bottom:1.2rem;}
         .row{display:flex;justify-content:space-between;padding:.55rem 0;border-bottom:1px solid var(--line);font-size:.9rem;}
         .row:last-child{border-bottom:none;}

@@ -78,7 +78,7 @@ export function PmsStyles() {
     body{background:#FDFBF7;font-family:'Inter',system-ui,sans-serif;color:#1A2B4C;margin:0}
     .pms{max-width:1320px;width:100%;box-sizing:border-box;margin:0 auto;padding:1.5rem 1.25rem 4rem;min-width:0}
     .pms-head{display:flex;align-items:center;justify-content:space-between;gap:1rem;flex-wrap:wrap;margin-bottom:1.1rem}
-    .pms-head h1{font-family:'Inter',sans-serif;font-size:1.8rem;margin:0}
+    .pms-head h1{font-family:'Playfair Display',Georgia,serif;font-size:1.8rem;margin:0}
     .pms-sub{color:#7A8699;font-size:.86rem;margin:.2rem 0 0}
     .pms-posada{font-weight:700;color:#7A8699}
     .pms-select,.pms-in{padding:.6rem .75rem;border:1.5px solid rgba(26,43,76,.12);border-radius:10px;font-family:inherit;font-size:.88rem;background:white;color:#1A2B4C;box-sizing:border-box}
@@ -92,7 +92,7 @@ export function PmsStyles() {
     .pms-dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:.35rem;vertical-align:middle}
     .pms-overlay{position:fixed;inset:0;background:rgba(15,27,48,.45);z-index:900;display:flex;justify-content:flex-end}
     .pms-drawer{background:white;width:min(560px,100vw);height:100vh;overflow-y:auto;padding:1.4rem 1.4rem 3rem;box-sizing:border-box;box-shadow:-20px 0 60px rgba(15,27,48,.2)}
-    .pms-drawer h2{font-family:'Inter',sans-serif;font-size:1.45rem;margin:.2rem 0 .2rem}
+    .pms-drawer h2{font-family:'Playfair Display',Georgia,serif;font-size:1.45rem;margin:.2rem 0 .2rem}
     .pms-x{background:none;border:none;font-size:1.3rem;cursor:pointer;color:#7A8699;float:right}
     .pms-grid2{display:grid;grid-template-columns:1fr 1fr;gap:.7rem}@media(max-width:560px){.pms-grid2{grid-template-columns:1fr}}
     .pms-field{display:block;font-size:0.74rem;font-weight:800;letter-spacing:0;color:#7A8699;margin-bottom:.75rem}

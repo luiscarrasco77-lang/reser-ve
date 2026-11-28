@@ -176,7 +176,7 @@ function ReservarContent() {
   return (
     <>
       <style>{`
-        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap');
+        @import url('https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;0,700;0,800;1,700&family=Inter:wght@300;400;500;600;700;800&display=swap');
         :root{--indigo:#1A2B4C;--cacao:#E67E22;--cacao-dark:#C96510;--sand:#FDFBF7;--cream:#F5EFE0;--text:#1A2B4C;--muted:#7A8699;--line:rgba(26,43,76,0.08);}
         *{margin:0;padding:0;box-sizing:border-box;}
         body{font-family:'Inter',sans-serif;background:radial-gradient(circle at top left,rgba(230,126,34,0.05) 0%,transparent 30%),linear-gradient(180deg,#fffefb 0%,var(--sand) 100%);color:var(--text);min-height:100vh;}
@@ -195,7 +195,7 @@ function ReservarContent() {
         .step-line{width:2rem;height:2px;background:var(--line);margin:0 0.1rem;flex-shrink:0;}
         .step-line.done{background:rgba(230,126,34,0.35);}
         .page{max-width:980px;margin:0 auto;padding:2.5rem 1.5rem 6rem;}
-        .page-title{font-family:'Inter',sans-serif;font-size:clamp(1.6rem,3.5vw,2.2rem);font-weight:700;letter-spacing:-0.02em;color:var(--indigo);margin-bottom:0.3rem;}
+        .page-title{font-family:'Playfair Display',Georgia,serif;font-size:clamp(1.6rem,3.5vw,2.2rem);font-weight:700;letter-spacing:-0.02em;color:var(--indigo);margin-bottom:0.3rem;}
         .page-sub{font-size:0.88rem;color:var(--muted);margin-bottom:2.5rem;}
         .layout{display:grid;grid-template-columns:1fr 320px;gap:2.5rem;align-items:start;}
         @media(max-width:860px){.layout{grid-template-columns:1fr;}}

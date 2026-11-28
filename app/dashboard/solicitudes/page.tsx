@@ -130,7 +130,7 @@ export default function ReservasPage() {
         .nav-link{font-size:0.84rem;font-weight:600;color:var(--muted);text-decoration:none;transition:color 0.18s;}
         .nav-link:hover{color:var(--indigo);}
         .main{max-width:1100px;width:100%;box-sizing:border-box;margin:0 auto;padding:2.5rem 1.5rem;}@media(max-width:600px){.main{padding:1.5rem 1rem}}
-        .page-title{font-family:'Inter',sans-serif;font-size:1.8rem;font-weight:700;margin-bottom:0.4rem;}
+        .page-title{font-family:'Playfair Display',Georgia,serif;font-size:1.8rem;font-weight:700;margin-bottom:0.4rem;}
         .page-sub{font-size:0.9rem;color:var(--muted);margin-bottom:2rem;}
         .tabs{display:flex;gap:0.5rem;margin-bottom:1.5rem;border-bottom:1.5px solid var(--line);padding-bottom:0;overflow-x:auto;scrollbar-width:none;}
         .tab{padding:0.6rem 1.1rem;font-size:0.85rem;font-weight:600;font-family:inherit;background:none;border:none;border-bottom:2.5px solid transparent;cursor:pointer;color:var(--muted);transition:all 0.15s;margin-bottom:-1.5px;}

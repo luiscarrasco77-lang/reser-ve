@@ -204,7 +204,7 @@ export default function EditarPosadaForm({ posada }: { posada: Posada }) {
         .form-nav-logo{font-size:1.3rem;font-weight:800;letter-spacing:-0.04em;color:var(--indigo);text-decoration:none;}
         .form-nav-logo span{color:var(--cacao);}
         .form-wrap{max-width:720px;margin:0 auto;padding:2.5rem 1.5rem;}
-        .form-title{font-family:'Inter',sans-serif;font-size:1.8rem;font-weight:700;margin-bottom:0.4rem;}
+        .form-title{font-family:'Playfair Display',Georgia,serif;font-size:1.8rem;font-weight:700;margin-bottom:0.4rem;}
         .form-sub{font-size:0.9rem;color:var(--muted);margin-bottom:0.5rem;}
         .rejection-banner{background:rgba(239,68,68,0.06);border:1.5px solid rgba(239,68,68,0.18);border-radius:10px;padding:1rem 1.25rem;margin-bottom:1.8rem;}
         .rejection-banner-title{font-size:0.74rem;font-weight:700;letter-spacing:0;color:#ef4444;margin-bottom:0.4rem;}

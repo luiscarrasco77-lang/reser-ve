@@ -20,7 +20,7 @@ export default function BecomeHost({ name }: { name: string }) {
 
   const item = (big: string, title: string, text: string) => (
     <div style={{ display: 'flex', gap: '.9rem', alignItems: 'flex-start', padding: '.85rem 0', borderBottom: '1px solid rgba(26,43,76,.08)' }}>
-      <div style={{ flexShrink: 0, minWidth: 56, fontFamily: 'Inter, sans-serif', fontWeight: 800, fontSize: '1.35rem', color: '#E67E22' }}>{big}</div>
+      <div style={{ flexShrink: 0, minWidth: 56, fontFamily: "'Playfair Display',Georgia,serif", fontWeight: 800, fontSize: '1.35rem', color: '#E67E22' }}>{big}</div>
       <div><div style={{ fontWeight: 700, fontSize: '.92rem' }}>{t(title)}</div><div style={{ fontSize: '.84rem', color: '#7A8699', lineHeight: 1.5 }}>{t(text)}</div></div>
     </div>
   )
@@ -29,7 +29,7 @@ export default function BecomeHost({ name }: { name: string }) {
     <div style={{ minHeight: '100vh', background: '#FDFBF7', fontFamily: "'Inter',system-ui,sans-serif", color: '#1A2B4C', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '2.5rem 1.25rem' }}>
       <div style={{ background: 'white', border: '1.5px solid rgba(26,43,76,.08)', borderRadius: 24, boxShadow: '0 16px 56px rgba(26,43,76,.10)', padding: '2.2rem 2rem', maxWidth: 520, width: '100%' }}>
         <div style={{ fontSize: '.72rem', fontWeight: 800, letterSpacing: '.14em', textTransform: 'uppercase', color: '#E67E22' }}>{t('Modo posadero')}</div>
-        <h1 style={{ fontFamily: 'Inter, sans-serif', fontSize: '1.8rem', margin: '.4rem 0 .5rem', lineHeight: 1.15 }}>{name ? t('{name}, publica tu posada', { name: name.split(' ')[0] }) : t('Publica tu posada')}</h1>
+        <h1 style={{ fontFamily: "'Playfair Display',Georgia,serif", fontSize: '1.8rem', margin: '.4rem 0 .5rem', lineHeight: 1.15 }}>{name ? t('{name}, publica tu posada', { name: name.split(' ')[0] }) : t('Publica tu posada')}</h1>
         <p style={{ fontSize: '.9rem', color: '#7A8699', lineHeight: 1.55, margin: '0 0 .8rem' }}>
           {t('Usas la misma cuenta para viajar y para recibir huéspedes. Tus reservas como viajero siguen en')} <b>{t('Mis reservas')}</b>.
         </p>

@@ -97,12 +97,12 @@ export default async function VisionPage() {
           box-shadow: 0 4px 16px rgba(230,126,34,0.3);
         }
         .vis-hero-h1 {
-          font-family:'Inter',sans-serif;
+          font-family: 'Playfair Display', Georgia, serif;
           font-size: clamp(3rem, 8vw, 5.5rem);
-          line-height: 1.0; letter-spacing:-0.02em;
-          font-weight:700; margin-bottom: 1.2rem;
+          line-height: 1.0; letter-spacing: -0.04em;
+          font-weight: 800; margin-bottom: 1.2rem;
         }
-        .vis-hero-h1 em { font-style:normal; color:inherit; }
+        .vis-hero-h1 em { font-style: italic; color: #ffc88a; }
         .vis-hero-sub {
           font-size: 1.12rem; line-height: 1.8;
           color: rgba(255,255,255,0.78); max-width: 560px;
@@ -129,13 +129,13 @@ export default async function VisionPage() {
           content: ''; width: 6px; height: 6px; border-radius: 50%; background: var(--cacao);
         }
         .vis-h2 {
-          font-family:'Inter',sans-serif;
+          font-family: 'Playfair Display', Georgia, serif;
           font-size: clamp(1.9rem, 4.5vw, 2.8rem);
-          line-height: 1.1; letter-spacing:-0.02em;
-          font-weight:700; color: var(--indigo);
+          line-height: 1.1; letter-spacing: -0.03em;
+          font-weight: 800; color: var(--indigo);
           margin-bottom: 1.1rem;
         }
-        .vis-h2 em { font-style:normal; color:inherit; }
+        .vis-h2 em { font-style: italic; color: var(--cacao); }
         .vis-p {
           font-size: 1.05rem; line-height: 1.88;
           color: var(--muted); margin-bottom: 1.3rem;
@@ -152,8 +152,8 @@ export default async function VisionPage() {
           box-shadow: var(--shadow);
         }
         .vis-quote blockquote {
-          font-family:'Inter',sans-serif;
-          font-size: 1.45rem; 
+          font-family: 'Playfair Display', Georgia, serif;
+          font-size: 1.45rem; font-style: italic;
           line-height: 1.65; color: var(--indigo);
           margin-bottom: 0.9rem;
         }
@@ -203,13 +203,13 @@ export default async function VisionPage() {
         }
         .vis-cta-inner { position: relative; z-index: 1; }
         .vis-cta h2 {
-          font-family:'Inter',sans-serif;
+          font-family: 'Playfair Display', Georgia, serif;
           font-size: clamp(1.8rem, 4vw, 2.8rem);
-          font-weight:700; color: white;
-          letter-spacing:-0.02em; line-height: 1.1;
+          font-weight: 800; color: white;
+          letter-spacing: -0.03em; line-height: 1.1;
           margin-bottom: 0.9rem;
         }
-        .vis-cta h2 em { font-style:normal; color:inherit; }
+        .vis-cta h2 em { font-style: italic; color: #ffc88a; }
         .vis-cta p { font-size: 1rem; line-height: 1.7; color: rgba(255,255,255,0.65); margin-bottom: 2rem; }
         .vis-cta-btn {
           display: inline-flex; align-items: center; gap: 0.5rem;

@@ -145,7 +145,7 @@ export default function FichaPosada() {
         }) }}
       />
       <style>{`
-        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap');
+        @import url('https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;0,700;0,800;1,700&family=Inter:wght@300;400;500;600;700;800&display=swap');
         :root{--indigo:#1A2B4C;--cacao:#E67E22;--cacao-dark:#C96510;--sand:#FDFBF7;--cream:#F5EFE0;--text:#1A2B4C;--muted:#7A8699;--line:rgba(26,43,76,0.08);}
         *{margin:0;padding:0;box-sizing:border-box;}
         body{font-family:'Inter',sans-serif;background:radial-gradient(circle at top left,rgba(230,126,34,0.05) 0%,transparent 30%),linear-gradient(180deg,#fffefb 0%,var(--sand) 100%);color:var(--text);}
@@ -195,7 +195,7 @@ export default function FichaPosada() {
 
         /* LEFT */
         .ficha-tipo{font-size:0.74rem;letter-spacing:0;color:var(--cacao);font-weight:700;margin-bottom:0.6rem;}
-        .ficha-nombre{font-family:'Inter',sans-serif;font-size:clamp(2rem,5vw,3rem);font-weight:700;letter-spacing:-0.02em;color:var(--indigo);margin-bottom:0.75rem;line-height:1.1;}
+        .ficha-nombre{font-family:'Playfair Display',Georgia,serif;font-size:clamp(2rem,5vw,3rem);font-weight:700;letter-spacing:-0.02em;color:var(--indigo);margin-bottom:0.75rem;line-height:1.1;}
         .ficha-meta{display:flex;align-items:center;gap:1rem;margin-bottom:1.5rem;flex-wrap:wrap;}
         .ficha-rating{font-size:0.88rem;color:var(--cacao);font-weight:700;}
         .ficha-reviews{font-size:0.82rem;color:var(--muted);}
@@ -212,7 +212,7 @@ export default function FichaPosada() {
 
         /* HOST CARD */
         .host-card{display:flex;align-items:flex-start;gap:1.25rem;padding:1.25rem;background:white;border:1px solid var(--line);border-radius:12px;box-shadow:0 8px 32px rgba(26,43,76,0.10);margin-bottom:1.5rem;}
-        .host-avatar{width:56px;height:56px;border-radius:50%;background:linear-gradient(135deg,var(--cacao),var(--cacao-dark));display:flex;align-items:center;justify-content:center;font-size:1.4rem;font-weight:700;color:white;flex-shrink:0;font-family:'Inter',sans-serif;}
+        .host-avatar{width:56px;height:56px;border-radius:50%;background:linear-gradient(135deg,var(--cacao),var(--cacao-dark));display:flex;align-items:center;justify-content:center;font-size:1.4rem;font-weight:800;color:white;flex-shrink:0;font-family:'Playfair Display',serif;}
         .host-nombre-wrap{display:flex;align-items:center;gap:0.5rem;flex-wrap:wrap;margin-bottom:0.25rem;}
         .host-nombre{font-size:0.95rem;font-weight:700;color:var(--indigo);}
         .host-badge{font-size:0.65rem;padding:0.2rem 0.55rem;border-radius:999px;background:linear-gradient(135deg,rgba(230,126,34,0.15),rgba(230,126,34,0.08));color:var(--cacao);font-weight:700;letter-spacing:0.04em;border:1px solid rgba(230,126,34,0.2);}
@@ -225,7 +225,7 @@ export default function FichaPosada() {
         .reseñas{display:grid;grid-template-columns:1fr 1fr;gap:1rem;}
         @media(max-width:640px){.reseñas{grid-template-columns:1fr;}}
         .reseña{padding:1.25rem;background:white;border:1px solid var(--line);border-radius:10px;box-shadow:0 2px 10px rgba(26,43,76,0.04);}
-        .reseña-quote{font-size:3rem;color:rgba(230,126,34,0.1);line-height:0.8;margin-bottom:0.5rem;font-family:'Inter',sans-serif;}
+        .reseña-quote{font-size:3rem;color:rgba(230,126,34,0.1);line-height:0.8;margin-bottom:0.5rem;font-family:'Playfair Display',serif;}
         .reseña-header{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:0.6rem;}
         .reseña-autor{font-size:0.88rem;font-weight:700;color:var(--indigo);}
         .reseña-pais{font-size:0.75rem;color:var(--muted);}
@@ -234,7 +234,7 @@ export default function FichaPosada() {
 
         /* BOOKING CARD */
         .booking-card{position:sticky;top:calc(var(--pp-h,0px) + 5.5rem);background:linear-gradient(180deg,white 0%,rgba(253,251,247,0.5) 100%);border:1px solid var(--line);border-radius:12px;padding:1.75rem;box-shadow:0 8px 32px rgba(26,43,76,0.10);}
-        .booking-precio{font-family:'Inter',sans-serif;font-size:2.4rem;font-weight:700;letter-spacing:-0.02em;color:var(--indigo);margin-bottom:0.2rem;line-height:1;}
+        .booking-precio{font-family:'Playfair Display',serif;font-size:2.4rem;font-weight:700;letter-spacing:-0.03em;color:var(--indigo);margin-bottom:0.2rem;line-height:1;}
         .booking-precio span{font-family:'Inter',sans-serif;font-size:0.82rem;font-weight:400;color:var(--muted);}
         .booking-rating{font-size:0.8rem;color:var(--muted);margin-bottom:1.25rem;}
         .booking-rating strong{color:var(--cacao);}

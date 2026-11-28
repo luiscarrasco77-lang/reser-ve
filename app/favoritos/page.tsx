@@ -51,7 +51,7 @@ export default function FavoritosPage() {
         .nav-logo{font-size:1.25rem;font-weight:800;letter-spacing:-0.04em;color:var(--indigo);text-decoration:none;}
         .nav-logo span{color:var(--cacao);}
         .main{max-width:1100px;margin:0 auto;padding:2.5rem 1.5rem 5rem;}
-        .page-title{font-family:'Inter',sans-serif;font-size:1.9rem;font-weight:700;margin-bottom:0.3rem;}
+        .page-title{font-family:'Playfair Display',Georgia,serif;font-size:1.9rem;font-weight:700;margin-bottom:0.3rem;}
         .page-sub{font-size:0.9rem;color:var(--muted);margin-bottom:2rem;}
         .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:1.25rem;}
         .card{background:white;border:1.5px solid var(--line);border-radius:10px;overflow:hidden;text-decoration:none;color:inherit;display:block;transition:all 0.18s;}

@@ -720,7 +720,7 @@ function BuscarContent() {
         .c-tipo{position:absolute;top:0.52rem;left:0.52rem;background:rgba(26,43,76,0.72);color:white;font-size:0.59rem;font-weight:700;letter-spacing:0.04em;padding:0.2rem 0.52rem;border-radius:999px;backdrop-filter:blur(3px);}
         .c-body{flex:1;padding:0.92rem 1rem;display:flex;flex-direction:column;min-width:0;}
         .c-top{display:flex;justify-content:space-between;align-items:flex-start;gap:0.4rem;margin-bottom:0.26rem;}
-        .c-name{font-family:'Inter',sans-serif;font-size:0.98rem;font-weight:700;color:var(--indigo);line-height:1.28;}
+        .c-name{font-family:var(--font-playfair),'Playfair Display',Georgia,serif;font-size:0.98rem;font-weight:700;color:var(--indigo);line-height:1.28;}
         .c-price{flex-shrink:0;background:var(--indigo);color:white;font-size:0.78rem;font-weight:800;border-radius:9px;padding:0.26rem 0.58rem;white-space:nowrap;}
         .c-stars{font-size:0.77rem;color:#F59E0B;}
         .c-rnum{font-size:0.79rem;font-weight:700;color:var(--indigo);}
@@ -757,7 +757,7 @@ function BuscarContent() {
         .drw-tipo-badge{position:absolute;bottom:0.65rem;left:0.7rem;background:rgba(26,43,76,0.72);color:white;font-size:0.62rem;font-weight:700;padding:0.22rem 0.6rem;border-radius:999px;backdrop-filter:blur(3px);}
         .drw-body{flex:1;overflow-y:auto;padding:1.15rem 1.3rem 2rem;scrollbar-width:thin;scrollbar-color:rgba(26,43,76,0.15) transparent;}
         .drw-header{display:flex;align-items:flex-start;justify-content:space-between;gap:0.7rem;margin-bottom:0.6rem;}
-        .drw-name{font-family:'Inter',sans-serif;font-size:1.2rem;font-weight:700;color:var(--indigo);line-height:1.2;}
+        .drw-name{font-family:var(--font-playfair),'Playfair Display',Georgia,serif;font-size:1.2rem;font-weight:700;color:var(--indigo);line-height:1.2;}
         .drw-meta{display:flex;align-items:center;gap:0.38rem;margin-top:0.32rem;flex-wrap:wrap;}
         .drw-stars{font-size:0.78rem;color:#F59E0B;}
         .drw-rnum{font-size:0.81rem;font-weight:700;color:var(--indigo);}

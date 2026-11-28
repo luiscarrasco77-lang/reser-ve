@@ -235,7 +235,7 @@ function Shell({ children }: { children: React.ReactNode }) {
         @media(max-width:860px){.grid{grid-template-columns:1fr}.side{order:-1}}
         .card{background:white;border:1.5px solid rgba(26,43,76,.08);border-radius:10px;padding:1.4rem;margin-bottom:1rem}
         .eyebrow{font-size:0.74rem;font-weight:800;letter-spacing:0;color:#E67E22}
-        h1{font-family:'Inter',sans-serif;font-size:1.7rem;margin:.3rem 0 .3rem}
+        h1{font-family:'Playfair Display',Georgia,serif;font-size:1.7rem;margin:.3rem 0 .3rem}
         h2{font-size:1rem;margin:1.5rem 0 .7rem}
         .muted{color:#7A8699}.small{font-size:.8rem}
         .steps{display:flex;gap:.4rem;margin:1.1rem 0;flex-wrap:wrap}
@@ -252,7 +252,7 @@ function Shell({ children }: { children: React.ReactNode }) {
         .method.on{border-color:#E67E22;background:rgba(230,126,34,.07);color:#C96510}
         .acct{border:1.5px dashed rgba(230,126,34,.45);border-radius:10px;padding:1rem 1.1rem;background:#FFFCF8}
         .amount{padding-bottom:.8rem;margin-bottom:.6rem;border-bottom:1px solid rgba(26,43,76,.08)}
-        .big{font-family:'Inter',sans-serif;font-size:2rem;font-weight:700}
+        .big{font-family:'Playfair Display',Georgia,serif;font-size:2rem;font-weight:800}
         .row{display:flex;align-items:center;gap:.6rem;padding:.45rem 0;font-size:.9rem}
         .row span{color:#7A8699;min-width:150px}.row b{flex:1;word-break:break-all}
         .copy{border:1.5px solid rgba(26,43,76,.12);background:white;border-radius:8px !important;font-size:.74rem;font-weight:700;padding:.3rem .6rem;cursor:pointer;font-family:inherit;color:#1A2B4C}

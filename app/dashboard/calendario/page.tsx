@@ -141,7 +141,7 @@ function CalendarioInner() {
         body{font-family:'Inter',system-ui,sans-serif;background:var(--sand);color:var(--indigo);margin:0;}
         .wrap{max-width:1080px;width:100%;box-sizing:border-box;margin:0 auto;padding:2rem 1.25rem 4rem;}
         .head{display:flex;align-items:flex-end;justify-content:space-between;gap:1rem;flex-wrap:wrap;margin-bottom:1.25rem;}
-        .title{font-family:'Inter',sans-serif;font-size:1.9rem;font-weight:700;letter-spacing:-0.02em;}
+        .title{font-family:'Playfair Display',Georgia,serif;font-size:1.9rem;font-weight:700;letter-spacing:-0.02em;}
         .sub{color:var(--muted);font-size:.9rem;margin-top:.25rem;}
         select,input,textarea{font-family:inherit;font-size:.9rem;color:var(--indigo);border:1.5px solid var(--line);border-radius:10px;padding:.6rem .8rem;background:white;outline:none;}
         select:focus,input:focus{border-color:var(--cacao);}

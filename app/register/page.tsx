@@ -59,7 +59,7 @@ function RegisterForm() {
         .auth-logo{text-align:center;margin-bottom:1.8rem;}
         .auth-logo a{font-size:1.6rem;font-weight:800;letter-spacing:-0.04em;color:var(--indigo);text-decoration:none;}
         .auth-logo span{color:var(--cacao);}
-        .auth-title{font-family:'Inter',sans-serif;font-size:1.65rem;font-weight:700;text-align:center;margin-bottom:0.35rem;}
+        .auth-title{font-family:'Playfair Display',Georgia,serif;font-size:1.65rem;font-weight:700;text-align:center;margin-bottom:0.35rem;}
         .auth-sub{font-size:0.87rem;color:var(--muted);text-align:center;margin-bottom:1.8rem;}
         .field{margin-bottom:1rem;}
         .field label{display:block;font-size:0.75rem;font-weight:700;letter-spacing:0;color:var(--muted);margin-bottom:0.4rem;}

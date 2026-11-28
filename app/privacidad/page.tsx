@@ -50,7 +50,7 @@ export default async function PrivacidadPage() {
         .logo span{color:var(--cacao);}
         .back{font-size:0.85rem;color:var(--muted);text-decoration:none;font-weight:600;}
         .wrap{max-width:760px;margin:0 auto;padding:3rem 1.5rem 5rem;}
-        h1{font-family:'Inter',sans-serif;font-size:2.2rem;font-weight:700;margin:0 0 .3rem;}
+        h1{font-family:'Playfair Display',Georgia,serif;font-size:2.2rem;font-weight:700;margin:0 0 .3rem;}
         .sub{color:var(--muted);font-size:.9rem;margin-bottom:2.5rem;}
         h2{font-size:1.1rem;font-weight:800;margin:2rem 0 .6rem;color:var(--indigo);}
         p{line-height:1.75;color:#33445c;margin:.5rem 0;font-size:.95rem;}

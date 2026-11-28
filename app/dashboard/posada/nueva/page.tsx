@@ -161,7 +161,7 @@ export default function NuevaPosadaPage() {
         .form-nav-logo{font-size:1.3rem;font-weight:800;letter-spacing:-0.04em;color:var(--indigo);text-decoration:none;}
         .form-nav-logo span{color:var(--cacao);}
         .form-wrap{max-width:720px;margin:0 auto;padding:2.5rem 1.5rem;}
-        .form-title{font-family:'Inter',sans-serif;font-size:1.8rem;font-weight:700;margin-bottom:0.4rem;}
+        .form-title{font-family:'Playfair Display',Georgia,serif;font-size:1.8rem;font-weight:700;margin-bottom:0.4rem;}
         .form-sub{font-size:0.9rem;color:var(--muted);margin-bottom:2rem;}
         .form-section{background:white;border:1.5px solid var(--line);border-radius:10px;padding:1.8rem;margin-bottom:1.5rem;box-shadow:0 4px 16px rgba(26,43,76,0.05);}
         .section-head{font-size:0.95rem;font-weight:700;color:var(--indigo);margin-bottom:1.2rem;padding-bottom:0.8rem;border-bottom:1px solid var(--line);}

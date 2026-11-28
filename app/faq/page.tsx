@@ -126,9 +126,9 @@ export default async function FaqPage() {
           color:white;
         }
         .hero-faq h1 {
-          font-family:'Inter',sans-serif;
+          font-family:'Playfair Display',Georgia,serif;
           font-size:clamp(2.2rem,5vw,3.5rem);
-          font-weight:700; letter-spacing:-0.02em;
+          font-weight:800; letter-spacing:-0.03em;
           margin-bottom:0.9rem;
         }
         .hero-faq p { font-size:1.05rem; color:rgba(255,255,255,0.72); max-width:520px; margin:0 auto; line-height:1.7; }
@@ -183,7 +183,7 @@ export default async function FaqPage() {
           text-align:center; color:white; margin-top:3rem;
         }
         .cta-box h2 {
-          font-family:'Inter',sans-serif;
+          font-family:'Playfair Display',Georgia,serif;
           font-size:1.8rem; font-weight:700; margin-bottom:0.7rem;
         }
         .cta-box p { color:rgba(255,255,255,0.72); margin-bottom:1.6rem; font-size:0.95rem; }

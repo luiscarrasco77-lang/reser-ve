@@ -118,7 +118,7 @@ export default function ConversationPage() {
         .chat-header{padding:1.5rem 0 1rem;border-bottom:1.5px solid var(--line);flex-shrink:0;}
         .back-link{display:inline-flex;align-items:center;gap:0.4rem;font-size:0.82rem;font-weight:600;color:var(--muted);text-decoration:none;margin-bottom:0.8rem;transition:color 0.15s;}
         .back-link:hover{color:var(--indigo);}
-        .chat-title{font-family:'Inter',sans-serif;font-size:1.35rem;font-weight:700;}
+        .chat-title{font-family:'Playfair Display',Georgia,serif;font-size:1.35rem;font-weight:700;}
         .chat-meta{font-size:0.78rem;color:var(--muted);margin-top:0.25rem;}
         .badge{display:inline-flex;align-items:center;font-size:0.7rem;font-weight:700;padding:0.18rem 0.55rem;border-radius:99px;margin-right:0.5rem;}
         .badge-booking{background:rgba(99,102,241,0.1);color:#6366f1;}

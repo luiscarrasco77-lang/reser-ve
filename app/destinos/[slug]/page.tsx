@@ -63,7 +63,7 @@ export default async function DestinoPage({
   return (
     <>
       <style>{`
-        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap');
+        @import url('https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;0,700;0,800;1,700&family=Inter:wght@300;400;500;600;700;800&display=swap');
 
         :root {
           --indigo: #1A2B4C;
@@ -153,11 +153,11 @@ export default async function DestinoPage({
         }
 
         .hero-title {
-          font-family:'Inter',sans-serif;
+          font-family: 'Playfair Display', Georgia, serif;
           font-size: clamp(2.8rem, 7vw, 5.2rem); line-height: 0.95;
-          letter-spacing:-0.02em; font-weight:700; margin: 0 0 1rem;
+          letter-spacing: -0.03em; font-weight: 800; margin: 0 0 1rem;
         }
-        .hero-title em { font-style:normal; color:inherit; }
+        .hero-title em { font-style: italic; color: #ffe1c4; }
 
         .hero-sub { max-width: 640px; font-size: 1rem; line-height: 1.8; color: rgba(255,255,255,0.86); margin: 0; }
 
@@ -170,11 +170,11 @@ export default async function DestinoPage({
         }
 
         .section-h2 {
-          font-family:'Inter',sans-serif;
+          font-family: 'Playfair Display', Georgia, serif;
           font-size: clamp(2rem, 5vw, 3.5rem); line-height: 1.02;
-          letter-spacing: -0.02em; font-weight:700; color: var(--indigo); margin: 0 0 0.8rem;
+          letter-spacing: -0.02em; font-weight: 800; color: var(--indigo); margin: 0 0 0.8rem;
         }
-        .section-h2 em { font-style:normal; color:inherit; }
+        .section-h2 em { font-style: italic; color: var(--cacao); }
 
         .section-sub { font-size: 1rem; line-height: 1.78; color: var(--muted); max-width: 760px; margin: 0 0 2.4rem; }
 
@@ -228,7 +228,7 @@ export default async function DestinoPage({
 
         .card-body { padding: 1.25rem 1.25rem 1.3rem; }
         .card-title {
-          font-family:'Inter',sans-serif;
+          font-family: 'Playfair Display', Georgia, serif;
           font-size: 1.15rem; font-weight: 700;
           letter-spacing: -0.01em; color: var(--indigo); margin: 0 0 0.25rem; line-height: 1.3;
         }
@@ -262,7 +262,7 @@ export default async function DestinoPage({
         .consejo-content { flex: 1; min-width: 240px; }
         .consejo-icon { font-size: 1.6rem; margin-bottom: 0.6rem; }
         .consejo-title {
-          font-family:'Inter',sans-serif;
+          font-family: 'Playfair Display', Georgia, serif;
           font-size: 1.35rem; font-weight: 700; color: var(--indigo);
           margin: 0 0 0.6rem; line-height: 1.3;
         }

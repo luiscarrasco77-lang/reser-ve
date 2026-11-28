@@ -45,7 +45,7 @@ function Inner() {
         .card{background:white;border:1px solid var(--line);border-radius:12px;box-shadow:0 12px 40px rgba(26,43,76,0.1);padding:2.2rem;max-width:420px;width:100%;}
         .logo{font-size:1.5rem;font-weight:800;letter-spacing:-0.04em;text-align:center;text-decoration:none;color:var(--indigo);display:block;}
         .logo span{color:var(--cacao);}
-        h1{font-family:'Inter',sans-serif;font-size:1.6rem;font-weight:700;text-align:center;margin:1.5rem 0 .3rem;}
+        h1{font-family:'Playfair Display',Georgia,serif;font-size:1.6rem;font-weight:700;text-align:center;margin:1.5rem 0 .3rem;}
         .sub{text-align:center;color:var(--muted);font-size:.9rem;margin-bottom:1.75rem;}
         label{display:block;font-size:0.74rem;font-weight:700;letter-spacing:0;color:var(--muted);margin:.9rem 0 .4rem;}
         input{width:100%;padding:.85rem 1rem;border:1.5px solid var(--line);border-radius:12px;font-family:inherit;font-size:.92rem;color:var(--indigo);outline:none;transition:border .15s;}

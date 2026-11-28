@@ -60,8 +60,8 @@ export default function AuroraPage() {
         /* Hero */
         .hero{text-align:center;padding:2.5rem 0 1.5rem;}
         .a-badge{display:inline-flex;align-items:center;gap:0.5rem;background:rgba(230,126,34,0.1);color:var(--cacao-dark);font-size:0.74rem;font-weight:700;letter-spacing:0;padding:0.35rem 0.9rem;border-radius:999px;margin-bottom:1.1rem;}
-        .a-title{font-family:'Inter',sans-serif;font-size:clamp(2rem,5vw,2.9rem);font-weight:700;letter-spacing:-0.02em;line-height:1.1;margin:0 0 0.6rem;}
-        .a-title em{color:var(--cacao);font-style:normal;}
+        .a-title{font-family:'Playfair Display',Georgia,serif;font-size:clamp(2rem,5vw,2.9rem);font-weight:700;letter-spacing:-0.02em;line-height:1.1;margin:0 0 0.6rem;}
+        .a-title em{color:var(--cacao);font-style:italic;}
         .a-sub{font-size:1rem;color:var(--muted);max-width:520px;margin:0 auto;line-height:1.6;}
         .chips{display:flex;flex-wrap:wrap;gap:0.6rem;justify-content:center;margin-top:1.75rem;}
         .chip{background:white;border:1.5px solid var(--line);border-radius:10px;padding:0.7rem 1rem;font-size:0.85rem;font-weight:500;color:var(--indigo);cursor:pointer;transition:all 0.16s;font-family:inherit;text-align:left;max-width:330px;}

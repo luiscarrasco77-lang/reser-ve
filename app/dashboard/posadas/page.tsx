@@ -38,7 +38,7 @@ export default async function MisPosadasPage() {
         .nav-link{font-size:0.84rem;font-weight:600;color:var(--muted);text-decoration:none;transition:color 0.18s;}
         .nav-link:hover,.nav-link.active{color:var(--cacao);}
         .main{max-width:900px;margin:0 auto;padding:2.5rem 1.5rem;}
-        .page-title{font-family:'Inter',sans-serif;font-size:1.8rem;font-weight:700;margin-bottom:0.3rem;}
+        .page-title{font-family:'Playfair Display',Georgia,serif;font-size:1.8rem;font-weight:700;margin-bottom:0.3rem;}
         .page-sub{font-size:0.9rem;color:var(--muted);margin-bottom:2rem;}
         .posada-card{background:white;border:1.5px solid var(--line);border-radius:10px;overflow:hidden;box-shadow:0 4px 20px rgba(26,43,76,0.06);margin-bottom:1.2rem;}
         .posada-top{display:flex;gap:1.2rem;padding:1.4rem;align-items:flex-start;}

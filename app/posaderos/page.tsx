@@ -160,12 +160,12 @@ export default async function PosaderosPage() {
           padding:0.45rem 1rem; border-radius:999px; margin-bottom:1.5rem;
         }
         .hero h1 {
-          font-family:'Inter',sans-serif;
+          font-family:'Playfair Display',Georgia,serif;
           font-size:clamp(2.8rem,6vw,5rem);
-          font-weight:700; line-height:0.95; letter-spacing:-0.02em;
+          font-weight:800; line-height:0.95; letter-spacing:-0.04em;
           margin-bottom:1.4rem;
         }
-        .hero h1 em { font-style:normal; color:inherit; }
+        .hero h1 em { font-style:italic; color:#ffc88a; }
         .hero-sub { font-size:1.05rem; color:rgba(255,255,255,0.8); line-height:1.75; margin-bottom:2.2rem; max-width:500px; }
         .hero-btns { display:flex; gap:1rem; flex-wrap:wrap; }
         .btn-primary {
@@ -192,9 +192,9 @@ export default async function PosaderosPage() {
           color:var(--cacao); margin-bottom:0.7rem;
         }
         .sec-title {
-          font-family:'Inter',sans-serif;
+          font-family:'Playfair Display',Georgia,serif;
           font-size:clamp(1.9rem,4vw,2.9rem); font-weight:700;
-          letter-spacing:-0.02em; line-height:1.1;
+          letter-spacing:-0.03em; line-height:1.1;
           margin-bottom:1rem; color:var(--indigo);
         }
         .sec-sub { font-size:1rem; color:var(--muted); line-height:1.7; max-width:540px; margin-bottom:3rem; }
@@ -225,7 +225,7 @@ export default async function PosaderosPage() {
         @media(max-width:860px){ .terms-grid { grid-template-columns:repeat(2,1fr); } }
         @media(max-width:480px){ .terms-grid { grid-template-columns:1fr; } }
         .term { background:white; border:1.5px solid var(--line); border-radius:10px; padding:1.5rem 1.3rem; box-shadow:var(--sh); }
-        .term-big { font-family:'Inter',sans-serif; font-size:2.1rem; font-weight:700; color:var(--cacao); line-height:1; margin-bottom:.7rem; }
+        .term-big { font-family:'Playfair Display',Georgia,serif; font-size:2.1rem; font-weight:800; color:var(--cacao); line-height:1; margin-bottom:.7rem; }
         .term-t { font-size:.95rem; font-weight:700; margin-bottom:.4rem; }
         .term p { font-size:.84rem; color:var(--muted); line-height:1.6; }
         .mvp-note { margin-top:1.6rem; background:var(--cream); border:1.5px solid rgba(230,126,34,0.18); border-radius:10px; padding:1.1rem 1.3rem; font-size:.88rem; line-height:1.65; color:var(--indigo); }
@@ -241,7 +241,7 @@ export default async function PosaderosPage() {
         @media(max-width:860px){ .steps-grid { grid-template-columns:repeat(2,1fr); } }
         @media(max-width:480px){ .steps-grid { grid-template-columns:1fr; } }
         .step-card { background:rgba(255,255,255,0.05); border:1px solid rgba(255,255,255,0.1); border-radius:10px; padding:1.5rem 1.3rem; }
-        .step-num { font-family:'Inter',sans-serif; font-size:2.2rem; font-weight:700; color:rgba(230,126,34,0.5); line-height:1; margin-bottom:0.8rem; }
+        .step-num { font-family:'Playfair Display',Georgia,serif; font-size:2.2rem; font-weight:800; color:rgba(230,126,34,0.5); line-height:1; margin-bottom:0.8rem; }
         .step-title { font-size:0.97rem; font-weight:700; color:white; margin-bottom:0.4rem; }
         .step-desc { font-size:0.83rem; color:rgba(255,255,255,0.55); line-height:1.6; }
 
@@ -254,7 +254,7 @@ export default async function PosaderosPage() {
         }
         .vision-text { flex:1; min-width:260px; }
         .vision-text h3 {
-          font-family:'Inter',sans-serif;
+          font-family:'Playfair Display',Georgia,serif;
           font-size:1.35rem; font-weight:700; color:var(--indigo);
           margin-bottom:0.5rem;
         }
@@ -272,9 +272,9 @@ export default async function PosaderosPage() {
         .cta-section { background:var(--cream); padding:4rem 2rem; text-align:center; }
         .cta-box { max-width:580px; margin:0 auto; }
         .cta-box h2 {
-          font-family:'Inter',sans-serif;
+          font-family:'Playfair Display',Georgia,serif;
           font-size:clamp(1.8rem,4vw,2.6rem); font-weight:700;
-          letter-spacing:-0.02em; color:var(--indigo); margin-bottom:0.8rem;
+          letter-spacing:-0.03em; color:var(--indigo); margin-bottom:0.8rem;
         }
         .cta-box p { font-size:1rem; color:var(--muted); line-height:1.7; margin-bottom:2rem; }
         .cta-btns { display:flex; gap:0.8rem; justify-content:center; flex-wrap:wrap; }

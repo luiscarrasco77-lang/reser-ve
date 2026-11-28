@@ -72,7 +72,7 @@ function RecepcionInner() {
       <PmsStyles />
       <style>{`
         .rc-top{display:flex;justify-content:space-between;align-items:flex-end;gap:1rem;flex-wrap:wrap;margin-bottom:1rem}
-        .rc-date{font-family:'Inter',sans-serif;font-size:1.6rem;font-weight:700}
+        .rc-date{font-family:'Playfair Display',Georgia,serif;font-size:1.6rem;font-weight:800}
         .rc-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.9rem;margin-bottom:1rem}.rc-grid.rc-two{grid-template-columns:minmax(0,2fr) minmax(0,1fr)}@media(max-width:900px){.rc-grid,.rc-grid.rc-two{grid-template-columns:minmax(0,1fr)}}
         .rc-col h3{font-size:0.78rem;font-weight:800;letter-spacing:0;margin:0 0 .6rem;display:flex;justify-content:space-between}
         .rc-item{display:flex;align-items:center;gap:.6rem;width:100%;text-align:left;background:#FDFBF7;border:1px solid rgba(26,43,76,.07);border-radius:12px !important;padding:.6rem .7rem;margin-bottom:.45rem;cursor:pointer;font-family:inherit;color:#1A2B4C}
