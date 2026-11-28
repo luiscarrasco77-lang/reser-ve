@@ -51,3 +51,46 @@ export function bestCombo(offers: Pick<RoomOffer, 'key' | 'capacity' | 'precio' 
   }
   return dp[G]?.pick ?? null
 }
+
+// ─── Precio de la estancia ────────────────────────────────────────────────────
+// Modo "habitacion": cada habitación cuesta su precio por noche.
+// Modo "persona": el precio de cada habitación es por persona y noche; cada habitación
+// reservada cuenta al menos 1 persona y el resto de huéspedes llena primero las más baratas.
+export type PrecioModo = 'habitacion' | 'persona'
+export type Chosen = { key: string; precio: number; capacity: number; qty: number }
+
+export function nightlyPrice(chosen: Chosen[], guests: number, modo: PrecioModo): number {
+  if (modo !== 'persona') return chosen.reduce((n, c) => n + c.qty * c.precio, 0)
+  const units = chosen.flatMap(c => Array.from({ length: c.qty }, () => ({ precio: c.precio, cap: c.capacity, occ: 1 }))).sort((a, b) => a.precio - b.precio)
+  let left = Math.max(0, guests - units.length)
+  for (const u of units) { const add = Math.min(left, u.cap - 1); u.occ += add; left -= add }
+  return units.reduce((n, u) => n + u.occ * u.precio, 0)
+}
+
+// Combinación sugerida según el modo (en "persona" se compara el costo de llenar cada habitación).
+export function suggest(offers: RoomOffer[], guests: number, modo: PrecioModo) {
+  const adj = modo === 'persona' ? offers.map(o => ({ ...o, precio: o.precio * o.capacity })) : offers
+  return bestCombo(adj, guests)
+}
+
+// ─── Servicios adicionales ────────────────────────────────────────────────────
+export type Extra = { id: string; nombre: string; precio: number; unidad: string; desc?: string }
+export const EXTRA_UNIDADES: { key: string; label: string; short: string }[] = [
+  { key: 'persona_noche', label: 'por persona y noche', short: '/persona/noche' },
+  { key: 'persona', label: 'por persona (una vez)', short: '/persona' },
+  { key: 'noche', label: 'por noche', short: '/noche' },
+  { key: 'estancia', label: 'por estancia (una vez)', short: '/estancia' },
+  { key: 'unidad', label: 'por unidad (el huésped elige cuántas)', short: 'c/u' },
+]
+export const extraUnidad = (k: string) => EXTRA_UNIDADES.find(u => u.key === k) ?? EXTRA_UNIDADES[3]
+
+// Total de un servicio para la estancia. `qty` solo cuenta en "unidad".
+export function extraTotal(e: Pick<Extra, 'precio' | 'unidad'>, guests: number, nights: number, qty = 1): number {
+  switch (e.unidad) {
+    case 'persona_noche': return e.precio * guests * nights
+    case 'persona': return e.precio * guests
+    case 'noche': return e.precio * nights
+    case 'unidad': return e.precio * Math.max(0, qty)
+    default: return e.precio
+  }
+}

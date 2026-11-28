@@ -13,6 +13,7 @@ const SECCIONES: { id: string; icon: string; t: string; intro: string; pasos: st
     pasos: [
       'Entra a **Habitaciones** y carga lo que tienes: por ejemplo “Agregar **3 Matrimonial**, 2 personas, $40” y “Agregar **1 Cuádruple**, 4 personas, $70”. Ponle nombre a cada una si quieres (“Cabaña Azul”).',
       'El huésped verá esos tipos con su precio y cuántos quedan libres en sus fechas, y elegirá la combinación que le sirva (como en Booking). Si son 5 personas, el sistema le sugiere la opción más económica, p. ej. 1 Cuádruple + 1 Individual.',
+      'Arriba eliges si cobras **por habitación** o **por persona**. Abajo, en **Servicios adicionales**, añade lo que el huésped puede sumar al reservar: desayuno ($ por persona y noche), traslado (por unidad), tours…',
       'Entra a **Pagos** y escribe dónde quieres recibir tu dinero de RESER-VE: te pagamos siempre en **dólares**, por Zelle o Binance (USDT).',
       'Si también estás en Booking o Airbnb, entra a **Canales** y conecta sus calendarios (te explicamos cómo ahí mismo). Así esas reservas aparecen solas.',
       'Anota las reservas que ya tienes de aquí en adelante (las del cuaderno o WhatsApp) con **+ Nueva reserva**. ¡Listo! Desde ahora todo está en un solo lugar.',
@@ -64,7 +65,7 @@ const SECCIONES: { id: string; icon: string; t: string; intro: string; pasos: st
       'Abre la reserva y, en **Anotar un pago**, elige cómo te pagó (Zelle, Pago Móvil, efectivo…) y el monto.',
       'Si te pagaron en **bolívares**, escribe el monto en Bs: el sistema lo convierte a dólares con la **tasa Binance del día** (la misma que usa RESER-VE), que se actualiza sola cada mañana.',
       'El **saldo pendiente** se calcula solo. En Reservas → “Con saldo pendiente” ves a todos los que te deben.',
-      'Las reservas de **RESER-VE** no las cobras tú: el huésped nos paga a nosotros y te transferimos el día siguiente a su llegada (total − 10%). Lo ves en **Pagos**.',
+      'Las reservas de **RESER-VE** no las cobras tú: el huésped nos paga a nosotros y te transferimos lo cobrado (total − 10%) en cuanto lo recibimos; si aceptas cancelaciones, al vencer el plazo para cancelar. Lo ves en **Pagos**.',
       'Si en **Pagos** elegiste **Anticipo**, el huésped nos paga el 30% o 50% y el resto te lo paga a ti al llegar. En la ficha de la reserva marca **Me pagó**, **No me pagó** o **No se presentó**.',
     ],
     link: { href: '/dashboard/pagos', l: 'Ver mis pagos' },

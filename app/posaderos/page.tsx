@@ -70,7 +70,7 @@ const benefits = [
       </svg>
     ),
     title: 'Calendario sin overbooking',
-    desc: 'Anota las reservas que te llegan por WhatsApp o teléfono y sincroniza Booking, Airbnb o Google Calendar. Cada noche ves cuántas habitaciones te quedan libres.',
+    desc: 'Un sistema propio de control de reservas: anota las que te llegan por WhatsApp o teléfono, sincroniza tus reservas externas y Google Calendar, y ve cada noche qué habitaciones te quedan libres.',
   },
 ]
 
@@ -93,7 +93,7 @@ const steps = [
   {
     n: '04',
     title: 'Recibe huéspedes',
-    desc: 'Te llega un correo con cada solicitud. La confirmas desde tu panel, el huésped le paga a RESER-VE y te pagamos el día siguiente a su llegada.',
+    desc: 'Te llega un correo con cada solicitud. La confirmas desde tu panel, el huésped le paga a RESER-VE y te pagamos en cuanto recibimos el dinero (si aceptas cancelaciones, al vencer el plazo para cancelar).',
   },
 ]
 

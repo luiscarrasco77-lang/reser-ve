@@ -27,7 +27,7 @@ export async function GET(req: NextRequest) {
   ])
   return NextResponse.json({
     posadas: mine.map(x => ({ slug: x.slug, nombre: x.nombre, status: x.status, isDemo: x.isDemo })),
-    posada: { slug: p.slug, nombre: p.nombre, habitaciones: p.habitaciones, capacidad: p.capacidad, precio: p.precio },
+    posada: { slug: p.slug, nombre: p.nombre, habitaciones: p.habitaciones, capacidad: p.capacidad, precio: p.precio, precioModo: p.precioModo, extras: p.extras },
     isAdmin: (session.user as any).role === 'admin',
     rooms, reservations, rate: rate ? { usd: rate.usd, eur: rate.eur, fechaValor: rate.fechaValor } : null,
   })

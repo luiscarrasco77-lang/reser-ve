@@ -18,7 +18,7 @@ export type Res = {
 }
 export type PmsData = {
   posadas: { slug: string; nombre: string; status: string; isDemo?: boolean }[]
-  posada: { slug: string; nombre: string; habitaciones: number; capacidad: number; precio: number } | null
+  posada: { slug: string; nombre: string; habitaciones: number; capacidad: number; precio: number; precioModo?: string; extras?: { id: string; nombre: string; precio: number; unidad: string; desc?: string }[] } | null
   isAdmin?: boolean
   rooms: Room[]; reservations: Res[]
   rate: { usd: number; eur: number | null; fechaValor: string } | null
@@ -338,7 +338,7 @@ export function ReservationDrawer({ data, res, onClose, onChanged }: { data: Pms
                     {(res.balanceStatus === 'no_pagado' || res.balanceStatus === 'no_show') && <div className="pms-muted pms-small" style={{ marginTop: '.5rem' }}>Lo vemos nosotros: escríbenos por Ayuda y te acompañamos.</div>}
                   </div>
                 )}
-                <div className="pms-muted pms-small" style={{ marginTop: '.5rem' }}>Te pagamos el día siguiente a la llegada. Detalle en <a href="/dashboard/pagos" style={{ color: '#E67E22' }}>Pagos</a>.</div>
+                <div className="pms-muted pms-small" style={{ marginTop: '.5rem' }}>Te pagamos al recibir el dinero o al vencer el plazo para cancelar. Detalle en <a href="/dashboard/pagos" style={{ color: '#E67E22' }}>Pagos</a>.</div>
                 {res.status === 'solicitud' && <div className="pms-actions"><a className="pms-btn" style={{ textDecoration: 'none' }} href="/dashboard/solicitudes">Responder la solicitud →</a></div>}
               </>
             )}

@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse, after } from 'next/server'
 import { isRangeAvailable, syncStaleFeeds } from '@/lib/availability'
 import { roomOffers } from '@/lib/canales'
-import { bestCombo } from '@/lib/room-types'
+import { extraTotal, nightlyPrice, suggest, type Extra, type PrecioModo } from '@/lib/room-types'
 import { parseId, readJson } from '@/lib/http'
 import { BOOKINGS_OPEN, PRIVATE_PHASE_MSG } from '@/lib/constants'
 import { getDb } from '@/lib/db'
@@ -126,6 +126,7 @@ export async function POST(req: NextRequest) {
   // la combinación más barata que aloja a todos. Precio y disponibilidad se calculan aquí.
   await syncStaleFeeds(posada.id).catch(() => {})
   const offers = await roomOffers(posada, String(checkIn), String(checkOut))
+  const modo: PrecioModo = posada.precioModo === 'persona' ? 'persona' : 'habitacion'
   let pick: Record<string, number> | null = null
   if (Array.isArray(body.rooms) && body.rooms.length) {
     pick = {}
@@ -134,7 +135,7 @@ export async function POST(req: NextRequest) {
       if (qty && typeof r?.key === 'string') pick[r.key] = (pick[r.key] ?? 0) + qty
     }
   } else {
-    pick = bestCombo(offers, guests)
+    pick = suggest(offers, guests, modo)
   }
   const chosen = Object.entries(pick ?? {}).map(([key, qty]) => ({ o: offers.find(o => o.key === key), qty }))
   if (!chosen.length || chosen.some(c => !c.o)) {
@@ -155,8 +156,17 @@ export async function POST(req: NextRequest) {
 
   // Precio calculado en el servidor: noches × precio de cada habitación elegida.
   // El viajero paga solo eso; la comisión la asume la posada (no se cobra al cliente).
-  const totalPrice = nights * chosen.reduce((n, c) => n + c.qty * c.o!.precio, 0)
+  const perNight = nightlyPrice(chosen.map(c => ({ key: c.o!.key, precio: c.o!.precio, capacity: c.o!.capacity, qty: c.qty })), guests, modo)
   const roomSelection = chosen.map(c => ({ tipo: c.o!.tipo, label: c.o!.label, qty: c.qty, precio: c.o!.precio, capacity: c.o!.capacity }))
+  // Servicios adicionales elegidos (desayuno, traslado…), con el precio de la posada.
+  const catalog = (posada.extras as Extra[]) ?? []
+  const extrasSelection = (Array.isArray(body.extras) ? body.extras.slice(0, 20) : []).flatMap((x: any) => {
+    const e = catalog.find(c => c.id === x?.id)
+    if (!e) return []
+    const qty = e.unidad === 'unidad' ? Math.max(1, Math.min(50, parseInt(x?.qty) || 1)) : 1
+    return [{ nombre: e.nombre, precio: e.precio, unidad: e.unidad, qty, total: extraTotal(e, guests, nights, qty) }]
+  })
+  const totalPrice = Math.round(nights * perNight + extrasSelection.reduce((n: number, e: { total: number }) => n + e.total, 0))
 
   const year = new Date().getFullYear()
   // Código legible y con margen amplio para evitar colisiones (6 caracteres alfanuméricos).
@@ -166,7 +176,7 @@ export async function POST(req: NextRequest) {
   const roomIds = chosen.flatMap(c => c.o!.freeIds.slice(0, c.qty))
 
   const [booking] = await db.insert(bookings).values({
-    bookingCode, posadaId, checkIn, checkOut, nights, totalPrice, roomIds, roomSelection,
+    bookingCode, posadaId, checkIn, checkOut, nights, totalPrice, roomIds, roomSelection, extrasSelection,
     paymentMethod, guestCount: guests, notes,
     guestId: parseInt((session.user as any).id),
     status: 'pending',

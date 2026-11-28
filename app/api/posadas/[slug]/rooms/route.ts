@@ -3,6 +3,7 @@ import { eq } from 'drizzle-orm'
 import { getDb } from '@/lib/db'
 import { posadas } from '@/lib/db/schema'
 import { roomOffers } from '@/lib/canales'
+import type { Extra } from '@/lib/room-types'
 import { addDays, getOccupancy } from '@/lib/availability'
 
 const DATE_RE = /^\d{4}-\d{2}-\d{2}$/
@@ -29,5 +30,7 @@ export async function GET(req: NextRequest, { params }: { params: Promise<{ slug
   return NextResponse.json({
     types: offers.map(({ freeIds: _f, ...o }) => ({ ...o, libres: Math.min(o.libres, maxRooms) })),
     maxRooms, dated,
+    modo: p.precioModo === 'persona' ? 'persona' : 'habitacion',
+    extras: ((p.extras as Extra[]) ?? []).map(e => ({ id: e.id, nombre: e.nombre, precio: e.precio, unidad: e.unidad, desc: e.desc ?? '' })),
   })
 }

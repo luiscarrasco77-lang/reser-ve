@@ -1,10 +1,10 @@
 import { NextRequest, NextResponse, after } from 'next/server'
+import { payoutFrom } from '@/lib/payout'
 import { and, desc, eq, inArray } from 'drizzle-orm'
 import { auth } from '@/auth'
 import { getDb } from '@/lib/db'
 import { bookings, payments, posadas, users } from '@/lib/db/schema'
 import { parseId, readJson } from '@/lib/http'
-import { addDays } from '@/lib/availability'
 import { todayCaracas } from '@/lib/fx'
 import { METHODS, getSetting, method as methodInfo, recalcBooking, round2, setSetting, type Account } from '@/lib/payments'
 import { emailGuestPaymentConfirmed, emailGuestPaymentRejected, emailHostBookingPaid, emailHostPayoutSent } from '@/lib/email'
@@ -27,7 +27,7 @@ export async function GET() {
   const bk = ids.length ? await db.select().from(bookings).where(inArray(bookings.id, ids)) : []
   const bMap = new Map(bk.map(b => [b.id, b]))
   const pIds = [...new Set(bk.map(b => b.posadaId))]
-  const ps = pIds.length ? await db.select({ id: posadas.id, nombre: posadas.nombre, hostId: posadas.hostId, datosPago: posadas.datosPago }).from(posadas).where(inArray(posadas.id, pIds)) : []
+  const ps = pIds.length ? await db.select({ id: posadas.id, nombre: posadas.nombre, hostId: posadas.hostId, datosPago: posadas.datosPago, politicas: posadas.politicas }).from(posadas).where(inArray(posadas.id, pIds)) : []
   const pMap = new Map(ps.map(p => [p.id, p]))
   const uIds = [...new Set([...bk.map(b => b.guestId), ...ps.map(p => p.hostId!).filter(Boolean)])]
   const us = uIds.length ? await db.select({ id: users.id, name: users.name, email: users.email }).from(users).where(inArray(users.id, uIds)) : []
@@ -49,9 +49,10 @@ export async function GET() {
     id: r.id, method: methodInfo(r.method).label, amountUsd: r.amountUsd, amountBs: r.amountBs, rate: r.rate,
     reference: r.reference, hasProof: !!r.proofMime, createdAt: r.createdAt, booking: r.bookingId && bMap.get(r.bookingId) ? card(bMap.get(r.bookingId)!) : null,
   }))
-  // Se liquida el día siguiente a la llegada (protege al huésped si la posada no cumple).
+  // Se liquida al recibir el pago, salvo que el huésped aún pueda cancelar con reembolso:
+  // entonces al vencer el plazo de cancelación de la posada (lib/payout).
   const porLiquidar = bk.filter(b => b.paymentStatus === 'pagado' && b.payoutStatus === 'pendiente' && b.status !== 'cancelled')
-    .map(b => ({ ...card(b), payableFrom: addDays(b.checkIn, 1), due: addDays(b.checkIn, 1) <= today }))
+    .map(b => { const from = payoutFrom(b.checkIn, pMap.get(b.posadaId)?.politicas as string[] | undefined, today); return { ...card(b), payableFrom: from, due: from <= today } })
     .sort((a, b) => a.payableFrom.localeCompare(b.payableFrom))
   const reembolsos = bk.filter(b => b.status === 'cancelled' && ['pagado', 'parcial'].includes(b.paymentStatus)).map(card)
   const esperandoPago = bk.filter(b => b.status === 'confirmed' && b.paymentStatus === 'pendiente').map(card)

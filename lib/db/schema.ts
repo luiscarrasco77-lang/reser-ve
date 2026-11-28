@@ -51,6 +51,10 @@ export const posadas = pgTable('posadas', {
   // Cómo paga el huésped: todo a RESER-VE, o un anticipo a RESER-VE y el resto en la posada.
   pagoModalidad: text('pago_modalidad').notNull().default('completo'), // completo | anticipo
   anticipoPct: integer('anticipo_pct').notNull().default(50), // 30 | 50
+  // Cómo se cobra: por habitación y noche, o por persona y noche (el precio de cada habitación es por persona).
+  precioModo: text('precio_modo').notNull().default('habitacion'), // habitacion | persona
+  // Servicios adicionales que el huésped puede añadir al reservar (desayuno, traslado, tour…).
+  extras: json('extras').$type<{ id: string; nombre: string; precio: number; unidad: string; desc?: string }[]>().notNull().default([]),
   datosPago: json('datos_pago').$type<{ metodo: string; datos: Record<string, string> }[]>().notNull().default([]),
   hostNombre: text('host_nombre'),
   hostDesde: text('host_desde'),
@@ -88,6 +92,7 @@ export const bookings = pgTable('bookings', {
   depositUsd: real('deposit_usd'), // null = pago completo
   balanceStatus: text('balance_status').notNull().default('no_aplica'), // no_aplica | pendiente | pagado | no_pagado | no_show
   // Habitaciones elegidas por el huésped (tipo, cantidad y precio por noche al reservar).
+  extrasSelection: json('extras_selection').$type<{ nombre: string; precio: number; unidad: string; qty: number; total: number }[]>().notNull().default([]),
   roomSelection: json('room_selection').$type<{ tipo: string; label: string; qty: number; precio: number; capacity: number }[]>().notNull().default([]),
   createdAt: timestamp('created_at').defaultNow().notNull(),
   updatedAt: timestamp('updated_at').defaultNow().notNull(),

@@ -181,7 +181,7 @@ function Page({ children }: { children: React.ReactNode }) {
       <div className="wrapA">
         <Link href="/admin" style={{ color: '#7A8699', textDecoration: 'none', fontSize: '.85rem' }}>← Volver al panel</Link>
         <h1 style={{ fontFamily: "'Playfair Display',Georgia,serif", fontSize: '1.8rem', margin: '.6rem 0 .2rem' }}>Cobros y pagos</h1>
-        <p className="muted" style={{ margin: 0, fontSize: '.88rem' }}>El huésped paga a RESER-VE; tú verificas el pago y, el día siguiente a su llegada, le pagas a la posada su parte (total − comisión).</p>
+        <p className="muted" style={{ margin: 0, fontSize: '.88rem' }}>El huésped paga a RESER-VE; tú verificas el pago y le pagas a la posada su parte (total − comisión) desde la fecha indicada: de inmediato si es no reembolsable, o al vencer su plazo de cancelación.</p>
         {children}
       </div>
     </div>

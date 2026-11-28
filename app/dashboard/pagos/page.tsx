@@ -94,7 +94,7 @@ export default function PagosPosadero() {
           <div><b>1 · Confirmas</b>Aceptas la solicitud desde Reservas.</div>
           <div><b>2 · El huésped paga</b>A RESER-VE, en 24 h. Si no paga, la reserva se libera sola.</div>
           <div><b>3 · Llega tu huésped</b>La reserva ya está pagada y asegurada.</div>
-          <div><b>4 · Te pagamos</b>El día siguiente a su llegada: lo cobrado − 10% del total.</div>
+          <div><b>4 · Te pagamos</b>Al recibir el dinero (o al vencer el plazo de cancelación): lo cobrado − 10% del total.</div>
         </div>
         {!data ? <p className="muted">Cargando…</p> : (
           <>
@@ -109,7 +109,7 @@ export default function PagosPosadero() {
                 <p className="muted small" style={{ margin: '.3rem 0 .7rem' }}>Se aplica a las reservas que confirmes desde ahora.</p>
                 <div className="modes">
                   <button className={v.m === 'completo' ? 'on' : ''} onClick={() => saveModo(p.slug, { ...v, m: 'completo' })}>
-                    <b>Todo por RESER-VE</b><span>El huésped paga el 100% al reservar. Te transferimos todo (− 10%) el día siguiente a su llegada. <em>Recomendado.</em></span>
+                    <b>Todo por RESER-VE</b><span>El huésped paga el 100% al reservar. Te transferimos todo (− 10%) al recibirlo, o al vencer el plazo para cancelar. <em>Recomendado.</em></span>
                   </button>
                   <button className={v.m === 'anticipo' ? 'on' : ''} onClick={() => saveModo(p.slug, { ...v, m: 'anticipo' })}>
                     <b>Anticipo + resto en la posada</b><span>El huésped paga un anticipo a RESER-VE y el resto te lo paga a ti al llegar (en USD o Bs, como acuerden). La comisión sale del anticipo.</span>

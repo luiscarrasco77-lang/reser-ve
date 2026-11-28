@@ -57,3 +57,8 @@ alter table bookings add column if not exists balance_status text not null defau
 alter table posada_rooms add column if not exists tipo text;
 alter table posada_rooms add column if not exists precio integer;
 alter table bookings add column if not exists room_selection json not null default '[]';
+
+-- 2026-11d: precio por habitación o por persona, servicios adicionales.
+alter table posadas add column if not exists precio_modo text not null default 'habitacion';
+alter table posadas add column if not exists extras json not null default '[]';
+alter table bookings add column if not exists extras_selection json not null default '[]';

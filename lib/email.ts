@@ -586,7 +586,7 @@ export async function emailHostBookingPaid(opts: { hostEmail: string; hostName: 
       <div class="sub">Hola ${esc(opts.hostName)}, ${esc(opts.guestName)} pagó completa la reserva <strong>${esc(opts.bookingCode)}</strong> en ${esc(opts.posadaNombre)}. La reserva está asegurada.</div>
       <div class="row"><span>Llegada</span><strong>${esc(opts.checkIn)}</strong></div>
       <div class="row"><span>Recibirás</span><strong>${usd(opts.payoutUsd)}</strong></div>
-      <div class="info-box">Te transferimos tu pago el día siguiente a la llegada del huésped, a la cuenta que indicaste en <strong>Panel → Pagos</strong>.</div>
+      <div class="info-box">Te transferimos tu pago en cuanto vence el plazo de cancelación de tu política (si es no reembolsable, de inmediato), a la cuenta que indicaste en <strong>Panel → Pagos</strong>.</div>
       <a class="btn" href="${SITE_URL}/dashboard/pagos">Ver mis pagos</a>
     </div>`)
   return deliver(resend, { from: FROM, to: opts.hostEmail, subject: `Reserva pagada: ${opts.bookingCode} · ${opts.guestName}`, html })

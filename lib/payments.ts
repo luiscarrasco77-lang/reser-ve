@@ -5,7 +5,7 @@ import { emailPaymentExpired } from './email'
 
 // ─── Cobro centralizado ───────────────────────────────────────────────────────
 // El huésped paga el 100% a RESER-VE (una sola vez). RESER-VE verifica el pago, retiene
-// su comisión y liquida el resto a la posada el día siguiente a la llegada del huésped.
+// su comisión y liquida el resto a la posada al recibirlo o al vencer el plazo de cancelación (lib/payout).
 
 import { METHODS, method, type Account, type MethodKey } from './payments-client'
 export { METHODS, method, type Account, type MethodKey }

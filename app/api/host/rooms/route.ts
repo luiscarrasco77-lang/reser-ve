@@ -4,7 +4,7 @@ import { getDb } from '@/lib/db'
 import { posadaRooms, posadas } from '@/lib/db/schema'
 import { getOwnedPosada } from '@/lib/host-auth'
 import { readJson } from '@/lib/http'
-import { ROOM_TIPOS } from '@/lib/room-types'
+import { EXTRA_UNIDADES, ROOM_TIPOS } from '@/lib/room-types'
 
 // Guarda las habitaciones de una posada: { posada, rooms: [{ id?, name, capacity, tipo, precio }] }.
 // El número de habitaciones, la capacidad y el precio "desde" de la posada se ajustan a la lista.
@@ -28,7 +28,15 @@ export async function PUT(req: NextRequest) {
   }
   const capacidad = list.reduce((s: number, r: any) => s + r.capacity, 0)
   const precio = Math.min(...list.map((r: any) => r.precio as number))
-  await db.update(posadas).set({ habitaciones: list.length, capacidad, precio, updatedAt: new Date() }).where(eq(posadas.id, p.id))
+  const precioModo = body.precioModo === 'persona' ? 'persona' : 'habitacion'
+  const extras = (Array.isArray(body.extras) ? body.extras : []).slice(0, 30).map((e: any, i: number) => ({
+    id: typeof e?.id === 'string' && /^[\w-]{1,40}$/.test(e.id) ? e.id : `x${Date.now().toString(36)}${i}`,
+    nombre: String(e?.nombre ?? '').trim().slice(0, 60),
+    precio: Math.min(10000, Math.max(0, Math.round(Number(e?.precio) * 100) / 100 || 0)),
+    unidad: EXTRA_UNIDADES.some(u => u.key === e?.unidad) ? String(e.unidad) : 'estancia',
+    desc: String(e?.desc ?? '').trim().slice(0, 160),
+  })).filter((e: { nombre: string; precio: number }) => e.nombre && e.precio > 0)
+  await db.update(posadas).set({ habitaciones: list.length, capacidad, precio, precioModo, extras, updatedAt: new Date() }).where(eq(posadas.id, p.id))
   return NextResponse.json({ ok: true, habitaciones: list.length, capacidad, precio })
 }
 
