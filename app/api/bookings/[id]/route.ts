@@ -5,6 +5,7 @@ import { parseId, readJson } from '@/lib/http'
 import { getDb } from '@/lib/db'
 import { bookings, messages, posadas, users, conversations } from '@/lib/db/schema'
 import { ensureBookingConversation } from '@/lib/booking-chat'
+import { PAY_WINDOW_HOURS } from '@/lib/payments'
 import { moderateMessage } from '@/lib/moderation'
 import { eq } from 'drizzle-orm'
 import { auth } from '@/auth'
@@ -58,10 +59,9 @@ export async function PATCH(req: NextRequest, { params }: { params: Promise<{ id
   if (Object.keys(body).length === 0) return NextResponse.json({ error: 'Datos inválidos' }, { status: 400 })
   const status = String(body.status ?? '')
   const hostNotes = typeof body.hostNotes === 'string' ? body.hostNotes.trim().slice(0, 2000) || null : null
-  // Al confirmar, el mensaje va al chat de la reserva (ahí sí caben los datos de pago y lo revisa
-  // el moderador). En los demás casos (rechazo) no se permiten datos de contacto.
-  if (hostNotes && status !== 'confirmed' && hasContactInfo(hostNotes)) {
-    return NextResponse.json({ error: 'No incluyas teléfonos, correos ni enlaces: los datos de pago y contacto se envían por el chat de RESER-VE.' }, { status: 400 })
+  // El alojamiento lo cobra RESER-VE: el mensaje del posadero no puede llevar datos de pago ni contacto.
+  if (hostNotes && hasContactInfo(hostNotes)) {
+    return NextResponse.json({ error: 'No incluyas teléfonos, cuentas, correos ni enlaces: el huésped le paga la reserva a RESER-VE y nosotros te pagamos a ti.' }, { status: 400 })
   }
   const userId = parseInt((session.user as any).id)
   const role = (session.user as any).role
@@ -100,8 +100,15 @@ export async function PATCH(req: NextRequest, { params }: { params: Promise<{ id
     }
   }
 
+  // Al confirmar empieza el plazo para pagar a RESER-VE (48 h, o hasta la víspera si llega antes).
+  const payDue = status === 'confirmed' && booking.status === 'pending'
+    ? new Date(Math.max(Date.now() + 6 * 3600_000, Math.min(Date.now() + PAY_WINDOW_HOURS * 3600_000, Date.parse(booking.checkIn + 'T04:00:00Z'))))
+    : null
   const [updated] = await db.update(bookings)
-    .set({ status: status as any, hostNotes: actor === 'guest' ? booking.hostNotes : (hostNotes ?? booking.hostNotes), updatedAt: new Date() })
+    .set({
+      status: status as any, hostNotes: actor === 'guest' ? booking.hostNotes : (hostNotes ?? booking.hostNotes), updatedAt: new Date(),
+      ...(payDue ? { paymentStatus: 'pendiente', payDueAt: payDue } : {}),
+    })
     .where(eq(bookings.id, bookingId))
     .returning()
 
@@ -127,7 +134,8 @@ export async function PATCH(req: NextRequest, { params }: { params: Promise<{ id
         posadaNombre: posada.nombre, bookingCode: booking.bookingCode,
         checkIn: booking.checkIn, checkOut: booking.checkOut,
         nights: booking.nights, totalPrice: booking.totalPrice,
-        paymentMethod: booking.paymentMethod, hostNotes,
+        paymentMethod: booking.paymentMethod, hostNotes, bookingId: booking.id,
+        payHours: payDue ? Math.round((payDue.getTime() - Date.now()) / 3600_000) : undefined,
       })
     } else if (status === 'cancelled' && actor === 'guest') {
       if (!posada.hostId) return

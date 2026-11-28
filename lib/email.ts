@@ -202,12 +202,13 @@ export async function emailGuestBookingConfirmed(opts: {
   posadaNombre: string; bookingCode: string;
   checkIn: string; checkOut: string; nights: number;
   totalPrice: number; paymentMethod: string | null;
-  hostNotes?: string | null;
+  hostNotes?: string | null; bookingId?: number; payHours?: number;
 }) {
   const resend = getResend()
   if (!resend && !process.env.BREVO_API_KEY) return false
 
-  const instruccion = `El posadero te enviará sus datos de pago${opts.paymentMethod ? ` (${esc(opts.paymentMethod)})` : ''} por el chat de RESER-VE: entra a <a href="${SITE_URL}/mensajes">Mis mensajes</a>. Monto: $${opts.totalPrice} USD · referencia ${opts.bookingCode}. Por tu seguridad, paga solo a datos recibidos dentro de la plataforma.`
+  const payUrl = opts.bookingId ? `${SITE_URL}/reserva/${opts.bookingId}/pagar` : `${SITE_URL}/mis-reservas`
+  const instruccion = `Paga tu reserva <strong>a RESER-VE</strong> en las próximas ${opts.payHours ?? 48} horas: Zelle, Pago Móvil, transferencia, Binance o tarjeta (según disponibilidad), con el monto en dólares o en bolívares a la tasa BCV del día. Le pagamos a la posada después de tu llegada. Nunca le pagues a nadie por fuera de RESER-VE.`
 
   const html = baseHtml(`
     <div class="card">
@@ -223,7 +224,8 @@ export async function emailGuestBookingConfirmed(opts: {
       <div class="row"><span>Noches</span><strong>${opts.nights}</strong></div>
       <div class="divider"></div>
       <div class="total"><span>Total a pagar</span><span>$${opts.totalPrice} USD</span></div>
-      <div class="info-box"><strong>Instrucciones de pago:</strong><br/>${instruccion}</div>
+      <div class="info-box"><strong>Cómo pagar:</strong><br/>${instruccion}</div>
+      <a class="btn" href="${payUrl}">Pagar mi reserva</a>
       ${opts.hostNotes ? `<div class="info-box" style="margin-top:0.75rem"><strong>Mensaje del posadero:</strong><br/>${esc(opts.hostNotes).replace(/\n/g, '<br/>')}</div>` : ''}
     </div>
   `)
@@ -529,4 +531,87 @@ export async function emailHostPosadaRejected(opts: {
     subject: `Tu posada ${opts.posadaNombre} necesita ajustes`,
     html,
   })
+}
+
+// ─── Cobro centralizado ───────────────────────────────────────────────────────
+const usd = (n: number) => `$${n.toLocaleString('en-US', { minimumFractionDigits: 0, maximumFractionDigits: 2 })} USD`
+
+export async function emailAdminPaymentReported(opts: { to: string[]; bookingCode: string; posadaNombre: string; guestName: string; method: string; amountUsd: number; amountBs?: number | null; reference?: string | null }) {
+  const resend = getResend()
+  if ((!resend && !process.env.BREVO_API_KEY) || !opts.to.length) return false
+  const html = baseHtml(`
+    <div class="card">
+      <div class="title">Pago por verificar</div>
+      <div class="sub">${esc(opts.guestName)} reportó un pago de la reserva <strong>${esc(opts.bookingCode)}</strong> (${esc(opts.posadaNombre)}).</div>
+      <div class="row"><span>Método</span><strong>${esc(opts.method)}</strong></div>
+      <div class="row"><span>Monto</span><strong>${usd(opts.amountUsd)}${opts.amountBs ? ` · Bs ${opts.amountBs.toLocaleString('es-VE')}` : ''}</strong></div>
+      <div class="row"><span>Referencia</span><strong>${esc(opts.reference ?? '—')}</strong></div>
+      <a class="btn" href="${SITE_URL}/admin/pagos">Verificar el pago</a>
+    </div>`)
+  return deliver(resend, { from: FROM, to: opts.to, subject: `Pago por verificar: ${opts.bookingCode} · ${usd(opts.amountUsd)}`, html })
+}
+
+export async function emailGuestPaymentConfirmed(opts: { guestEmail: string; guestName: string; bookingCode: string; posadaNombre: string; checkIn: string; amountUsd: number; fullyPaid: boolean }) {
+  const resend = getResend()
+  if (!resend && !process.env.BREVO_API_KEY) return false
+  const html = baseHtml(`
+    <div class="card">
+      <div class="title">${opts.fullyPaid ? '✓ Pago recibido: tu reserva está asegurada' : 'Recibimos tu pago'}</div>
+      <div class="sub">Hola ${esc(opts.guestName)}, verificamos tu pago de <strong>${usd(opts.amountUsd)}</strong> de la reserva <strong>${esc(opts.bookingCode)}</strong> en ${esc(opts.posadaNombre)}.${opts.fullyPaid ? ` Ya no tienes que pagar nada más por el alojamiento. ¡Te esperan el ${esc(opts.checkIn)}!` : ' Aún queda un saldo pendiente: lo ves en Mis reservas.'}</div>
+      <a class="btn" href="${SITE_URL}/mis-reservas">Ver mi reserva</a>
+    </div>`)
+  return deliver(resend, { from: FROM, to: opts.guestEmail, subject: `${opts.fullyPaid ? 'Reserva pagada' : 'Pago recibido'}: ${opts.bookingCode}`, html })
+}
+
+export async function emailGuestPaymentRejected(opts: { guestEmail: string; guestName: string; bookingCode: string; reason: string; bookingId: number }) {
+  const resend = getResend()
+  if (!resend && !process.env.BREVO_API_KEY) return false
+  const html = baseHtml(`
+    <div class="card">
+      <div class="title">No pudimos verificar tu pago</div>
+      <div class="sub">Hola ${esc(opts.guestName)}, revisamos el pago que reportaste para la reserva <strong>${esc(opts.bookingCode)}</strong> y no lo encontramos.</div>
+      <div class="info-box"><strong>Motivo:</strong> ${esc(opts.reason)}</div>
+      <a class="btn" href="${SITE_URL}/reserva/${opts.bookingId}/pagar">Revisar y volver a reportar</a>
+    </div>`)
+  return deliver(resend, { from: FROM, to: opts.guestEmail, subject: `Revisa tu pago: ${opts.bookingCode}`, html })
+}
+
+export async function emailHostBookingPaid(opts: { hostEmail: string; hostName: string; bookingCode: string; posadaNombre: string; guestName: string; checkIn: string; payoutUsd: number }) {
+  const resend = getResend()
+  if (!resend && !process.env.BREVO_API_KEY) return false
+  const html = baseHtml(`
+    <div class="card">
+      <div class="title">✓ Reserva pagada</div>
+      <div class="sub">Hola ${esc(opts.hostName)}, ${esc(opts.guestName)} pagó completa la reserva <strong>${esc(opts.bookingCode)}</strong> en ${esc(opts.posadaNombre)}. La reserva está asegurada.</div>
+      <div class="row"><span>Llegada</span><strong>${esc(opts.checkIn)}</strong></div>
+      <div class="row"><span>Recibirás</span><strong>${usd(opts.payoutUsd)}</strong></div>
+      <div class="info-box">Te transferimos tu pago el día siguiente a la llegada del huésped, a la cuenta que indicaste en <strong>Panel → Pagos</strong>.</div>
+      <a class="btn" href="${SITE_URL}/dashboard/pagos">Ver mis pagos</a>
+    </div>`)
+  return deliver(resend, { from: FROM, to: opts.hostEmail, subject: `Reserva pagada: ${opts.bookingCode} · ${opts.guestName}`, html })
+}
+
+export async function emailHostPayoutSent(opts: { hostEmail: string; hostName: string; bookingCode: string; amountUsd: number; method: string; reference?: string | null }) {
+  const resend = getResend()
+  if (!resend && !process.env.BREVO_API_KEY) return false
+  const html = baseHtml(`
+    <div class="card">
+      <div class="title">Te enviamos tu pago</div>
+      <div class="sub">Hola ${esc(opts.hostName)}, te transferimos <strong>${usd(opts.amountUsd)}</strong> por la reserva <strong>${esc(opts.bookingCode)}</strong>.</div>
+      <div class="row"><span>Método</span><strong>${esc(opts.method)}</strong></div>
+      <div class="row"><span>Referencia</span><strong>${esc(opts.reference ?? '—')}</strong></div>
+      <a class="btn" href="${SITE_URL}/dashboard/pagos">Ver mis pagos</a>
+    </div>`)
+  return deliver(resend, { from: FROM, to: opts.hostEmail, subject: `Pago enviado: ${usd(opts.amountUsd)} · ${opts.bookingCode}`, html })
+}
+
+export async function emailPaymentExpired(opts: { to: string; name: string; bookingCode: string; posadaNombre: string; forHost: boolean }) {
+  const resend = getResend()
+  if (!resend && !process.env.BREVO_API_KEY) return false
+  const html = baseHtml(`
+    <div class="card">
+      <div class="title">Reserva cancelada por falta de pago</div>
+      <div class="sub">Hola ${esc(opts.name)}, la reserva <strong>${esc(opts.bookingCode)}</strong> en ${esc(opts.posadaNombre)} se canceló porque no se recibió el pago a tiempo.${opts.forHost ? ' Las fechas quedaron libres de nuevo en tu calendario.' : ' Si aún quieres viajar, puedes volver a solicitarla.'}</div>
+    </div>`)
+  return deliver(resend, { from: FROM, to: opts.to, subject: `Reserva cancelada por falta de pago: ${opts.bookingCode}`, html })
 }

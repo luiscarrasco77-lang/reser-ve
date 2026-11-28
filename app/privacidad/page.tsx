@@ -62,7 +62,7 @@ export default async function PrivacidadPage() {
       </nav>
       <main className="wrap">
         <h1>{t("Política de Privacidad")}</h1>
-        <div className="sub">{t('Última actualización: septiembre 2026')}{t('_legal_nota') !== '_legal_nota' && <> · {t('_legal_nota')}</>}</div>
+        <div className="sub">{t('Última actualización: noviembre 2026')}{t('_legal_nota') !== '_legal_nota' && <> · {t('_legal_nota')}</>}</div>
         {SECCIONES.map(s => (
           <section key={s.t}>
             <h2>{t(s.t)}</h2>

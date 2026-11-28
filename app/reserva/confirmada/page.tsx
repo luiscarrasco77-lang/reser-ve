@@ -10,7 +10,7 @@ import type { Lang, T } from '@/lib/i18n'
 // pago por el chat de la app una vez confirmada la reserva (nunca por fuera).
 function instrucciones(metodoLabel: string, total: number, codigo: string, t: T) {
   const via = metodoLabel ? t(' por {method}', { method: t(metodoLabel) }) : ''
-  return t('No pagues todavía. Cuando el posadero confirme tu reserva te llegará un correo y te enviará sus datos de pago{via} por el chat de RESER-VE (Mis mensajes). Monto: ${total} USD · referencia {code}. Nunca envíes dinero a datos recibidos fuera de la plataforma.', { via, total, code: codigo })
+  return t('No pagues todavía. Cuando el posadero confirme tu reserva te llegará un correo para pagarle a RESER-VE{via} desde Mis reservas. Monto: ${total} USD · referencia {code}. Nunca le pagues a nadie por fuera de RESER-VE.', { via, total, code: codigo })
 }
 
 const MONTHS: Record<Lang, string[]> = {
@@ -135,7 +135,7 @@ function ConfirmadaContent() {
             </svg>
           </div>
           <div className="page-title">{t("¡Solicitud enviada!")}</div>
-          <div className="page-sub">{t('Tu reserva está pendiente de confirmación por el posadero.')}<br />{t('Recibirás instrucciones de pago cuando sea aceptada.')}</div>
+          <div className="page-sub">{t('Tu reserva está pendiente de confirmación por el posadero.')}<br />{t('Cuando la acepte, pagas tu reserva a RESER-VE desde Mis reservas.')}</div>
 
           <div className="status-banner">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" style={{flexShrink:0}}><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>

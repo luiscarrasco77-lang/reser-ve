@@ -306,7 +306,7 @@ function ReservarContent() {
                   {submitting ? t('Enviando solicitud…') : t('Confirmar reserva')}
                 </button>
                 <p className="nota">
-                  {t('Recibirás las instrucciones de pago cuando el posadero confirme.')}<br />{t('Sin cargos automáticos.')}
+                  {t('Cuando el posadero confirme, pagas a RESER-VE (Zelle, Pago Móvil, transferencia o Binance).')}<br />{t('Nada se cobra ahora.')}
                 </p>
                 <div className="trust-row">
                   <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>

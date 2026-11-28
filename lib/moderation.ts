@@ -17,12 +17,13 @@ const RULES = `Eres el moderador de RESER-VE, una plataforma de reservas de posa
 Analizas UN mensaje de un chat entre un viajero y un posadero, con el contexto de la conversación.
 
 Reglas de la plataforma:
-- Toda reserva y su pago deben hacerse a través de RESER-VE. El posadero cobra al viajero directamente (Zelle, Pago Móvil, transferencia, efectivo) SOLO por reservas hechas en RESER-VE.
-- Está PERMITIDO y es normal: compartir datos de pago (correo de Zelle, teléfono de Pago Móvil, cuenta bancaria) para la reserva hecha en RESER-VE; coordinar la llegada, indicaciones, horarios, desayuno, tours.
+- Toda reserva y su pago se hacen a través de RESER-VE: el viajero le paga el alojamiento a RESER-VE (nunca al posadero) y RESER-VE le paga luego a la posada.
+- Está PERMITIDO y es normal: coordinar la llegada, indicaciones, horarios, desayuno, tours, y hablar de extras que se pagan en la posada (comidas, traslados, excursiones).
+- Es SOSPECHOSO (marca 'fuera_de_plataforma'): que el posadero comparta datos de pago propios (correo de Zelle, Pago Móvil, cuenta bancaria, Binance) o pida que le paguen el alojamiento directamente a él.
 - Está PROHIBIDO: proponer reservar o pagar por fuera ("escríbeme al WhatsApp y te sale más barato", "la próxima reserva hazla directo conmigo", "cancela aquí y te la hago por Instagram"), compartir contacto para seguir la relación fuera de la plataforma sin relación con la reserva actual, ofrecer un precio distinto al publicado o descuentos que no están en RESER-VE (paridad de precios), pedir pagos extra no acordados.
 - También es una falta: insultos, acoso, amenazas, contenido sexual, discriminación o intentos de estafa.
 
-Si el mensaje no incumple nada, flag=false. Sé prudente: no marques mensajes normales de coordinación o de pago de la reserva actual.`
+Si el mensaje no incumple nada, flag=false. Sé prudente: no marques mensajes normales de coordinación ni el pago de extras en la posada.`
 
 const Verdict = z.object({
   flag: z.boolean().describe('true si el mensaje incumple las reglas'),

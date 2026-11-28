@@ -15,8 +15,8 @@ const SECCIONES: { t: string; p: string[] }[] = [
   ]},
   { t: '2. Reservas y pagos', p: [
     'Al solicitar una reserva, el viajero envía una solicitud que el posadero puede confirmar o rechazar. Una reserva solo es firme cuando el posadero la confirma.',
-    'El precio mostrado es el precio final que paga el viajero; RESER-VE no añade comisiones al viajero. El pago se coordina directamente con el posadero mediante el método acordado (Zelle, Pago Móvil, transferencia, efectivo, etc.).',
-    'RESER-VE no procesa ni custodia los pagos entre viajero y posadero. Recomendamos verificar los datos del anfitrión antes de transferir.',
+    'El precio mostrado es el precio final que paga el viajero; RESER-VE no añade comisiones al viajero. Una vez confirmada la reserva, el viajero paga el importe total a RESER-VE, que lo recibe en nombre del posadero, a través de los métodos disponibles (Zelle, Pago Móvil, transferencia, Binance u otros). Los pagos en bolívares se calculan a la tasa oficial del BCV del día del pago. Si el pago no se recibe dentro del plazo indicado, la reserva se cancela automáticamente.',
+    'RESER-VE paga al posadero el importe de la reserva, descontada su comisión, a partir del día siguiente a la llegada del huésped. Los reembolsos por cancelación se calculan según la política de cancelación publicada por la posada y los realiza RESER-VE por el mismo medio de pago o uno equivalente. El viajero nunca debe pagar el alojamiento al posadero ni a terceros por fuera de la plataforma.',
   ]},
   { t: '3. Cancelaciones', p: [
     'Cada posada define su propia política de cancelación, indicada en su página. El viajero puede cancelar una solicitud en estado "pendiente" desde su panel de reservas.',
@@ -70,7 +70,7 @@ export default async function TerminosPage() {
       </nav>
       <main className="wrap">
         <h1>{t("Términos y Condiciones")}</h1>
-        <div className="sub">{t('Última actualización: septiembre 2026')}{t('_legal_nota') !== '_legal_nota' && <> · {t('_legal_nota')}</>}</div>
+        <div className="sub">{t('Última actualización: noviembre 2026')}{t('_legal_nota') !== '_legal_nota' && <> · {t('_legal_nota')}</>}</div>
         {SECCIONES.map(s => (
           <section key={s.t}>
             <h2>{t(s.t)}</h2>

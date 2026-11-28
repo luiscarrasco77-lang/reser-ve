@@ -1,6 +1,7 @@
 // Validación y lista blanca de campos de una posada (alta y edición por el posadero).
 // Nunca incluye status, hostId, rating, reviews ni slug.
 
+const PAYOUT_METHODS = ['zelle', 'pago_movil', 'transferencia', 'binance']
 const arr = (v: unknown) => Array.isArray(v) ? v.map(String).slice(0, 100) : []
 
 // Teléfonos, correos, enlaces o redes: la comunicación con huéspedes va por el chat de la app.
@@ -59,7 +60,19 @@ export function parsePosadaInput(body: any, partial = false): Result {
   }
   if (!partial || has('tipo')) d.tipo = String(body.tipo || 'Posada').slice(0, 60)
   // Mensaje privado al huésped al confirmar (puede llevar datos de pago: no se valida como texto público).
-  if (has('mensajeConfirmacion')) d.mensajeConfirmacion = String(body.mensajeConfirmacion ?? '').trim().slice(0, 2000) || null
+  if (has('mensajeConfirmacion')) {
+    d.mensajeConfirmacion = String(body.mensajeConfirmacion ?? '').trim().slice(0, 2000) || null
+    if (d.mensajeConfirmacion && hasContactInfo(String(d.mensajeConfirmacion))) {
+      return { ok: false, error: 'El mensaje de confirmación no puede llevar teléfonos, cuentas, correos ni enlaces: el huésped le paga la reserva a RESER-VE.' }
+    }
+  }
+  // Dónde recibe el posadero sus pagos (privado; solo lo ven el dueño y los admins).
+  if (has('datosPago')) {
+    const list = Array.isArray(body.datosPago) ? body.datosPago : []
+    d.datosPago = list.slice(0, 6)
+      .filter((x: any) => x && typeof x.metodo === 'string' && PAYOUT_METHODS.includes(x.metodo))
+      .map((x: any) => ({ metodo: x.metodo, datos: Object.fromEntries(Object.entries(x.datos ?? {}).slice(0, 8).map(([k, v]) => [String(k).slice(0, 30), String(v ?? '').trim().slice(0, 120)])) }))
+  }
   for (const k of ['tags', 'servicios', 'politicas', 'imgs', 'metodoPago'] as const) {
     if (!partial || has(k)) d[k] = arr(body[k])
   }

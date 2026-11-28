@@ -3,6 +3,7 @@ import { getDb } from '@/lib/db'
 import { bookings, posadas, users } from '@/lib/db/schema'
 import { emailGuestBookingCancelled } from '@/lib/email'
 import { syncAllFeeds } from '@/lib/availability'
+import { expireUnpaid } from '@/lib/payments'
 import { eq } from 'drizzle-orm'
 
 // Cron de ciclo de vida de reservas (configurado en vercel.json):
@@ -51,8 +52,11 @@ export async function GET(req: NextRequest) {
     }
   }
 
+  // 3. Confirmadas sin pago dentro del plazo → canceladas (libera las fechas).
+  const unpaid = await expireUnpaid().catch(() => 0)
+
   // Sincroniza los calendarios externos (Booking, Airbnb…) de todas las posadas.
   const feeds = await syncAllFeeds().catch(() => ({ total: 0, ok: 0 }))
 
-  return NextResponse.json({ ok: true, expired, completed, feeds })
+  return NextResponse.json({ ok: true, expired, completed, unpaid, feeds })
 }

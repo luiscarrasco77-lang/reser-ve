@@ -421,7 +421,7 @@ export default function FichaPosada() {
                   </div>
                 </div>
               )}
-              {bookingsOpen && <p className="booking-nota">{t("Sin cargos hasta confirmar. El posadero acepta en 24h.")}</p>}
+              {bookingsOpen && <p className="booking-nota">{t("Nada se cobra ahora: pagas a RESER-VE cuando el posadero confirme (en 24 h).")}</p>}
               <div className="booking-badges">
                 {posada.metodoPago.map(m => (
                   <span className="booking-badge" key={m}>{t(m)}</span>

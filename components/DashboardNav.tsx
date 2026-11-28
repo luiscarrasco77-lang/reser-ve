@@ -9,6 +9,7 @@ const LINKS = [
   { href: '/dashboard/posadas', label: 'Mis posadas' },
   { href: '/dashboard/reservas', label: 'Reservas' },
   { href: '/dashboard/calendario', label: 'Calendario' },
+  { href: '/dashboard/pagos', label: 'Pagos' },
   { href: '/mensajes', label: 'Mensajes' },
   { href: '/dashboard/posada/nueva', label: '+ Nueva posada' },
 ]

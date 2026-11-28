@@ -1,4 +1,4 @@
-import { and, eq, gt, inArray, lt } from 'drizzle-orm'
+import { and, eq, gt, inArray, lt, ne } from 'drizzle-orm'
 import { getDb } from './db'
 import { bookings, calendarBlocks, calendarFeeds, posadas } from './db/schema'
 
@@ -42,6 +42,8 @@ export type OccupancyItem = {
 // Ocupación de una posada entre [from, to): items y habitaciones usadas por noche.
 export async function getOccupancy(p: PosadaRooms, from: string, to: string, excludeBookingId?: number) {
   const db = getDb()
+  // Libera antes las reservas confirmadas que no se pagaron a tiempo.
+  await import('./payments').then(m => m.expireUnpaid(p.id)).catch(() => {})
   const [bk, bl] = await Promise.all([
     db.select().from(bookings).where(and(
       eq(bookings.posadaId, p.id), inArray(bookings.status, ['pending', 'confirmed']),
@@ -49,6 +51,7 @@ export async function getOccupancy(p: PosadaRooms, from: string, to: string, exc
     )),
     db.select().from(calendarBlocks).where(and(
       eq(calendarBlocks.posadaId, p.id), lt(calendarBlocks.startDate, to), gt(calendarBlocks.endDate, from),
+      ne(calendarBlocks.status, 'cancelada'),
     )),
   ])
   const items: OccupancyItem[] = [

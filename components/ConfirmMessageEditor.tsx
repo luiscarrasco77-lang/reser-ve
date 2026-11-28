@@ -23,7 +23,7 @@ export default function ConfirmMessageEditor({ value, onChange, posadaNombre }: 
   return (
     <div>
       <p style={{ fontSize: '0.82rem', color: 'var(--muted)', margin: '0 0 0.8rem', lineHeight: 1.5 }}>
-        Se envía solo al chat del huésped cuando confirmas una reserva (y va en su correo de confirmación). Puedes ajustarlo en cada reserva antes de confirmar. Aquí sí puedes poner tus datos de pago: solo los ve el huésped confirmado.
+        Se envía solo al chat del huésped cuando confirmas una reserva (y va en su correo de confirmación). Puedes ajustarlo en cada reserva antes de confirmar. No pongas datos de pago: el huésped le paga la reserva a RESER-VE y nosotros te pagamos a ti.
       </p>
       <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.4rem', marginBottom: '0.6rem' }}>
         {CONFIRM_VARS.map(v => (

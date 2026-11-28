@@ -13,6 +13,7 @@ import { meta } from './en/meta'
 import { reserva } from './en/reserva'
 import { unify } from './en/unify'
 import { viajero } from './en/viajero'
+import { pagos } from './en/pagos'
 import { POLICY_EN } from './policies'
 
 export const EN: Record<string, string> = {
@@ -30,5 +31,6 @@ export const EN: Record<string, string> = {
   ...reserva,
   ...unify,
   ...viajero,
+  ...pagos,
   ...POLICY_EN,
 }

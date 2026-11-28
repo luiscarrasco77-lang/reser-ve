@@ -21,7 +21,7 @@ const faqs = [
       },
       {
         q: '¿El viajero paga alguna comisión?',
-        a: 'No. RESER-VE no cobra nada al viajero. El precio que ves es el precio final que pagas al posadero. Sin sorpresas, sin cargos ocultos.',
+        a: 'No. RESER-VE no cobra nada extra al viajero. El precio que ves es el precio final que pagas. Sin sorpresas, sin cargos ocultos.',
       },
       {
         q: '¿Cómo está respaldada la plataforma?',
@@ -34,11 +34,11 @@ const faqs = [
     items: [
       {
         q: '¿Cómo funciona el proceso de reserva?',
-        a: 'Durante la fase privada las reservas aún no están abiertas: puedes crear tu cuenta y guardar tus favoritas. Cuando abran: encuentra tu posada en el buscador, elige fechas, huéspedes y método de pago, y envía tu solicitud. El posadero la confirma desde su panel y te llega un correo. Toda la coordinación (llegada, pago, detalles) se hace por el chat de RESER-VE, que deja registro y te protege ante fraudes.',
+        a: 'Durante la fase privada las reservas aún no están abiertas: puedes crear tu cuenta y guardar tus favoritas. Cuando abran: encuentra tu posada, elige fechas y huéspedes y envía tu solicitud. El posadero la confirma en menos de 24 horas y tienes 48 horas para pagarle la reserva a RESER-VE. Le pagamos a la posada después de tu llegada, así que tu dinero está protegido. La llegada y los detalles se coordinan por el chat de RESER-VE.',
       },
       {
         q: '¿Qué métodos de pago se aceptan?',
-        a: 'Cada posada define sus métodos de pago. Los más comunes en Venezuela son: Zelle (USD), transferencia bancaria venezolana (bolívares), efectivo en USD, efectivo en bolívares, y en algunos casos tarjeta de crédito. Puedes filtrar por método de pago en el buscador.',
+        a: 'Le pagas la reserva a RESER-VE, en un solo pago: Zelle (USD), Pago Móvil o transferencia en bolívares (a la tasa oficial del BCV del día) o Binance (USDT). Pronto también con tarjeta internacional. Los extras que pidas en la posada (comidas, tours) se pagan allá.',
       },
       {
         q: '¿Puedo cancelar mi reserva?',
@@ -46,7 +46,7 @@ const faqs = [
       },
       {
         q: '¿Es seguro pagar por Zelle?',
-        a: 'Zelle es el método de pago más utilizado entre venezolanos en el exterior. Es un servicio seguro vinculado a cuentas bancarias de EE.UU. Sin embargo, siempre recomendamos pagar solo después de que el posadero confirme tu reserva y confirmar sus datos de pago por el chat de RESER-VE. Nunca envíes dinero a datos recibidos fuera de la plataforma.',
+        a: 'Sí. Pagas a las cuentas oficiales de RESER-VE que aparecen en tu reserva, solo después de que el posadero la confirme, y nosotros verificamos el pago. Le pagamos a la posada después de tu llegada. Nunca envíes dinero a datos que te lleguen por WhatsApp, redes o correo: si alguien te lo pide, avísanos.',
       },
     ],
   },

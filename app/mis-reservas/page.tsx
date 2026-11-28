@@ -13,6 +13,7 @@ type Booking = {
   status: 'pending' | 'confirmed' | 'cancelled' | 'completed'
   paymentMethod: string | null; guestCount: number; notes: string | null
   hostNotes: string | null; createdAt: string
+  paymentStatus?: string; payDueAt?: string | null
 }
 
 const STATUS: Record<string, { label: string; color: string; bg: string; icon: string }> = {
@@ -216,7 +217,7 @@ function BookingCard({ b, onCancel, cancelling }: { b: Booking; onCancel: (id: n
   const s = STATUS[b.status] ?? STATUS.pending
   const canCancel = b.status === 'pending'
 
-  const instruction = t('El posadero te enviará sus datos de pago{method} por el chat de RESER-VE. Monto: ${total} USD · referencia {code}. Paga solo a datos recibidos dentro de la app.', { method: b.paymentMethod ? ` (${t(b.paymentMethod)})` : '', total: b.totalPrice, code: b.bookingCode })
+  const needsPay = b.status === 'confirmed' && ['pendiente', 'reportado', 'parcial'].includes(b.paymentStatus ?? '')
 
   return (
     <div className="card">
@@ -239,10 +240,17 @@ function BookingCard({ b, onCancel, cancelling }: { b: Booking; onCancel: (id: n
           {b.paymentMethod && <span className="card-pay">· {t(b.paymentMethod)}</span>}
         </div>
 
-        {b.status === 'confirmed' && instruction && (
-          <div className="pay-instructions">
-            <strong>{t("Instrucciones de pago:")}</strong> {instruction}
+        {needsPay && (
+          <div className="pay-instructions" style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '0.8rem', flexWrap: 'wrap' }}>
+            <span>
+              <strong>{b.paymentStatus === 'reportado' ? t('Verificando tu pago') : t('Paga tu reserva para asegurarla')}</strong>{' '}
+              {b.paymentStatus === 'reportado' ? t('Te avisamos por correo en cuanto lo confirmemos.') : b.payDueAt ? t('Tienes hasta el {date}.', { date: new Date(b.payDueAt).toLocaleString(lang === 'en' ? 'en-US' : 'es-VE', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) }) : ''}
+            </span>
+            <a href={`/reserva/${b.id}/pagar`} style={{ background: '#E67E22', color: 'white', padding: '0.55rem 1rem', borderRadius: 999, fontWeight: 700, fontSize: '0.85rem', textDecoration: 'none', whiteSpace: 'nowrap' }}>{b.paymentStatus === 'reportado' ? t('Ver mi pago') : t('Pagar ahora →')}</a>
           </div>
+        )}
+        {b.paymentStatus === 'pagado' && b.status !== 'cancelled' && (
+          <div className="host-note" style={{ marginTop: '0.6rem' }}>✓ {t('Pagada y asegurada. No tienes que pagar nada más por el alojamiento.')} <a href={`/reserva/${b.id}/pagar`} style={{ color: 'inherit', fontWeight: 700 }}>{t('Ver recibo')}</a></div>
         )}
         {b.hostNotes && b.status === 'confirmed' && (
           <div className="host-note"><strong>{t("Mensaje del posadero:")}</strong> {b.hostNotes}</div>

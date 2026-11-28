@@ -1,5 +1,12 @@
 {
   "crons": [
-    { "path": "/api/cron/lifecycle", "schedule": "0 4 * * *" }
+    {
+      "path": "/api/cron/lifecycle",
+      "schedule": "0 4 * * *"
+    },
+    {
+      "path": "/api/cron/fx",
+      "schedule": "0 22 * * *"
+    }
   ]
 }

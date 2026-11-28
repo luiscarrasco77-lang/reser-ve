@@ -1503,8 +1503,8 @@ export default function Home() {
             {[
               [t('Busca'), t('Filtra por destino, precio y forma de pago, o mira las posadas en el mapa.')],
               [t('Compara'), t('Revisa fotos, servicios, políticas y ubicación de cada posada.')],
-              [t('Solicita'), t('El posadero confirma en menos de 24 horas y te envía sus datos de pago por el chat.')],
-              [t('Viaja'), t('Pagas a la posada, te hospedas y al volver puedes dejar tu reseña.')],
+              [t('Solicita'), t('El posadero confirma en menos de 24 horas y pagas tu reserva a RESER-VE: Zelle, Pago Móvil, transferencia o Binance.')],
+              [t('Viaja'), t('Le pagamos a la posada después de tu llegada: tu dinero está protegido. Al volver, deja tu reseña.')],
             ].map(([t, d], i) => (
               <div className={`step-card anim-${i+1}`} key={i}>
                 <div className="step-num">0{i + 1}</div>
@@ -1580,7 +1580,7 @@ export default function Home() {
                 t('Sin mensualidad ni costo de alta'),
                 t('Tu propia página con fotos, servicios, políticas y ubicación'),
                 t('Calendario por habitaciones sincronizado con Booking, Airbnb y Google Calendar'),
-                t('Cobras como siempre: Zelle, Pago Móvil, transferencia o efectivo'),
+                t('Cobramos por ti y te pagamos el día siguiente a la llegada del huésped'),
               ].map((f,i) => (
                 <div className="feature-item" key={i}>
                   <div className="feature-dot" />

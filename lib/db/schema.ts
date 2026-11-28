@@ -47,6 +47,8 @@ export const posadas = pgTable('posadas', {
   icalToken: text('ical_token').unique(),
   // Mensaje que se envía al huésped al confirmar una reserva (privado: puede incluir datos de pago).
   mensajeConfirmacion: text('mensaje_confirmacion'),
+  // Datos de cobro del posadero (privados): se muestran al huésped solo con la reserva confirmada.
+  datosPago: json('datos_pago').$type<{ metodo: string; datos: Record<string, string> }[]>().notNull().default([]),
   hostNombre: text('host_nombre'),
   hostDesde: text('host_desde'),
   hostIdiomas: json('host_idiomas').$type<string[]>().notNull().default([]),
@@ -68,6 +70,17 @@ export const bookings = pgTable('bookings', {
   guestCount: integer('guest_count').notNull().default(1),
   notes: text('notes'),
   hostNotes: text('host_notes'),
+  // Recepción (PMS): habitaciones asignadas, estancia y estado del pago.
+  roomIds: json('room_ids').$type<number[]>().notNull().default([]),
+  stayStatus: text('stay_status'), // null | en_casa | salio
+  // Cobro centralizado: el huésped paga el 100% a RESER-VE; RESER-VE retiene la comisión y
+  // paga el resto a la posada después de la llegada.
+  paymentStatus: text('payment_status').notNull().default('no_aplica'), // no_aplica | pendiente | reportado | pagado | reembolsado
+  payDueAt: timestamp('pay_due_at'), // límite para pagar tras la confirmación
+  commissionRate: real('commission_rate').notNull().default(0.1),
+  payoutUsd: real('payout_usd'), // lo que recibe la posada
+  payoutStatus: text('payout_status').notNull().default('no_aplica'), // no_aplica | pendiente | pagado
+  payoutAt: timestamp('payout_at'),
   createdAt: timestamp('created_at').defaultNow().notNull(),
   updatedAt: timestamp('updated_at').defaultNow().notNull(),
 })
@@ -126,6 +139,18 @@ export const calendarBlocks = pgTable('calendar_blocks', {
   note: text('note'),
   feedId: integer('feed_id'),
   externalUid: text('external_uid'),
+  // Reserva manual completa (recepción): huésped, habitaciones, importe y estado.
+  kind: text('kind').notNull().default('reserva'), // reserva | cierre | ical
+  guestName: text('guest_name'),
+  guestPhone: text('guest_phone'),
+  guestEmail: text('guest_email'),
+  guestDoc: text('guest_doc'),
+  guests: integer('guests'),
+  totalUsd: real('total_usd'),
+  status: text('status').notNull().default('confirmada'), // confirmada | en_casa | salio | cancelada
+  roomIds: json('room_ids').$type<number[]>().notNull().default([]),
+  paymentStatus: text('payment_status').notNull().default('sin_pagar'),
+  updatedAt: timestamp('updated_at').defaultNow(),
   createdAt: timestamp('created_at').defaultNow().notNull(),
 })
 
@@ -200,4 +225,53 @@ export const verificationTokens = pgTable('verification_tokens', {
   identifier: text('identifier').notNull(),
   token: text('token').notNull(),
   expires: timestamp('expires').notNull(),
+})
+
+// Habitaciones (unidades) de una posada, para asignar reservas en el plano.
+export const posadaRooms = pgTable('posada_rooms', {
+  id: serial('id').primaryKey(),
+  posadaId: integer('posada_id').references(() => posadas.id).notNull(),
+  name: text('name').notNull(),
+  capacity: integer('capacity').notNull().default(2),
+  sort: integer('sort').notNull().default(0),
+})
+
+// Pagos de una reserva (de RESER-VE o manual). Los reporta el huésped o los anota el posadero.
+export const payments = pgTable('payments', {
+  id: serial('id').primaryKey(),
+  posadaId: integer('posada_id').references(() => posadas.id).notNull(),
+  bookingId: integer('booking_id').references(() => bookings.id),
+  blockId: integer('block_id').references(() => calendarBlocks.id),
+  // cobro: huésped → RESER-VE · liquidacion: RESER-VE → posada · reembolso: RESER-VE → huésped
+  // directo: huésped → posada (reservas manuales que lleva el posadero)
+  kind: text('kind').notNull().default('directo'),
+  method: text('method').notNull(), // zelle | pago_movil | transferencia | binance | efectivo_usd | efectivo_bs | tarjeta | otro
+  amountUsd: real('amount_usd').notNull(),
+  amountBs: real('amount_bs'),
+  rate: real('rate'), // tasa BCV usada (Bs por USD)
+  reference: text('reference'),
+  proofMime: text('proof_mime'),
+  proofData: text('proof_data'), // comprobante (base64), solo lo ven las partes
+  status: text('status').notNull().default('confirmado'), // reportado | confirmado | rechazado
+  note: text('note'),
+  createdBy: integer('created_by').references(() => users.id),
+  confirmedAt: timestamp('confirmed_at'),
+  createdAt: timestamp('created_at').defaultNow().notNull(),
+})
+
+// Tasa oficial del BCV por fecha valor.
+export const exchangeRates = pgTable('exchange_rates', {
+  id: serial('id').primaryKey(),
+  fechaValor: text('fecha_valor').notNull().unique(), // YYYY-MM-DD
+  usd: real('usd').notNull(),
+  eur: real('eur'),
+  source: text('source').notNull(),
+  fetchedAt: timestamp('fetched_at').defaultNow().notNull(),
+})
+
+// Ajustes de la plataforma editables por los admins (p. ej. las cuentas de cobro de RESER-VE).
+export const appSettings = pgTable('app_settings', {
+  key: text('key').primaryKey(),
+  value: json('value').$type<unknown>(),
+  updatedAt: timestamp('updated_at').defaultNow().notNull(),
 })

@@ -19,7 +19,7 @@ export const DEFAULT_CONFIRM_MESSAGE = `¡Hola {huesped}! 🎉 Tu reserva en {po
 📅 Salida: {salida} ({noches} noches)
 🔖 Código: {codigo}
 
-Para completar el pago de {total} USD por {metodo}, en un momento te envío mis datos por este chat. Paga solo a los datos que recibas aquí.
+El siguiente paso es pagar tu reserva ({total} USD) a RESER-VE desde "Mis reservas": puedes hacerlo por Zelle, Pago Móvil, transferencia o Binance. Tienes 48 horas.
 
 Cuéntame a qué hora piensas llegar y si necesitas algo (traslados, comidas, recomendaciones). ¡Te esperamos!`
 

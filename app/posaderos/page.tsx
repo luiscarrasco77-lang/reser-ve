@@ -93,7 +93,7 @@ const steps = [
   {
     n: '04',
     title: 'Recibe huéspedes',
-    desc: 'Te llega un correo con cada solicitud. La confirmas desde tu panel, coordinas por el chat de la app y cobras con tus métodos habituales.',
+    desc: 'Te llega un correo con cada solicitud. La confirmas desde tu panel, el huésped le paga a RESER-VE y te pagamos el día siguiente a su llegada.',
   },
 ]
 

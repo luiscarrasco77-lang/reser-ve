@@ -15,7 +15,7 @@ export const ficha: Record<string, string> = {
   "Total": "Total",
   "Reserva protegida · Sin cobro automático": "Protected booking · No automatic charge",
   "Chatea con el posadero dentro de RESER-VE. Por tu seguridad, mantén la comunicación y el pago en la plataforma.": "Chat with the host inside RESER-VE. For your safety, keep communication and payment on the platform.",
-  "Sin cargos hasta confirmar. El posadero acepta en 24h.": "No charges until confirmed. The host replies within 24h.",
+  "Nada se cobra ahora: pagas a RESER-VE cuando el posadero confirme (en 24 h).": "Nothing is charged now: you pay RESER-VE once the host confirms (within 24h).",
   "{n} habitación": "{n} room",
   "{n} habitaciones": "{n} rooms",
   "Posadero": "Host",

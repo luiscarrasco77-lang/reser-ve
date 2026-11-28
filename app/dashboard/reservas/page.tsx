@@ -26,6 +26,7 @@ type Booking = {
   notes: string | null
   hostNotes: string | null
   confirmTemplate?: string | null
+  paymentStatus?: string
   createdAt: string
 }
 
@@ -218,6 +219,11 @@ export default function ReservasPage() {
                       <span className="badge" style={{background:`${statusColor[b.status]}18`,color:statusColor[b.status]}}>
                         {statusLabel[b.status]}
                       </span>
+                      {b.status === 'confirmed' && b.paymentStatus && b.paymentStatus !== 'no_aplica' && (
+                        <span style={{display:'block',marginTop:4,fontSize:'0.72rem',fontWeight:700,color: b.paymentStatus === 'pagado' ? '#0E9F6E' : '#C96510'}}>
+                          {b.paymentStatus === 'pagado' ? '✓ Pagada' : b.paymentStatus === 'reportado' ? 'Pago en verificación' : 'Esperando pago (48 h)'}
+                        </span>
+                      )}
                     </span>
                     <div className="actions" onClick={e => e.stopPropagation()}>
                       {b.status === 'pending' && (
@@ -300,7 +306,7 @@ export default function ReservasPage() {
                           <div style={{ fontSize: '0.78rem', color: '#92400e', background: 'rgba(245,158,11,0.08)', borderRadius: 8, padding: '0.5rem 0.7rem', marginBottom: '0.5rem' }}>Antes de confirmar, revisa que tengas la habitación libre esas fechas (en tu cuaderno, WhatsApp o tu <a href="/dashboard/calendario" style={{ color: 'inherit', fontWeight: 700 }}>calendario</a>).</div>
                           <textarea
                             className="note-textarea"
-                            placeholder="Mensaje de bienvenida, datos de pago o instrucciones de llegada."
+                            placeholder="Mensaje de bienvenida o instrucciones de llegada."
                             rows={9}
                             value={hostNoteInput[b.id] ?? ''}
                             onChange={e => setHostNoteInput(prev => ({ ...prev, [b.id]: e.target.value }))}

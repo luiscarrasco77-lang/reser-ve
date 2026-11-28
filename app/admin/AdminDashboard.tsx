@@ -271,6 +271,9 @@ export default function AdminDashboard({ adminName, adminEmail }: { adminName: s
             <Link href="/dashboard/calendario" className="sb-item" style={{display:'block'}}>
               Calendarios
             </Link>
+            <Link href="/admin/pagos" className="sb-item" style={{display:'block',fontWeight:700,color:'#E67E22'}}>
+              Cobros y pagos
+            </Link>
             <Link href="/admin/correo" className="sb-item" style={{display:'block'}}>
               Correo hola@
             </Link>
