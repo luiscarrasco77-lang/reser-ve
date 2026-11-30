@@ -1,0 +1,521 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8">
+<title>Manual del posadero · RESER-VE</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;0,800;1,700&display=swap" rel="stylesheet">
+<style>
+@font-face{font-family:'Jakarta';src:url('fonts/plus-jakarta-sans-latin-wght-normal.woff2') format('woff2');font-weight:200 800;font-style:normal;}
+:root{--indigo:#1A2B4C;--ink:#0F1B30;--cacao:#E67E22;--cacao-d:#B85A0D;--sand:#FDFBF7;--sand2:#F5EFE0;--muted:#56627A;--line:rgba(26,43,76,.13);--green:#0E7A55;}
+*{box-sizing:border-box;margin:0;padding:0;}
+@page{size:A4;margin:0;}
+html,body{background:#fff;}
+body{font-family:'Jakarta',Arial,sans-serif;color:var(--indigo);font-size:11.5pt;line-height:1.5;-webkit-print-color-adjust:exact;print-color-adjust:exact;}
+.page{width:210mm;height:297mm;position:relative;overflow:hidden;page-break-after:always;padding:15mm 16mm 16mm;background:var(--sand);}
+.page:last-child{page-break-after:auto;}
+h1,h2,.serif{font-family:'Playfair Display',Georgia,serif;}
+.kicker{font-size:9.5pt;font-weight:800;color:var(--cacao-d);margin-bottom:1.5mm;letter-spacing:.02em;}
+h2{font-size:24pt;line-height:1.08;font-weight:800;letter-spacing:-.01em;margin-bottom:2.5mm;}
+h2 em{color:var(--cacao-d);font-style:italic;}
+.lead{font-size:12pt;color:var(--muted);margin-bottom:5mm;max-width:170mm;}
+h3{font-size:12.5pt;font-weight:800;margin:4mm 0 1.5mm;}
+p{margin-bottom:2mm;}
+b{font-weight:800;}
+.foot{position:absolute;left:16mm;right:16mm;bottom:7mm;display:flex;justify-content:space-between;font-size:8pt;color:var(--muted);}
+.foot b{color:var(--indigo);}
+.shot{border-radius:3mm;overflow:hidden;border:1px solid var(--line);background:#fff;box-shadow:0 2mm 6mm rgba(26,43,76,.08);margin-bottom:4mm;}
+.shot img{display:block;width:100%;}
+.shot.crop img{height:var(--h,80mm);object-fit:cover;object-position:top;}
+.shot.right img{object-position:right top;}
+.cap{font-size:8.5pt;color:var(--muted);margin:-2.5mm 0 4mm;}
+ol.steps{list-style:none;counter-reset:s;margin:1mm 0 3mm;}
+ol.steps li{counter-increment:s;position:relative;padding:1.4mm 0 1.4mm 10mm;font-size:11.5pt;line-height:1.45;}
+ol.steps li::before{content:counter(s);position:absolute;left:0;top:1.2mm;width:6.5mm;height:6.5mm;border-radius:50%;background:var(--indigo);color:#fff;font-weight:800;font-size:9.5pt;display:flex;align-items:center;justify-content:center;}
+ul.dots{list-style:none;margin:1mm 0 3mm;}
+ul.dots li{position:relative;padding:1mm 0 1mm 6mm;}
+ul.dots li::before{content:'';position:absolute;left:0;top:3mm;width:2.4mm;height:2.4mm;border-radius:50%;background:var(--cacao);}
+.tip{background:#fff;border-left:1.4mm solid var(--cacao);border-radius:2mm;padding:3mm 4mm;font-size:10.5pt;margin:3mm 0;}
+.tip b{color:var(--cacao-d);}
+.warn{background:#FFF4E5;border-radius:2.5mm;padding:3mm 4mm;font-size:10.5pt;margin:3mm 0;}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:6mm;}
+.btn{display:inline-block;background:var(--cacao);color:#fff;font-weight:800;font-size:9.5pt;padding:.3mm 2.2mm;border-radius:1.5mm;white-space:nowrap;}
+.btn.g{background:#fff;color:var(--indigo);border:1px solid var(--line);}
+.menu{display:inline-block;background:#FBE9D6;color:var(--cacao-d);font-weight:800;font-size:9.5pt;padding:.3mm 2.2mm;border-radius:99px;white-space:nowrap;}
+
+/* Portada */
+.cover{padding:0;color:#fff;background:var(--ink);}
+.cover .bg{position:absolute;inset:0;background:url('img/cover-pos.jpg') center 40%/cover;}
+.cover .shade{position:absolute;inset:0;background:linear-gradient(180deg,rgba(15,27,48,.55) 0%,rgba(15,27,48,0) 30%,rgba(15,27,48,.85) 60%,rgba(15,27,48,.97) 100%);}
+.cover .top{position:absolute;top:15mm;left:16mm;right:16mm;display:flex;justify-content:space-between;align-items:center;font-size:9.5pt;font-weight:600;}
+.cover .logo{font-weight:800;font-size:15pt;letter-spacing:-.02em;}
+.cover .logo span{color:var(--cacao);}
+.cover .body{position:absolute;left:16mm;right:16mm;bottom:20mm;}
+.cover .for{display:inline-block;background:var(--cacao);color:var(--ink);font-weight:800;font-size:9.5pt;padding:1.6mm 4mm;border-radius:99px;}
+.cover h1{font-size:44pt;line-height:1.02;font-weight:800;letter-spacing:-.02em;margin:5mm 0 4mm;}
+.cover h1 em{color:#FFC88A;font-style:italic;}
+.cover .sub{font-size:13pt;color:rgba(255,255,255,.88);max-width:160mm;line-height:1.5;}
+.cover .promise{display:grid;grid-template-columns:repeat(3,1fr);gap:3mm;margin-top:8mm;}
+.cover .promise div{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.22);border-radius:3mm;padding:3.5mm 4mm;font-size:10pt;color:rgba(255,255,255,.9);}
+.cover .promise b{display:block;color:#FFC88A;font-size:11pt;margin-bottom:.5mm;}
+
+/* Índice y menú */
+.toc{display:grid;grid-template-columns:1fr 1fr;gap:1.6mm 8mm;margin-bottom:6mm;}
+.toc div{display:flex;gap:3mm;align-items:baseline;border-bottom:1px dotted var(--line);padding:1mm 0;font-size:11pt;}
+.toc span{font-family:'Playfair Display',serif;color:var(--cacao-d);font-weight:800;min-width:7mm;}
+.toc em{margin-left:auto;font-style:normal;color:var(--muted);font-size:9.5pt;}
+table.menu-t{width:100%;border-collapse:collapse;background:#fff;border-radius:3mm;overflow:hidden;border:1px solid var(--line);}
+table.menu-t td{padding:1.5mm 3.5mm;border-bottom:1px solid var(--line);font-size:10pt;line-height:1.35;vertical-align:top;}
+table.menu-t tr:last-child td{border-bottom:none;}
+table.menu-t td:first-child{width:43mm;font-weight:800;white-space:nowrap;}
+.faq h3{font-size:11.5pt;margin:3.2mm 0 .8mm;}
+.faq p{font-size:10.5pt;color:var(--indigo);}
+.contact{background:var(--indigo);color:#fff;border-radius:4mm;padding:6mm 7mm;display:flex;justify-content:space-between;align-items:center;gap:6mm;margin-top:5mm;}
+.contact h3{font-family:'Playfair Display',serif;font-size:17pt;margin:0;}
+.contact .r{text-align:right;font-size:10.5pt;line-height:1.7;}
+.contact .r b{color:#FFC88A;font-size:12pt;}
+</style></head>
+<body>
+
+<!-- 1 · PORTADA -->
+<section class="page cover">
+  <div class="bg"></div><div class="shade"></div>
+  <div class="top"><div class="logo">RESER<span>-</span>VE</div><div>Manual del posadero · 2026</div></div>
+  <div class="body">
+    <span class="for">Para posaderos</span>
+    <h1>Tu posada,<br><em>paso a paso</em></h1>
+    <p class="sub">Cada pantalla de tu panel explicada con calma y con dibujos: cómo anotar reservas, pasar las del cuaderno con el asistente, conectar Booking y Airbnb, cobrar y ver cuánto vas ganando.</p>
+    <div class="promise">
+      <div><b>Sin saber de computadoras</b>Todo con botones grandes y palabras sencillas.</div>
+      <div><b>Desde el teléfono</b>Funciona igual en el celular que en la computadora.</div>
+      <div><b>Nunca estás solo</b>Pregúntale a Chigüi o escríbenos cuando quieras.</div>
+    </div>
+  </div>
+</section>
+
+<!-- 2 · ÍNDICE Y MENÚ -->
+<section class="page">
+  <div class="kicker">ANTES DE EMPEZAR</div>
+  <h2>Qué hay en este <em>manual</em></h2>
+  <p class="lead">Puedes leerlo de corrido o ir directo a lo que necesitas. Las palabras en <span class="menu">naranja redondeado</span> son las del menú de arriba; las de <span class="btn">botón</span> son botones que tocas.</p>
+  <div class="toc">
+    <div><span>1</span>Primeros pasos<em>p. 3</em></div>
+    <div><span>8</span>Reservas y la ficha<em>p. 10</em></div>
+    <div><span>2</span>Hoy<em>p. 4</em></div>
+    <div><span>9</span>Solicitudes y Mensajes<em>p. 11</em></div>
+    <div><span>3</span>Anotar una reserva<em>p. 5</em></div>
+    <div><span>10</span>Cobros<em>p. 12</em></div>
+    <div><span>4</span>Asistente IA<em>p. 6</em></div>
+    <div><span>11</span>Booking y Airbnb<em>p. 13</em></div>
+    <div><span>5</span>Por habitación<em>p. 7</em></div>
+    <div><span>12</span>Mi posada y habitaciones<em>p. 14</em></div>
+    <div><span>6</span>Cambiar o mover una reserva<em>p. 8</em></div>
+    <div><span>13</span>Cuánto voy y Huéspedes<em>p. 15</em></div>
+    <div><span>7</span>Calendario<em>p. 9</em></div>
+    <div><span>14</span>Ayuda y preguntas frecuentes<em>p. 16</em></div>
+  </div>
+  <h3 style="margin-top:2mm">El menú de tu panel, en una mirada</h3>
+  <table class="menu-t">
+    <tr><td>Hoy</td><td>Quién llega, quién se va y quién está en tu posada hoy. Lo primero que ves al entrar.</td></tr>
+    <tr><td>Por habitación</td><td>Todas tus habitaciones en filas y las reservas como barras de colores, día por día.</td></tr>
+    <tr><td>Calendario</td><td>Un mes completo como un almanaque: cuántas habitaciones te quedan libres cada día.</td></tr>
+    <tr><td>Reservas</td><td>La lista de todas tus reservas, con buscador. Aquí están también las solicitudes de RESER-VE.</td></tr>
+    <tr><td>Mensajes</td><td>Las conversaciones con tus huéspedes y con el equipo de RESER-VE.</td></tr>
+    <tr><td>Cobros</td><td>Cómo te paga el huésped, dónde recibes tu dinero y lo que ya te pagamos.</td></tr>
+    <tr><td>Mi posada</td><td>Fotos, descripción, normas, habitaciones y precios: lo que ven los viajeros.</td></tr>
+    <tr><td>Cuánto voy</td><td>Qué tan llena estuvo tu posada, cuánto ganaste y de dónde vienen tus clientes.</td></tr>
+    <tr><td>Huéspedes</td><td>Tu libreta de clientes, armada sola.</td></tr>
+    <tr><td>Booking y Airbnb</td><td>Conectar tus otras páginas para no vender dos veces la misma habitación.</td></tr>
+    <tr><td>Ayuda</td><td>Chigüi, el asistente que responde tus dudas, y todas las guías paso a paso.</td></tr>
+  </table>
+  <div class="foot"><span><b>RESER-VE</b> · Manual del posadero</span><span>2</span></div>
+</section>
+
+<!-- 3 · PRIMEROS PASOS -->
+<section class="page">
+  <div class="kicker">1 · PRIMEROS PASOS</div>
+  <h2>Deja tu posada <em>lista</em> en 10 minutos</h2>
+  <p class="lead">Se hace una sola vez. Después solo tendrás que anotar reservas.</p>
+  <ol class="steps">
+    <li><b>Carga tus habitaciones.</b> Entra a <span class="menu">Mi posada</span> → <span class="btn g">Mis habitaciones y precios</span>. Escribe cuántas tienes de cada tipo, para cuántas personas y su precio por noche, y toca <span class="btn">+ Agregar</span>. Detalle en la página 14.</li>
+    <li><b>Di cómo cobras:</b> <b>por habitación</b> (mismo precio vayan 1 o 2) o <b>por persona</b>.</li>
+    <li><b>¿Alquilas la casa completa?</b> Marca <b>Permitir alquilar la posada entera</b> y pon su precio por noche.</li>
+    <li><b>Elige dónde recibes tu dinero</b> en <span class="menu">Cobros</span>: Zelle, Binance (USDT), Zinli, PayPal o una cuenta en dólares fuera de Venezuela.</li>
+    <li><b>Conecta Booking o Airbnb</b> si también vendes allí (página 13).</li>
+    <li><b>Pasa las reservas que ya tienes.</b> Lo más rápido: el <b>Asistente IA</b> (página 6). Le mandas una foto del cuaderno y las anota por ti.</li>
+  </ol>
+  <div class="shot crop" style="--h:92mm"><img src="img/m-habitaciones.jpg" alt=""></div>
+  <p class="cap">«Mis habitaciones y precios»: arriba eliges cómo cobras; abajo agregas cada tipo de habitación.</p>
+  <div class="tip"><b>¿Prefieres que lo hagamos contigo?</b> Escríbenos a hola@reser-ve.com o pídeselo a Chigüi en <span class="menu">Ayuda</span> y te acompañamos paso a paso.</div>
+  <div class="foot"><span><b>RESER-VE</b> · Manual del posadero</span><span>3</span></div>
+</section>
+
+<!-- 4 · HOY -->
+<section class="page">
+  <div class="kicker">2 · LA PANTALLA «HOY»</div>
+  <h2>Lo que pasa <em>hoy</em> en tu posada</h2>
+  <p class="lead">Es lo primero que ves al entrar. Mírala cada mañana con el café.</p>
+  <div class="shot"><img src="img/m-hoy.jpg" alt=""></div>
+  <div class="two">
+    <div>
+      <h3>Los cuadros de arriba</h3>
+      <ul class="dots">
+        <li><b>Ocupación hoy:</b> cuántas habitaciones están ocupadas.</li>
+        <li><b>Llegan hoy</b> y <b>Salen hoy:</b> cuántos entran y cuántas habitaciones hay que preparar.</li>
+        <li><b>Por cobrar:</b> lo que te deben las reservas que anotaste tú.</li>
+      </ul>
+      <h3>Los avisos de colores</h3>
+      <ul class="dots">
+        <li><b>Amarillo:</b> tienes una solicitud de RESER-VE esperando. Tócalo y respóndela en menos de 24 horas.</li>
+        <li><b>Gris:</b> una reserva todavía no tiene habitación. Toca <b>Asignar</b>.</li>
+        <li><b>Rojo:</b> dos reservas chocan en la misma habitación. Mueve una (página 8).</li>
+      </ul>
+    </div>
+    <div>
+      <h3>Llegadas, Salidas, En casa</h3>
+      <ol class="steps">
+        <li>Cuando llegue el huésped, tócalo en <b>Llegadas</b> y pulsa <span class="btn g">Check-in</span>.</li>
+        <li>Cuando se vaya, tócalo en <b>Salidas</b> y pulsa <span class="btn g">Check-out</span>.</li>
+        <li>En <b>En casa</b> ves quién está alojado y si te debe algo.</li>
+      </ol>
+      <h3>Habitaciones (más abajo)</h3>
+      <p>Cada habitación dice si está <b>Lista</b>, <b>Por limpiar</b> o <b>Por revisar</b>. Tócala para cambiar el estado: así tu equipo de limpieza sabe qué hacer.</p>
+    </div>
+  </div>
+  <div class="foot"><span><b>RESER-VE</b> · Manual del posadero</span><span>4</span></div>
+</section>
+
+<!-- 5 · NUEVA RESERVA -->
+<section class="page">
+  <div class="kicker">3 · ANOTAR UNA RESERVA</div>
+  <h2>Te escribieron por WhatsApp: <em>anótala</em></h2>
+  <p class="lead">Hazlo apenas te confirmen. Son 30 segundos y evitas vender la misma habitación dos veces.</p>
+  <div class="two" style="grid-template-columns:1.1fr 1fr;align-items:start">
+    <div class="shot crop right" style="--h:118mm"><img src="img/m-nueva.jpg" alt="" style="width:205%;max-width:none;margin-left:-105%"></div>
+    <div>
+      <ol class="steps">
+        <li>Toca <span class="btn">+ Nueva reserva</span>. Está en <span class="menu">Hoy</span>, <span class="menu">Por habitación</span> y <span class="menu">Reservas</span>.</li>
+        <li>Elige la <b>Llegada</b> y la <b>Salida</b>. Las fechas se leen <b>día/mes/año</b>: 24/12/2026 es el 24 de diciembre.</li>
+        <li>Toca la <b>habitación</b>. Si no eliges, le damos la primera libre.</li>
+        <li>Escribe el <b>Nombre y apellido</b>. Es lo único obligatorio (lleva <b style="color:#B42318">*</b>). Teléfono, cédula y personas son opcionales.</li>
+        <li>Toca <b>¿De dónde viene?</b>: WhatsApp, Instagram, Booking…</li>
+        <li>Escribe el <b>Total</b>. Si ya te dio un anticipo, ponlo en «¿Ya te pagó algo?».</li>
+        <li>Toca <span class="btn">Crear reserva</span>.</li>
+      </ol>
+    </div>
+  </div>
+  <div class="tip"><b>Si esa habitación ya está ocupada</b> esas noches, el sistema te avisa antes de guardar. Así no hay sorpresas.</div>
+  <h3>Cerrar la posada unos días</h3>
+  <p>¿Vacaciones, arreglos o una fiesta familiar? En <span class="btn">+ Nueva reserva</span> toca arriba <span class="btn g">Cerrar habitaciones</span>, elige las fechas y las habitaciones, y guarda. Nadie podrá reservarlas esos días, ni en RESER-VE ni en Booking o Airbnb si los tienes conectados.</p>
+  <div class="foot"><span><b>RESER-VE</b> · Manual del posadero</span><span>5</span></div>
+</section>
+
+<!-- 6 · ASISTENTE IA -->
+<section class="page">
+  <div class="kicker">4 · ASISTENTE IA</div>
+  <h2>Pasa todo tu cuaderno <em>de una vez</em></h2>
+  <p class="lead">No tienes que escribir las reservas una por una. Mándale al asistente lo que tengas, como lo tengas, y él las ordena por ti.</p>
+  <div class="shot crop" style="--h:96mm"><img src="img/m-ia.jpg" alt=""></div>
+  <p class="cap">El asistente leyó tres reservas de un mensaje y las muestra listas para revisar.</p>
+  <div class="two">
+    <div>
+      <h3>Cómo se usa</h3>
+      <ol class="steps">
+        <li>Toca <b>✦ Pasar reservas con IA</b>, arriba en <span class="menu">Hoy</span>, <span class="menu">Por habitación</span> o <span class="menu">Calendario</span>.</li>
+        <li>Pega el texto o toca <span class="btn g">Subir archivos</span>.</li>
+        <li>Toca <span class="btn">Leer reservas</span> y espera unos segundos.</li>
+        <li>Revisa cada reserva y corrige lo que haga falta.</li>
+        <li>Toca <span class="btn">Guardar</span>. Ya están en tu calendario.</li>
+      </ol>
+    </div>
+    <div>
+      <h3>Qué le puedes mandar</h3>
+      <ul class="dots">
+        <li>Una <b>foto</b> de tu cuaderno o agenda (que se lea la letra).</li>
+        <li>Un <b>mensaje de WhatsApp</b> copiado y pegado.</li>
+        <li>Tu <b>Excel</b>, un archivo CSV o un <b>PDF</b>.</li>
+        <li>Tus notas tal cual: «Rosa 12 al 15 dic, matrimonial, $135».</li>
+      </ul>
+      <p style="font-size:10pt;color:var(--muted)">Hasta 5 archivos a la vez, de 8 MB cada uno.</p>
+    </div>
+  </div>
+  <div class="tip"><b>Nada se guarda hasta que tú lo confirmas.</b> Si una reserva ya estaba anotada, sale desmarcada para no repetirla. Si al asistente le falta algo (el apellido, la habitación), te lo dice con un aviso.</div>
+  <div class="foot"><span><b>RESER-VE</b> · Manual del posadero</span><span>6</span></div>
+</section>
+
+<!-- 7 · POR HABITACIÓN -->
+<section class="page">
+  <div class="kicker">5 · «POR HABITACIÓN»</div>
+  <h2>Todas tus habitaciones, <em>de un vistazo</em></h2>
+  <p class="lead">Cada fila es una habitación. Cada barra de color es una reserva: empieza el día que llega el huésped y termina el día que se va.</p>
+  <div class="shot"><img src="img/m-plano.jpg" alt=""></div>
+  <div class="two">
+    <div>
+      <h3>Moverte por los días</h3>
+      <ul class="dots">
+        <li><b>‹ Hoy ›</b> para ir atrás, volver a hoy o avanzar.</li>
+        <li><b>1 semana, 2 semanas o 1 mes</b> para ver más o menos días.</li>
+        <li>La fila <b>Libres</b> de abajo dice cuántas habitaciones te quedan cada noche.</li>
+      </ul>
+      <h3>Qué significan los colores</h3>
+      <p>El color dice de dónde vino la reserva: <b style="color:#E67E22">naranja</b> RESER-VE, <b style="color:#16A34A">verde</b> WhatsApp, <b style="color:#1E3A8A">azul</b> Booking, <b style="color:#E11D48">rosado</b> Airbnb… La leyenda está debajo del cuadro. Las barras <b>rayadas</b> son solicitudes que aún no confirmas.</p>
+    </div>
+    <div>
+      <h3>Tocar para hacer cosas</h3>
+      <ol class="steps">
+        <li>Toca una <b>barra</b> para ver la reserva, cobrar o hacer check-in.</li>
+        <li>Toca un <b>espacio vacío</b> para crear una reserva justo ese día en esa habitación.</li>
+        <li><b>Arrastra</b> una barra a otra fila para cambiar al huésped de habitación.</li>
+      </ol>
+      <div class="warn"><b>«debe $150»</b> dentro de una barra quiere decir que ese huésped todavía te debe esa cantidad.</div>
+    </div>
+  </div>
+  <div class="foot"><span><b>RESER-VE</b> · Manual del posadero</span><span>7</span></div>
+</section>
+
+<!-- 8 · CAMBIAR O MOVER -->
+<section class="page">
+  <div class="kicker">6 · CAMBIAR, MOVER O CANCELAR</div>
+  <h2>Cuando los planes <em>cambian</em></h2>
+  <p class="lead">Pasa todos los días: alguien llega un día después, pide otra habitación o cancela. Así lo arreglas.</p>
+  <h3>Cambiar a alguien de habitación</h3>
+  <ol class="steps">
+    <li>Entra a <span class="menu">Por habitación</span>.</li>
+    <li>Mantén apretada la barra del huésped y <b>arrástrala</b> a la fila de la otra habitación.</li>
+    <li>Suelta. Verás un aviso verde con el cambio.</li>
+  </ol>
+  <h3>Cambiar fechas, personas o precio</h3>
+  <ol class="steps">
+    <li>Toca la reserva (en cualquier pantalla) para abrir su ficha.</li>
+    <li>Toca <span class="btn g">Editar</span>, cambia lo que necesites y guarda.</li>
+  </ol>
+  <h3>Cancelar</h3>
+  <ol class="steps">
+    <li>Abre la ficha y toca <span class="btn g">Cancelar reserva</span>.</li>
+    <li>Las noches quedan libres de inmediato en todos lados.</li>
+  </ol>
+  <h3>Asignar una reserva «Sin asignar»</h3>
+  <p>Si una reserva llegó sin habitación (por ejemplo, la anotó el asistente sin saber cuál), aparece en la fila <b>Sin asignar</b>. Tócala y pulsa <span class="btn g">Asignar habitaciones</span>, o arrástrala a la fila que quieras.</p>
+  <div class="warn" style="margin-top:4mm"><b>Dos cosas que no se cambian desde aquí:</b><br>· Las <b>fechas</b> de una reserva de RESER-VE (sí puedes cambiarla de habitación). Si el huésped necesita otras fechas, escríbenos.<br>· Las reservas que vienen de <b>Booking o Airbnb</b> se cambian en esa página; aquí se actualizan solas.</div>
+  <div class="tip"><b>¿Ves una barra con borde rojo?</b> Hay dos reservas en la misma habitación la misma noche. Arrastra una de ellas a una habitación libre y el aviso desaparece.</div>
+  <div class="foot"><span><b>RESER-VE</b> · Manual del posadero</span><span>8</span></div>
+</section>
+
+<!-- 9 · CALENDARIO -->
+<section class="page">
+  <div class="kicker">7 · «CALENDARIO»</div>
+  <h2>¿Tienes cupo para el <em>24 de diciembre</em>?</h2>
+  <p class="lead">El calendario te lo dice al instante. Es como un almanaque de pared: un mes entero, y en cada día cuántas habitaciones te quedan.</p>
+  <div class="shot"><img src="img/m-calendario.jpg" alt=""></div>
+  <div class="two">
+    <div>
+      <h3>Cómo se lee</h3>
+      <ul class="dots">
+        <li><b>«3 libres»</b>: te quedan 3 habitaciones esa noche.</li>
+        <li>Los <b>puntitos de colores</b> dicen de dónde vienen las reservas de ese día.</li>
+        <li>Un día en <b>azul oscuro</b> está <b>lleno</b>.</li>
+        <li>Usa <b>‹ ›</b> para pasar de mes.</li>
+      </ul>
+    </div>
+    <div>
+      <h3>Anotar desde aquí</h3>
+      <ol class="steps">
+        <li>En «Anotar una reserva externa», toca el día de llegada y luego la última noche.</li>
+        <li>Toca <span class="btn g">Continuar</span> y completa los datos.</li>
+      </ol>
+      <p>A la derecha ves también <b>de dónde vienen tus reservas</b> este mes.</p>
+    </div>
+  </div>
+  <div class="foot"><span><b>RESER-VE</b> · Manual del posadero</span><span>9</span></div>
+</section>
+
+<!-- 10 · RESERVAS Y FICHA -->
+<section class="page">
+  <div class="kicker">8 · «RESERVAS» Y LA FICHA</div>
+  <h2>Busca a cualquiera <em>en segundos</em></h2>
+  <p class="lead">Todas tus reservas en una lista, vengan de donde vengan.</p>
+  <div class="shot crop" style="--h:70mm"><img src="img/m-reservas.jpg" alt=""></div>
+  <div class="two">
+    <div>
+      <h3>La lista</h3>
+      <ul class="dots">
+        <li>Escribe un nombre, teléfono o código en el <b>buscador</b>.</li>
+        <li>Usa las pestañas: <b>Próximas</b>, <b>En casa</b>, <b>Solicitudes RESER-VE</b>, <b>Con saldo pendiente</b>, <b>Pasadas</b>, <b>Canceladas</b>.</li>
+        <li><b>Con saldo pendiente</b> te muestra a todos los que te deben.</li>
+        <li><span class="btn g">Exportar a Excel</span> descarga la lista para tu contador.</li>
+      </ul>
+      <h3>La ficha de cada reserva</h3>
+      <p>Toca una reserva y se abre su ficha a la derecha: datos del huésped, su WhatsApp a un toque, lo que pagó y lo que debe.</p>
+    </div>
+    <div class="shot crop right" style="--h:92mm;margin-bottom:0"><img src="img/m-ficha.jpg" alt="" style="width:228%;max-width:none;margin-left:-128%"></div>
+  </div>
+  <h3>Anotar un pago</h3>
+  <ol class="steps">
+    <li>En la ficha, baja a <b>Anotar un pago</b>.</li>
+    <li>Elige cómo te pagó (Zelle, Pago Móvil, efectivo…) y escribe el monto. Si fue en bolívares, ponlo en Bs: lo pasamos a dólares con la tasa del día.</li>
+    <li>Toca <span class="btn">Anotar</span>, o <span class="btn g">Pagó todo el saldo</span> si ya te pagó completo.</li>
+  </ol>
+  <div class="foot"><span><b>RESER-VE</b> · Manual del posadero</span><span>10</span></div>
+</section>
+
+<!-- 11 · SOLICITUDES Y MENSAJES -->
+<section class="page">
+  <div class="kicker">9 · SOLICITUDES DE RESER-VE Y MENSAJES</div>
+  <h2>Llegó un huésped <em>por RESER-VE</em></h2>
+  <p class="lead">Te llega un correo y un aviso amarillo en <span class="menu">Hoy</span>. La solicitud ya viene <b>pagada</b>: el huésped le pagó a RESER-VE y el dinero queda guardado hasta que confirmes.</p>
+  <h3>Responder una solicitud</h3>
+  <ol class="steps">
+    <li>Toca el aviso amarillo, o entra a <span class="menu">Reservas</span> → <b>Solicitudes RESER-VE</b>.</li>
+    <li>Revisa que tengas habitación libre esas fechas.</li>
+    <li>Toca <span class="btn">Confirmar</span> en menos de <b>24 horas</b>. Puedes cambiar el mensaje de bienvenida que le llega al huésped.</li>
+    <li>Le damos la primera habitación libre. Si prefieres otra, arrástrala en <span class="menu">Por habitación</span>.</li>
+  </ol>
+  <div class="warn">Si la rechazas o no respondes en 24 horas, la solicitud se cancela sola y le devolvemos el 100% al huésped.</div>
+  <h3>Mensajes</h3>
+  <ul class="dots">
+    <li>Cada reserva de RESER-VE tiene su conversación con el huésped en <span class="menu">Mensajes</span>.</li>
+    <li>Te avisamos por correo cuando alguien te escribe.</li>
+    <li>Ahí también ves lo que te escribe el equipo de RESER-VE.</li>
+  </ul>
+  <div class="tip"><b>Importante:</b> nunca le pidas al huésped que te pague el alojamiento directo. El pago de las reservas de RESER-VE siempre va por RESER-VE: así los dos están protegidos. Los extras que se pagan en la posada (comidas, tours) sí puedes cobrarlos tú.</div>
+  <h3>El día que llega</h3>
+  <p>Hazle el check-in como a cualquier otro huésped, desde <span class="menu">Hoy</span>. Si tu forma de cobro es <b>Anticipo</b>, al final marca en su ficha <b>Me pagó</b>, <b>No me pagó</b> o <b>No se presentó</b>.</p>
+  <div class="foot"><span><b>RESER-VE</b> · Manual del posadero</span><span>11</span></div>
+</section>
+
+<!-- 12 · COBROS -->
+<section class="page">
+  <div class="kicker">10 · «COBROS»</div>
+  <h2>Cómo y cuándo <em>te pagamos</em></h2>
+  <p class="lead">Hay dos tipos de reservas: las que anotas tú (las cobras tú, como siempre) y las que llegan por RESER-VE (las cobramos nosotros y te pagamos).</p>
+  <div class="shot crop" style="--h:104mm"><img src="img/m-cobros.jpg" alt=""></div>
+  <div class="two">
+    <div>
+      <h3>Reservas de RESER-VE</h3>
+      <ol class="steps">
+        <li>El huésped le paga a RESER-VE.</li>
+        <li>Confirmas la solicitud.</li>
+        <li>Te transferimos lo cobrado menos el 10% en cuanto lo recibimos. Si aceptas cancelaciones, al vencer el plazo para cancelar.</li>
+      </ol>
+      <p>Arriba ves <b>Por recibir</b> (lo que viene en camino) y <b>Recibido</b> (lo que ya te pagamos).</p>
+    </div>
+    <div>
+      <h3>Dónde recibes tu dinero</h3>
+      <p>En <b>¿Dónde quieres recibir tus pagos?</b> elige una o varias opciones y toca <span class="btn">Guardar</span>:</p>
+      <ul class="dots">
+        <li>Zelle · Binance (USDT) · Zinli · PayPal</li>
+        <li>Cuenta en dólares fuera de Venezuela</li>
+      </ul>
+      <p>Solo nosotros vemos estos datos. Usamos la primera opción.</p>
+      <h3>¿Cómo te paga el huésped?</h3>
+      <p><b>Todo por RESER-VE</b> (recomendado) o <b>Anticipo + resto en la posada</b>.</p>
+    </div>
+  </div>
+  <div class="foot"><span><b>RESER-VE</b> · Manual del posadero</span><span>12</span></div>
+</section>
+
+<!-- 13 · BOOKING Y AIRBNB -->
+<section class="page">
+  <div class="kicker">11 · «BOOKING Y AIRBNB»</div>
+  <h2>Nunca vendas la misma habitación <em>dos veces</em></h2>
+  <p class="lead">Si también estás en Booking, Airbnb, Expedia u otra página, conéctalas. Lo que se reserve en una se cierra solo en las demás. Se hace una vez por habitación.</p>
+  <div class="two" style="align-items:start">
+    <div class="shot crop" style="--h:70mm;margin-bottom:0"><img src="img/m-canales.jpg" alt=""></div>
+    <div class="shot crop right" style="--h:70mm;margin-bottom:0"><img src="img/m-conectar.jpg" alt="" style="width:178%;max-width:none;margin-left:-78%"></div>
+  </div>
+  <p class="cap" style="margin-top:2mm">Izquierda: tus habitaciones y sus conexiones. Derecha: la ventana para conectar una página.</p>
+  <h3>Paso a paso (ejemplo con Booking)</h3>
+  <ol class="steps">
+    <li>En <span class="menu">Booking y Airbnb</span>, busca la habitación y toca <span class="btn">+ Conectar canal</span>.</li>
+    <li>Elige <b>Booking</b> y la habitación que vendes en ese anuncio.</li>
+    <li><b>Trae el enlace de Booking:</b> en la Extranet de Booking → Tarifas y disponibilidad → Sincronizar calendarios → elige la habitación → «Exportar calendario» → copia el enlace. Pégalo aquí y toca <span class="btn">Conectar</span>.</li>
+    <li><b>Lleva nuestro enlace a Booking:</b> toca <span class="btn g">Enlace RESER-VE</span> para copiarlo. En Booking, en el mismo lugar, toca «Añadir conexión de calendario», pégalo y ponle de nombre «RESER-VE».</li>
+  </ol>
+  <div class="two">
+    <div class="tip" style="margin:0"><b>En Airbnb:</b> Anuncios → tu anuncio → Disponibilidad → «Conectar calendarios». Ahí está «Exportar calendario» (copias el de Airbnb) y «Conectar otro sitio web» (pegas el de RESER-VE).</div>
+    <div class="tip" style="margin:0"><b>Ten en cuenta:</b> Booking y Airbnb revisan nuestro calendario cada pocas horas (lo deciden ellos). Para reservas de último minuto, revisa antes de confirmar. Toca <span class="btn g">↻ Sincronizar ahora</span> para traer lo último.</div>
+  </div>
+  <p style="margin-top:3mm">¿Vendes la posada entera como un solo anuncio? Conéctalo en <b>Anuncios de varias habitaciones</b>, al final de la pantalla.</p>
+  <div class="foot"><span><b>RESER-VE</b> · Manual del posadero</span><span>13</span></div>
+</section>
+
+<!-- 14 · MI POSADA -->
+<section class="page">
+  <div class="kicker">12 · «MI POSADA»</div>
+  <h2>Lo que ven <em>los viajeros</em></h2>
+  <p class="lead">Una buena ficha vende sola. Mantenla al día cuando cambien tus precios, fotos o servicios.</p>
+  <h3>Editar tu posada</h3>
+  <ol class="steps">
+    <li>Entra a <span class="menu">Mi posada</span> y toca <span class="btn g">Editar</span> en tu posada.</li>
+    <li>Cambia la <b>descripción</b>, los <b>servicios</b> (wifi, piscina, desayuno…), las <b>normas</b> y la <b>política de cancelación</b>.</li>
+    <li>Sube <b>al menos 5 fotos</b> reales, horizontales y con luz natural. Las primeras son las más importantes.</li>
+    <li>Toca <span class="btn">Guardar</span>. Si tu posada ya está publicada, los cambios se ven al momento. Si aún está en revisión, el equipo la revisa en 24 a 72 horas.</li>
+  </ol>
+  <div class="tip"><b>¿No sabes qué escribir?</b> En <span class="menu">Ayuda</span>, pídele a Chigüi: «Escríbeme una descripción bonita para mi posada». Te la escribe completa, lista para copiar y pegar.</div>
+  <h3>Mis habitaciones y precios</h3>
+  <ul class="dots">
+    <li><b>Agregar:</b> cuántas, de qué tipo (individual, matrimonial, doble, triple, cuádruple, familiar, suite, cabaña), para cuántas personas y precio por noche. Toca <span class="btn">+ Agregar</span>.</li>
+    <li><b>Ponles nombre</b> si quieres («Cabaña Azul»): así las reconoces en el calendario.</li>
+    <li>El viajero ve los tipos libres en sus fechas y elige la combinación que le sirve, como en Booking. Si son 5 personas, le sugerimos la opción más económica.</li>
+    <li><b>Posada entera:</b> marca <b>Permitir alquilar la posada entera</b> y pon su precio. Solo se ofrece cuando todas las habitaciones están libres.</li>
+  </ul>
+  <h3>Servicios adicionales</h3>
+  <p>Desayuno, cena, traslados, tours… Pon el precio y si es <b>por persona y noche</b>, <b>por persona</b>, <b>por noche</b>, <b>por estancia</b> o <b>por unidad</b>. El huésped los suma al reservar y se pagan junto con la reserva.</p>
+  <div class="foot"><span><b>RESER-VE</b> · Manual del posadero</span><span>14</span></div>
+</section>
+
+<!-- 15 · CUÁNTO VOY -->
+<section class="page">
+  <div class="kicker">13 · «CUÁNTO VOY» Y «HUÉSPEDES»</div>
+  <h2>Cómo le va <em>a tu posada</em></h2>
+  <p class="lead">Sin hacer cuentas a mano. Elige el mes con <b>‹ ›</b> y compáralo con el anterior.</p>
+  <div class="shot"><img src="img/m-informes.jpg" alt=""></div>
+  <div class="two">
+    <div>
+      <h3>Los números, en palabras</h3>
+      <ul class="dots">
+        <li><b>Qué tan llena:</b> de todas las noches que podías vender, cuántas vendiste.</li>
+        <li><b>Lo que ganaste:</b> lo que recibes tú (en las de RESER-VE, ya sin el 10%).</li>
+        <li><b>Precio promedio:</b> lo que cobras en promedio por habitación y noche.</li>
+        <li><b>Lo que deja cada habitación:</b> lo que ganas por habitación y noche contando las vacías. Si sube, vas mejor.</li>
+        <li><b>Dinero que entró:</b> tus cobros más los pagos de RESER-VE.</li>
+      </ul>
+    </div>
+    <div>
+      <h3>De dónde vienen tus clientes</h3>
+      <p>Las barras te dicen cuántas noches te trajo cada canal (WhatsApp, Booking, RESER-VE…). Úsalo para saber dónde vale la pena ponerle más cariño.</p>
+      <h3>Huéspedes</h3>
+      <p>Tu libreta de clientes, armada sola con cada reserva. Ves quién repite, cuántas noches ha pasado contigo y su WhatsApp a un toque.</p>
+      <p>Los dos se pueden <b>descargar en Excel</b>.</p>
+    </div>
+  </div>
+  <div class="foot"><span><b>RESER-VE</b> · Manual del posadero</span><span>15</span></div>
+</section>
+
+<!-- 16 · AYUDA Y FAQ -->
+<section class="page">
+  <div class="kicker">14 · AYUDA</div>
+  <h2>Pregúntale a <em>Chigüi</em></h2>
+  <p class="lead">En <span class="menu">Ayuda</span> está Chigüi, un asistente que conoce todo tu panel. Escríbele con tus palabras, como le escribirías a un amigo.</p>
+  <div class="two" style="align-items:start">
+    <div class="shot crop" style="--h:72mm;margin-bottom:0"><img src="img/m-ayuda.jpg" alt=""></div>
+    <div class="shot crop" style="--h:72mm;margin-bottom:0"><img src="img/m-chat.jpg" alt=""></div>
+  </div>
+  <p class="cap" style="margin-top:2mm">Toca una pregunta de ejemplo o escribe la tuya. Chigüi responde con pasos numerados.</p>
+  <ul class="dots">
+    <li><b>Te explica</b> cómo hacer cualquier cosa del panel.</li>
+    <li><b>Te escribe</b> la descripción de tu posada, tus normas o un mensaje para un huésped.</li>
+    <li>Si es un problema con un pago o una reserva concreta, <b>le pasa tu caso al equipo</b> y te respondemos en <span class="menu">Mensajes</span>.</li>
+  </ul>
+  <div class="faq">
+    <h3>¿Puedo usarlo desde el teléfono?</h3><p>Sí. Entra a reser-ve.com desde el navegador del teléfono e inicia sesión. Todo funciona igual.</p>
+    <h3>¿Cuánto cuesta?</h3><p>Anotar reservas, el calendario, el asistente y la conexión con Booking y Airbnb no cuestan nada. Solo pagas el 10% de las reservas que te llegan por RESER-VE: es la tarifa fundadora, garantizada por 12 meses.</p>
+    <h3>Me equivoqué al anotar una reserva.</h3><p>Ábrela, toca <span class="btn g">Editar</span> y corrígela. Si fue un pago, toca la <b>×</b> al lado del pago para borrarlo.</p>
+    <h3>¿Por qué no veo una reserva de Booking?</h3><p>Booking la envía cada pocas horas. Toca <span class="btn g">↻ Sincronizar ahora</span> en <span class="menu">Booking y Airbnb</span>.</p>
+  </div>
+  <div class="contact">
+    <h3>¿Prefieres hablar<br>con una persona?</h3>
+    <div class="r">Escríbenos y te ayudamos a configurarlo todo<br><b>hola@reser-ve.com</b></div>
+  </div>
+  <div class="foot"><span><b>RESER-VE</b> · Manual del posadero</span><span>16</span></div>
+</section>
+
+</body></html>

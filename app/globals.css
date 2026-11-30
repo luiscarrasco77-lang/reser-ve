@@ -140,3 +140,65 @@ input, select, textarea, button {
 .sa-dark .sa-btn { background: transparent; color: #fff; border-color: rgba(255,255,255,.35); }
 .sa-dark .sa-hint { color: rgba(255,255,255,.75); }
 @media (prefers-reduced-motion: reduce) { .sa-hint-arrow { animation: none; } }
+
+/* Campo de fecha dd/mm/aaaa (components/DateInput): texto visible + input nativo invisible encima. */
+.di { position: relative; display: flex; align-items: center; gap: .5rem; min-width: 0; cursor: pointer; }
+.di-text { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-variant-numeric: tabular-nums; }
+.di-ph { color: #8A94A6; }
+.di-ic { flex: none; opacity: .55; }
+.di .di-native { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer;
+  border: 0 !important; padding: 0 !important; margin: 0; background: transparent; font-size: 16px; color: transparent; }
+.di .di-native::-webkit-calendar-picker-indicator { position: absolute; inset: 0; width: 100%; height: 100%; cursor: pointer; opacity: 0; }
+.di:focus-within { outline: 2px solid #B85A0D; outline-offset: 2px; }
+/* Caja para DateInput donde los <input> tenían su borde (calendario, importador). */
+.di-box { border: 1.5px solid rgba(26,43,76,.12); border-radius: 10px; padding: .6rem .8rem; background: #fff; color: #1A2B4C; font-size: .9rem; box-sizing: border-box; }
+/* Las clases de campo de cada página (pms-in, form-input) dan la caja; el contenido sigue en fila. */
+.pms-field .di.pms-in, .di.form-input { display: flex; align-items: center; }
+
+/* ── Importar reservas con IA (components/pms/ImportarIA), en Hoy, Plano y Calendario ── */
+.ia-open{display:flex;align-items:center;gap:.9rem;width:100%;text-align:left;margin-bottom:1.25rem;padding:.95rem 1.1rem;border:1.5px dashed rgba(230,126,34,.55);background:#FFF8EF;color:var(--indigo);cursor:pointer;font-family:inherit;border-radius:12px !important;}
+.ia-open span:last-child{display:flex;flex-direction:column;gap:.15rem;}
+.ia-open strong{font-size:.95rem;}
+.ia-open small{font-size:.82rem;color:#5B6880;line-height:1.45;}
+@media(hover:hover) and (pointer:fine){ .ia-open:hover{border-style:solid;} }
+.ia-spark{display:inline-flex;align-items:center;justify-content:center;width:34px;height:34px;flex:none;border-radius:50%;background:var(--cacao);color:white;font-size:1rem;}
+.ia-title .ia-spark{width:26px;height:26px;font-size:.8rem;margin-right:.35rem;}
+.ia{margin-bottom:1.25rem;}
+.ia-head{display:flex;justify-content:space-between;gap:1rem;align-items:flex-start;margin-bottom:.8rem;}
+.ia-title{display:flex;align-items:center;font-weight:700;font-size:1.05rem;margin-bottom:.3rem;}
+.ia-label{display:block;font-size:.8rem;font-weight:700;margin-bottom:.35rem;}
+.ia-text{width:100%;box-sizing:border-box;resize:vertical;min-height:120px;line-height:1.5;font-size:16px;}
+.ia-drop{display:flex;align-items:center;gap:.8rem;flex-wrap:wrap;margin-top:.7rem;padding:.8rem;border:1.5px dashed var(--line);border-radius:12px;}
+.ia-drop.on{border-color:var(--cacao);background:#FFF8EF;}
+.ia-files{list-style:none;padding:0;margin:.6rem 0 0;display:flex;flex-direction:column;gap:.3rem;}
+.ia-files li{display:flex;justify-content:space-between;gap:.6rem;font-size:.82rem;padding:.4rem .6rem;background:rgba(26,43,76,.04);border-radius:8px;}
+.ia-files li span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.ia-notices{margin:.3rem 0 .6rem;padding:.7rem .9rem .7rem 1.8rem;background:#FFF8EF;border-radius:10px;font-size:.84rem;line-height:1.55;color:#7A4A12;}
+.ia-list{display:flex;flex-direction:column;gap:.7rem;}
+.ia-row{border:1.5px solid var(--line);border-radius:12px;padding:.8rem .9rem;background:white;}
+.ia-row.off{opacity:.55;}
+.ia-row.saved{border-color:#0E9F6E;background:#F1FBF6;}
+.ia-row.bad{border-color:#E25555;}
+.ia-row-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:.55rem;}
+.ia-check{display:inline-flex;align-items:center;gap:.45rem;font-size:.85rem;font-weight:700;cursor:pointer;min-height:32px;}
+.ia-check input{width:18px;height:18px;accent-color:#C96510;}
+.ia-conf{font-size:.72rem;font-weight:700;color:#7A4A12;background:#FFF1DC;padding:.2rem .55rem;border-radius:999px;}
+.ia-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.55rem .7rem;}
+@media(max-width:700px){.ia-grid{grid-template-columns:repeat(2,minmax(0,1fr));}}
+.ia-grid label{display:flex;flex-direction:column;gap:.25rem;font-size:.74rem;font-weight:700;color:#5B6880;min-width:0;}
+.ia-grid input,.ia-grid select{width:100%;box-sizing:border-box;font-size:.9rem;padding:.5rem .6rem;min-width:0;}
+.ia-wide{grid-column:1/-1;}
+.ia-sum{font-size:.8rem;color:#5B6880;margin-top:.5rem;}
+.ia-warn{margin:.5rem 0 0;padding-left:1.1rem;font-size:.82rem;color:#B54708;line-height:1.5;}
+@media(max-width:600px){.ia-head{flex-direction:column;}.ia-text,.ia-grid input,.ia-grid select{font-size:16px;}}
+.ia{background:#fff;border:1px solid rgba(26,43,76,.1);border-radius:12px;padding:1.1rem 1.2rem;color:#1A2B4C;font-family:var(--font-jakarta),system-ui,sans-serif;}
+.ia .muted,.ia-open .muted{color:#5B6880;font-size:.85rem;line-height:1.5;}
+.ia .row{display:flex;gap:.5rem;align-items:center;flex-wrap:wrap;}
+.ia .btn{display:inline-flex;align-items:center;justify-content:center;gap:.4rem;padding:.65rem 1.1rem;border-radius:8px !important;border:none;background:#E67E22;color:#fff;font-weight:700;font-size:.9rem;cursor:pointer;font-family:inherit;min-height:44px;}
+.ia .btn:disabled{opacity:.5;cursor:not-allowed;}
+.ia .btn.ghost{background:#fff;color:#1A2B4C;border:1.5px solid rgba(26,43,76,.15);}
+.ia .x{border:none;background:none;color:#5B6880;cursor:pointer;font-size:.85rem;text-decoration:underline;font-family:inherit;}
+.ia .err{color:#B42318;font-size:.85rem;margin-top:.5rem;}
+.ia .ok{color:#067647;font-size:.85rem;}
+.ia textarea,.ia input,.ia select{font-family:inherit;color:#1A2B4C;border:1.5px solid rgba(26,43,76,.15);border-radius:10px;padding:.6rem .8rem;background:#fff;outline:none;}
+.ia textarea:focus,.ia input:focus,.ia select:focus{border-color:#E67E22;}

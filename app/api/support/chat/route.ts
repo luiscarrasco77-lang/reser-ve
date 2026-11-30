@@ -7,6 +7,7 @@ import { getDb } from '@/lib/db'
 import { conversations, messages as messagesTable, users } from '@/lib/db/schema'
 import { eq } from 'drizzle-orm'
 import { SUPPORT_SYSTEM_PROMPT } from '@/lib/support-kb'
+import { HOST_ASSISTANT_PROMPT } from '@/lib/host-guide'
 import { AI_MODEL } from '@/lib/constants'
 import { getLang, aiLanguageNote } from '@/lib/i18n-server'
 import { emailNewMessage } from '@/lib/email'
@@ -28,6 +29,8 @@ export async function POST(req: Request) {
   const userId = session?.user ? parseInt((session.user as any).id) : null
   const userName = session?.user?.name ?? null
   const userRole = session?.user ? (session.user as any).role : 'invitado'
+  // Desde la página de Ayuda del panel: el asistente conoce todas las pantallas del posadero.
+  const hostMode = body?.mode === 'host' && (userRole === 'host' || userRole === 'admin')
 
   // Ticket con el resumen y la conversación con Chigüi, para que el equipo tenga todo el contexto.
   const ticketBody = (resumen: string) => {
@@ -45,9 +48,10 @@ export async function POST(req: Request) {
   try {
     const result = streamText({
       model: MODEL,
-      system: SUPPORT_SYSTEM_PROMPT + contextoUsuario + aiLanguageNote(await getLang()),
+      system: SUPPORT_SYSTEM_PROMPT + (hostMode ? HOST_ASSISTANT_PROMPT : '') + contextoUsuario + aiLanguageNote(await getLang()),
       messages: await convertToModelMessages(messages),
       stopWhen: stepCountIs(4),
+      maxOutputTokens: hostMode ? 1500 : undefined,
       tools: {
         escalarAAgente: tool({
           description:

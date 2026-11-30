@@ -1,6 +1,7 @@
 'use client'
 
 import { useState, useEffect, Suspense } from 'react'
+import DateInput from '@/components/DateInput'
 import Link from 'next/link'
 import { useSearchParams, useRouter, useParams } from 'next/navigation'
 import { useSession } from 'next-auth/react'
@@ -335,11 +336,11 @@ function ReservarContent() {
                 <div className="form-row">
                   <div className="form-group" style={{marginBottom:0}}>
                     <label className="form-label">{t('Llegada')} <span className="req">*</span></label>
-                    <input type="date" className="form-input" value={llegada} onChange={e => setLlegada(e.target.value)} required min={new Date().toISOString().split('T')[0]} />
+                    <DateInput className="form-input" value={llegada} onChange={setLlegada} required min={new Date().toISOString().split('T')[0]} aria-label={t('Llegada')} />
                   </div>
                   <div className="form-group" style={{marginBottom:0}}>
                     <label className="form-label">{t('Salida')} <span className="req">*</span></label>
-                    <input type="date" className="form-input" value={salida} onChange={e => setSalida(e.target.value)} required min={llegada || new Date().toISOString().split('T')[0]} />
+                    <DateInput className="form-input" value={salida} onChange={setSalida} required min={llegada || new Date().toISOString().split('T')[0]} aria-label={t('Salida')} />
                   </div>
                 </div>
               </div>

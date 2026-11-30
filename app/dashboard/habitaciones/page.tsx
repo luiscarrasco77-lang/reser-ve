@@ -100,7 +100,7 @@ function HabitacionesInner() {
       `}</style>
       <div className="pms" style={{ maxWidth: 860 }}>
         <div className="pms-head">
-          <div><h1>Habitaciones</h1><p className="pms-sub">Di qué habitaciones tienes, de qué tipo, para cuántas personas y a qué precio. El huésped verá los tipos disponibles en sus fechas y elegirá la combinación que le sirva, como en Booking.</p></div>
+          <div><h1>Mis habitaciones y precios</h1><p className="pms-sub">Di qué habitaciones tienes, de qué tipo, para cuántas personas y a qué precio. El huésped verá los tipos disponibles en sus fechas y elegirá la combinación que le sirva, como en Booking.</p></div>
           {data?.posada && <PosadaPicker data={data} onChange={setPosada} />}
         </div>
         {!data?.posada ? <div className="pms-card pms-muted">Cargando…</div> : (

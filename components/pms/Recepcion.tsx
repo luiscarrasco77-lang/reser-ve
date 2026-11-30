@@ -1,6 +1,7 @@
 'use client'
 
 import { Suspense, useMemo, useState } from 'react'
+import ImportarIA from './ImportarIA'
 import Link from 'next/link'
 import { channel } from '@/lib/channels'
 import { DOW, MONTHS, NewReservationModal, PmsStyles, PosadaPicker, ReservationDrawer, addDays, fmtDay, todayVE, usd, usePms, type Res } from './shared'
@@ -92,11 +93,12 @@ function RecepcionInner() {
         </div>
         <div style={{ display: 'flex', gap: '.5rem', flexWrap: 'wrap' }}>
           <PosadaPicker data={data} onChange={setPosada} />
-          <Link href="/dashboard/planning" className="pms-btn ghost" style={{ textDecoration: 'none' }}>Ver plano</Link>
+          <Link href="/dashboard/planning" className="pms-btn ghost" style={{ textDecoration: 'none' }}>Ver por habitación</Link>
           <button className="pms-btn" onClick={() => setCreate(true)}>+ Nueva reserva</button>
         </div>
       </div>
 
+      {data.posada && <ImportarIA key={data.posada.slug} posada={data.posada.slug} onSaved={reload} />}
       {v.solicitudes.length > 0 && <Link href="/dashboard/solicitudes" className="rc-alert" style={{ background: 'rgba(245,158,11,.1)' }}><span>📩 <b>{v.solicitudes.length} {v.solicitudes.length === 1 ? 'solicitud' : 'solicitudes'} de RESER-VE</b> esperando tu respuesta (24 h).</span><span className="rc-go">Responder →</span></Link>}
       {v.choques > 0 && <Link href="/dashboard/planning" className="rc-alert" style={{ background: 'rgba(180,35,24,.08)', color: '#B42318' }}><span>⚠️ <b>Posible overbooking:</b> {v.choques} reservas comparten habitación las mismas noches.</span><span className="rc-go">Resolver en el plano →</span></Link>}
       {v.sinAsignar.length > 0 && <Link href="/dashboard/planning" className="rc-alert" style={{ background: 'rgba(26,43,76,.05)' }}><span>🛏️ {v.sinAsignar.length} {v.sinAsignar.length === 1 ? 'reserva sin habitación asignada' : 'reservas sin habitación asignada'}.</span><span className="rc-go">Asignar →</span></Link>}

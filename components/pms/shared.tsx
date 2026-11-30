@@ -1,6 +1,7 @@
 'use client'
 
 import { useCallback, useEffect, useMemo, useState } from 'react'
+import DateInput from '@/components/DateInput'
 import { useRouter, useSearchParams } from 'next/navigation'
 import { CHANNELS, channel } from '@/lib/channels'
 import { METHODS } from '@/lib/payments-client'
@@ -94,8 +95,10 @@ export function PmsStyles() {
     .pms-drawer{background:white;width:min(560px,100vw);height:100vh;overflow-y:auto;padding:1.4rem 1.4rem 3rem;box-sizing:border-box;box-shadow:-20px 0 60px rgba(15,27,48,.2)}
     .pms-drawer h2{font-family:'Playfair Display',Georgia,serif;font-size:1.45rem;margin:.2rem 0 .2rem}
     .pms-x{background:none;border:none;font-size:1.3rem;cursor:pointer;color:#7A8699;float:right}
-    .pms-grid2{display:grid;grid-template-columns:1fr 1fr;gap:.7rem}@media(max-width:560px){.pms-grid2{grid-template-columns:1fr}}
+    .pms-grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:.7rem}.pms-grid2>*{min-width:0}.pms-grid2 select{width:100%}@media(max-width:560px){.pms-grid2{grid-template-columns:1fr}}
     .pms-field{display:block;font-size:0.74rem;font-weight:800;letter-spacing:0;color:#7A8699;margin-bottom:.75rem}
+    .pms-req{color:#B42318;font-weight:800}
+    .pms-req-note{font-weight:500;text-transform:none;letter-spacing:0;color:#7A8699;font-size:.78rem}
     .pms-field .pms-in,.pms-field .pms-select{display:block;width:100%;margin-top:.3rem;text-transform:none;letter-spacing:0;font-weight:500}
     .pms-sec{font-size:0.78rem;font-weight:800;letter-spacing:0;color:#E67E22;margin:1.3rem 0 .6rem}
     .pms-row{display:flex;justify-content:space-between;gap:.8rem;padding:.45rem 0;border-bottom:1px solid rgba(26,43,76,.06);font-size:.88rem}
@@ -173,8 +176,8 @@ export function ReservationForm({ data, initial, editing, onDone, onCancel }: {
       )}
       {!isRes && (
         <div className="pms-grid2">
-          <label className="pms-field">Llegada<input type="date" className="pms-in" value={f.start} onChange={e => set({ start: e.target.value, end: e.target.value >= f.end ? addDays(e.target.value, 1) : f.end })} /></label>
-          <label className="pms-field">Salida<input type="date" className="pms-in" value={f.end} min={addDays(f.start, 1)} onChange={e => set({ end: e.target.value })} /></label>
+          <label className="pms-field">Llegada<DateInput className="pms-in" value={f.start} onChange={v => set({ start: v, end: v >= f.end ? addDays(v, 1) : f.end })} /></label>
+          <label className="pms-field">Salida<DateInput className="pms-in" value={f.end} min={addDays(f.start, 1)} onChange={v => set({ end: v })} /></label>
         </div>
       )}
       <div className="pms-muted pms-small" style={{ margin: '-.3rem 0 .8rem' }}>{nights} {nights === 1 ? 'noche' : 'noches'}{f.kind === 'cierre' ? ' · si no eliges habitaciones, se cierra toda la posada' : ''}</div>
@@ -191,8 +194,8 @@ export function ReservationForm({ data, initial, editing, onDone, onCancel }: {
 
       {f.kind === 'reserva' && !isRes && (
         <>
-          <div className="pms-sec">Huésped</div>
-          <label className="pms-field">Nombre y apellido<input className="pms-in" value={f.guestName} onChange={e => set({ guestName: e.target.value })} placeholder="Ej: María Pérez" /></label>
+          <div className="pms-sec">Huésped <span className="pms-req-note">· solo el nombre es obligatorio <span className="pms-req">*</span></span></div>
+          <label className="pms-field">Nombre y apellido <span className="pms-req" aria-hidden="true">*</span><input className="pms-in" value={f.guestName} onChange={e => set({ guestName: e.target.value })} placeholder="Ej: María Pérez" required aria-required="true" /></label>
           <div className="pms-grid2">
             <label className="pms-field">Teléfono / WhatsApp<input className="pms-in" value={f.guestPhone} onChange={e => set({ guestPhone: e.target.value })} placeholder="0414…" /></label>
             <label className="pms-field">Cédula o pasaporte<input className="pms-in" value={f.guestDoc} onChange={e => set({ guestDoc: e.target.value })} /></label>

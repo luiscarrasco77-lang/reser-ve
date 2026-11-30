@@ -1,6 +1,7 @@
 'use client'
 
 import { useState, useEffect } from 'react'
+import DateInput from '@/components/DateInput'
 import Link from 'next/link'
 import { useRouter, useParams } from 'next/navigation'
 import { type Posada } from '@/lib/data'
@@ -493,11 +494,11 @@ export default function FichaPosada({ initial = null }: { initial?: Record<strin
                 <div className="booking-row">
                   <div className="booking-field">
                     <label>{t("Llegada")}</label>
-                    <input type="date" value={fechaEntrada} onChange={e => setFechaEntrada(e.target.value)} />
+                    <DateInput value={fechaEntrada} onChange={setFechaEntrada} aria-label={t('Llegada')} />
                   </div>
                   <div className="booking-field">
                     <label>{t("Salida")}</label>
-                    <input type="date" value={fechaSalida} onChange={e => setFechaSalida(e.target.value)} />
+                    <DateInput value={fechaSalida} min={fechaEntrada || undefined} onChange={setFechaSalida} aria-label={t('Salida')} />
                   </div>
                 </div>
               </div>

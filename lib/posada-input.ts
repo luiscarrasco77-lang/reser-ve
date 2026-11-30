@@ -1,7 +1,7 @@
 // Validación y lista blanca de campos de una posada (alta y edición por el posadero).
 // Nunca incluye status, hostId, rating, reviews ni slug.
 
-const PAYOUT_METHODS = ['zelle', 'binance'] // RESER-VE le paga a las posadas en dólares
+const PAYOUT_METHODS = ['zelle', 'binance', 'zinli', 'paypal', 'transferencia_usd'] // RESER-VE le paga a las posadas en dólares
 const arr = (v: unknown) => Array.isArray(v) ? v.map(String).slice(0, 100) : []
 
 // Teléfonos, correos, enlaces o redes: la comunicación con huéspedes va por el chat de la app.

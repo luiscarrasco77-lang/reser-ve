@@ -12,7 +12,7 @@ type Row = {
 }
 type Data = { posadas: { id: number; slug: string; nombre: string; datosPago: Acc[]; pagoModalidad: string; anticipoPct: number }[]; rows: Row[]; porRecibir: number; recibido: number }
 
-const PAYOUT = METHODS.filter(m => ['zelle', 'binance'].includes(m.key)) // a las posadas se les paga en dólares
+const PAYOUT = METHODS.filter(m => ['zelle', 'binance', 'zinli', 'paypal', 'transferencia_usd'].includes(m.key)) // a las posadas se les paga en dólares
 const money = (n: number) => '$' + n.toLocaleString('en-US', { maximumFractionDigits: 2 })
 
 function estado(r: Row): { l: string; c: string } {
@@ -88,7 +88,7 @@ export default function PagosPosadero() {
         .pct{background:white;border:1.5px solid rgba(26,43,76,.12);padding:.4rem .9rem;font-weight:700;font-family:inherit;cursor:pointer;color:#1A2B4C}.pct.on{background:#1A2B4C;color:white;border-color:#1A2B4C}
       `}</style>
       <div className="w">
-        <h1>Pagos</h1>
+        <h1>Cobros</h1>
         <p className="muted" style={{ margin: 0 }}>El huésped le paga la reserva a RESER-VE y nosotros te pagamos a ti, sin que tengas que perseguir a nadie.</p>
         <div className="how">
           <div><b>1 · Confirmas</b>Aceptas la solicitud desde Reservas.</div>
@@ -128,7 +128,7 @@ export default function PagosPosadero() {
 
             {data.posadas.map(p => (
               <div className="card" key={p.slug}>
-                <div style={{ fontWeight: 800 }}>¿Dónde quieres recibir tus pagos? · {p.nombre}</div><div className="muted small">Te pagamos en dólares, por Zelle o Binance (USDT).</div>
+                <div style={{ fontWeight: 800 }}>¿Dónde quieres recibir tus pagos? · {p.nombre}</div><div className="muted small">Te pagamos en dólares. Elige cómo prefieres recibirlo: Zelle, Binance (USDT), Zinli, PayPal o transferencia a una cuenta en dólares.</div>
                 <p className="muted small" style={{ margin: '.3rem 0 .6rem' }}>Solo lo vemos nosotros. Puedes poner varias opciones; usamos la primera.</p>
                 {(edit[p.slug] ?? []).map((a, i) => {
                   const m = PAYOUT.find(x => x.key === a.metodo) ?? PAYOUT[0]

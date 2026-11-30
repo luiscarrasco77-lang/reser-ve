@@ -1,6 +1,7 @@
 'use client'
 
 import { useRef, useState } from 'react'
+import DateInput from '@/components/DateInput'
 import { CHANNELS } from '@/lib/channels'
 
 // Asistente para pasar al calendario reservas que el posadero tiene en cualquier formato:
@@ -88,7 +89,7 @@ export default function ImportarIA({ posada, onSaved }: { posada: string; onSave
   if (!open) return (
     <button type="button" className="ia-open" onClick={() => setOpen(true)}>
       <span className="ia-spark" aria-hidden="true">✦</span>
-      <span><strong>Importar reservas con IA</strong><small>Pega tus mensajes o sube tu Excel, PDF o una foto de tu libreta: lo pasamos al calendario.</small></span>
+      <span><strong>Pasar reservas con IA</strong><small>Pega tus mensajes o sube tu Excel, PDF o una foto de tu libreta: lo pasamos al calendario.</small></span>
     </button>
   )
 
@@ -96,7 +97,7 @@ export default function ImportarIA({ posada, onSaved }: { posada: string; onSave
     <div className="ia card">
       <div className="ia-head">
         <div>
-          <div className="ia-title"><span className="ia-spark" aria-hidden="true">✦</span> Importar reservas con IA</div>
+          <div className="ia-title"><span className="ia-spark" aria-hidden="true">✦</span> Pasar reservas con IA</div>
           <p className="muted">Mándalo como lo tengas: mensajes de WhatsApp, notas, un Excel o CSV, un PDF o fotos de tu libreta. Revisas todo antes de guardarlo.</p>
         </div>
         <button type="button" className="x" onClick={() => { setOpen(false); setRows(null) }}>Cerrar</button>
@@ -121,7 +122,7 @@ export default function ImportarIA({ posada, onSaved }: { posada: string; onSave
         {error && <div className="err ui-appear" role="alert">{error}</div>}
         <div className="row" style={{ marginTop: '.9rem' }}>
           <button type="button" className="btn" aria-busy={busy} disabled={busy || (!text.trim() && files.length === 0)} onClick={analyze}>
-            {busy ? <><span className="btn-spinner" aria-hidden="true" /> Leyendo tus reservas…</> : 'Analizar'}
+            {busy ? <><span className="btn-spinner" aria-hidden="true" /> Leyendo tus reservas…</> : 'Leer reservas'}
           </button>
           {busy && <span className="muted">Puede tardar hasta un minuto.</span>}
         </div>
@@ -146,8 +147,8 @@ export default function ImportarIA({ posada, onSaved }: { posada: string; onSave
               </div>
               <div className="ia-grid">
                 <label>Huésped<input value={r.guestName} onChange={e => upd(r.id, { guestName: e.target.value })} /></label>
-                <label>Llegada<input type="date" value={r.start} onChange={e => upd(r.id, { start: e.target.value })} /></label>
-                <label>Salida<input type="date" value={r.end} min={r.start || undefined} onChange={e => upd(r.id, { end: e.target.value })} /></label>
+                <label>Llegada<DateInput className="di-box" value={r.start} onChange={v => upd(r.id, { start: v })} /></label>
+                <label>Salida<DateInput className="di-box" value={r.end} min={r.start || undefined} onChange={v => upd(r.id, { end: v })} /></label>
                 <label>Habitación
                   <select value={r.roomIds[0] ?? ''} onChange={e => upd(r.id, { roomIds: e.target.value ? [Number(e.target.value)] : [] })}>
                     <option value="">Asignar sola ({r.rooms})</option>

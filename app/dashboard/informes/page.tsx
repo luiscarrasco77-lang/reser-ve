@@ -50,7 +50,7 @@ function InformesInner() {
         .inf-line{padding:.55rem 0;border-bottom:1px solid rgba(26,43,76,.06);font-size:.88rem}`}</style>
       <div className="pms">
         <div className="pms-head">
-          <div><h1>Informes</h1><p className="pms-sub">Cómo le va a tu posada: ocupación, ingresos y de dónde vienen tus huéspedes.</p></div>
+          <div><h1>Cuánto voy</h1><p className="pms-sub">Cómo le va a tu posada: ocupación, ingresos y de dónde vienen tus huéspedes.</p></div>
           <div style={{ display: 'flex', gap: '.5rem', alignItems: 'center', flexWrap: 'wrap' }}>
             {data?.posada && <PosadaPicker data={data} onChange={setPosada} />}
             <button className="pms-chip" onClick={() => setMonth(shift(month, -1))}>‹</button>
@@ -62,12 +62,12 @@ function InformesInner() {
         {!rep ? <div className="pms-card pms-muted">Cargando…</div> : (
           <>
             <div className="pms-kpis">
-              <Kpi label="Ocupación" value={`${rep.occupancy}%`} sub={`${rep.sold} de ${rep.available} noches`} d={delta(rep.occupancy, prev?.occupancy)} />
-              <Kpi label="Ingresos" value={usd(rep.revenue)} sub="lo que recibes tú" d={delta(rep.revenue, prev?.revenue)} />
-              <Kpi label="Tarifa promedio" value={usd(rep.adr)} sub="por habitación y noche" />
-              <Kpi label="RevPAR" value={usd(rep.revpar)} sub="ingreso por habitación disponible" />
-              <Kpi label="Llegadas" value={String(rep.stays)} sub={`${rep.guests} personas`} d={delta(rep.stays, prev?.stays)} />
-              <Kpi label="Cobrado en el mes" value={usd(rep.received)} sub="anotado + pagos de RESER-VE" />
+              <Kpi label="Qué tan llena" value={`${rep.occupancy}%`} sub={`${rep.sold} de ${rep.available} noches ocupadas`} d={delta(rep.occupancy, prev?.occupancy)} />
+              <Kpi label="Lo que ganaste" value={usd(rep.revenue)} sub="lo que recibes tú" d={delta(rep.revenue, prev?.revenue)} />
+              <Kpi label="Precio promedio" value={usd(rep.adr)} sub="por habitación y noche" />
+              <Kpi label="Lo que deja cada habitación" value={usd(rep.revpar)} sub="por noche, ocupada o no" />
+              <Kpi label="Huéspedes que llegaron" value={String(rep.stays)} sub={`${rep.guests} personas`} d={delta(rep.stays, prev?.stays)} />
+              <Kpi label="Dinero que entró" value={usd(rep.received)} sub="tus cobros + pagos de RESER-VE" />
             </div>
             {rep.unassigned > 0 && <div className="pms-err" style={{ background: 'rgba(245,158,11,.1)', color: '#B54708' }}>{rep.unassigned} reservas sin habitación asignada: no cuentan en la ocupación por habitación. <a href="/dashboard/planning" style={{ color: 'inherit', fontWeight: 700 }}>Asignarlas →</a></div>}
             <div className="inf-grid">
@@ -81,7 +81,7 @@ function InformesInner() {
                 ))}
               </div>
               <div className="pms-card">
-                <div className="pms-sec" style={{ marginTop: 0 }}>Ocupación por habitación</div>
+                <div className="pms-sec" style={{ marginTop: 0 }}>Qué tan llena estuvo cada habitación</div>
                 {rep.byRoom.map(r => (
                   <div className="inf-line" key={r.id}>
                     <div style={{ display: 'flex', justifyContent: 'space-between' }}><span>{r.name}</span><span className="pms-muted">{r.nights} {r.nights === 1 ? "noche" : "noches"} · {r.occupancy}%</span></div>
@@ -97,9 +97,9 @@ function InformesInner() {
               </div>
               <div className="pms-card pms-small" style={{ lineHeight: 1.6 }}>
                 <div className="pms-sec" style={{ marginTop: 0 }}>Cómo leer estos números</div>
-                <b>Ocupación:</b> noches vendidas ÷ noches disponibles (sin contar los días que cerraste).<br />
-                <b>Tarifa promedio:</b> lo que cobras en promedio por habitación y noche.<br />
-                <b>RevPAR:</b> lo que te deja cada habitación disponible, ocupada o no. Si sube, tu posada está rindiendo más.<br />
+                <b>Qué tan llena:</b> de todas las noches que podías vender, cuántas vendiste (sin contar los días que cerraste).<br />
+                <b>Precio promedio:</b> lo que cobras en promedio por habitación y noche.<br />
+                <b>Lo que deja cada habitación:</b> lo que ganas por habitación y noche, contando también las noches vacías. Si sube, a tu posada le va mejor.<br />
                 Las reservas de RESER-VE cuentan por lo que recibes tú (después de la comisión).
               </div>
             </div>

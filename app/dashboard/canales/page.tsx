@@ -100,7 +100,7 @@ function CanalesInner() {
     await load()
   }
   async function remove(f: Feed) {
-    if (!confirm(`¿Desconectar “${f.name}”? Las reservas importadas de ese canal se quitan del plano. Recuerda quitar también el enlace de RESER-VE en ${channel(f.source).label}.`)) return
+    if (!confirm(`¿Desconectar “${f.name}”? Las reservas importadas de ese canal se quitan de tu panel. Recuerda quitar también el enlace de RESER-VE en ${channel(f.source).label}.`)) return
     await fetch(`/api/host/canales?posada=${data!.posada!.slug}&id=${f.id}`, { method: 'DELETE' })
     load()
   }
@@ -154,7 +154,7 @@ function CanalesInner() {
       <div className="pms" style={{ maxWidth: 980 }}>
         <div className="pms-head">
           <div>
-            <h1>Canales</h1>
+            <h1>Booking, Airbnb y otras webs</h1>
             <p className="pms-sub">Conecta cada habitación con Booking, Airbnb, Expedia o Google. Lo que se reserve en un lado se cierra solo en los demás.</p>
           </div>
           <div style={{ display: 'flex', gap: '.5rem', flexWrap: 'wrap' }}>
@@ -182,7 +182,7 @@ function CanalesInner() {
             <div className="cn-how">
               <div><b>1 · Conecta una habitación</b>Eliges el canal y la habitación que vendes allí.</div>
               <div><b>2 · Pega nuestro enlace allá</b>Así el canal cierra las fechas que se ocupen por RESER-VE, WhatsApp o cualquier otro lado.</div>
-              <div><b>3 · Pega su enlace aquí</b>Así lo que se reserve en el canal aparece en tu plano y se cierra en RESER-VE.</div>
+              <div><b>3 · Pega su enlace aquí</b>Así lo que se reserve en el canal aparece en tu panel y se cierra en RESER-VE.</div>
             </div>
 
             {data.rooms.map(room => {

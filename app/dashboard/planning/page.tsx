@@ -1,6 +1,7 @@
 'use client'
 
 import { Suspense, useEffect, useMemo, useRef, useState } from 'react'
+import ImportarIA from '@/components/pms/ImportarIA'
 import DashboardNav from '@/components/DashboardNav'
 import { channel } from '@/lib/channels'
 import {
@@ -137,15 +138,16 @@ function PlanningInner() {
       <div className="pms">
         <div className="pms-head">
           <div>
-            <h1>Plano de habitaciones</h1>
+            <h1>Reservas por habitación</h1>
             <p className="pms-sub">Toca un espacio vacío para crear una reserva, o una barra para verla, cobrarla o hacer check-in.</p>
           </div>
           <div className="pl-tools">
             {data?.posada && <PosadaPicker data={data} onChange={setPosada} />}
-            <a href="/dashboard/habitaciones" className="pms-btn ghost" style={{ textDecoration: 'none' }}>Habitaciones</a>
+            <a href="/dashboard/habitaciones" className="pms-btn ghost" style={{ textDecoration: 'none' }}>Mis habitaciones y precios</a>
             {data?.posada && <button className="pms-btn" onClick={() => setCreate({ start: today, roomIds: [] })}>+ Nueva reserva</button>}
           </div>
         </div>
+        {data?.posada && <ImportarIA key={data.posada.slug} posada={data.posada.slug} onSaved={reload} />}
         <div className="pms-head" style={{ marginBottom: '.7rem' }}>
           <div className="pl-nav">
             <button onClick={() => setFrom(addDays(from, -Math.max(7, Math.floor(span / 2))))} aria-label="Anterior">‹</button>
