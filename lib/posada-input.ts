@@ -74,7 +74,7 @@ export function parsePosadaInput(body: any, partial = false): Result {
       .map((x: any) => ({ metodo: x.metodo, datos: Object.fromEntries(Object.entries(x.datos ?? {}).slice(0, 8).map(([k, v]) => [String(k).slice(0, 30), String(v ?? '').trim().slice(0, 120)])) }))
   }
   // Cómo paga el huésped: todo a RESER-VE, o anticipo (30% o 50%) y el resto en la posada.
-  if (has('pagoModalidad')) d.pagoModalidad = body.pagoModalidad === 'anticipo' ? 'anticipo' : 'completo'
+  if (has('pagoModalidad')) d.pagoModalidad = 'completo' // anticipo desactivado por ahora
   if (has('anticipoPct')) d.anticipoPct = [30, 50].includes(Number(body.anticipoPct)) ? Number(body.anticipoPct) : 50
   // Alquiler de la posada entera (opcional): precio por noche de toda la posada; vacío = no se ofrece.
   if (has('enteraPrecio')) {

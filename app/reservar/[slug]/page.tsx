@@ -471,9 +471,7 @@ function ReservarContent() {
                     : t('Continuar al pago')}
                 </button>
                 <p className="nota">
-                  {(posada as any).pagoModalidad === 'anticipo' && noches > 0
-                    ? t('Pagas ahora un anticipo de {d} USD a RESER-VE y el resto en la posada al llegar.', { d: String(Math.round(total * ((posada as any).anticipoPct ?? 50)) / 100) })
-                    : t('Pagas ahora a RESER-VE (Zelle, Pago Móvil, Binance o tarjeta internacional).')}<br />{t('El dinero queda retenido: si la posada no acepta en 24 horas, te devolvemos el 100%.')}
+                  {t('Pagas ahora a RESER-VE (Zelle, Pago Móvil, Binance o tarjeta internacional).')}<br />{t('El dinero queda retenido: si la posada no acepta en 24 horas, te devolvemos el 100%.')}
                 </p>
                 <div className="trust-row">
                   <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>

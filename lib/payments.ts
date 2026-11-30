@@ -40,8 +40,9 @@ export const payoutFor = (total: number, rate = COMMISSION_RATE) => round2(total
 
 // Modalidades de pago (como Estei): todo a RESER-VE, o un anticipo a RESER-VE y el resto en la posada.
 export const ANTICIPO_PCTS = [30, 50]
-export const depositFor = (total: number, modalidad: string, pct: number) =>
-  modalidad === 'anticipo' && ANTICIPO_PCTS.includes(pct) ? round2(total * pct / 100) : null
+// Por ahora el huésped siempre paga el 100% a RESER-VE (el anticipo está desactivado para simplificar).
+// Las reservas antiguas que ya tienen anticipo se siguen gestionando igual.
+export const depositFor = (_total: number, _modalidad: string, _pct: number): number | null => null
 // Lo que el huésped le paga a RESER-VE (el anticipo, o el total).
 export const dueOnline = (b: { totalPrice: number; depositUsd: number | null }) => b.depositUsd ?? b.totalPrice
 // Lo que RESER-VE le transfiere a la posada: lo cobrado online menos la comisión sobre el total.

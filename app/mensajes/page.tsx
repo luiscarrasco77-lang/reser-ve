@@ -4,6 +4,7 @@ import { Suspense, useState, useEffect } from 'react'
 import { useSession } from 'next-auth/react'
 import { useRouter, useSearchParams } from 'next/navigation'
 import NavUser from '@/components/NavUser'
+import DashboardNav from '@/components/DashboardNav'
 import { useLang, useT } from '@/components/LangProvider'
 import { LOCALE } from '@/lib/i18n'
 
@@ -154,6 +155,7 @@ function MensajesInner() {
 }
 
 export default function MensajesPage() {
+  const { data: session } = useSession()
   return (
     <>
       <style>{`
@@ -197,10 +199,13 @@ export default function MensajesPage() {
         .empty{text-align:center;padding:3rem;color:var(--muted);font-size:0.9rem;}
       `}</style>
 
-      <nav className="nav">
-        <a href="/" className="nav-logo">RESER<span>-VE</span></a>
-        <NavUser />
-      </nav>
+      {/* Posaderos y admins siguen viendo el menú de su panel. */}
+      {['host', 'admin'].includes((session?.user as any)?.role) ? <DashboardNav /> : (
+        <nav className="nav">
+          <a href="/" className="nav-logo">RESER<span>-VE</span></a>
+          <NavUser />
+        </nav>
+      )}
 
       <Suspense fallback={<div style={{ padding: '3rem', textAlign: 'center', color: '#7A8699' }}><LoadingText /></div>}>
         <MensajesInner />

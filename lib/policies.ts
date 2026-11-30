@@ -29,12 +29,9 @@ export const POLICY_FIELDS: PolicyField[] = [
     'Reembolso del 50% si cancelas hasta 7 días antes; después no hay reembolso',
     'No reembolsable',
   ] },
-  { key: 'pago', label: 'Pago y anticipo', options: [
+  { key: 'pago', label: 'Pago', options: [
     '',
     'Se paga el 100% al confirmar la reserva',
-    'Se paga un anticipo del 50% al confirmar y el resto al llegar',
-    'Se paga un anticipo del 30% al confirmar y el resto al llegar',
-    'Se paga el total al llegar a la posada',
   ] },
   { key: 'mascotas', label: 'Mascotas', options: ['', 'Se admiten mascotas', 'Se admiten mascotas pequeñas', 'Mascotas bajo consulta', 'No se admiten mascotas'] },
   { key: 'ninos', label: 'Niños', options: ['', 'Niños bienvenidos', 'Niños menores de 3 años no pagan', 'Niños menores de 6 años no pagan', 'Solo adultos (mayores de 18 años)'] },

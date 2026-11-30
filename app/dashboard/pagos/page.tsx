@@ -39,14 +39,6 @@ export default function PagosPosadero() {
   }, [])
   useEffect(() => { load() }, [load])
 
-  const [modo, setModo] = useState<Record<string, { m: string; pct: number }>>({})
-  useEffect(() => { if (data) setModo(Object.fromEntries(data.posadas.map(p => [p.slug, { m: p.pagoModalidad, pct: p.anticipoPct }]))) }, [data])
-  async function saveModo(slug: string, v: { m: string; pct: number }) {
-    setModo(x => ({ ...x, [slug]: v }))
-    const r = await fetch(`/api/posadas/${slug}`, { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ pagoModalidad: v.m, anticipoPct: v.pct }) })
-    setMsg(m => ({ ...m, ['modo-' + slug]: r.ok ? '✓ Guardado' : 'No se pudo guardar' }))
-    setTimeout(() => setMsg(m => ({ ...m, ['modo-' + slug]: '' })), 2500)
-  }
 
   async function save(slug: string) {
     setSaving(slug)
@@ -102,29 +94,6 @@ export default function PagosPosadero() {
               <div className="kpi"><span>Por recibir</span><b style={{ color: '#C96510' }}>{money(data.porRecibir)}</b></div>
               <div className="kpi"><span>Recibido</span><b style={{ color: '#0E9F6E' }}>{money(data.recibido)}</b></div>
             </div>
-
-            {data.posadas.map(p => { const v = modo[p.slug] ?? { m: p.pagoModalidad, pct: p.anticipoPct }; return (
-              <div className="card" key={'modo' + p.slug}>
-                <div style={{ fontWeight: 800 }}>¿Cómo te paga el huésped? · {p.nombre}</div>
-                <p className="muted small" style={{ margin: '.3rem 0 .7rem' }}>Se aplica a las reservas que confirmes desde ahora.</p>
-                <div className="modes">
-                  <button className={v.m === 'completo' ? 'on' : ''} onClick={() => saveModo(p.slug, { ...v, m: 'completo' })}>
-                    <b>Todo por RESER-VE</b><span>El huésped paga el 100% al reservar. Te transferimos todo (− 10%) al recibirlo, o al vencer el plazo para cancelar. <em>Recomendado.</em></span>
-                  </button>
-                  <button className={v.m === 'anticipo' ? 'on' : ''} onClick={() => saveModo(p.slug, { ...v, m: 'anticipo' })}>
-                    <b>Anticipo + resto en la posada</b><span>El huésped paga un anticipo a RESER-VE y el resto te lo paga a ti al llegar (en USD o Bs, como acuerden). La comisión sale del anticipo.</span>
-                  </button>
-                </div>
-                {v.m === 'anticipo' && (
-                  <div style={{ display: 'flex', gap: '.5rem', alignItems: 'center', marginTop: '.7rem', flexWrap: 'wrap' }}>
-                    <span className="small">Anticipo:</span>
-                    {[30, 50].map(n => <button key={n} className={`pct${v.pct === n ? ' on' : ''}`} onClick={() => saveModo(p.slug, { ...v, pct: n })}>{n}%</button>)}
-                    <span className="muted small">Al llegar, marca en la ficha de la reserva si te pagó el resto, si no pagó o si no se presentó.</span>
-                  </div>
-                )}
-                {msg['modo-' + p.slug] && <div className="small" style={{ marginTop: '.5rem' }}>{msg['modo-' + p.slug]}</div>}
-              </div>
-            ) })}
 
             {data.posadas.map(p => (
               <div className="card" key={p.slug}>

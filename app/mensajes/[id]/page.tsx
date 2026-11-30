@@ -4,6 +4,7 @@ import { useState, useEffect, useRef } from 'react'
 import { useSession } from 'next-auth/react'
 import { useRouter, useParams } from 'next/navigation'
 import NavUser from '@/components/NavUser'
+import DashboardNav from '@/components/DashboardNav'
 import RichText from '@/components/RichText'
 import { useLang } from '@/components/LangProvider'
 import { LOCALE } from '@/lib/i18n'
@@ -143,10 +144,13 @@ export default function ConversationPage() {
         @media(max-width:600px){.msg{max-width:88%;}.chat-wrap{padding:0 0.5rem;}}
       `}</style>
 
-      <nav className="nav">
-        <a href="/" className="nav-logo">RESER<span>-VE</span></a>
-        <NavUser />
-      </nav>
+      {/* Posaderos y admins siguen viendo el menú de su panel. */}
+      {['host', 'admin'].includes((session?.user as any)?.role) ? <DashboardNav /> : (
+        <nav className="nav">
+          <a href="/" className="nav-logo">RESER<span>-VE</span></a>
+          <NavUser />
+        </nav>
+      )}
 
       <div className="chat-wrap">
         <div className="chat-header">
