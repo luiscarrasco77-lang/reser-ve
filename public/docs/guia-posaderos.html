@@ -1,454 +1,232 @@
 <!DOCTYPE html>
 <html lang="es"><head><meta charset="UTF-8"/>
 <title>RESER-VE · Guía para posaderos</title>
+<!-- Fuente del PDF "Guia-Posaderos-RESER-VE.pdf". Se imprime con Chrome headless (A4, sin márgenes):
+     "Google Chrome" --headless --no-pdf-header-footer --print-to-pdf=Guia-Posaderos-RESER-VE.pdf guia-posaderos.html
+     Datos de encuestas: TFG RESER-VE (UC3M, 2026). -->
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;0,700;0,800;1,700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;0,800;1,700&display=swap" rel="stylesheet">
 <style>
-:root{--indigo:#1A2B4C;--ink:#0F1B30;--cacao:#E67E22;--cacao-d:#C96510;--sand:#FDFBF7;--sand2:#F6EFE4;--muted:#66748A;--line:rgba(26,43,76,.12);--green:#0E9F6E;}
+@font-face{font-family:'Jakarta';src:url('fonts/plus-jakarta-sans-latin-wght-normal.woff2') format('woff2');font-weight:200 800;font-style:normal;}
+:root{--indigo:#1A2B4C;--ink:#0F1B30;--cacao:#E67E22;--cacao-d:#B85A0D;--sand:#FDFBF7;--sand2:#F5EFE0;--muted:#5B6880;--line:rgba(26,43,76,.12);--green:#0E7A55;}
 *{box-sizing:border-box;margin:0;padding:0;}
 @page{size:A4;margin:0;}
 html,body{background:#fff;}
-body{font-family:'Inter',Arial,sans-serif;color:var(--indigo);font-size:10.5pt;line-height:1.55;-webkit-print-color-adjust:exact;print-color-adjust:exact;}
-.page{width:210mm;height:297mm;position:relative;overflow:hidden;page-break-after:always;padding:18mm 17mm 16mm;}
+body{font-family:'Jakarta',Arial,sans-serif;color:var(--indigo);font-size:10.5pt;line-height:1.5;-webkit-print-color-adjust:exact;print-color-adjust:exact;}
+.page{width:210mm;height:297mm;position:relative;overflow:hidden;page-break-after:always;padding:17mm 17mm 16mm;background:var(--sand);}
 .page:last-child{page-break-after:auto;}
-h1,h2,h3,.serif{font-family:'Playfair Display',Georgia,serif;}
-h2{font-size:25pt;line-height:1.12;font-weight:800;letter-spacing:-.01em;margin-bottom:3mm;}
-h2 em{color:var(--cacao);font-style:italic;}
-h3{font-size:13pt;font-weight:700;margin-bottom:1.5mm;}
-p{margin-bottom:2mm;}
-.eyebrow{font-size:8pt;font-weight:800;letter-spacing:.16em;text-transform:uppercase;color:var(--cacao);margin-bottom:2.5mm;}
-.lead{font-size:11.5pt;color:var(--muted);max-width:150mm;margin-bottom:6mm;}
-.pill{display:inline-block;padding:1.6mm 4mm;border-radius:99px;font-size:8pt;font-weight:800;letter-spacing:.08em;text-transform:uppercase;}
-.foot{position:absolute;left:17mm;right:17mm;bottom:9mm;display:flex;justify-content:space-between;font-size:7.5pt;color:var(--muted);}
+h1,h2,.serif{font-family:'Playfair Display',Georgia,serif;}
+h2{font-size:26pt;line-height:1.08;font-weight:800;letter-spacing:-.01em;margin-bottom:3mm;}
+h2 em{color:var(--cacao-d);font-style:italic;}
+.lead{font-size:11.5pt;color:var(--muted);max-width:155mm;margin-bottom:7mm;}
+.kicker{font-size:9pt;font-weight:700;color:var(--cacao-d);margin-bottom:2mm;}
+.foot{position:absolute;left:17mm;right:17mm;bottom:8mm;display:flex;justify-content:space-between;font-size:7.5pt;color:var(--muted);}
 .foot b{color:var(--indigo);}
-code{font-family:'Inter',sans-serif;font-weight:700;color:var(--cacao-d);background:rgba(230,126,34,.08);padding:.2mm 1.5mm;border-radius:4px;}
+.src{font-size:7pt;color:var(--muted);line-height:1.45;max-width:150mm;}
 
-/* Portada */
-.cover{padding:0;color:#fff;}
-.cover .bg{position:absolute;inset:0;background:url('img/cover-pos.jpg') center/cover;}
-.cover .shade{position:absolute;inset:0;background:linear-gradient(180deg,rgba(15,27,48,.55) 0%,rgba(15,27,48,.15) 35%,rgba(15,27,48,.85) 72%,rgba(15,27,48,.97) 100%);}
-.cover .top{position:absolute;top:16mm;left:17mm;right:17mm;display:flex;justify-content:space-between;align-items:center;}
-.cover .body{position:absolute;left:17mm;right:17mm;bottom:22mm;}
-.cover h1{font-size:44pt;line-height:1.02;font-weight:800;letter-spacing:-.02em;margin:5mm 0 5mm;}
+/* ── Portada ── */
+.cover{padding:0;color:#fff;background:var(--ink);}
+.cover .bg{position:absolute;inset:0;background:url('img/cover-pos.jpg') center 40%/cover;}
+.cover .shade{position:absolute;inset:0;background:linear-gradient(180deg,rgba(15,27,48,.55) 0%,rgba(15,27,48,0) 30%,rgba(15,27,48,.82) 62%,rgba(15,27,48,.97) 100%);}
+.cover .top{position:absolute;top:15mm;left:17mm;right:17mm;display:flex;justify-content:space-between;align-items:center;font-size:9pt;font-weight:600;}
+.cover .logo{font-family:'Jakarta';font-weight:800;font-size:15pt;letter-spacing:-.02em;}
+.cover .logo span{color:var(--cacao);}
+.cover .body{position:absolute;left:17mm;right:17mm;bottom:20mm;}
+.cover .for{display:inline-block;background:var(--cacao);color:var(--ink);font-weight:800;font-size:9pt;padding:1.6mm 4mm;border-radius:99px;}
+.cover h1{font-size:42pt;line-height:1.02;font-weight:800;letter-spacing:-.02em;margin:5mm 0 4mm;}
 .cover h1 em{color:#FFC88A;font-style:italic;}
-.cover .sub{font-size:13pt;color:rgba(255,255,255,.86);max-width:150mm;line-height:1.5;}
-.cover .chips{display:flex;gap:3mm;margin-top:8mm;flex-wrap:wrap;}
-.cover .chip{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.28);color:#fff;padding:2.2mm 4.5mm;border-radius:99px;font-size:9pt;font-weight:700;}
-.cover .chip b{color:#FFC88A;}
+.cover .sub{font-size:12.5pt;color:rgba(255,255,255,.86);max-width:150mm;line-height:1.5;}
+.cover .facts{display:grid;grid-template-columns:repeat(3,1fr);gap:3mm;margin-top:8mm;}
+.cover .fact{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.22);border-radius:4mm;padding:3.5mm 4mm;}
+.cover .fact b{display:block;font-family:'Playfair Display',serif;font-size:20pt;color:#FFC88A;line-height:1.05;}
+.cover .fact span{font-size:8.5pt;color:rgba(255,255,255,.85);}
 
-/* Beneficios */
-.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:4mm;}
-.ben{background:var(--sand);border:1px solid var(--line);border-radius:5mm;padding:5mm 4.5mm;}
-.ben .ic{width:11mm;height:11mm;border-radius:3.2mm;background:var(--indigo);display:flex;align-items:center;justify-content:center;margin-bottom:3mm;}
-.ben .ic svg{width:6mm;height:6mm;stroke:#FFC88A;}
-.ben h3{font-family:'Inter',sans-serif;font-size:10.5pt;font-weight:800;margin-bottom:1.2mm;}
-.ben p{font-size:9pt;color:var(--muted);margin:0;line-height:1.5;}
-.founder{margin-top:6mm;border-radius:6mm;background:linear-gradient(135deg,#1A2B4C,#24406E);color:#fff;padding:7mm 8mm;display:flex;gap:7mm;align-items:center;}
-.founder .seal{flex-shrink:0;width:30mm;height:30mm;border-radius:50%;border:2px dashed rgba(255,200,138,.7);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;}
-.founder .seal b{font-family:'Playfair Display',serif;font-size:24pt;color:#FFC88A;line-height:1;}
-.founder .seal span{font-size:6.5pt;letter-spacing:.12em;text-transform:uppercase;font-weight:800;margin-top:1mm;}
-.founder h3{color:#fff;font-size:15pt;margin-bottom:2mm;}
-.founder ul{list-style:none;}
-.founder li{font-size:9.5pt;padding-left:5mm;position:relative;margin:1.2mm 0;color:rgba(255,255,255,.9);}
-.founder li::before{content:'✓';position:absolute;left:0;color:#FFC88A;font-weight:800;}
+/* ── Datos ── */
+.market{display:grid;grid-template-columns:1fr 1fr;gap:4mm;margin-bottom:6mm;}
+.mk{background:var(--indigo);color:#fff;border-radius:5mm;padding:5mm 6mm;}
+.mk b{display:block;font-family:'Playfair Display',serif;font-size:28pt;line-height:1;color:#FFC88A;margin-bottom:1.5mm;}
+.mk span{font-size:9.5pt;color:rgba(255,255,255,.85);}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:5mm;}
+.panel{background:#fff;border:1px solid var(--line);border-radius:5mm;padding:5.5mm 6mm;}
+.panel h3{font-size:12pt;font-weight:800;margin-bottom:1mm;}
+.panel .who{font-size:8.5pt;color:var(--muted);margin-bottom:4mm;}
+.stat{display:flex;gap:4mm;align-items:baseline;padding:2.6mm 0;border-top:1px solid var(--line);}
+.stat b{flex:none;width:25mm;font-family:'Playfair Display',serif;font-size:19pt;color:var(--cacao-d);line-height:1;}
+.stat span{font-size:9.5pt;line-height:1.4;}
+.bars{margin-top:1mm;}
+.bar{display:grid;grid-template-columns:38mm 1fr 10mm;gap:2.5mm;align-items:center;font-size:9pt;margin:2mm 0;}
+.bar i{display:block;height:3mm;border-radius:2mm;background:var(--cacao);}
+.bar em{font-style:normal;font-weight:700;text-align:right;}
+.answer{margin-top:6mm;background:var(--sand2);border-radius:5mm;padding:5mm 6mm;}
+.answer h3{font-size:12pt;font-weight:800;margin-bottom:2mm;}
+.answer ul{list-style:none;display:grid;grid-template-columns:1fr 1fr;gap:1.5mm 6mm;}
+.answer li{font-size:9.5pt;padding-left:5mm;position:relative;}
+.answer li::before{content:'';position:absolute;left:0;top:1.8mm;width:2.2mm;height:2.2mm;border-radius:50%;background:var(--cacao);}
 
-/* Cuentas */
-.money{display:grid;grid-template-columns:1.1fr 1fr;gap:6mm;align-items:stretch;}
-.calc{background:var(--sand);border:1px solid var(--line);border-radius:5mm;padding:6mm;}
-.calc .row{display:flex;justify-content:space-between;padding:2.2mm 0;border-bottom:1px dashed var(--line);font-size:10.5pt;}
-.calc .row:last-child{border:none;}
-.calc .tot{font-weight:800;font-size:13pt;color:var(--green);}
-.big0{background:var(--cacao);color:#fff;border-radius:5mm;padding:6mm;display:flex;flex-direction:column;justify-content:center;}
-.big0 .num{font-family:'Playfair Display',serif;font-size:46pt;font-weight:800;line-height:1;}
-.big0 p{font-size:10.5pt;margin-top:2mm;color:rgba(255,255,255,.95);}
-table.cmp{width:100%;border-collapse:separate;border-spacing:0;margin-top:6mm;font-size:9.3pt;border:1px solid var(--line);border-radius:4mm;overflow:hidden;}
-table.cmp th,table.cmp td{padding:2.6mm 3mm;text-align:left;border-bottom:1px solid var(--line);vertical-align:middle;}
-table.cmp th{background:var(--indigo);color:#fff;font-weight:700;font-size:8.8pt;}
-table.cmp th.us{background:var(--cacao);}
-table.cmp td.us{background:rgba(230,126,34,.07);font-weight:700;}
-table.cmp tr:last-child td{border-bottom:none;}
-.y{color:var(--green);font-weight:800;}
-.n{color:#B42318;font-weight:700;}
-.shot2{border-radius:3.5mm;overflow:hidden;border:1px solid rgba(26,43,76,.16);background:#fff}
-.shot2 .bar{height:6.5mm;background:#F3EEE6;border-bottom:1px solid rgba(26,43,76,.1);display:flex;align-items:center;gap:1.3mm;padding:0 3mm}
-.shot2 .bar i{width:2.1mm;height:2.1mm;border-radius:50%;display:block}
-.shot2 .bar span{margin-left:2.5mm;flex:1;height:3.6mm;border-radius:99px;background:#fff;font-size:6.4pt;color:#7A8699;display:flex;align-items:center;padding-left:2.5mm}
-.shot2 img{display:block;width:100%}
-.pmsf{display:grid;grid-template-columns:repeat(3,1fr);gap:3.5mm;margin-top:5mm}
-.pmsf div{background:var(--sand);border:1px solid var(--line);border-radius:4mm;padding:3.5mm 4mm;font-size:8.8pt;line-height:1.45}
-.pmsf b{display:block;font-size:9.6pt;margin-bottom:1mm}
-.shot{margin-top:6mm;border-radius:4mm;overflow:hidden;border:1px solid rgba(26,43,76,.16);}
-.shot img{display:block;width:100%;}
-.cap{font-size:8.5pt;color:var(--muted);margin-top:2mm;text-align:center;}
+/* ── Qué recibes ── */
+.shots{display:grid;grid-template-columns:1.05fr 1fr;gap:4mm;margin-bottom:6mm;}
+.shot{border-radius:4mm;overflow:hidden;border:1px solid var(--line);background:#fff;}
+.shot img{display:block;width:100%;height:52mm;object-fit:cover;object-position:top;}
+.shot p{font-size:8.5pt;color:var(--muted);padding:2.2mm 3.5mm;}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:3.5mm;}
+.ben{background:#fff;border:1px solid var(--line);border-radius:4mm;padding:4.2mm 4.8mm;}
+.ben h3{font-size:10.5pt;font-weight:800;margin-bottom:1mm;display:flex;align-items:center;gap:2mm;}
+.ben h3 .new{font-size:7pt;font-weight:800;color:var(--ink);background:#FFC88A;padding:.6mm 2mm;border-radius:99px;}
+.ben p{font-size:9pt;color:var(--muted);line-height:1.45;}
 
-/* Objeciones */
-.qa{display:grid;grid-template-columns:1fr 1fr;gap:4mm;}
-.q{border:1px solid var(--line);border-radius:4.5mm;padding:4.5mm 5mm;background:#fff;}
-.q h3{font-family:'Inter',sans-serif;font-size:10.5pt;font-weight:800;margin-bottom:1.5mm;}
-.q h3 span{color:var(--cacao);}
-.q p{font-size:9.3pt;color:#3B4A63;margin:0;}
-
-/* Pasos */
-.steps{display:flex;flex-direction:column;gap:3mm;}
-.st{display:flex;gap:4mm;align-items:flex-start;}
-.st .n2{flex-shrink:0;width:9mm;height:9mm;border-radius:50%;background:var(--cacao);color:#fff;font-weight:800;font-size:10pt;display:flex;align-items:center;justify-content:center;}
-.st p{margin:0;padding-top:1.2mm;font-size:10pt;}
-.two{display:grid;grid-template-columns:1fr 1fr;gap:8mm;}
-.note{background:var(--sand2);border-radius:4mm;padding:4mm 5mm;font-size:9.3pt;margin-top:4mm;}
-.note.warn{background:rgba(180,35,24,.06);border-left:3mm solid #B42318;}
-.note.ok{background:rgba(14,159,110,.07);border-left:3mm solid var(--green);}
-.hr{height:1px;background:var(--line);margin:7mm 0;}
-table.t{width:100%;border-collapse:collapse;font-size:9.3pt;margin:3mm 0;}
-table.t th,table.t td{padding:2.3mm 3mm;border-bottom:1px solid var(--line);text-align:left;vertical-align:top;}
-table.t th{font-size:8pt;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);}
-
-.compact{font-size:9.6pt;}
-.compact .lead{margin-bottom:4mm;}
-.compact h3{margin-top:4mm !important;}
-.compact .steps{gap:2mm;}
-.compact .st p{font-size:9.3pt;padding-top:1.5mm;}
-.compact .st .n2{width:7.5mm;height:7.5mm;font-size:9pt;}
-.compact table.t td,.compact table.t th{padding:1.7mm 2.5mm;}
-.ss{display:grid;grid-template-columns:1fr 1.1fr;gap:8mm;align-items:center;margin-bottom:5.5mm;padding-bottom:5.5mm;border-bottom:1px dashed rgba(26,43,76,.12);}
-.ss:last-of-type{border-bottom:none;}
-.ss-txt{display:flex;gap:4mm;align-items:flex-start;}
-.ss-txt .n2{flex-shrink:0;width:10mm;height:10mm;border-radius:50%;background:var(--cacao);color:#fff;font-weight:800;font-size:12pt;display:flex;align-items:center;justify-content:center;}
-.ss-txt h3{font-family:'Playfair Display',serif;font-size:14pt;margin-bottom:1.5mm;}
-.ss-txt p{font-size:9.6pt;margin-bottom:1.5mm;}
-.ss-txt .tip{font-size:8.8pt;color:var(--muted);background:var(--sand2);border-radius:3mm;padding:2mm 3mm;}
-.ss-img{border-radius:3.5mm;overflow:hidden;border:1px solid rgba(26,43,76,.16);background:#fff;}
-.ss-img .bar{height:6.5mm;background:#F3EEE6;border-bottom:1px solid rgba(26,43,76,.1);display:flex;align-items:center;gap:1.3mm;padding:0 3mm;}
-.ss-img .bar i{width:2.1mm;height:2.1mm;border-radius:50%;background:#D8CFC2;display:block;}
-.ss-img .bar i:first-child{background:#F28B6E;}.ss-img .bar i:nth-child(2){background:#F5C451;}.ss-img .bar i:nth-child(3){background:#7FCB8C;}
-.ss-img .bar span{margin-left:2.5mm;flex:1;height:3.6mm;border-radius:99px;background:#fff;font-size:6.4pt;color:#7A8699;display:flex;align-items:center;padding-left:2.5mm;}
-.ss-img img{width:100%;height:60mm;object-fit:cover;object-position:top center;display:block;background:#fff;}
-.ss-img img.fit{object-fit:contain;object-position:center;}
-/* Contraportada */
-.back{padding:0;color:#fff;}
-.back .bg{position:absolute;inset:0;background:url('img/back-pos.jpg') center/cover;}
-.back .shade{position:absolute;inset:0;background:linear-gradient(180deg,rgba(15,27,48,.35),rgba(15,27,48,.92) 60%);}
-.back .body{position:absolute;left:17mm;right:17mm;bottom:24mm;}
-.back h2{color:#fff;font-size:34pt;}
-.back h2 em{color:#FFC88A;}
-.cta{display:inline-block;margin-top:7mm;background:var(--cacao);color:#fff;font-weight:800;font-size:14pt;padding:4.5mm 9mm;border-radius:99px;text-decoration:none;}
-.contact{margin-top:8mm;display:flex;gap:10mm;font-size:10pt;color:rgba(255,255,255,.85);}
-.contact b{display:block;color:#fff;font-size:11pt;}
+/* ── Precio y pasos ── */
+.price{display:grid;grid-template-columns:repeat(3,1fr);gap:3.5mm;margin-bottom:5mm;}
+.pc{background:#fff;border:1px solid var(--line);border-radius:5mm;padding:5mm;text-align:left;}
+.pc b{display:block;font-family:'Playfair Display',serif;font-size:30pt;line-height:1;color:var(--indigo);margin-bottom:1.5mm;}
+.pc.hi{background:var(--indigo);color:#fff;border-color:var(--indigo);}
+.pc.hi b{color:#FFC88A;}
+.pc span{font-size:9pt;}
+.pc.hi span{color:rgba(255,255,255,.85);}
+.example{display:flex;gap:5mm;align-items:center;background:var(--sand2);border-radius:5mm;padding:4.5mm 6mm;margin-bottom:5mm;font-size:9.8pt;}
+.example .eq{font-weight:700;}
+.example .eq em{font-style:normal;color:var(--green);font-weight:800;}
+.founder{background:var(--cacao);color:var(--ink);border-radius:5mm;padding:4.5mm 6mm;margin-bottom:5mm;display:flex;gap:5mm;align-items:center;}
+.founder b{font-family:'Playfair Display',serif;font-size:22pt;line-height:1;flex:none;}
+.founder p{font-size:9.8pt;font-weight:600;}
+.soon{border:1.5px dashed rgba(184,90,13,.5);border-radius:5mm;padding:4mm 6mm;margin-bottom:6mm;font-size:9.5pt;}
+.soon strong{color:var(--cacao-d);}
+.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:3.5mm;margin-bottom:6mm;}
+.step{border-top:2px solid var(--indigo);padding-top:3mm;}
+.step .n{font-family:'Playfair Display',serif;font-size:18pt;color:var(--cacao-d);line-height:1;margin-bottom:1.5mm;}
+.step h3{font-size:10.5pt;font-weight:800;margin-bottom:.8mm;}
+.step p{font-size:9pt;color:var(--muted);line-height:1.45;}
+.cta{background:var(--indigo);color:#fff;border-radius:5mm;padding:6mm 7mm;display:flex;justify-content:space-between;align-items:center;gap:6mm;}
+.cta h3{font-family:'Playfair Display',serif;font-size:17pt;line-height:1.15;}
+.cta .links{text-align:right;font-size:10pt;line-height:1.7;}
+.cta .links b{color:#FFC88A;font-size:12pt;}
+.rules{margin-top:4mm;font-size:8pt;color:var(--muted);line-height:1.5;}
 </style></head>
 <body>
 
 <!-- 1 · PORTADA -->
 <section class="page cover">
   <div class="bg"></div><div class="shade"></div>
-  <div class="top">
-    <svg width="190" height="46" viewBox="0 0 180 44"><path d="M10 5 L24 39" stroke="#fff" stroke-width="9" stroke-linecap="round"/><path d="M38 5 L24 39" stroke="#E67E22" stroke-width="9" stroke-linecap="round"/><text x="54" y="30" font-family="Inter,Arial,sans-serif" font-weight="800" font-size="22" fill="#fff">RESER-</text><text x="128" y="30" font-family="Inter,Arial,sans-serif" font-weight="800" font-size="22" fill="#E67E22">VE</text></svg>
-    <span class="pill" style="background:#E67E22;color:#fff">Guía para posaderos</span>
-  </div>
+  <div class="top"><div class="logo">RESER<span>-VE</span></div><div>reser-ve.com</div></div>
   <div class="body">
-    <span class="pill" style="background:rgba(255,200,138,.18);color:#FFC88A;border:1px solid rgba(255,200,138,.5)">Invitación · Posadas fundadoras</span>
-    <h1>Más viajeros para<br/>tu posada. <em>Sin riesgo.</em></h1>
-    <p class="sub">RESER-VE es la nueva plataforma hecha para las posadas de Venezuela. Publicar es gratis, cobras como siempre lo has hecho y solo pagas cuando recibes una reserva confirmada.</p>
-    <div class="chips">
-      <span class="chip"><b>$0</b> para publicar</span>
-      <span class="chip"><b>Sin</b> mensualidad</span>
-      <span class="chip"><b>10%</b> solo si reservan</span>
-      <span class="chip">Listo en <b>10 min</b></span>
+    <span class="for">Guía para posaderos</span>
+    <h1>Llena tu posada sin depender solo de <em>WhatsApp</em></h1>
+    <p class="sub">RESER-VE es la plataforma de reservas hecha solo para posadas venezolanas. Te trae viajeros de Venezuela y del exterior, cobra por ti y te da un sistema para llevar todas tus reservas en un solo lugar.</p>
+    <div class="facts">
+      <div class="fact"><b>Gratis</b><span>Publicar tu posada, sin mensualidad</span></div>
+      <div class="fact"><b>10%</b><span>Solo cuando recibes una reserva confirmada</span></div>
+      <div class="fact"><b>10 min</b><span>Para crear tu cuenta y tu posada</span></div>
     </div>
   </div>
 </section>
 
-<!-- 2 · POR QUÉ -->
+<!-- 2 · POR QUÉ AHORA -->
 <section class="page">
-  <div class="eyebrow">Por qué RESER-VE</div>
-  <h2>Todo lo que tu posada necesita<br/>para llenarse, <em>en un solo lugar</em></h2>
-  <p class="lead">Las grandes plataformas no se hicieron pensando en Venezuela. Nosotros sí: pagos locales, precios en dólares, chat en español y un equipo que conoce el país y te atiende en persona.</p>
-  <div class="grid3">
-    <div class="ben"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7z"/><circle cx="12" cy="9" r="2.5"/></svg></div><h3>Te encuentran</h3><p>Apareces en el buscador, en el mapa, en tu página de destino y en las rutas que arma Aurora, nuestra asistente de viajes.</p></div>
-    <div class="ben"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg></div><h3>Cobramos por ti</h3><p>El huésped le paga a RESER-VE (Zelle, Pago Móvil, Binance…) y te transferimos tu parte el día siguiente a su llegada. Sin perseguir a nadie.</p></div>
-    <div class="ben"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg></div><h3>Tu página profesional</h3><p>Fotos, servicios, políticas, ubicación y reseñas. Una web propia sin pagar diseñador ni hosting.</p></div>
-    <div class="ben"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg></div><h3>Tu sistema de reservas</h3><p>Plano de habitaciones, check-in, cobros en USD y Bs, informes y huéspedes. Reemplaza el cuaderno, sin pagar nada extra.</p></div>
-    <div class="ben"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg></div><h3>Protegido contra fraudes</h3><p>Todo se habla por el chat de la app y queda registrado. Nuestro sistema detecta estafas y te protege a ti y al viajero.</p></div>
-    <div class="ben"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg></div><h3>Reseñas reales</h3><p>Solo opinan huéspedes que de verdad se alojaron contigo. Tu buena reputación se convierte en más reservas.</p></div>
+  <div class="kicker">Por qué ahora</div>
+  <h2>Los viajeros ya vienen. <em>¿Te encuentran?</em></h2>
+  <p class="lead">El turismo en Venezuela vive su mejor momento en años, pero casi todas las posadas siguen vendiendo solo por WhatsApp e Instagram. Antes de crear RESER-VE preguntamos a viajeros y a posaderos qué necesitan.</p>
+
+  <div class="market">
+    <div class="mk"><b>3,44 millones</b><span>de llegadas internacionales a Venezuela en 2025, un 44% más que en 2024</span></div>
+    <div class="mk"><b>~8 millones</b><span>de venezolanos viven fuera y vuelven de visita: pagan en divisas y reservan por internet</span></div>
   </div>
-  <div class="founder">
-    <div class="seal"><b>10%</b><span>Fijo 12 meses</span></div>
-    <div>
-      <h3>Beneficios de posada fundadora</h3>
-      <ul>
-        <li><b>Comisión del 10% garantizada durante 12 meses</b> desde que abramos las reservas al público. Quien llegue después podrá tener otra tarifa.</li>
-        <li><b>Sales primero</b> el día del lanzamiento, cuando lleguen los primeros viajeros.</li>
-        <li><b>Te acompañamos</b> a publicar: si te trabas con algo, lo resolvemos contigo.</li>
-      </ul>
+
+  <div class="cols">
+    <div class="panel">
+      <h3>Lo que nos dijeron las posadas</h3>
+      <div class="who">Encuesta a posadas de La Guaira, Miranda y Aragua</div>
+      <div class="stat"><b>100%</b><span>quiere estar en una plataforma como RESER-VE</span></div>
+      <div class="stat"><b>100%</b><span>vende hoy solo por WhatsApp, Instagram o boca a boca</span></div>
+      <div class="stat"><b>Casi 9 de 10</b><span>llenan menos del 40% de sus habitaciones en temporada baja</span></div>
+      <div class="stat"><b>100%</b><span>quiere fotos profesionales de su posada</span></div>
+    </div>
+    <div class="panel">
+      <h3>Lo que nos dijeron los viajeros</h3>
+      <div class="who">Encuesta a 145 viajeros venezolanos</div>
+      <div class="stat"><b>9,2/10</b><span>probabilidad de usar RESER-VE en su próximo viaje (el 68% le dio un 10)</span></div>
+      <div class="stat" style="border-bottom:none;padding-bottom:1mm"><b>82%</b><span>gasta entre 30 y 100 USD por noche</span></div>
+      <div class="bars">
+        <div style="font-size:8.5pt;font-weight:700;margin:2mm 0 1mm">Lo que más pesa al elegir dónde dormir</div>
+        <div class="bar"><span>Fotos profesionales</span><i style="width:58%"></i><em>58%</em></div>
+        <div class="bar"><span>Opiniones verificadas</span><i style="width:52%"></i><em>52%</em></div>
+        <div class="bar"><span>Pago seguro</span><i style="width:43%"></i><em>43%</em></div>
+        <div class="bar"><span>Información detallada</span><i style="width:41%"></i><em>41%</em></div>
+      </div>
     </div>
   </div>
-  <div class="foot"><span><b>RESER-VE</b> · Guía para posaderos</span><span>reser-ve.com/posaderos</span></div>
+
+  <div class="answer">
+    <h3>RESER-VE resuelve justo eso</h3>
+    <ul>
+      <li>Tu posada aparece donde los viajeros buscan, no solo en tu Instagram</li>
+      <li>El viajero paga a RESER-VE: confía, y tú no persigues pagos</li>
+      <li>Solo opinan huéspedes que se alojaron de verdad</li>
+      <li>Una página con fotos, precios, habitaciones y políticas claras</li>
+    </ul>
+  </div>
+
+  <div class="foot"><span class="src">Fuentes: encuestas de RESER-VE (2026) a viajeros y a posadas; llegadas internacionales 2025 (Resumen Latinoamericano). Porcentajes de "lo que más pesa": veces que se eligió entre las 3 cosas más importantes.</span><span><b>RESER-VE</b> · 2</span></div>
 </section>
 
-<!-- 2b · VITRINA -->
+<!-- 3 · QUÉ RECIBES -->
 <section class="page">
-  <div class="eyebrow">Tu vitrina</div>
-  <h2>Así se verá <em>tu posada</em></h2>
-  <p class="lead">Una página profesional, lista para compartir y para que los viajeros se enamoren de tu lugar. Sin pagar diseñador, sin mantener una web.</p>
-  <div class="shot" style="margin-top:2mm"><img src="img/ficha.jpg" alt="Página de una posada en RESER-VE"/></div>
-  <div class="grid3" style="margin-top:6mm">
-    <div class="ben"><h3>Fotos que venden</h3><p>Galería grande a pantalla completa. Subes las fotos desde el teléfono y las optimizamos solas.</p></div>
-    <div class="ben"><h3>Precio claro</h3><p>El viajero ve tu precio final en dólares y los métodos de pago que aceptas. Sin sorpresas.</p></div>
-    <div class="ben"><h3>Un botón para escribirte</h3><p>El viajero te contacta por el chat de RESER-VE y la solicitud te llega por correo.</p></div>
+  <div class="kicker">Qué recibes</div>
+  <h2>Todo lo que tu posada necesita, <em>en un solo lugar</em></h2>
+  <p class="lead">No es solo una vitrina: RESER-VE cobra por ti y te da las herramientas para que no se te escape ni se te cruce ninguna reserva.</p>
+
+  <div class="shots">
+    <div class="shot"><img src="img/ficha.jpg" alt=""><p>Tu página: fotos, habitaciones, precios y políticas</p></div>
+    <div class="shot"><img src="img/pms-plano.jpg" alt="" style="object-position:left top"><p>Tu plano de habitaciones: cada reserva, cada noche</p></div>
   </div>
-  <div class="foot"><span><b>RESER-VE</b> · Guía para posaderos</span><span>reser-ve.com/posaderos</span></div>
+
+  <div class="grid">
+    <div class="ben"><h3>Más viajeros</h3><p>Apareces en el buscador, el mapa y las páginas de destino, para viajeros de Venezuela y del exterior.</p></div>
+    <div class="ben"><h3>Cobramos por ti y te pagamos</h3><p>El huésped paga como le resulte más fácil: Zelle, Pago Móvil, USDT o tarjeta. Tú recibes tu dinero sin perseguir a nadie.</p></div>
+    <div class="ben"><h3>Reservas sin riesgo</h3><p>El huésped paga antes de que aceptes y tienes 24 horas para confirmar. Nada de reservas que no llegan.</p></div>
+    <div class="ben"><h3>Tu sistema de reservas, incluido</h3><p>Calendario por habitación, recepción, pagos e informes. Se sincroniza con Booking, Airbnb y Google Calendar para que no vendas dos veces la misma habitación.</p></div>
+    <div class="ben"><h3>Pasa tus reservas con IA <span class="new">Nuevo</span></h3><p>¿Las tienes en un cuaderno, un Excel o en chats? Pégalas o sube una foto o el archivo y aparecen en tu calendario para que las revises.</p></div>
+    <div class="ben"><h3>Habitaciones o la posada entera</h3><p>Precio por tipo de habitación o por persona, servicios extra (desayuno, traslados, tours) y, si quieres, alquilar la posada completa.</p></div>
+    <div class="ben"><h3>Chat seguro con el huésped</h3><p>Coordinas llegada y detalles dentro de RESER-VE. Todo queda registrado y los protege a ambos.</p></div>
+    <div class="ben"><h3>Reseñas verificadas</h3><p>Solo opinan quienes se alojaron en tu posada a través de RESER-VE: opiniones en las que el viajero confía.</p></div>
+  </div>
+
+  <div class="foot"><span>Respaldado por <b>Dos Locos de Viaje</b>, comunidad de viajeros venezolanos</span><span><b>RESER-VE</b> · 3</span></div>
 </section>
 
-<!-- 3 · LAS CUENTAS -->
+<!-- 4 · PRECIO Y CÓMO EMPEZAR -->
 <section class="page">
-  <div class="eyebrow">Las cuentas claras</div>
-  <h2>Si no recibes reservas,<br/><em>no pagas nada.</em> Nunca.</h2>
-  <p class="lead">Sin mensualidad, sin costo de alta, sin contratos de permanencia. Solo un 10% de cada reserva confirmada, que es menos de lo que suelen cobrar las grandes plataformas internacionales.</p>
-  <div class="money">
-    <div class="calc">
-      <h3>Ejemplo real</h3>
-      <div class="row"><span>3 noches × $50</span><b>$150</b></div>
-      <div class="row"><span>El viajero paga</span><b>$150 (tu precio, sin recargos)</b></div>
-      <div class="row"><span>Comisión RESER-VE (10%)</span><b>− $15</b></div>
-      <div class="row"><span>Tú recibes</span><span class="tot">$135</span></div>
-      <div class="row" style="border:none;font-size:9pt;color:var(--muted)"><span>Te lo transferimos el día siguiente a la llegada del huésped.</span></div>
-    </div>
-    <div class="big0"><div class="num">$0</div><p>Es lo que cuesta publicar tu posada, mantenerla en línea, usar el calendario, el chat y tu página.</p></div>
-  </div>
-  <table class="cmp">
-    <tr><th></th><th class="us">RESER-VE</th><th>Grandes plataformas internacionales</th><th>Solo WhatsApp e Instagram</th></tr>
-    <tr><td><b>Costo por reserva</b></td><td class="us">10%</td><td>Suele ser del 15% al 18%</td><td>0%, pero te encuentran pocos</td></tr>
-    <tr><td><b>Pagos locales</b> (Pago Móvil, Zelle, Binance)</td><td class="us"><span class="y">✓</span>&nbsp;Cobramos y te pagamos</td><td><span class="n">Limitados</span></td><td><span class="y">✓</span></td></tr>
-    <tr><td><b>Pensado para Venezuela</b></td><td class="us"><span class="y">✓</span>&nbsp;Hecho aquí, en español</td><td><span class="n">✕</span></td><td>—</td></tr>
-    <tr><td><b>Página profesional y mapa</b></td><td class="us"><span class="y">✓</span></td><td><span class="y">✓</span></td><td><span class="n">✕</span></td></tr>
-    <tr><td><b>Sistema de reservas incluido</b></td><td class="us"><span class="y">✓</span>&nbsp;Plano, cobros, informes</td><td><span class="n">Solo sus reservas</span></td><td><span class="n">✕</span>&nbsp;Cuaderno y memoria</td></tr>
-    <tr><td><b>Chat con registro y antifraude</b></td><td class="us"><span class="y">✓</span></td><td><span class="y">✓</span></td><td><span class="n">✕</span></td></tr>
-    <tr><td><b>Atención cercana</b></td><td class="us"><span class="y">✓</span>&nbsp;Personas reales</td><td><span class="n">Centros de llamadas</span></td><td>—</td></tr>
-  </table>
-  <div class="foot"><span><b>RESER-VE</b> · Guía para posaderos</span><span>reser-ve.com/posaderos</span></div>
-</section>
+  <div class="kicker">Cuánto cuesta</div>
+  <h2>Solo pagas <em>si ganas</em></h2>
+  <p class="lead" style="margin-bottom:5mm">Sin mensualidad, sin costo de alta y sin permanencia. El viajero paga exactamente tu precio: la comisión la asume la posada, y es menor que el 15–18% de las grandes plataformas.</p>
 
-<!-- 4 · ¿Y SI…? -->
-<section class="page">
-  <div class="eyebrow">Tus dudas, respondidas</div>
-  <h2>“Sí, pero…”</h2>
-  <p class="lead">Estas son las preguntas que más nos hacen los posaderos antes de unirse.</p>
-  <div class="qa">
-    <div class="q"><h3><span>¿</span>Y si ya estoy en Booking o Airbnb?</h3><p>Perfecto: RESER-VE no los reemplaza, los complementa. Conectas sus calendarios una sola vez y las fechas se bloquean solas en todos lados. Es un canal más de ventas, con menos comisión.</p></div>
-    <div class="q"><h3><span>¿</span>Y si no soy bueno con la tecnología?</h3><p>Se publica desde el teléfono en unos 10 minutos, como llenar un formulario. Y si prefieres, escríbenos y lo hacemos contigo, paso a paso.</p></div>
-    <div class="q"><h3><span>¿</span>Cuánto pierdo si no me funciona?</h3><p>Nada. Publicar es gratis y no hay mensualidad. Si no recibes reservas, no pagas ni un dólar. Puedes pausar tu posada cuando quieras.</p></div>
-    <div class="q"><h3><span>¿</span>Cómo y cuándo cobro?</h3><p>El huésped paga la reserva a RESER-VE al confirmarla. Te transferimos tu parte (total − 10%) el día siguiente a su llegada, por Zelle, Pago Móvil, transferencia o Binance. Y si no paga en 24 h, la reserva se libera sola.</p></div>
-    <div class="q"><h3><span>¿</span>Quién me asegura que el huésped es serio?</h3><p>Cada solicitud llega con nombre, fechas y número de huéspedes, y tú decides si la confirmas. Todo queda escrito en el chat, que nuestro sistema vigila contra fraudes.</p></div>
-    <div class="q"><h3><span>¿</span>Tengo que bajar mis precios?</h3><p>No. Tú pones tu precio. Solo pedimos que sea el mismo que en tus otros canales y que, si haces una oferta en otro lado, también la pongas aquí. Así el viajero confía.</p></div>
-    <div class="q"><h3><span>¿</span>Por qué todo por el chat de la app?</h3><p>Porque te protege: si hay un malentendido, queda registro de lo acordado. Y evita que alguien se haga pasar por ti para estafar a tus huéspedes.</p></div>
-    <div class="q"><h3><span>¿</span>Quién está detrás de RESER-VE?</h3><p>Un equipo venezolano respaldado por Dos Locos de Viaje, una comunidad de viajeros que recorre el país y cree en las posadas como la mejor forma de conocerlo.</p></div>
+  <div class="price">
+    <div class="pc"><b>$0</b><span>para publicar tu posada</span></div>
+    <div class="pc"><b>$0</b><span>de mensualidad, nunca</span></div>
+    <div class="pc hi"><b>10%</b><span>solo de cada reserva confirmada</span></div>
   </div>
-  <div class="note ok" style="margin-top:6mm"><b>En resumen:</b> lo peor que puede pasar es que no te llegue ninguna reserva, y eso no te cuesta nada. Lo mejor: más huéspedes, mejor organizados y con menos comisión.</div>
-  <div class="foot"><span><b>RESER-VE</b> · Guía para posaderos</span><span>reser-ve.com/posaderos</span></div>
-</section>
 
-<!-- 5 · PUBLICAR Y RESERVAS -->
-<section class="page">
-  <div class="eyebrow">Antes de empezar</div>
-  <h2>Ten esto <em>a mano</em></h2>
-  <p class="lead" style="margin-bottom:4mm">Con esto listo, publicar te toma unos 10 minutos, desde el teléfono o la computadora.</p>
-  <div class="grid3">
-    <div class="ben"><h3>📸 Tus fotos</h3><p>5 o más, horizontales y con buena luz: habitaciones, baño, áreas comunes y la vista.</p></div>
-    <div class="ben"><h3>💵 Tu precio</h3><p>Precio por noche en dólares, igual al de tus otros canales, y cuántas habitaciones tienes.</p></div>
-    <div class="ben"><h3>📋 Tus reglas</h3><p>Hora de llegada y salida, cancelación, anticipo y si aceptas mascotas o niños. Se eligen en menús.</p></div>
-    <div class="ben"><h3>💳 Dónde te pagamos</h3><p>Tu Zelle, Pago Móvil, cuenta bancaria o Binance, para transferirte lo de cada reserva.</p></div>
-    <div class="ben"><h3>📍 Tu ubicación</h3><p>Si quieres el punto exacto, mantén pulsado sobre tu posada en Google Maps y copia los números.</p></div>
-    <div class="ben"><h3>✍️ Una descripción</h3><p>Qué hace especial tu posada y su entorno. Sin teléfonos, correos ni redes: todo va por el chat.</p></div>
+  <div class="example">
+    <span>Ejemplo:</span>
+    <span class="eq">3 noches a $60 = $180 &nbsp;→&nbsp; comisión $18 &nbsp;→&nbsp; <em>recibes $162</em></span>
   </div>
-  <div class="hr"></div>
-  <div class="eyebrow">Cuando abran las reservas</div>
-  <h2 style="font-size:20pt">Así te llega cada huésped</h2>
-  <p class="muted" style="margin-bottom:4mm">Hoy estamos en fase privada: tu posada ya se ve en la web y te avisaremos por correo antes de abrir las reservas al público.</p>
-  <div class="two">
-    <div class="steps">
-      <div class="st"><div class="n2">1</div><p><b>Recibes la solicitud</b> por correo y en <code>Panel → Reservas</code>.</p></div>
-      <div class="st"><div class="n2">2</div><p><b>Confirmas o rechazas en menos de 24 h.</b> Sin respuesta, se cancela sola.</p></div>
-      <div class="st"><div class="n2">3</div><p><b>El huésped paga a RESER-VE</b> en 24 horas. Te avisamos cuando la reserva queda pagada y asegurada.</p></div>
-    </div>
-    <div class="steps">
-      <div class="st"><div class="n2">4</div><p><b>Lo recibes</b> y haces el check-in desde tu panel.</p></div>
-      <div class="st"><div class="n2">5</div><p><b>Al irse</b>, puede dejarte una reseña ⭐ que suma a tu reputación.</p></div>
-      <div class="st"><div class="n2">6</div><p><b>Te pagamos</b> el día siguiente a su llegada: total − 10%. Lo ves en <b>Pagos</b>.</p></div>
-    </div>
-  </div>
-  <div class="foot"><span><b>RESER-VE</b> · Guía para posaderos</span><span>reser-ve.com/posaderos</span></div>
-</section>
 
-<!-- 5a · PASO A PASO CON CAPTURAS (1/2) -->
-<section class="page">
-  <div class="eyebrow">Paso a paso</div>
-  <h2>Crea tu cuenta y tu posada, <em>paso a paso</em></h2>
-  <p class="lead" style="margin-bottom:5mm">Así se ve cada pantalla. Puedes seguir esta guía con el teléfono en la mano.</p>
-  <div class="ss">
-    <div class="ss-txt"><div class="n2">1</div><div><h3>Crea tu cuenta</h3><p>Entra a <code>reser-ve.com/posaderos</code> y pulsa <b>“Registra tu posada”</b>. Elige <b>Posadero</b>, escribe tu nombre, tu correo y una contraseña, y pulsa <b>“Crear cuenta gratis”</b>.</p><p class="tip">¿Ya tienes cuenta de viajero? Usa la misma: en tu menú, pulsa <b>“Publica tu posada”</b> y acepta las condiciones.</p></div></div>
-    <div class="ss-img"><div class="bar"><i></i><i></i><i></i><span>reser-ve.com/register</span></div><img src="img/paso-1.jpg" alt="Crear cuenta"/></div>
-  </div>
-  <div class="ss">
-    <div class="ss-txt"><div class="n2">2</div><div><h3>Llegas a tu panel</h3><p>Es tu centro de control. La primera vez está vacío: pulsa <b>“Publicar mi primera posada”</b>. Cuando tengas reservas, aquí verás tu día de un vistazo.</p></div></div>
-    <div class="ss-img"><div class="bar"><i></i><i></i><i></i><span>reser-ve.com/dashboard</span></div><img class="fit" src="img/paso-2.jpg" alt="Panel del posadero"/></div>
-  </div>
-  <div class="ss">
-    <div class="ss-txt"><div class="n2">3</div><div><h3>Escribe lo básico</h3><p><b>Nombre</b> de la posada, <b>destino</b> (si no está, elige “Otro” y escríbelo), <b>tipo</b> y una <b>descripción</b> corta y honesta. Más abajo pones el <b>precio por noche</b>, las <b>habitaciones</b> y la <b>capacidad</b>.</p></div></div>
-    <div class="ss-img"><div class="bar"><i></i><i></i><i></i><span>reser-ve.com/dashboard/posada/nueva</span></div><img src="img/paso-3.jpg" alt="Datos básicos"/></div>
-  </div>
-  <div class="foot"><span><b>RESER-VE</b> · Guía para posaderos</span><span>reser-ve.com/posaderos</span></div>
-</section>
+  <div class="founder"><b>Fase privada</b><p>Si te unes ahora, mantienes el 10% garantizado durante 12 meses desde la apertura.</p></div>
 
-<!-- 5b · PASO A PASO CON CAPTURAS (2/2) -->
-<section class="page">
-  <div class="eyebrow">Paso a paso</div>
-  <div class="ss">
-    <div class="ss-txt"><div class="n2">4</div><div><h3>Elige tus políticas</h3><p>Nada que redactar: elige en los menús tu <b>check-in</b>, <b>check-out</b>, <b>cancelación</b>, <b>anticipo</b>, <b>mascotas</b>, <b>niños</b> y más. Debajo, marca con un clic los extras que apliquen: planta eléctrica, tanque de agua, acceso en lancha…</p></div></div>
-    <div class="ss-img"><div class="bar"><i></i><i></i><i></i><span>reser-ve.com/dashboard/posada/nueva</span></div><img src="img/paso-4.jpg" alt="Políticas"/></div>
-  </div>
-  <div class="ss">
-    <div class="ss-txt"><div class="n2">5</div><div><h3>Sube tus fotos y marca lo que ofreces</h3><p>Toca el recuadro o arrastra tus fotos: <b>5 o más</b>, horizontales y con buena luz. Se suben y optimizan solas. Luego marca tus <b>características</b>, <b>servicios</b> y <b>métodos de pago</b>.</p><p class="tip">Espera a que terminen de subir las fotos: el botón de enviar se activa cuando acaban.</p></div></div>
-    <div class="ss-img"><div class="bar"><i></i><i></i><i></i><span>reser-ve.com/dashboard/posada/nueva</span></div><img class="fit" src="img/paso-5.jpg" alt="Fotos"/></div>
-  </div>
-  <div class="ss">
-    <div class="ss-txt"><div class="n2">6</div><div><h3>Envía a revisión</h3><p>Pulsa <b>“Enviar a revisión”</b>. En tu panel verás <b>“En revisión”</b>. La revisamos en <b>24 a 72 horas</b> y te avisamos por correo cuando esté publicada, o qué debes ajustar.</p><p class="tip">Puedes editarla cuando quieras desde <b>Mis posadas → Editar</b>.</p></div></div>
-    <div class="ss-img"><div class="bar"><i></i><i></i><i></i><span>reser-ve.com/dashboard</span></div><img src="img/paso-6.jpg" alt="En revisión"/></div>
-  </div>
-  <div class="note ok" style="margin-top:2mm"><b>¿Te trabaste?</b> Escríbenos a <b>hola@reser-ve.com</b> o pregúntale a Chigüi (abajo a la derecha en la web). Si prefieres, la publicamos contigo.</div>
-  <div class="foot"><span><b>RESER-VE</b> · Guía para posaderos</span><span>reser-ve.com/posaderos</span></div>
-</section>
+  <div class="soon"><strong>Próximamente:</strong> planes de visibilidad para que tu posada destaque, y digitalización con fotos y videos profesionales. Si te unes ahora, serás de los primeros en saberlo.</div>
 
-<!-- 6 · CALENDARIO -->
-<section class="page compact">
-  <div class="eyebrow">Tu calendario</div>
-  <h2>Adiós al <em>overbooking</em></h2>
-  <p class="lead">RESER-VE cuenta tus habitaciones libres cada noche y <b>nunca acepta una reserva si no te queda habitación</b>. Anota lo que te llega por otros lados o sincroniza tus otras plataformas.</p>
-  <table class="t">
-    <tr><th style="width:34%">Si…</th><th>Haz esto</th></tr>
-    <tr><td><b>Lo llevas todo a mano</b> (cuaderno, WhatsApp, teléfono)</td><td>Cada reserva que te llegue por fuera, anótala en el calendario: son 10 segundos. Y ninguna reserva de RESER-VE es firme hasta que tú la confirmas, así que siempre puedes revisar antes.</td></tr>
-    <tr><td><b>Estás en Booking, Airbnb o Expedia</b></td><td>Conecta sus calendarios una sola vez y se bloquean solos en ambos lados.</td></tr>
-    <tr><td><b>Prefieres no hacerlo tú</b></td><td>Escríbenos con las fechas ocupadas y las anotamos nosotros.</td></tr>
-  </table>
-  <h3 style="margin-top:6mm">Anotar una reserva de otro canal</h3>
+  <div class="kicker">Cómo empezar</div>
   <div class="steps">
-    <div class="st"><div class="n2">1</div><p>Entra a <code>Panel → Calendario</code>. Cada día muestra cuántas habitaciones te quedan libres.</p></div>
-    <div class="st"><div class="n2">2</div><p>Toca el <b>día de llegada</b> y luego la <b>última noche</b>, o escribe las fechas.</p></div>
-    <div class="st"><div class="n2">3</div><p>Elige <b>de dónde viene</b> (WhatsApp, Instagram, teléfono, Booking, Airbnb…), cuántas habitaciones ocupa y, si quieres, el nombre del huésped. <b>Guardar</b>.</p></div>
+    <div class="step"><div class="n">1</div><h3>Crea tu cuenta</h3><p>En reser-ve.com, elige «Posadero». Es gratis.</p></div>
+    <div class="step"><div class="n">2</div><h3>Publica tu posada</h3><p>Fotos, habitaciones, precios y políticas. Unos 10 minutos.</p></div>
+    <div class="step"><div class="n">3</div><h3>La revisamos</h3><p>En 24 a 72 horas te avisamos por correo y ya recibes solicitudes.</p></div>
   </div>
-  <p style="margin-top:2mm;font-size:9.3pt">¿Vas a cerrar por vacaciones? Usa <b>“Cerrar posada”</b> y se bloquean todas las habitaciones.</p>
-  <h3 style="margin-top:6mm">Sincronizar Booking, Airbnb o Google (una sola vez)</h3>
-  <div class="note"><b>¿Qué es “iCal”?</b> Un enlace que representa tu calendario de ocupación. Booking, Airbnb, Expedia y Google Calendar te dan uno y aceptan los de otros. Pegando el enlace de una plataforma en la otra, cada una ve las fechas ocupadas de la otra. No se instala ni se paga nada.</div>
-  <div class="steps" style="margin-top:4mm">
-    <div class="st"><div class="n2">1</div><p><b>De ellos hacia RESER-VE:</b> copia el enlace iCal de la plataforma y pégalo en <code>Calendario → Trae tus reservas de otras plataformas</code> → <b>Conectar</b>.</p></div>
-    <div class="st"><div class="n2">2</div><p><b>De RESER-VE hacia ellos:</b> copia tu enlace de RESER-VE (botón <b>Copiar</b>) y pégalo en Booking o Airbnb como calendario importado.</p></div>
+
+  <div class="cta">
+    <h3>Tu posada merece que la encuentren.</h3>
+    <div class="links"><b>reser-ve.com/posaderos</b><br>hola@reser-ve.com</div>
   </div>
-  <table class="t" style="margin-top:4mm">
-    <tr><th style="width:24%">Plataforma</th><th>Dónde está el enlace</th></tr>
-    <tr><td>Booking</td><td>Extranet → Tarifas y disponibilidad → Sincronizar calendarios</td></tr>
-    <tr><td>Airbnb</td><td>Calendario → Disponibilidad → Conectar calendarios</td></tr>
-    <tr><td>Google Calendar</td><td>Configuración del calendario → Dirección secreta en formato iCal</td></tr>
-  </table>
-  <p class="muted" style="font-size:8.6pt;margin-top:2mm">Se actualiza cada pocas horas (y justo antes de aceptar una reserva). Si algún día hay más reservas que habitaciones, verás un aviso en rojo.</p>
-  <div class="foot"><span><b>RESER-VE</b> · Guía para posaderos</span><span>reser-ve.com/posaderos</span></div>
+  <p class="rules">Lo que pedimos a cambio: el mismo precio que en tus otros canales (y tus ofertas también aquí) y hablar con los huéspedes por el chat de RESER-VE. Así protegemos a viajeros y posadas.</p>
+
+  <div class="foot"><span>RESER-VE está en fase privada: las reservas abren muy pronto.</span><span><b>RESER-VE</b> · 4</span></div>
 </section>
 
-<!-- 6b · SISTEMA DE RESERVAS (1/2) -->
-<section class="page">
-  <div class="eyebrow">Incluido gratis</div>
-  <h2>Tu sistema de reservas, <em>en un solo lugar</em></h2>
-  <p class="lead" style="margin-bottom:4mm">Todas tus reservas, vengan de RESER-VE, WhatsApp, Instagram, Booking o Airbnb, en un panel pensado para posadas. Reemplaza el cuaderno y los programas que hayas usado, sin pagar mensualidad.</p>
-  <div class="shot2"><div class="bar"><i style="background:#F28B6E"></i><i style="background:#F5C451"></i><i style="background:#7FCB8C"></i><span>reser-ve.com/dashboard/planning</span></div><img src="img/pms-plano.jpg" alt="Plano de habitaciones"/></div>
-  <p class="muted" style="font-size:8.6pt;margin-top:2mm;text-align:center">El <b>Plano</b>: cada fila es una habitación y cada barra una reserva, con el color del canal de donde vino.</p>
-  <div class="pmsf">
-    <div><b>☀️ Hoy</b>Quién llega, quién sale, quién está en casa, ocupación y cuánto te deben. Lo primero que ves cada mañana.</div>
-    <div><b>🗓️ Plano</b>Toca un día vacío para anotar una reserva. Toca una barra para cobrarla o hacer check-in.</div>
-    <div><b>🚫 Cero overbooking</b>Si una habitación ya está ocupada esas noches, el sistema te avisa antes de guardar.</div>
-    <div><b>💵 Cobros en USD y Bs</b>Anota anticipos y saldos. Los bolívares se convierten solos con la tasa BCV del día.</div>
-    <div><b>📊 Informes</b>Ocupación, ingresos, tarifa promedio y qué canal te trae más clientes, mes a mes.</div>
-    <div><b>👥 Huéspedes</b>Tu libreta de clientes se arma sola, con su WhatsApp a un toque. Exporta todo a Excel.</div>
-  </div>
-  <div class="foot"><span><b>RESER-VE</b> · Guía para posaderos</span><span>reser-ve.com/posaderos</span></div>
-</section>
-
-<!-- 6c · SISTEMA DE RESERVAS (2/2) -->
-<section class="page">
-  <div class="eyebrow">Paso a paso</div>
-  <h2>Así se usa <em>cada día</em></h2>
-  <div class="two" style="margin-top:4mm;align-items:start">
-    <div>
-      <div class="shot2"><div class="bar"><i style="background:#F28B6E"></i><i style="background:#F5C451"></i><i style="background:#7FCB8C"></i><span>reser-ve.com/dashboard</span></div><img src="img/pms-hoy.jpg" alt="Hoy"/></div>
-    </div>
-    <div class="steps">
-      <div class="st"><div class="n2">1</div><p><b>Configura una vez</b> tus habitaciones (nombre y capacidad) y dónde quieres recibir tus pagos.</p></div>
-      <div class="st"><div class="n2">2</div><p><b>Anota cada reserva</b> que te llegue por fuera con <b>+ Nueva reserva</b>: fechas, habitación, huésped, de dónde viene y el precio. Menos de 30 segundos.</p></div>
-      <div class="st"><div class="n2">3</div><p><b>Cada mañana abre “Hoy”:</b> haz check-in a los que llegan y check-out a los que se van.</p></div>
-      <div class="st"><div class="n2">4</div><p><b>Anota los pagos</b> (anticipo, saldo, en dólares o bolívares) y el sistema te dice quién te debe.</p></div>
-      <div class="st"><div class="n2">5</div><p><b>A fin de mes, mira Informes</b> y descubre qué canal te trae más clientes.</p></div>
-    </div>
-  </div>
-  <div class="two" style="margin-top:5mm;align-items:start">
-    <div class="shot2"><div class="bar"><i style="background:#F28B6E"></i><i style="background:#F5C451"></i><i style="background:#7FCB8C"></i><span>Ficha de la reserva</span></div><img src="img/pms-ficha.jpg" alt="Ficha de reserva" style="max-height:92mm;object-fit:cover;object-position:top"/></div>
-    <div>
-      <div class="shot2"><div class="bar"><i style="background:#F28B6E"></i><i style="background:#F5C451"></i><i style="background:#7FCB8C"></i><span>reser-ve.com/dashboard/informes</span></div><img src="img/pms-informes.jpg" alt="Informes"/></div>
-      <div class="note ok" style="margin-top:4mm">¿Te trabaste? Dentro del panel, en <b>Ayuda</b>, tienes esta guía paso a paso. Y si prefieres, lo configuramos contigo.</div>
-    </div>
-  </div>
-  <div class="foot"><span><b>RESER-VE</b> · Guía para posaderos</span><span>reser-ve.com/posaderos</span></div>
-</section>
-
-<!-- 7 · PANEL, REGLAS Y CONSEJOS -->
-<section class="page">
-  <div class="eyebrow">Tu panel</div>
-  <h2>Todo bajo control</h2>
-  <div class="grid3" style="margin-top:5mm">
-    <div class="ben"><h3>Mis posadas</h3><p>Edita datos, precios y fotos cuando quieras. Pausa tu posada si no quieres recibir viajeros; al reactivarla pasa por una revisión rápida.</p></div>
-    <div class="ben"><h3>Reservas y pagos</h3><p>Todas tus reservas (de cualquier canal), cobros, saldos y lo que te transfiere RESER-VE.</p></div>
-    <div class="ben"><h3>Mensajes y cuenta</h3><p>Todas tus conversaciones en un lugar. En <b>Mi cuenta</b> cambias tu contraseña o eliminas tu cuenta.</p></div>
-  </div>
-  <div class="hr"></div>
-  <div class="eyebrow">Reglas simples</div>
-  <h2 style="font-size:20pt">Lo que pedimos a cambio</h2>
-  <div class="steps" style="margin-top:3mm">
-    <div class="st"><div class="n2">=</div><p><b>Mismo precio y mismas ofertas</b> que en tus otros canales (WhatsApp, redes, tu web, Booking, Airbnb). Si haces una promoción fuera, también va aquí.</p></div>
-    <div class="st"><div class="n2">💬</div><p><b>Todo por la app:</b> no invites a los viajeros que te llegaron por RESER-VE a reservar o pagar por fuera, ni les pidas que te paguen el alojamiento a ti.</p></div>
-    <div class="st"><div class="n2">✓</div><p><b>Información veraz:</b> fotos reales, precios y servicios al día.</p></div>
-  </div>
-  <div class="note warn">Incumplir estas reglas puede llevar a un aviso y, si se repite, a la suspensión de la posada. Los chats se revisan de forma automática para proteger a todos.</div>
-  <div class="hr"></div>
-  <div class="two">
-    <div>
-      <div class="eyebrow">Consejos</div>
-      <h3>Para recibir más reservas</h3>
-      <ul style="padding-left:5mm;font-size:9.8pt">
-        <li>Fotos luminosas de habitaciones, áreas comunes y vistas.</li>
-        <li>Una descripción honesta: qué hace especial tu posada y su entorno.</li>
-        <li>Responde rápido: los viajeros reservan con quien contesta primero.</li>
-        <li>Mantén tu calendario al día para no perder ninguna fecha.</li>
-      </ul>
-    </div>
-    <div>
-      <div class="eyebrow">Próximamente</div>
-      <h3>Lo que viene</h3>
-      <ul style="padding-left:5mm;font-size:9.8pt">
-        <li><b>Fotografía profesional y digitalización</b> opcionales para destacar tu posada.</li>
-        <li><b>Pagos dentro de la plataforma</b> y más herramientas de gestión.</li>
-      </ul>
-    </div>
-  </div>
-  <div class="foot"><span><b>RESER-VE</b> · Guía para posaderos</span><span>reser-ve.com/posaderos</span></div>
-</section>
-
-<!-- 8 · CONTRAPORTADA -->
-<section class="page back">
-  <div class="bg"></div><div class="shade"></div>
-  <div class="body">
-    <span class="pill" style="background:#E67E22;color:#fff">Cupos de posada fundadora</span>
-    <h2 style="margin-top:5mm">Las primeras posadas<br/>se quedan con las<br/><em>mejores condiciones.</em></h2>
-    <p style="font-size:12.5pt;color:rgba(255,255,255,.88);max-width:150mm">Publica hoy gratis, asegura tu 10% durante 12 meses y sal primero cuando abramos las reservas al público.</p>
-    <a class="cta" href="https://reser-ve.com/register?role=host">Publicar mi posada → reser-ve.com/posaderos</a>
-    <div class="contact">
-      <div><b>Escríbenos</b>hola@reser-ve.com</div>
-      <div><b>Ayuda en la web</b>Chigüi, abajo a la derecha</div>
-      <div><b>Respaldado por</b>Dos Locos de Viaje</div>
-    </div>
-  </div>
-</section>
 </body></html>
