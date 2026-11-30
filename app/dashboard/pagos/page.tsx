@@ -12,7 +12,7 @@ type Row = {
 }
 type Data = { posadas: { id: number; slug: string; nombre: string; datosPago: Acc[]; pagoModalidad: string; anticipoPct: number }[]; rows: Row[]; porRecibir: number; recibido: number }
 
-const PAYOUT = METHODS.filter(m => ['zelle', 'binance', 'zinli', 'paypal', 'transferencia_usd'].includes(m.key)) // a las posadas se les paga en dólares
+const PAYOUT = METHODS.filter(m => ['zelle', 'binance', 'pago_movil'].includes(m.key)) // cómo le pagamos a las posadas
 const money = (n: number) => '$' + n.toLocaleString('en-US', { maximumFractionDigits: 2 })
 
 function estado(r: Row): { l: string; c: string } {
@@ -128,7 +128,7 @@ export default function PagosPosadero() {
 
             {data.posadas.map(p => (
               <div className="card" key={p.slug}>
-                <div style={{ fontWeight: 800 }}>¿Dónde quieres recibir tus pagos? · {p.nombre}</div><div className="muted small">Te pagamos en dólares. Elige cómo prefieres recibirlo: Zelle, Binance (USDT), Zinli, PayPal o transferencia a una cuenta en dólares.</div>
+                <div style={{ fontWeight: 800 }}>¿Dónde quieres recibir tus pagos? · {p.nombre}</div><div className="muted small">Elige cómo prefieres recibirlo: Zelle o Binance (USDT) en dólares, o Pago Móvil en bolívares a la tasa del día.</div>
                 <p className="muted small" style={{ margin: '.3rem 0 .6rem' }}>Solo lo vemos nosotros. Puedes poner varias opciones; usamos la primera.</p>
                 {(edit[p.slug] ?? []).map((a, i) => {
                   const m = PAYOUT.find(x => x.key === a.metodo) ?? PAYOUT[0]

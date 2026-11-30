@@ -95,7 +95,7 @@ export default function AdminPagos() {
             <div className="accts">{b.hostAccounts.map((a, i) => <div key={i}><b>{label(a.metodo)}</b>{Object.entries(a.datos).filter(([, v]) => v).map(([k, v]) => <div key={k} className="small"><span className="muted">{k}:</span> {v}</div>)}</div>)}</div>
           )}
           <div className="actions">
-            <select value={f(`l${b.id}`).method} onChange={e => setF(`l${b.id}`, { method: e.target.value })}><option value="">Método usado…</option>{['zelle', 'binance', 'zinli', 'paypal', 'transferencia_usd', 'pago_movil', 'transferencia'].map(k => <option key={k} value={k}>{label(k)}</option>)}</select>
+            <select value={f(`l${b.id}`).method} onChange={e => setF(`l${b.id}`, { method: e.target.value })}><option value="">Método usado…</option>{['zelle', 'binance', 'pago_movil', 'transferencia'].map(k => <option key={k} value={k}>{label(k)}</option>)}</select>
             <input placeholder="Referencia" value={f(`l${b.id}`).reference} onChange={e => setF(`l${b.id}`, { reference: e.target.value })} />
             <button className="ok" disabled={!!busy || !f(`l${b.id}`).method} onClick={() => act({ action: 'payout', bookingId: b.id, method: f(`l${b.id}`).method, reference: f(`l${b.id}`).reference }, `l${b.id}`)}>Marcar como pagado</button>
           </div>
