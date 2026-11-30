@@ -3,6 +3,7 @@
 import { Suspense, useCallback, useEffect, useMemo, useState } from 'react'
 import { useRouter, useSearchParams } from 'next/navigation'
 import DashboardNav from '@/components/DashboardNav'
+import ImportarIA from '@/components/pms/ImportarIA'
 import { CHANNELS, channel } from '@/lib/channels'
 
 type Item = { kind: 'booking' | 'block'; id: number; start: string; end: string; rooms: number; label: string; source: string; status?: string; synced?: boolean }
@@ -198,6 +199,42 @@ function CalendarioInner() {
         .copy{display:flex;gap:.4rem;}
         .copy input{flex:1;min-width:0;font-size:.75rem;color:var(--muted);}
         details summary{cursor:pointer;font-size:.82rem;font-weight:600;color:var(--cacao-dark);}
+        /* Importar con IA */
+        .ia-open{display:flex;align-items:center;gap:.9rem;width:100%;text-align:left;margin-bottom:1.25rem;padding:.95rem 1.1rem;border:1.5px dashed rgba(230,126,34,.55);background:#FFF8EF;color:var(--indigo);cursor:pointer;font-family:inherit;border-radius:12px !important;}
+        .ia-open span:last-child{display:flex;flex-direction:column;gap:.15rem;}
+        .ia-open strong{font-size:.95rem;}
+        .ia-open small{font-size:.82rem;color:#5B6880;line-height:1.45;}
+        @media(hover:hover) and (pointer:fine){ .ia-open:hover{border-style:solid;} }
+        .ia-spark{display:inline-flex;align-items:center;justify-content:center;width:34px;height:34px;flex:none;border-radius:50%;background:var(--cacao);color:white;font-size:1rem;}
+        .ia-title .ia-spark{width:26px;height:26px;font-size:.8rem;margin-right:.35rem;}
+        .ia{margin-bottom:1.25rem;}
+        .ia-head{display:flex;justify-content:space-between;gap:1rem;align-items:flex-start;margin-bottom:.8rem;}
+        .ia-title{display:flex;align-items:center;font-weight:700;font-size:1.05rem;margin-bottom:.3rem;}
+        .ia-label{display:block;font-size:.8rem;font-weight:700;margin-bottom:.35rem;}
+        .ia-text{width:100%;box-sizing:border-box;resize:vertical;min-height:120px;line-height:1.5;font-size:16px;}
+        .ia-drop{display:flex;align-items:center;gap:.8rem;flex-wrap:wrap;margin-top:.7rem;padding:.8rem;border:1.5px dashed var(--line);border-radius:12px;}
+        .ia-drop.on{border-color:var(--cacao);background:#FFF8EF;}
+        .ia-files{list-style:none;padding:0;margin:.6rem 0 0;display:flex;flex-direction:column;gap:.3rem;}
+        .ia-files li{display:flex;justify-content:space-between;gap:.6rem;font-size:.82rem;padding:.4rem .6rem;background:rgba(26,43,76,.04);border-radius:8px;}
+        .ia-files li span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+        .ia-notices{margin:.3rem 0 .6rem;padding:.7rem .9rem .7rem 1.8rem;background:#FFF8EF;border-radius:10px;font-size:.84rem;line-height:1.55;color:#7A4A12;}
+        .ia-list{display:flex;flex-direction:column;gap:.7rem;}
+        .ia-row{border:1.5px solid var(--line);border-radius:12px;padding:.8rem .9rem;background:white;}
+        .ia-row.off{opacity:.55;}
+        .ia-row.saved{border-color:#0E9F6E;background:#F1FBF6;}
+        .ia-row.bad{border-color:#E25555;}
+        .ia-row-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:.55rem;}
+        .ia-check{display:inline-flex;align-items:center;gap:.45rem;font-size:.85rem;font-weight:700;cursor:pointer;min-height:32px;}
+        .ia-check input{width:18px;height:18px;accent-color:#C96510;}
+        .ia-conf{font-size:.72rem;font-weight:700;color:#7A4A12;background:#FFF1DC;padding:.2rem .55rem;border-radius:999px;}
+        .ia-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.55rem .7rem;}
+        @media(max-width:700px){.ia-grid{grid-template-columns:repeat(2,minmax(0,1fr));}}
+        .ia-grid label{display:flex;flex-direction:column;gap:.25rem;font-size:.74rem;font-weight:700;color:#5B6880;min-width:0;}
+        .ia-grid input,.ia-grid select{width:100%;box-sizing:border-box;font-size:.9rem;padding:.5rem .6rem;min-width:0;}
+        .ia-wide{grid-column:1/-1;}
+        .ia-sum{font-size:.8rem;color:#5B6880;margin-top:.5rem;}
+        .ia-warn{margin:.5rem 0 0;padding-left:1.1rem;font-size:.82rem;color:#B54708;line-height:1.5;}
+        @media(max-width:600px){.ia-head{flex-direction:column;}.ia-text,.ia-grid input,.ia-grid select{font-size:16px;}}
         .help li{margin:.3rem 0;}
         @media(max-width:560px){.day{min-height:56px;padding:.3rem;}.docc{font-size:.6rem;}.title{font-size:1.5rem;}}
       `}</style>
@@ -221,10 +258,13 @@ function CalendarioInner() {
             <p><b>Si lo llevas todo a mano</b> (cuaderno, WhatsApp, teléfono): cada vez que alguien te reserve por fuera, anótalo aquí en 10 segundos (fechas, habitaciones y de dónde vino). Así RESER-VE nunca ofrece esas habitaciones. Y recuerda: <b>ninguna reserva de RESER-VE es firme hasta que tú la confirmas</b>, así que antes de confirmar puedes revisar tu cuaderno.</p>
             <p><b>Si también estás en Booking, Airbnb o Expedia:</b> conecta su calendario una sola vez (abajo, en “Sincronizar”). Sus reservas se bloquean aquí solas, y si pegas el enlace de RESER-VE allá, las de aquí se bloquean allá.</p>
             <p><b>Si usas Google Calendar:</b> conéctalo igual y anota tus reservas donde te resulte más cómodo.</p>
+            <p><b>¿Tienes tus reservas en un cuaderno, un Excel o en chats?</b> Usa “Importar reservas con IA”: pega los mensajes o sube el archivo o una foto, revisa lo que encontró y guárdalo de una vez.</p>
             <p><b>¿Prefieres que lo hagamos por ti?</b> Escríbenos a hola@reser-ve.com o al chat de ayuda con las fechas ocupadas y las anotamos nosotros.</p>
             <p className="muted" style={{ fontSize: '.8rem' }}>Ojo: la sincronización entre plataformas no es instantánea. Booking y Airbnb leen los calendarios externos cada cierto tiempo (normalmente cada pocas horas). RESER-VE los vuelve a leer cada día, cada vez que abres este calendario y justo antes de aceptar una reserva.</p>
           </div>
         )}
+
+        {data?.posada && <ImportarIA key={data.posada.slug} posada={data.posada.slug} onSaved={load} />}
 
         {loading && !data && <div className="card muted">Cargando calendario…</div>}
         {!loading && !data?.posada && (

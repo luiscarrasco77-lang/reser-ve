@@ -21,6 +21,7 @@
     "ai": "^6.0.205",
     "bcryptjs": "^3.0.3",
     "drizzle-orm": "^0.45.2",
+    "exceljs": "^4.4.0",
     "maplibre-gl": "^6.11.2",
     "next": "16.4.6",
     "next-auth": "^5.0.0-beta.30",
