@@ -53,6 +53,9 @@ export const posadas = pgTable('posadas', {
   anticipoPct: integer('anticipo_pct').notNull().default(50), // 30 | 50
   // Cómo se cobra: por habitación y noche, o por persona y noche (el precio de cada habitación es por persona).
   precioModo: text('precio_modo').notNull().default('habitacion'), // habitacion | persona
+  // Alquiler de la posada entera: precio por noche (USD) de todas las habitaciones juntas.
+  // null = el posadero no la ofrece entera.
+  enteraPrecio: integer('entera_precio'),
   // Servicios adicionales que el huésped puede añadir al reservar (desayuno, traslado, tour…).
   extras: json('extras').$type<{ id: string; nombre: string; precio: number; unidad: string; desc?: string }[]>().notNull().default([]),
   datosPago: json('datos_pago').$type<{ metodo: string; datos: Record<string, string> }[]>().notNull().default([]),

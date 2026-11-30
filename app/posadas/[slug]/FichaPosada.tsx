@@ -10,7 +10,7 @@ import FavoriteButton from '@/components/FavoriteButton'
 import { SITE_URL } from '@/lib/constants'
 import { ratingText } from '@/lib/rating'
 import { PAGO_PUBLICO } from '@/lib/payments-client'
-import { extraUnidad, nightlyPrice, suggest, type Extra, type PrecioModo, type RoomOffer } from '@/lib/room-types'
+import { isEntera, extraUnidad, nightlyPrice, suggest, type Extra, type PrecioModo, type RoomOffer } from '@/lib/room-types'
 import { useT } from '@/components/LangProvider'
 
 // Convierte la respuesta de /api/posadas/[slug] (campos planos de la BD) a la forma Posada.
@@ -85,12 +85,12 @@ export default function FichaPosada({ initial = null }: { initial?: Record<strin
   if (!rawParams) return null
 
   if (loading) {
-    return <div style={{minHeight:'100vh',background:'#FDFBF7',display:'flex',alignItems:'center',justifyContent:'center',fontFamily:'Inter,sans-serif',color:'#1A2B4C'}}>{t("Cargando…")}</div>
+    return <div style={{minHeight:'100vh',background:'#FDFBF7',display:'flex',alignItems:'center',justifyContent:'center',fontFamily:'var(--font-jakarta), sans-serif',color:'#1A2B4C'}}>{t("Cargando…")}</div>
   }
 
   if (notFound || !posada) {
     return (
-      <div style={{minHeight:'100vh',background:'#FDFBF7',display:'flex',flexDirection:'column',alignItems:'center',justifyContent:'center',fontFamily:'Inter,sans-serif',color:'#1A2B4C',gap:'1rem'}}>
+      <div style={{minHeight:'100vh',background:'#FDFBF7',display:'flex',flexDirection:'column',alignItems:'center',justifyContent:'center',fontFamily:'var(--font-jakarta), sans-serif',color:'#1A2B4C',gap:'1rem'}}>
         <p style={{fontSize:'1.2rem',fontWeight:700}}>{t("Posada no encontrada")}</p>
         <Link href="/buscar" style={{color:'#E67E22',textDecoration:'none',fontSize:'0.9rem'}}>{t("← Volver a búsqueda")}</Link>
       </div>
@@ -106,7 +106,9 @@ export default function FichaPosada({ initial = null }: { initial?: Record<strin
   const porNoche = nightlyPrice(comboLines.map(c => ({ key: c.o.key, precio: c.o.precio, capacity: c.o.capacity, qty: c.qty })), huespedes, modo)
   const unidadPrecio = modo === 'persona' ? t('por persona / noche') : t('por noche')
   const nRooms = comboLines.reduce((n, c) => n + c.qty, 0)
-  const desde = offers && offers.length ? Math.min(...offers.map(o => o.precio)) : null
+  // "Desde": el precio más bajo de una habitación (la posada entera no cuenta).
+  const roomOnly = (offers ?? []).filter(o => !isEntera(o))
+  const desde = roomOnly.length ? Math.min(...roomOnly.map(o => o.precio)) : null
 
   const handleReservar = () => {
     const qs = new URLSearchParams()
@@ -160,7 +162,7 @@ export default function FichaPosada({ initial = null }: { initial?: Record<strin
         @import url('https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;0,700;0,800;1,700&family=Inter:wght@300;400;500;600;700;800&display=swap');
         :root{--indigo:#1A2B4C;--cacao:#E67E22;--cacao-dark:#C96510;--sand:#FDFBF7;--cream:#F5EFE0;--text:#1A2B4C;--muted:#7A8699;--line:rgba(26,43,76,0.08);}
         *{margin:0;padding:0;box-sizing:border-box;}
-        body{font-family:'Inter',sans-serif;background:radial-gradient(circle at top left,rgba(230,126,34,0.05) 0%,transparent 30%),linear-gradient(180deg,#fffefb 0%,var(--sand) 100%);color:var(--text);}
+        body{font-family:var(--font-jakarta),'Plus Jakarta Sans',sans-serif;background:radial-gradient(circle at top left,rgba(230,126,34,0.05) 0%,transparent 30%),linear-gradient(180deg,#fffefb 0%,var(--sand) 100%);color:var(--text);}
         .grain{position:fixed;inset:0;pointer-events:none;z-index:100;opacity:0.018;background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)'/%3E%3C/svg%3E");}
         .nav{position:sticky;top:var(--pp-h,0px);z-index:60;display:flex;align-items:center;justify-content:space-between;padding:1rem 2rem;background:rgba(253,251,247,0.92);backdrop-filter:blur(18px);border-bottom:1px solid var(--line);box-shadow:0 4px 20px rgba(26,43,76,0.05);}
         .logo{font-size:1.6rem;font-weight:800;letter-spacing:-0.04em;color:var(--indigo);text-decoration:none;}
@@ -184,7 +186,7 @@ export default function FichaPosada({ initial = null }: { initial?: Record<strin
         .g-cell:hover img{filter:brightness(.92);}
         .g-cell.main{grid-row:1/-1;}
         .gallery.n4 .g-cell:nth-child(4){grid-column:2/4;}
-        .g-all{position:absolute;right:12px;bottom:12px;background:#fff;color:var(--indigo);border:1px solid rgba(0,0,0,.15) !important;border-radius:8px !important;padding:.45rem .8rem;font:600 .8rem 'Inter',sans-serif;cursor:pointer;}
+        .g-all{position:absolute;right:12px;bottom:12px;background:#fff;color:var(--indigo);border:1px solid rgba(0,0,0,.15) !important;border-radius:8px !important;padding:.45rem .8rem;font:600 .8rem var(--font-jakarta),'Plus Jakarta Sans',sans-serif;cursor:pointer;}
         @media(max-width:768px){
           .gallery,.gallery.n2,.gallery.n3,.gallery.n4{grid-template-columns:1fr;grid-template-rows:1fr;height:250px;}
           .g-cell:not(.main){display:none;}
@@ -250,12 +252,12 @@ export default function FichaPosada({ initial = null }: { initial?: Record<strin
         /* BOOKING CARD */
         .m-book{display:none}
         @media(max-width:900px){
-          .m-book{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:880;background:#fff;border-top:1px solid #E6E6E6;padding:10px 16px calc(10px + env(safe-area-inset-bottom));align-items:center;justify-content:space-between;gap:12px;font-family:'Inter',sans-serif}
+          .m-book{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:880;background:#fff;border-top:1px solid #E6E6E6;padding:10px 16px calc(10px + env(safe-area-inset-bottom));align-items:center;justify-content:space-between;gap:12px;font-family:var(--font-jakarta),'Plus Jakarta Sans',sans-serif}
           .m-book-price{display:flex;flex-direction:column;line-height:1.25;min-width:0}
           .m-book-price strong{font-size:1rem;color:var(--indigo)}
           .m-book-price span{font-size:.8rem;color:var(--muted);margin-left:0}
           .m-book-price em{font-style:normal;font-size:.78rem;color:var(--indigo);text-decoration:underline;font-weight:600}
-          .m-book-btn{background:var(--cacao);color:#fff;border:none;border-radius:8px !important;padding:.85rem 1.4rem;font:700 .95rem 'Inter',sans-serif;cursor:pointer;white-space:nowrap}
+          .m-book-btn{background:var(--cacao);color:#fff;border:none;border-radius:8px !important;padding:.85rem 1.4rem;font:700 .95rem var(--font-jakarta),'Plus Jakarta Sans',sans-serif;cursor:pointer;white-space:nowrap}
           body{padding-bottom:calc(76px + env(safe-area-inset-bottom))}
           .sc-fab{bottom:calc(84px + env(safe-area-inset-bottom)) !important;right:1rem !important;width:52px !important;height:52px !important}
           .booking-card{position:static !important}
@@ -268,7 +270,7 @@ export default function FichaPosada({ initial = null }: { initial?: Record<strin
         .demo-notice-compact{margin:.8rem 0;text-align:center;align-items:center;}
         .booking-card{position:sticky;top:calc(var(--pp-h,0px) + 5.5rem);background:linear-gradient(180deg,white 0%,rgba(253,251,247,0.5) 100%);border:1px solid var(--line);border-radius:12px;padding:1.75rem;box-shadow:0 8px 32px rgba(26,43,76,0.10);}
         .booking-precio{font-family:'Playfair Display',serif;font-size:2.4rem;font-weight:700;letter-spacing:-0.03em;color:var(--indigo);margin-bottom:0.2rem;line-height:1;}
-        .booking-precio span{font-family:'Inter',sans-serif;font-size:0.82rem;font-weight:400;color:var(--muted);}
+        .booking-precio span{font-family:var(--font-jakarta),'Plus Jakarta Sans',sans-serif;font-size:0.82rem;font-weight:400;color:var(--muted);}
         .booking-rating{font-size:0.8rem;color:var(--muted);margin-bottom:1.25rem;}
         .booking-rating strong{color:var(--cacao);}
         .booking-fields{border:1px solid var(--line);border-radius:10px;overflow:hidden;margin-bottom:0.75rem;}
@@ -276,12 +278,13 @@ export default function FichaPosada({ initial = null }: { initial?: Record<strin
         .booking-field{padding:0.75rem 1rem;}
         .booking-field:first-child{border-right:1px solid var(--line);}
         .booking-field label{display:block;font-size:0.74rem;letter-spacing:0;color:var(--cacao);font-weight:700;margin-bottom:0.3rem;}
-        .booking-field input,.booking-field select{background:transparent;border:none;outline:none;font-family:'Inter',sans-serif;font-size:0.85rem;color:var(--text);width:100%;font-weight:500;}
+        .booking-field input,.booking-field select{background:transparent;border:none;outline:none;font-family:var(--font-jakarta),'Plus Jakarta Sans',sans-serif;font-size:0.85rem;color:var(--text);width:100%;font-weight:500;}
         .hab-tabla{display:flex;flex-direction:column;gap:.5rem;margin-bottom:1.75rem;}
         .hab-fila{display:flex;justify-content:space-between;gap:1rem;align-items:center;border:1px solid var(--line);border-radius:10px;padding:.8rem 1rem;background:white;}
         .hab-n{font-weight:700;font-size:.92rem;color:var(--indigo);}
         .hab-x{font-weight:500;color:var(--muted);font-size:.78rem;}
         .hab-d{font-size:.76rem;color:var(--muted);margin-top:.15rem;}
+        .hab-fila-entera{border-style:dashed;background:#FFFBF5;}
         .hab-l{font-size:.72rem;color:#15803d;font-weight:600;margin-top:.2rem;}
         .hab-l.no{color:var(--muted);}
         .hab-p{font-weight:800;color:var(--indigo);text-align:right;white-space:nowrap;}
@@ -292,12 +295,12 @@ export default function FichaPosada({ initial = null }: { initial?: Record<strin
         .booking-rooms-p{margin-top:.35rem;font-weight:700;color:var(--cacao-dark,#C96510);}
         .booking-huespedes{border:1px solid var(--line);border-radius:10px;padding:0.75rem 1rem;margin-bottom:1.1rem;}
         .booking-huespedes label{display:block;font-size:0.74rem;letter-spacing:0;color:var(--cacao);font-weight:700;margin-bottom:0.3rem;}
-        .booking-huespedes select{background:transparent;border:none;outline:none;font-family:'Inter',sans-serif;font-size:0.85rem;color:var(--text);width:100%;font-weight:500;}
-        .btn-reservar{width:100%;padding:1.1rem;background:var(--cacao);color:white;font-size:0.9rem;font-weight:700;border:none;border-radius:8px;cursor:pointer;font-family:'Inter',sans-serif;box-shadow:none;transition:transform 0.22s var(--ease-out),background-color 0.22s ease,color 0.22s ease,border-color 0.22s ease,box-shadow 0.22s ease,opacity 0.22s ease;margin-bottom:0.65rem;display:flex;align-items:center;justify-content:center;gap:0.5rem;}
+        .booking-huespedes select{background:transparent;border:none;outline:none;font-family:var(--font-jakarta),'Plus Jakarta Sans',sans-serif;font-size:0.85rem;color:var(--text);width:100%;font-weight:500;}
+        .btn-reservar{width:100%;padding:1.1rem;background:var(--cacao);color:white;font-size:0.9rem;font-weight:700;border:none;border-radius:8px;cursor:pointer;font-family:var(--font-jakarta),'Plus Jakarta Sans',sans-serif;box-shadow:none;transition:transform 0.22s var(--ease-out),background-color 0.22s ease,color 0.22s ease,border-color 0.22s ease,box-shadow 0.22s ease,opacity 0.22s ease;margin-bottom:0.65rem;display:flex;align-items:center;justify-content:center;gap:0.5rem;}
         @media(hover:hover) and (pointer:fine){ .btn-reservar:hover{background:var(--cacao-dark);transform:translateY(-1px);} }
         .btn-reservar-arrow{margin-left:auto;font-size:1rem;}
         .btn-protegida{display:flex;align-items:center;justify-content:center;gap:0.4rem;font-size:0.72rem;color:var(--muted);margin-bottom:0.75rem;line-height:1.5;}
-        .btn-whatsapp{width:100%;padding:0.85rem;background:transparent;border:1px solid var(--line);color:var(--indigo);font-size:0.82rem;font-weight:600;border-radius:8px;cursor:pointer;font-family:'Inter',sans-serif;transition:transform 0.22s var(--ease-out),background-color 0.22s ease,color 0.22s ease,border-color 0.22s ease,box-shadow 0.22s ease,opacity 0.22s ease;}
+        .btn-whatsapp{width:100%;padding:0.85rem;background:transparent;border:1px solid var(--line);color:var(--indigo);font-size:0.82rem;font-weight:600;border-radius:8px;cursor:pointer;font-family:var(--font-jakarta),'Plus Jakarta Sans',sans-serif;transition:transform 0.22s var(--ease-out),background-color 0.22s ease,color 0.22s ease,border-color 0.22s ease,box-shadow 0.22s ease,opacity 0.22s ease;}
         .btn-whatsapp:hover{border-color:var(--indigo);background:rgba(26,43,76,0.03);}
         .booking-desglose{border-top:1px solid var(--line);padding-top:1rem;margin-top:1rem;}
         .booking-linea{display:flex;justify-content:space-between;font-size:0.82rem;color:var(--muted);margin-bottom:0.45rem;}
@@ -393,7 +396,16 @@ export default function FichaPosada({ initial = null }: { initial?: Record<strin
             {offers && offers.length > 0 && (<>
               <div className="section-label">{t("Habitaciones")}</div>
               <div className="hab-tabla">
-                {offers.map(o => (
+                {offers.map(o => isEntera(o) ? (
+                  <div className="hab-fila hab-fila-entera" key={o.key}>
+                    <div>
+                      <div className="hab-n">{t('Posada entera')}</div>
+                      <div className="hab-d">{t('Todas las habitaciones, solo para tu grupo · hasta {n} personas', { n: o.capacity })}</div>
+                      {fechaEntrada && fechaSalida && <div className={`hab-l${o.libres ? '' : ' no'}`}>{o.libres ? t('Disponible entera en tus fechas') : t('No disponible entera en tus fechas')}</div>}
+                    </div>
+                    <div className="hab-p">${o.precio}<span>{t('por noche')}</span></div>
+                  </div>
+                ) : (
                   <div className="hab-fila" key={o.key}>
                     <div>
                       <div className="hab-n">{t(o.label)} <span className="hab-x">× {o.total}</span></div>

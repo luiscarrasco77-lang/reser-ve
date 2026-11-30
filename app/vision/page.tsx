@@ -30,7 +30,7 @@ export default async function VisionPage() {
         *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
         html { scroll-behavior: smooth; }
         body {
-          font-family: 'Inter', sans-serif;
+          font-family: var(--font-jakarta),'Plus Jakarta Sans', sans-serif;
           background: var(--sand);
           color: var(--text);
           overflow-x: hidden;
@@ -216,7 +216,7 @@ export default async function VisionPage() {
           font-size: 0.95rem; font-weight: 700;
           background: var(--cacao); color: white;
           box-shadow:none; transition:transform 0.25s var(--ease-out),background-color 0.25s ease,color 0.25s ease,border-color 0.25s ease,box-shadow 0.25s ease,opacity 0.25s ease;
-          font-family: 'Inter', sans-serif;
+          font-family: var(--font-jakarta),'Plus Jakarta Sans', sans-serif;
         }
         @media(hover:hover) and (pointer:fine){ .vis-cta-btn:hover { background: var(--cacao-dark); transform: translateY(-2px); box-shadow:none; } }
         .vis-cta-sec {
@@ -226,7 +226,7 @@ export default async function VisionPage() {
           color: rgba(255,255,255,0.82);
           border: 1.5px solid rgba(255,255,255,0.28);
           transition:transform 0.25s var(--ease-out),background-color 0.25s ease,color 0.25s ease,border-color 0.25s ease,box-shadow 0.25s ease,opacity 0.25s ease; margin-left: 1rem;
-          font-family: 'Inter', sans-serif;
+          font-family: var(--font-jakarta),'Plus Jakarta Sans', sans-serif;
         }
         .vis-cta-sec:hover { border-color: rgba(255,255,255,0.65); background: rgba(255,255,255,0.08); }
         .vis-cta-btns { display: flex; gap: 0.75rem; justify-content: center; flex-wrap: wrap; }

@@ -76,6 +76,16 @@ export function parsePosadaInput(body: any, partial = false): Result {
   // Cómo paga el huésped: todo a RESER-VE, o anticipo (30% o 50%) y el resto en la posada.
   if (has('pagoModalidad')) d.pagoModalidad = body.pagoModalidad === 'anticipo' ? 'anticipo' : 'completo'
   if (has('anticipoPct')) d.anticipoPct = [30, 50].includes(Number(body.anticipoPct)) ? Number(body.anticipoPct) : 50
+  // Alquiler de la posada entera (opcional): precio por noche de toda la posada; vacío = no se ofrece.
+  if (has('enteraPrecio')) {
+    const raw = body.enteraPrecio
+    if (raw === null || raw === '' || raw === undefined || Number(raw) === 0) d.enteraPrecio = null
+    else {
+      const v = Number(raw)
+      if (!Number.isInteger(v) || v < 1 || v > 50000) return { ok: false, error: 'El precio de la posada entera debe ser un número entre 1 y 50.000 USD' }
+      d.enteraPrecio = v
+    }
+  }
   for (const k of ['tags', 'servicios', 'politicas', 'imgs', 'metodoPago'] as const) {
     if (!partial || has(k)) d[k] = arr(body[k])
   }

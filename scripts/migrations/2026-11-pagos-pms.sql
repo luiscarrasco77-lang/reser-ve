@@ -65,3 +65,6 @@ alter table bookings add column if not exists extras_selection json not null def
 
 -- 2026-11e: el huésped paga al solicitar; el posadero tiene 24 h desde el pago para aceptar.
 alter table bookings add column if not exists host_due_at timestamp;
+
+-- 2026-11f: alquilar la posada entera (opcional; precio por noche de toda la posada).
+alter table posadas add column if not exists entera_precio integer;

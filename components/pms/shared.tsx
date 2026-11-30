@@ -75,7 +75,7 @@ export function PosadaPicker({ data, onChange }: { data: PmsData; onChange: (s: 
 // ─── Estilos comunes del módulo ───────────────────────────────────────────────
 export function PmsStyles() {
   return <style>{`
-    body{background:#FDFBF7;font-family:'Inter',system-ui,sans-serif;color:#1A2B4C;margin:0}
+    body{background:#FDFBF7;font-family:var(--font-jakarta),'Plus Jakarta Sans',system-ui,sans-serif;color:#1A2B4C;margin:0}
     .pms{max-width:1320px;width:100%;box-sizing:border-box;margin:0 auto;padding:1.5rem 1.25rem 4rem;min-width:0}
     .pms-head{display:flex;align-items:center;justify-content:space-between;gap:1rem;flex-wrap:wrap;margin-bottom:1.1rem}
     .pms-head h1{font-family:'Playfair Display',Georgia,serif;font-size:1.8rem;margin:0}

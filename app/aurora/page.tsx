@@ -49,7 +49,7 @@ export default function AuroraPage() {
       <style>{`
         :root{--indigo:#1A2B4C;--cacao:#E67E22;--cacao-dark:#C96510;--sand:#FDFBF7;--muted:#7A8699;--line:rgba(26,43,76,0.08);}
         *,*::before,*::after{box-sizing:border-box;}
-        body{margin:0;font-family:'Inter',system-ui,sans-serif;color:var(--indigo);background:
+        body{margin:0;font-family:var(--font-jakarta),'Plus Jakarta Sans',system-ui,sans-serif;color:var(--indigo);background:
           radial-gradient(1200px 500px at 80% -10%, rgba(230,126,34,0.10), transparent 60%),
           radial-gradient(900px 500px at 0% 0%, rgba(26,43,76,0.06), transparent 55%),
           linear-gradient(180deg,#fffdf9,#FDFBF7);min-height:100vh;}

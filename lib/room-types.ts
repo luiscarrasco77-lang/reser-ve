@@ -28,6 +28,11 @@ export type RoomOffer = {
 
 export const offerKey = (tipo: string, capacity: number, precio: number) => `${tipo}|${capacity}|${precio}`
 
+// "Posada entera": una opción especial que reserva todas las habitaciones a un precio fijo por noche.
+// No se mezcla con habitaciones sueltas y no entra en la sugerencia automática.
+export const ENTERA = 'entera'
+export const isEntera = (o: { tipo?: string; key?: string }) => o.tipo === ENTERA || o.key === ENTERA
+
 // Combinación más barata que aloja a `guests` personas (a igual precio, la de menos habitaciones).
 // Devuelve { key: cantidad } o null si no cabe nadie.
 export function bestCombo(offers: Pick<RoomOffer, 'key' | 'capacity' | 'precio' | 'libres'>[], guests: number, maxRooms?: number): Record<string, number> | null {
@@ -60,6 +65,9 @@ export type PrecioModo = 'habitacion' | 'persona'
 export type Chosen = { key: string; precio: number; capacity: number; qty: number }
 
 export function nightlyPrice(chosen: Chosen[], guests: number, modo: PrecioModo): number {
+  // La posada entera tiene un precio fijo por noche, sea cual sea el modo.
+  const entera = chosen.find(c => c.key === ENTERA && c.qty > 0)
+  if (entera) return entera.precio
   if (modo !== 'persona') return chosen.reduce((n, c) => n + c.qty * c.precio, 0)
   const units = chosen.flatMap(c => Array.from({ length: c.qty }, () => ({ precio: c.precio, cap: c.capacity, occ: 1 }))).sort((a, b) => a.precio - b.precio)
   let left = Math.max(0, guests - units.length)
@@ -69,7 +77,8 @@ export function nightlyPrice(chosen: Chosen[], guests: number, modo: PrecioModo)
 
 // Combinación sugerida según el modo (en "persona" se compara el costo de llenar cada habitación).
 export function suggest(offers: RoomOffer[], guests: number, modo: PrecioModo) {
-  const adj = modo === 'persona' ? offers.map(o => ({ ...o, precio: o.precio * o.capacity })) : offers
+  const rooms = offers.filter(o => !isEntera(o))
+  const adj = modo === 'persona' ? rooms.map(o => ({ ...o, precio: o.precio * o.capacity })) : rooms
   return bestCombo(adj, guests)
 }
 

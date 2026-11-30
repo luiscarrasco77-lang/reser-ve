@@ -105,7 +105,7 @@ export default async function FaqPage() {
           --line: rgba(26,43,76,0.08);
         }
         *, *::before, *::after { margin:0; padding:0; box-sizing:border-box; }
-        body { font-family:'Inter',sans-serif; background:var(--sand); color:var(--indigo); }
+        body { font-family:var(--font-jakarta),'Plus Jakarta Sans',sans-serif; background:var(--sand); color:var(--indigo); }
 
         .nav {
           position:sticky; top:var(--pp-h,0px); z-index:60;

@@ -156,7 +156,7 @@ export default function NuevaPosadaPage() {
       <style>{`
         :root{--indigo:#1A2B4C;--cacao:#E67E22;--cacao-dark:#C96510;--sand:#FDFBF7;--muted:#7A8699;--line:rgba(26,43,76,0.08);}
         *,*::before,*::after{box-sizing:border-box;}
-        body{font-family:'Inter',sans-serif;background:var(--sand);color:var(--indigo);margin:0;}
+        body{font-family:var(--font-jakarta),'Plus Jakarta Sans',sans-serif;background:var(--sand);color:var(--indigo);margin:0;}
         .form-nav{background:white;border-bottom:1.5px solid var(--line);padding:0 2rem;height:64px;display:flex;align-items:center;justify-content:space-between;}
         .form-nav-logo{font-size:1.3rem;font-weight:800;letter-spacing:-0.04em;color:var(--indigo);text-decoration:none;}
         .form-nav-logo span{color:var(--cacao);}

@@ -74,7 +74,7 @@ export default function SupportChat() {
         .sc-fab.sc-fab{border-radius:50% !important;padding:0;width:64px;height:64px;border:3px solid #fff;background:#FBDDB4;}
         .sc-fab-img{width:100%;height:100%;border-radius:50%;display:block;}
         .sc-fab-dot{z-index:1;position:absolute;top:2px;right:2px;width:14px;height:14px;background:#10b981;border:2.5px solid #fff;border-radius:50%;}
-        .sc-panel{position:fixed;bottom:1.5rem;right:1.5rem;z-index:901;width:min(390px,calc(100vw - 2rem));height:min(600px,calc(100vh - 3rem));background:#FDFBF7;border-radius:12px;box-shadow:0 24px 70px rgba(26,43,76,0.28);display:flex;flex-direction:column;overflow:hidden;border:1px solid rgba(26,43,76,0.08);font-family:'Inter',system-ui,sans-serif;animation:scIn .22s cubic-bezier(.16,1,.3,1);}
+        .sc-panel{position:fixed;bottom:1.5rem;right:1.5rem;z-index:901;width:min(390px,calc(100vw - 2rem));height:min(600px,calc(100vh - 3rem));background:#FDFBF7;border-radius:12px;box-shadow:0 24px 70px rgba(26,43,76,0.28);display:flex;flex-direction:column;overflow:hidden;border:1px solid rgba(26,43,76,0.08);font-family:var(--font-jakarta),'Plus Jakarta Sans',system-ui,sans-serif;animation:scIn .22s cubic-bezier(.16,1,.3,1);}
         @keyframes scIn{from{opacity:0;transform:translateY(16px) scale(.97);}to{opacity:1;transform:none;}}
         .sc-head{background:linear-gradient(135deg,#1A2B4C,#24395f);color:#fff;padding:1rem 1.1rem;display:flex;align-items:center;gap:.7rem;}
         .sc-ava{width:42px;height:42px;border-radius:50%;overflow:hidden;box-shadow:0 0 0 2px rgba(255,255,255,.85);display:flex;align-items:center;justify-content:center;font-size:1.1rem;flex-shrink:0;}

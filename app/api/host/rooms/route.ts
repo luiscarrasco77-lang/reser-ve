@@ -36,7 +36,10 @@ export async function PUT(req: NextRequest) {
     unidad: EXTRA_UNIDADES.some(u => u.key === e?.unidad) ? String(e.unidad) : 'estancia',
     desc: String(e?.desc ?? '').trim().slice(0, 160),
   })).filter((e: { nombre: string; precio: number }) => e.nombre && e.precio > 0)
-  await db.update(posadas).set({ habitaciones: list.length, capacidad, precio, precioModo, extras, updatedAt: new Date() }).where(eq(posadas.id, p.id))
+  // Posada entera (opcional): precio por noche de toda la posada; vacío o 0 = no se ofrece.
+  const ep = Number(body.enteraPrecio)
+  const enteraPrecio = body.enteraPrecio == null || body.enteraPrecio === '' || !ep ? null : Math.min(50000, Math.max(1, Math.round(ep)))
+  await db.update(posadas).set({ habitaciones: list.length, capacidad, precio, precioModo, extras, enteraPrecio, updatedAt: new Date() }).where(eq(posadas.id, p.id))
   return NextResponse.json({ ok: true, habitaciones: list.length, capacidad, precio })
 }
 

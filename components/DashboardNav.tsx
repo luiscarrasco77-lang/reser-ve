@@ -23,7 +23,7 @@ export default function DashboardNav() {
   return (
     <>
       <style>{`
-        .dnav{position:sticky;top:var(--pp-h,0px);z-index:100;background:white;border-bottom:1.5px solid rgba(26,43,76,0.08);display:flex;align-items:center;gap:1rem;padding:0 1.5rem;height:62px;font-family:'Inter',system-ui,sans-serif}
+        .dnav{position:sticky;top:var(--pp-h,0px);z-index:100;background:white;border-bottom:1.5px solid rgba(26,43,76,0.08);display:flex;align-items:center;gap:1rem;padding:0 1.5rem;height:62px;font-family:var(--font-jakarta),'Plus Jakarta Sans',system-ui,sans-serif}
         .dnav-logo{font-size:1.25rem;font-weight:800;letter-spacing:-0.04em;color:#1A2B4C;text-decoration:none;flex-shrink:0}
         .dnav-logo span{color:#E67E22}
         .dnav-links{display:flex;gap:.25rem;margin-left:auto;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}

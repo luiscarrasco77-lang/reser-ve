@@ -7,9 +7,13 @@ import { venezuelaLocations } from '@/lib/locations-ve'
 import { normalizeStr } from '@/lib/search'
 import { regions, findRegionsByQuery, type Region } from '@/lib/regions'
 import NavUser from '@/components/NavUser'
+import ScrollArrows from '@/components/ScrollArrows'
+import { useRevealOnMobile, initialCalendarMonth } from '@/lib/use-reveal'
 import LangSwitch from '@/components/LangSwitch'
 import { useLang } from '@/components/LangProvider'
 import { LOCALE } from '@/lib/i18n'
+
+type HomePosada = { slug: string; nombre: string; destino: string; destinoSlug: string; tipo: string; precio: number; imgs: string[]; isDemo?: boolean; reviews: number; rating: number }
 
 export default function Home() {
   const { t, lang } = useLang()
@@ -34,19 +38,20 @@ export default function Home() {
   const [sbFlexMonths, setSbFlexMonths] = useState<string[]>([])
   const [sbFlexWeeks, setSbFlexWeeks] = useState(0)
   const [sbShowDate, setSbShowDate] = useState(false)
-  const [sbShowPay, setSbShowPay] = useState(false)
-  const [sbPago, setSbPago] = useState('')
   const [sbHover, setSbHover] = useState<Date | null>(null)
   const [sbDateStep, setSbDateStep] = useState<'in'|'out'>('in')
-  const [sbViewMonth, setSbViewMonth] = useState(() => { const d = new Date(); return new Date(d.getFullYear(), d.getMonth(), 1) })
+  const [sbViewMonth, setSbViewMonth] = useState(() => initialCalendarMonth())
   const sbSugRef = useRef<HTMLDivElement>(null)
   const sbDateRef = useRef<HTMLDivElement>(null)
-  const sbPayRef = useRef<HTMLDivElement>(null)
   const sbInputRef = useRef<HTMLInputElement>(null)
+  const sbLocRef = useRef<HTMLDivElement>(null)
   const sbNomTimer = useRef<ReturnType<typeof setTimeout> | null>(null)
   const [slideIdx, setSlideIdx] = useState(0)
   const [slideKey, setSlideKey] = useState(0)
   const router = useRouter()
+  // Teléfono: al abrir sugerencias o fechas, la página baja para que el panel se vea entero.
+  useRevealOnMobile(sbShowSug, sbLocRef)
+  useRevealOnMobile(sbShowDate, sbDateRef)
 
   const heroSlides = [
     '/images/CayoDeAgua.webp',
@@ -59,14 +64,25 @@ export default function Home() {
   ]
 
   const [destCounts, setDestCounts] = useState<Record<string, number>>({})
+  const [allPosadas, setAllPosadas] = useState<HomePosada[] | null>(null)
   useEffect(() => {
-    fetch('/api/posadas').then(r => r.ok ? r.json() : []).then((list: { destinoSlug: string }[]) => {
+    fetch('/api/posadas').then(r => r.ok ? r.json() : []).then((list: HomePosada[]) => {
       if (!Array.isArray(list)) return
       const counts: Record<string, number> = {}
       for (const p of list) counts[p.destinoSlug] = (counts[p.destinoSlug] ?? 0) + 1
       setDestCounts(counts)
-    }).catch(() => {})
+      setAllPosadas(list)
+    }).catch(() => setAllPosadas([]))
   }, [])
+  // Recomendaciones por "ganas": playa o montaña. Primero las reales; las de ejemplo completan la fila.
+  const pick = (slugs: string[]) => {
+    const l = (allPosadas ?? []).filter(p => slugs.includes(p.destinoSlug) && p.imgs?.[0])
+    return [...l.filter(p => !p.isDemo), ...l.filter(p => p.isDemo)].slice(0, 8)
+  }
+  const ganas = [
+    { id: 'playa', title: t('¿Ganas de playa?'), sub: t('Cayos, arrecifes y pueblos de costa: Los Roques, Margarita, Mochima, Morrocoy y Choroní.'), list: pick(['los-roques', 'isla-margarita', 'mochima', 'morrocoy', 'choroni', 'chichiriviche']) },
+    { id: 'montana', title: t('¿Ganas de montaña?'), sub: t('Páramo andino, tepuyes y selva: Mérida, Canaima y la Gran Sabana.'), list: pick(['merida', 'canaima', 'gran-sabana']) },
+  ]
   const destCount = (slug: string | null) => slug && destCounts[slug] ? t(destCounts[slug] > 1 ? '{n} posadas' : '{n} posada', { n: destCounts[slug] }) : null
 
   useEffect(() => {
@@ -103,7 +119,6 @@ export default function Home() {
     function handler(e: MouseEvent) {
       if (sbSugRef.current && !sbSugRef.current.contains(e.target as Node) && e.target !== sbInputRef.current) setSbShowSug(false)
       if (sbDateRef.current && !sbDateRef.current.contains(e.target as Node)) setSbShowDate(false)
-      if (sbPayRef.current && !sbPayRef.current.contains(e.target as Node)) setSbShowPay(false)
     }
     document.addEventListener('mousedown', handler)
     return () => document.removeEventListener('mousedown', handler)
@@ -244,7 +259,6 @@ export default function Home() {
       if (sbCheckIn)  params.set('checkIn',  sbCheckIn.toISOString().split('T')[0])
       if (sbCheckOut) params.set('checkOut', sbCheckOut.toISOString().split('T')[0])
     }
-    if (sbPago) params.set('pago', sbPago)
     router.push(`/buscar?${params.toString()}`)
   }
 
@@ -307,7 +321,7 @@ export default function Home() {
           outline:2px solid var(--cacao); outline-offset:3px; border-radius:inherit;
         }
         body {
-          font-family:'Inter',sans-serif;
+          font-family:var(--font-jakarta),'Plus Jakarta Sans',sans-serif;
           background:var(--sand);
           color:var(--text); overflow-x:hidden;
         }
@@ -364,7 +378,7 @@ export default function Home() {
           font-size:0.84rem; font-weight:700; cursor:pointer;
           background:var(--cacao); border:none; color:white;
           box-shadow:0 10px 28px rgba(230,126,34,0.28); transition:transform 0.22s var(--ease-out),background-color 0.22s ease,color 0.22s ease,border-color 0.22s ease,box-shadow 0.22s ease,opacity 0.22s ease;
-          font-family:'Inter',sans-serif; text-decoration:none;
+          font-family:var(--font-jakarta),'Plus Jakarta Sans',sans-serif; text-decoration:none;
           animation:pulseShadow 3s ease-in-out infinite;
         }
         @media(hover:hover) and (pointer:fine){ .nav-cta:hover { background:var(--cacao-dark); transform:translateY(-1px); animation:none; box-shadow:0 14px 35px rgba(230,126,34,0.38); } }
@@ -460,7 +474,7 @@ export default function Home() {
           font-size:0.95rem; font-weight:700; cursor:pointer;
           background:var(--cacao); border:none; color:white;
           box-shadow:0 12px 32px rgba(230,126,34,0.32); transition:transform 0.25s var(--ease-out),background-color 0.25s ease,color 0.25s ease,border-color 0.25s ease,box-shadow 0.25s ease,opacity 0.25s ease;
-          font-family:'Inter',sans-serif;
+          font-family:var(--font-jakarta),'Plus Jakarta Sans',sans-serif;
         }
         @media(hover:hover) and (pointer:fine){ .btn-primary:hover { background:var(--cacao-dark); transform:translateY(-1px); box-shadow:0 18px 42px rgba(230,126,34,0.42); } }
         .btn-primary:active { transform:scale(0.97); }
@@ -471,7 +485,7 @@ export default function Home() {
           background:transparent; color:white;
           border:1.5px solid rgba(255,255,255,0.45);
           backdrop-filter:blur(10px); transition:transform 0.25s var(--ease-out),background-color 0.25s ease,color 0.25s ease,border-color 0.25s ease,box-shadow 0.25s ease,opacity 0.25s ease;
-          font-family:'Inter',sans-serif;
+          font-family:var(--font-jakarta),'Plus Jakarta Sans',sans-serif;
         }
         @media(hover:hover) and (pointer:fine){ .btn-secondary:hover { background:rgba(255,255,255,0.14); border-color:rgba(255,255,255,0.75); transform:translateY(-2px); } }
         /* ─── SEARCH BAR (Airbnb-style) ─── */
@@ -584,6 +598,67 @@ export default function Home() {
           .sb-date-panel { left:0; transform:none; min-width:calc(100vw - 2.5rem); }
         }
 
+        /* Teléfono: el buscador se lee bien y los paneles caben en pantalla. */
+        .sb-seg { scroll-margin-top:calc(var(--pp-h,0px) + 76px); }
+        @media(max-width:780px){
+          .sb-input, .sb-seg-val { font-size:16px; } /* 16px: iOS no hace zoom al escribir */
+          .sb-suggest, .sb-date-panel { position:absolute; left:0; right:0; min-width:0; width:auto; transform:none;
+            max-height:calc(100dvh - var(--pp-h,0px) - 76px - 80px - 72px); overflow-y:auto; overscroll-behavior:contain; }
+          .sb-date-panel { padding:.85rem; }
+          .sb-cal-months { grid-template-columns:1fr; }
+          .sb-cal-month + .sb-cal-month { display:none; } /* un mes a la vez; las flechas cambian de mes */
+          .sb-cal-grid { max-width:320px; margin:0 auto; }
+          .sb-cal-day { aspect-ratio:auto; height:38px; font-size:.85rem; }
+          .sb-cal-mname { margin-bottom:.4rem; }
+          .sb-date-modes { margin-bottom:.7rem; }
+          .sb-date-footer { margin-top:.6rem; padding-top:.6rem; }
+          .sb-flex-grid { grid-template-columns:repeat(3,1fr); }
+        }
+
+
+        /* ─── GANAS DE… (filas con scroll lateral, como en las apps de viaje) ─── */
+        .ganas { padding-top:2.5rem; padding-bottom:1rem; }
+        .ganas-head { display:flex; align-items:flex-end; justify-content:space-between; gap:1rem; margin-bottom:1.1rem; }
+        .ganas-h2 { font-size:clamp(1.6rem,3.2vw,2.3rem); margin-bottom:.35rem; }
+        .ganas-sub { color:var(--muted); font-size:.98rem; line-height:1.55; max-width:60ch; }
+        @media(max-width:700px){ .ganas-head { flex-direction:column; align-items:stretch; } .ganas-head .sa { justify-content:space-between; } }
+        .ganas-row { display:grid; grid-auto-flow:column; grid-auto-columns:calc((100% - 3 * 1.1rem) / 4); gap:1.1rem; overflow-x:auto; scroll-snap-type:x mandatory; scrollbar-width:none; padding-bottom:.4rem; overscroll-behavior-x:contain; }
+        .ganas-row::-webkit-scrollbar { display:none; }
+        @media(max-width:1000px){ .ganas-row { grid-auto-columns:calc((100% - 2 * 1.1rem) / 2.4); } }
+        @media(max-width:600px){ .ganas-row { grid-auto-columns:78%; gap:.85rem; } }
+        .g-card { scroll-snap-align:start; text-decoration:none; color:inherit; display:flex; flex-direction:column; min-width:0; }
+        .g-img { position:relative; aspect-ratio:4/3; overflow:hidden; border-radius:14px; background:var(--cream); }
+        .g-img img { width:100%; height:100%; object-fit:cover; display:block; transition:transform .5s var(--ease-out); }
+        @media(hover:hover) and (pointer:fine){ .g-card:hover .g-img img { transform:scale(1.03); } }
+        .g-badge { position:absolute; top:.65rem; left:.65rem; background:rgba(255,255,255,.94); color:var(--indigo); font-size:.75rem; font-weight:700; padding:.3rem .6rem; border-radius:999px; box-shadow:0 2px 8px rgba(15,27,48,.12); }
+        .g-top { display:flex; justify-content:space-between; gap:.6rem; margin-top:.7rem; align-items:baseline; }
+        .g-name { font-weight:700; font-size:.98rem; color:var(--indigo); line-height:1.3; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+        .g-rate { font-size:.85rem; color:var(--indigo); flex:none; }
+        .g-meta { color:var(--muted); font-size:.88rem; margin-top:.15rem; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+        .g-price { font-size:.92rem; color:var(--indigo); margin-top:.3rem; font-variant-numeric:tabular-nums; }
+        .g-price strong { font-weight:700; }
+        .g-skel .g-img { animation:none; }
+        .ganas-all { display:inline-block; margin-top:.9rem; color:var(--cacao-dark); font-weight:700; font-size:.92rem; text-decoration:none; }
+        @media(hover:hover) and (pointer:fine){ .ganas-all:hover { text-decoration:underline; text-underline-offset:3px; } }
+
+        /* ─── POR QUÉ RESER-VE ─── */
+        .porque-grid { display:grid; grid-template-columns:1fr 1fr; gap:1.4rem; }
+        @media(max-width:820px){ .porque-grid { grid-template-columns:1fr; } }
+        .porque-col { background:white; border:1.5px solid var(--line); border-radius:18px; padding:1.75rem 1.6rem; }
+        .porque-host { background:var(--indigo); border-color:var(--indigo); color:white; }
+        .porque-who { font-family:'Playfair Display',Georgia,serif; font-size:1.45rem; font-weight:700; color:var(--indigo); margin-bottom:1rem; }
+        .porque-host .porque-who { color:white; }
+        .porque-list { list-style:none; display:flex; flex-direction:column; }
+        .porque-list li { display:flex; flex-direction:column; gap:.2rem; padding:.85rem 0; border-top:1px solid var(--line); border-radius:0; }
+        .porque-host .porque-list li { border-top-color:rgba(255,255,255,.14); }
+        .porque-list strong { font-size:1rem; color:var(--indigo); }
+        .porque-host .porque-list strong { color:white; }
+        .porque-list span { font-size:.92rem; line-height:1.6; color:var(--muted); }
+        .porque-host .porque-list span { color:rgba(255,255,255,.75); }
+        .porque-soon { margin-top:1rem; padding:.8rem 1rem; border-radius:10px; background:rgba(230,126,34,.16); color:#FFD9B0; font-size:.9rem; line-height:1.55; }
+        .porque-cta { display:inline-block; margin-top:1rem; color:#FFC88A; font-weight:700; text-decoration:none; font-size:.95rem; }
+        @media(hover:hover) and (pointer:fine){ .porque-cta:hover { text-decoration:underline; text-underline-offset:3px; } }
+
         /* ─── PHOTO MOSAIC ─── */
         .mosaic-section { padding:0; overflow:hidden; }
         .mosaic-grid {
@@ -616,7 +691,7 @@ export default function Home() {
         }
         @media(hover:hover) and (pointer:fine){ .mosaic-item:hover .mosaic-label { transform:translateY(0); } }
         .mosaic-tag {
-          display:inline-block; font-family:'Inter',sans-serif;
+          display:inline-block; font-family:var(--font-jakarta),'Plus Jakarta Sans',sans-serif;
           font-size:0.68rem; font-weight:700; letter-spacing:0.1em;
           color:rgba(255,255,255,0.72); text-transform:uppercase; margin-bottom:0.3rem;
         }
@@ -661,14 +736,27 @@ export default function Home() {
           padding:0.7rem 1.3rem; border:none; border-radius:999px;
           background:transparent; color:rgba(26,43,76,0.7);
           font-size:0.9rem; font-weight:600; cursor:pointer; min-height:44px;
-          transition:background 0.25s, color 0.25s, box-shadow 0.25s; font-family:'Inter',sans-serif;
+          transition:background 0.25s, color 0.25s, box-shadow 0.25s; font-family:var(--font-jakarta),'Plus Jakarta Sans',sans-serif;
         }
         .tab-btn.active { background:var(--indigo); color:white; box-shadow:0 6px 16px -4px rgba(26,43,76,0.35); }
         .tab-btn:hover:not(.active) { color:var(--indigo); background:rgba(26,43,76,0.07); }
         .steps { list-style:none; display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:2rem; position:relative; animation:fadeUp 0.5s cubic-bezier(0.16,1,0.3,1) both; }
         .steps::before { content:''; position:absolute; top:22px; left:22px; right:22px; height:1px; background:rgba(26,43,76,0.14); }
-        @media(max-width:900px){ .steps{grid-template-columns:repeat(2,minmax(0,1fr)); row-gap:2.5rem;} .steps::before{display:none;} }
-        @media(max-width:520px){ .steps{grid-template-columns:1fr; gap:1.75rem;} }
+        /* Tablet y teléfono: los pasos van uno al lado del otro y se deslizan. */
+        .steps-arrows { display:none; }
+        @media(max-width:900px){
+          .steps-arrows { display:flex; justify-content:flex-end; margin:-.5rem 0 .9rem; }
+          .steps { grid-template-columns:none; grid-auto-flow:column; grid-auto-columns:calc((100% - 1rem) / 2.15); gap:1rem; overflow-x:auto; scroll-snap-type:x mandatory; scrollbar-width:none; overscroll-behavior-x:contain; padding-bottom:.3rem; }
+          .steps::-webkit-scrollbar { display:none; }
+          .steps::before { display:none; }
+          .step { scroll-snap-align:start; background:white; border:1.5px solid var(--line); border-radius:14px; padding:1.1rem 1.1rem 1.2rem; }
+          .step-desc { max-width:none; }
+        }
+        @media(max-width:520px){
+          .steps-arrows { justify-content:space-between; }
+          .steps { grid-auto-columns:82%; }
+          .step-num { width:38px; height:38px; font-size:1.05rem; margin-bottom:.7rem; }
+        }
         .step { position:relative; }
         .step-num {
           position:relative; display:inline-flex; align-items:center; justify-content:center;
@@ -924,7 +1012,7 @@ export default function Home() {
           <div className="sb-bar">
 
             {/* Location */}
-            <div className="sb-seg" style={{ flex: '1.6' }}>
+            <div className="sb-seg" style={{ flex: '1.6' }} ref={sbLocRef}>
               <div className="sb-seg-lbl">{t('Destino')}</div>
               <input
                 ref={sbInputRef}
@@ -1036,7 +1124,7 @@ export default function Home() {
               className={`sb-seg ${sbShowDate ? 'open' : ''}`}
               style={{ flex: '1.3' }}
               ref={sbDateRef}
-              onClick={() => { setSbShowDate(v => !v); setSbShowPay(false) }}
+              onClick={() => setSbShowDate(v => !v)}
             >
               <div className="sb-seg-lbl">{t('Fechas')}</div>
               <div className={`sb-seg-val ${!sbCheckIn && !sbFlexible ? 'ph' : ''}`}>{sbDateLabel}</div>
@@ -1118,33 +1206,6 @@ export default function Home() {
               )}
             </div>
 
-            {/* Payment */}
-            <div
-              className={`sb-seg ${sbShowPay ? 'open' : ''}`}
-              ref={sbPayRef}
-              onClick={() => { setSbShowPay(v => !v); setSbShowDate(false) }}
-            >
-              <div className="sb-seg-lbl">{t('Pago')}</div>
-              <div className={`sb-seg-val ${!sbPago ? 'ph' : ''}`}>{sbPago ? t(sbPago) : t('Cualquier opción')}</div>
-              {sbShowPay && (
-                <div className="sb-pay-panel" onClick={e => e.stopPropagation()}>
-                  {[
-                    { v: '', l: t('Cualquier opción') },
-                    { v: 'Zelle', l: 'Zelle' },
-                    { v: 'Pago Móvil', l: 'Pago Móvil' },
-                    { v: 'Binance', l: 'Binance (USDT)' },
-                    { v: 'Tarjeta', l: t('Tarjeta internacional') },
-                  ].map(({ v, l }) => (
-                    <div key={v} className={`sb-pay-opt ${sbPago === v ? 'sel' : ''}`}
-                      onMouseDown={() => { setSbPago(v); setSbShowPay(false) }}>
-                      {l}
-                      {sbPago === v && <span className="sb-pay-check">✓</span>}
-                    </div>
-                  ))}
-                </div>
-              )}
-            </div>
-
             {/* Go */}
             <button className="sb-go" onClick={sbHandleSearch}>
               <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
@@ -1190,6 +1251,71 @@ export default function Home() {
               <div>Canaima</div>
             </div>
           </a>
+        </div>
+      </section>
+
+
+      {/* ── GANAS DE… (recomendaciones) ───────────────────── */}
+      {ganas.map(g => (
+        <section className="section ganas" key={g.id} aria-labelledby={`ganas-${g.id}`}>
+          <div className="ganas-head">
+            <div>
+              <h2 className="section-h2 ganas-h2" id={`ganas-${g.id}`}>{g.title}</h2>
+              <p className="ganas-sub">{g.sub}</p>
+            </div>
+            <ScrollArrows targetId={`row-${g.id}`} />
+          </div>
+          <div className="ganas-row" id={`row-${g.id}`}>
+            {allPosadas === null
+              ? [0, 1, 2, 3].map(i => <div key={i} className="g-card g-skel" aria-hidden="true"><div className="g-img" /></div>)
+              : g.list.map(p => (
+                <a key={p.slug} href={`/posadas/${p.slug}`} className="g-card">
+                  <div className="g-img">
+                    <img src={p.imgs[0]} alt={p.nombre} loading="lazy" />
+                    {p.isDemo && <span className="g-badge">{t('Ejemplo')}</span>}
+                  </div>
+                  <div className="g-top">
+                    <span className="g-name">{p.nombre}</span>
+                    {!p.isDemo && <span className="g-rate">{p.reviews ? `★ ${p.rating}` : t('Nueva')}</span>}
+                  </div>
+                  <div className="g-meta">{p.destino} · {t(p.tipo)}</div>
+                  <div className="g-price">{t('desde')} <strong>${p.precio}</strong> {t('/noche')}</div>
+                </a>
+              ))}
+          </div>
+          <a href="/buscar" className="ganas-all">{t('Ver todas las posadas')} →</a>
+        </section>
+      ))}
+
+      {/* ── POR QUÉ RESER-VE ─────────────────────────────── */}
+      <section className="section porque" id="por-que" aria-labelledby="porque-h">
+        <h2 className="section-h2" id="porque-h">{t('¿Por qué reservar con RESER-VE?')}</h2>
+        <p className="section-sub">{t('Hecha para cómo se viaja y se cobra en Venezuela: con pagos que sí funcionan y una persona detrás de cada posada.')}</p>
+        <div className="porque-grid">
+          <div className="porque-col">
+            <h3 className="porque-who">{t('Si viajas')}</h3>
+            <ul className="porque-list">
+              {[
+                [t('Pagas como te sirva'), t('Zelle, Pago Móvil en bolívares a la tasa Binance del día, USDT o tarjeta internacional.')],
+                [t('Tu dinero, protegido'), t('Pagas a RESER-VE, no a la posada. Si no acepta en 24 horas, te devolvemos el 100%.')],
+                [t('Posadas revisadas'), t('Nuestro equipo revisa cada posada antes de publicarla. Y pagas exactamente el precio publicado.')],
+                [t('Todo en un solo lugar'), t('Chat con el posadero dentro de la web, y Aurora te arma el itinerario con posadas reales.')],
+              ].map(([h, d]) => <li key={h}><strong>{h}</strong><span>{d}</span></li>)}
+            </ul>
+          </div>
+          <div className="porque-col porque-host">
+            <h3 className="porque-who">{t('Si tienes una posada')}</h3>
+            <ul className="porque-list">
+              {[
+                [t('Publicar es gratis'), t('Sin mensualidad ni costo de alta. Solo un 10% cuando recibes una reserva confirmada.')],
+                [t('Cobramos por ti y te pagamos'), t('El huésped paga como le resulte más fácil y tú recibes tu dinero sin perseguir a nadie.')],
+                [t('Tu sistema de reservas, incluido'), t('Calendario por habitación, recepción, pagos e informes, con tus reservas externas y Google Calendar sincronizados.')],
+                [t('Reservas sin riesgo'), t('El huésped paga antes de que aceptes, y hablas con él por un chat que queda registrado.')],
+              ].map(([h, d]) => <li key={h}><strong>{h}</strong><span>{d}</span></li>)}
+            </ul>
+            <p className="porque-soon">{t('Próximamente: planes de visibilidad y digitalización de tu posada con fotos y videos profesionales.')}</p>
+            <a href="/posaderos" className="porque-cta">{t('Ver todo lo que ofrecemos a posaderos')} →</a>
+          </div>
         </div>
       </section>
 
@@ -1254,8 +1380,9 @@ export default function Home() {
           </div>
         </div>
 
+        <div className="steps-arrows"><ScrollArrows targetId="steps-row" key={activeTab} /></div>
         {activeTab === 'viajero' ? (
-          <ol className="steps" key={activeTab}>
+          <ol className="steps" key={activeTab} id="steps-row">
             {[
               [t('Busca'), t('Filtra por destino, precio y forma de pago, o mira las posadas en el mapa.')],
               [t('Compara'), t('Revisa fotos, servicios, políticas y ubicación de cada posada.')],
@@ -1270,7 +1397,7 @@ export default function Home() {
             ))}
           </ol>
         ) : (
-          <ol className="steps" key={activeTab}>
+          <ol className="steps" key={activeTab} id="steps-row">
             {[
               [t('Crea tu cuenta'), t('Regístrate como posadero. Publicar es gratis y no hay mensualidad.')],
               [t('Publica tu posada'), t('Sube fotos, precios, habitaciones y las formas de pago que aceptas.')],

@@ -159,7 +159,7 @@ export default function AdminDashboard({ adminName, adminEmail }: { adminName: s
       <style>{`
         :root{--indigo:#1A2B4C;--cacao:#E67E22;--cacao-dark:#C96510;--sand:#FDFBF7;--muted:#7A8699;--line:rgba(26,43,76,0.09);--green:#10b981;--red:#ef4444;}
         *,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
-        body{font-family:'Inter',sans-serif;background:#F4F6F9;color:var(--indigo);}
+        body{font-family:var(--font-jakarta),'Plus Jakarta Sans',sans-serif;background:#F4F6F9;color:var(--indigo);}
         a{color:inherit;text-decoration:none;}
 
         /* Sidebar */

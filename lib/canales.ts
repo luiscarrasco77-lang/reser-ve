@@ -4,7 +4,7 @@ import { getDb } from './db'
 import { calendarFeeds, posadaRooms, posadas } from './db/schema'
 import { addDays } from './availability'
 import { getRooms, listReservations, type Reservation, type Room } from './pms'
-import { offerKey, roomTipo, type RoomOffer } from './room-types'
+import { ENTERA, offerKey, roomTipo, type RoomOffer } from './room-types'
 
 // ─── Canales (gestor de canales por iCal) ──────────────────────────────────────
 // Cada "conexión" une un anuncio de Booking/Airbnb/Expedia/Google con una o varias
@@ -33,7 +33,7 @@ export async function freeRooms(p: P, start: string, end: string, excludeKey?: s
 
 // Habitaciones agrupadas por tipo (tipo + capacidad + precio), con cuántas quedan libres en
 // [start, end). Sin fechas, "libres" = todas. `freeIds` solo para uso interno (no exponer).
-export async function roomOffers(p: P & { precio: number }, start?: string, end?: string) {
+export async function roomOffers(p: P & { precio: number; enteraPrecio?: number | null }, start?: string, end?: string) {
   const rooms = await getRooms(p)
   const usable = rooms.filter(r => r.housekeeping !== 'fuera_servicio')
   const free = start && end ? new Set((await freeRooms(p, start, end, undefined, undefined, usable)).map(r => r.id)) : new Set(usable.map(r => r.id))
@@ -47,7 +47,13 @@ export async function roomOffers(p: P & { precio: number }, start?: string, end?
     if (free.has(r.id)) { o.libres++; o.freeIds.push(r.id) }
     map.set(key, o)
   }
-  return [...map.values()].sort((a, b) => a.precio - b.precio || a.capacity - b.capacity)
+  const list = [...map.values()].sort((a, b) => a.precio - b.precio || a.capacity - b.capacity)
+  // Posada entera: solo si el posadero la ofrece; disponible si todas las habitaciones están libres.
+  if (p.enteraPrecio && p.enteraPrecio > 0 && usable.length > 0) {
+    const allFree = usable.every(r => free.has(r.id))
+    list.push({ key: ENTERA, tipo: ENTERA, label: 'Posada entera', camas: '', capacity: p.capacidad, precio: p.enteraPrecio, total: 1, libres: allFree ? 1 : 0, freeIds: allFree ? usable.map(r => r.id) : [] })
+  }
+  return list
 }
 
 // Asigna automáticamente habitaciones libres (las primeras del plano que quepan).

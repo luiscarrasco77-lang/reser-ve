@@ -81,7 +81,7 @@ export default async function DestinoPage({
         html { scroll-behavior: smooth; }
         body {
           margin: 0;
-          font-family: 'Inter', sans-serif;
+          font-family: var(--font-jakarta),'Plus Jakarta Sans', sans-serif;
           background:
             radial-gradient(circle at top left, rgba(230,126,34,0.08) 0%, transparent 28%),
             radial-gradient(circle at top right, rgba(26,43,76,0.06) 0%, transparent 30%),

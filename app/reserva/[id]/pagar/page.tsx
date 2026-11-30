@@ -234,7 +234,7 @@ function Shell({ children }: { children: React.ReactNode }) {
   return (
     <>
       <style>{`
-        body{background:#FDFBF7;font-family:'Inter',system-ui,sans-serif;color:#1A2B4C;margin:0}
+        body{background:#FDFBF7;font-family:var(--font-jakarta),'Plus Jakarta Sans',system-ui,sans-serif;color:#1A2B4C;margin:0}
         .nav{display:flex;justify-content:space-between;align-items:center;padding:1rem 1.5rem;background:white;border-bottom:1px solid rgba(26,43,76,.08)}
         .logo{font-weight:800;font-size:1.3rem;letter-spacing:-.04em;color:#1A2B4C;text-decoration:none}.logo span{color:#E67E22}
         .wrap{max-width:1040px;width:100%;box-sizing:border-box;margin:0 auto;padding:2rem 1.25rem 4rem}

@@ -53,7 +53,7 @@ export default async function CorreoPage({ searchParams }: { searchParams: Promi
   )
 
   return (
-    <div style={{ minHeight: '100vh', background: '#FDFBF7', fontFamily: "'Inter',system-ui,sans-serif", color: '#1A2B4C' }}>
+    <div style={{ minHeight: '100vh', background: '#FDFBF7', fontFamily: "var(--font-jakarta),'Plus Jakarta Sans',system-ui,sans-serif", color: '#1A2B4C' }}>
       <div style={{ maxWidth: 1150, margin: '0 auto', padding: '2rem 1.25rem' }}>
         <Link href="/admin" style={{ color: '#7A8699', textDecoration: 'none', fontSize: '.85rem' }}>← Volver al panel</Link>
         <h1 style={{ fontFamily: "'Playfair Display',Georgia,serif", fontSize: '1.8rem', margin: '.6rem 0 .2rem' }}>Correo</h1>

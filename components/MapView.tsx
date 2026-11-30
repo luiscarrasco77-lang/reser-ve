@@ -247,7 +247,7 @@ export default function MapView({
         .mkr {
           display: inline-flex; align-items: center; justify-content: center;
           background: #FFFDF8; color: #1A2B4C;
-          font-family: 'Inter', system-ui, sans-serif; font-size: 13px; font-weight: 800;
+          font-family: var(--font-jakarta),'Plus Jakarta Sans', system-ui, sans-serif; font-size: 13px; font-weight: 800;
           padding: 6px 12px; border-radius: 999px;
           box-shadow: 0 2px 10px rgba(26,43,76,0.22), 0 0 0 1px rgba(26,43,76,0.08);
           white-space: nowrap; user-select: none;
@@ -261,7 +261,7 @@ export default function MapView({
         .mkr.proximity { background: #FFF3E4; color: #C96510; }
         .mkr-tip .maplibregl-popup-content {
           background: #1A2B4C; color: #fff; border-radius: 12px; padding: 8px 12px;
-          box-shadow: 0 8px 24px rgba(26,43,76,0.35); font-family: 'Inter', system-ui, sans-serif;
+          box-shadow: 0 8px 24px rgba(26,43,76,0.35); font-family: var(--font-jakarta),'Plus Jakarta Sans', system-ui, sans-serif;
         }
         .mkr-tip.maplibregl-popup-anchor-bottom .maplibregl-popup-tip { border-top-color: #1A2B4C; }
         .mkr-tip.maplibregl-popup-anchor-top .maplibregl-popup-tip { border-bottom-color: #1A2B4C; }

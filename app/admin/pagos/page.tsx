@@ -149,7 +149,7 @@ function Empty({ children }: { children: React.ReactNode }) { return <div classN
 
 function Page({ children }: { children: React.ReactNode }) {
   return (
-    <div style={{ minHeight: '100vh', background: '#FDFBF7', fontFamily: "'Inter',system-ui,sans-serif", color: '#1A2B4C' }}>
+    <div style={{ minHeight: '100vh', background: '#FDFBF7', fontFamily: "var(--font-jakarta),'Plus Jakarta Sans',system-ui,sans-serif", color: '#1A2B4C' }}>
       <style>{`
         .wrapA{max-width:1100px;width:100%;box-sizing:border-box;margin:0 auto;padding:2rem 1.25rem 4rem}
         .muted{color:#7A8699}.small{font-size:.8rem}

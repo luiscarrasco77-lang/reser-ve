@@ -15,6 +15,9 @@ function HabitacionesInner() {
   const [add, setAdd] = useState({ tipo: 'matrimonial', qty: 1, capacity: 2, precio: 0 })
   const [modo, setModo] = useState<'habitacion' | 'persona'>('habitacion')
   const [extras, setExtras] = useState<Extra[]>([])
+  // Alquilar la posada entera: activado + precio por noche de toda la posada.
+  const [entera, setEntera] = useState(false)
+  const [enteraPrecio, setEnteraPrecio] = useState(0)
   const base = data?.posada?.precio ?? 0
   useEffect(() => {
     if (!data) return
@@ -22,6 +25,8 @@ function HabitacionesInner() {
     setAdd(a => ({ ...a, precio: a.precio || data.posada?.precio || 0 }))
     setModo(data.posada?.precioModo === 'persona' ? 'persona' : 'habitacion')
     setExtras((data.posada?.extras ?? []) as Extra[])
+    const ep = (data.posada as { enteraPrecio?: number | null } | undefined)?.enteraPrecio ?? null
+    setEntera(!!ep); setEnteraPrecio(ep ?? 0)
   }, [data])
 
   // Resumen por tipo, como lo verá el huésped.
@@ -37,7 +42,7 @@ function HabitacionesInner() {
 
   async function save() {
     setBusy(true); setMsg('')
-    const r = await fetch('/api/host/rooms', { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ posada: data!.posada!.slug, rooms: rows, precioModo: modo, extras }) })
+    const r = await fetch('/api/host/rooms', { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ posada: data!.posada!.slug, rooms: rows, precioModo: modo, extras, enteraPrecio: entera && enteraPrecio > 0 ? enteraPrecio : null }) })
     const d = await r.json().catch(() => ({}))
     setBusy(false)
     setMsg(r.ok ? `✓ Guardado: ${d.habitaciones} habitaciones para ${d.capacidad} personas, desde $${d.precio} ${modo === 'persona' ? 'por persona y noche' : 'la noche'}.` : d.error ?? 'No se pudo guardar')
@@ -64,6 +69,12 @@ function HabitacionesInner() {
       <style>{`
         .hb-row{display:grid;grid-template-columns:22px minmax(0,1.4fr) minmax(0,1fr) 70px 86px auto;gap:.5rem;align-items:center;padding:.45rem 0;border-bottom:1px solid rgba(26,43,76,.06)}
         .hb-modo{display:flex;flex-wrap:wrap;gap:.6rem;align-items:stretch;margin-bottom:1rem}
+        .hb-entera{border:1.5px dashed rgba(230,126,34,.45);background:#FFFBF5;padding:.85rem 1rem;margin-bottom:1rem;display:flex;flex-direction:column;gap:.7rem}
+        .hb-entera-toggle{display:flex;gap:.7rem;align-items:flex-start;cursor:pointer;color:#1A2B4C}
+        .hb-entera-toggle input{width:18px;height:18px;margin-top:2px;accent-color:#C96510;flex:none}
+        .hb-entera-toggle span{display:flex;flex-direction:column;gap:.2rem;font-size:.9rem}
+        .hb-entera-toggle small,.hb-entera-price small{color:#5B6880;font-size:.8rem;line-height:1.45}
+        .hb-entera-price{display:flex;flex-wrap:wrap;align-items:center;gap:.5rem .8rem;font-size:.85rem;font-weight:600;color:#1A2B4C}
         .hb-modo>span{width:100%;font-weight:700;font-size:.85rem;color:#1A2B4C}
         .hb-modo button{flex:1 1 220px;text-align:left;border:1.5px solid rgba(26,43,76,.12);background:#fff;padding:.7rem .85rem;font:700 .88rem inherit;color:#1A2B4C;cursor:pointer;display:flex;flex-direction:column;gap:.2rem}
         .hb-modo button small{font-weight:500;font-size:.75rem;color:#7A8699}
@@ -98,6 +109,18 @@ function HabitacionesInner() {
               <span>¿Cómo cobras?</span>
               <button className={modo === 'habitacion' ? 'on' : ''} onClick={() => setModo('habitacion')}>Por habitación<small>Precio por habitación y noche, vayan 1 o 2 personas</small></button>
               <button className={modo === 'persona' ? 'on' : ''} onClick={() => setModo('persona')}>Por persona<small>Precio por persona y noche (cada habitación cobra según cuántos duerman)</small></button>
+            </div>
+            <div className="hb-entera">
+              <label className="hb-entera-toggle">
+                <input type="checkbox" checked={entera} onChange={e => { setEntera(e.target.checked); if (e.target.checked && !enteraPrecio) setEnteraPrecio(rows.reduce((s, r) => s + r.precio, 0)) }} />
+                <span><strong>Permitir alquilar la posada entera</strong><small>El huésped puede reservar todas las habitaciones para su grupo, a un precio por noche que tú fijas. Solo se ofrece en fechas en que todas estén libres.</small></span>
+              </label>
+              {entera && (
+                <label className="hb-entera-price">Precio por noche de la posada entera (USD)
+                  <input className="pms-in" style={{ width: 120 }} type="number" min={1} max={50000} value={enteraPrecio || ''} onChange={e => setEnteraPrecio(parseInt(e.target.value) || 0)} />
+                  <small>Para {rows.reduce((s, r) => s + r.capacity, 0)} personas · por separado sumarían ${rows.reduce((s, r) => s + r.precio, 0)} por noche</small>
+                </label>
+              )}
             </div>
             <div className="hb-add">
               <label>Agregar
@@ -141,7 +164,7 @@ function HabitacionesInner() {
               </div>
             ))}
             <div className="pms-actions">
-              <button className="pms-btn" disabled={busy || rows.some(r => r.precio < 1)} onClick={save}>{busy ? 'Guardando…' : 'Guardar'}</button>
+              <button className="pms-btn" disabled={busy || rows.some(r => r.precio < 1) || (entera && enteraPrecio < 1)} onClick={save}>{busy ? 'Guardando…' : 'Guardar'}</button>
             </div>
             {msg && <div className={msg.startsWith('✓') ? 'pms-ok' : 'pms-err'}>{msg}</div>}
             <div className="hb-ex">
@@ -164,7 +187,7 @@ function HabitacionesInner() {
                   <button key={n as string} className="pms-chip" onClick={() => setExtras(xs => [...xs, { id: '', nombre: n as string, precio: pr as number, unidad: u as string }])}>+ {n} (${pr} {extraUnidad(u as string).short})</button>
                 ))}
               </div>
-              <div className="pms-actions"><button className="pms-btn" disabled={busy || rows.some(r => r.precio < 1)} onClick={save}>{busy ? 'Guardando…' : 'Guardar todo'}</button></div>
+              <div className="pms-actions"><button className="pms-btn" disabled={busy || rows.some(r => r.precio < 1) || (entera && enteraPrecio < 1)} onClick={save}>{busy ? 'Guardando…' : 'Guardar todo'}</button></div>
             </div>
             <p className="pms-muted pms-small" style={{ marginTop: '1rem' }}>Las habitaciones del mismo tipo, capacidad y precio se muestran juntas al huésped (“3 Matrimoniales disponibles”). El número de habitaciones, la capacidad total y el precio “desde” de tu posada se ajustan solos. Si quitas una habitación, sus reservas quedan en “Sin asignar” en el plano.</p>
           </div>

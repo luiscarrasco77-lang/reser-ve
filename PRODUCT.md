@@ -46,7 +46,7 @@ RESER-VE es una plataforma de reservas exclusivamente de posadas venezolanas. Co
 
 ## Brand Commitments
 
-- **Identidad visual actual es vinculante** (decisión del usuario, nov 2026, tras rechazar mundos nuevos): conservar los colores índigo `#1A2B4C`, naranja cacao `#E67E22` y fondo arena `#FDFBF7`, la tipografía Playfair Display (titulares, con cursiva de acento) + Inter, y el logo RESER-VE (`public/images/logo-horizontal.svg`, `logo-icon.svg`). El rediseño perfecciona esta identidad; no la reemplaza.
+- **Identidad visual actual es vinculante** (decisión del usuario, nov 2026, tras rechazar mundos nuevos): conservar los colores índigo `#1A2B4C`, naranja cacao `#E67E22` y fondo arena `#FDFBF7`, la tipografía Playfair Display (titulares, con cursiva de acento) + **Plus Jakarta Sans** para el texto (cambio pedido por el usuario en nov 2026, reemplaza a Inter; archivos en `app/fonts`), y el logo RESER-VE (`public/images/logo-horizontal.svg`, `logo-icon.svg`). El rediseño perfecciona esta identidad; no la reemplaza.
 
 ## Evidence on Hand
 

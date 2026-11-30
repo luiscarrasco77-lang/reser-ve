@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse, after } from 'next/server'
 import { isRangeAvailable, syncStaleFeeds } from '@/lib/availability'
 import { roomOffers } from '@/lib/canales'
-import { extraTotal, nightlyPrice, suggest, type Extra, type PrecioModo } from '@/lib/room-types'
+import { extraTotal, isEntera, nightlyPrice, suggest, type Extra, type PrecioModo } from '@/lib/room-types'
 import { parseId, readJson } from '@/lib/http'
 import { BOOKINGS_OPEN, PRIVATE_PHASE_MSG } from '@/lib/constants'
 import { getDb } from '@/lib/db'
@@ -144,10 +144,15 @@ export async function POST(req: NextRequest) {
   if (!chosen.length || chosen.some(c => !c.o)) {
     return NextResponse.json({ error: offers.length ? 'Esas fechas ya no están disponibles' : 'Esta posada aún no tiene habitaciones' }, { status: 409 })
   }
+  // La posada entera va sola (una vez) y no se mezcla con habitaciones sueltas.
+  const enteraSel = chosen.find(c => isEntera(c.o!))
+  if (enteraSel && (chosen.length > 1 || enteraSel.qty !== 1)) {
+    return NextResponse.json({ error: 'La posada entera se reserva sola, sin habitaciones adicionales' }, { status: 400 })
+  }
   if (chosen.some(c => c.qty > c.o!.libres)) {
     return NextResponse.json({ error: 'Ya no quedan suficientes habitaciones de ese tipo en esas fechas' }, { status: 409 })
   }
-  const roomCount = chosen.reduce((n, c) => n + c.qty, 0)
+  const roomCount = enteraSel ? enteraSel.o!.freeIds.length : chosen.reduce((n, c) => n + c.qty, 0)
   const cap = chosen.reduce((n, c) => n + c.qty * c.o!.capacity, 0)
   if (guests > cap) {
     return NextResponse.json({ error: `Las habitaciones elegidas son para ${cap} ${cap === 1 ? 'persona' : 'personas'}: agrega otra habitación` }, { status: 400 })
@@ -176,7 +181,7 @@ export async function POST(req: NextRequest) {
   const bookingCode = `RV-${year}-${Math.random().toString(36).slice(2, 8).toUpperCase()}`
 
   // Habitaciones concretas de los tipos elegidos (el posadero puede moverlas en el plano).
-  const roomIds = chosen.flatMap(c => c.o!.freeIds.slice(0, c.qty))
+  const roomIds = enteraSel ? enteraSel.o!.freeIds : chosen.flatMap(c => c.o!.freeIds.slice(0, c.qty))
 
   const [booking] = await db.insert(bookings).values({
     bookingCode, posadaId, checkIn, checkOut, nights, totalPrice, roomIds, roomSelection, extrasSelection,

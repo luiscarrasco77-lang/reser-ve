@@ -114,7 +114,7 @@ export default async function PosaderosPage() {
           --sh: 0 8px 32px rgba(26,43,76,0.10);
         }
         *, *::before, *::after { margin:0; padding:0; box-sizing:border-box; }
-        body { font-family:'Inter',sans-serif; background:var(--sand); color:var(--indigo); }
+        body { font-family:var(--font-jakarta),'Plus Jakarta Sans',sans-serif; background:var(--sand); color:var(--indigo); }
 
         /* Nav */
         .nav {
@@ -218,6 +218,18 @@ export default async function PosaderosPage() {
         }
         .benefit-title { font-size:0.98rem; font-weight:700; margin-bottom:0.48rem; color:var(--indigo); }
         .benefit-desc { font-size:0.86rem; color:var(--muted); line-height:1.65; }
+
+        /* Próximamente */
+        .soon { margin-top:2rem; background:var(--indigo); color:white; border-radius:16px; padding:1.9rem 1.7rem; }
+        .soon-tag { display:inline-block; font-size:.75rem; font-weight:700; color:var(--indigo); background:#FFC88A; padding:.28rem .7rem; border-radius:999px; margin-bottom:.9rem; }
+        .soon-title { font-family:'Playfair Display',Georgia,serif; font-size:1.6rem; font-weight:700; margin-bottom:.5rem; }
+        .soon-desc { color:rgba(255,255,255,.75); font-size:.95rem; line-height:1.65; max-width:62ch; margin-bottom:1.4rem; }
+        .soon-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:1rem; }
+        @media(max-width:760px){ .soon-grid { grid-template-columns:1fr; } }
+        .soon-item { display:flex; gap:.8rem; align-items:flex-start; background:rgba(255,255,255,.06); border:1px solid rgba(255,255,255,.12); border-radius:12px; padding:1rem; color:#FFC88A; }
+        .soon-item div { display:flex; flex-direction:column; gap:.2rem; }
+        .soon-item strong { color:white; font-size:.95rem; }
+        .soon-item span { color:rgba(255,255,255,.7); font-size:.86rem; line-height:1.5; }
 
         /* Terms */
         .terms-grid { display:grid; grid-template-columns:repeat(4,1fr); gap:1.2rem; }
@@ -335,6 +347,27 @@ export default async function PosaderosPage() {
               <div className="benefit-desc">{t(b.desc)}</div>
             </div>
           ))}
+        </div>
+
+        {/* Próximas fases: visibilidad y digitalización */}
+        <div className="soon">
+          <div className="soon-tag">{t('Próximamente')}</div>
+          <h3 className="soon-title">{t('Planes de visibilidad y digitalización')}</h3>
+          <p className="soon-desc">{t('En las siguientes fases de la plataforma ofreceremos planes para que tu posada destaque, y la digitalización de tu posada con fotos y videos profesionales. Si te unes ahora, serás de los primeros en saberlo.')}</p>
+          <div className="soon-grid">
+            <div className="soon-item">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M3 3v18h18"/><path d="M7 15l4-4 3 3 5-6"/></svg>
+              <div><strong>{t('Planes de visibilidad')}</strong><span>{t('Más presencia para tu posada dentro de RESER-VE.')}</span></div>
+            </div>
+            <div className="soon-item">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
+              <div><strong>{t('Fotos profesionales')}</strong><span>{t('Una sesión de fotos para mostrar tu posada como es.')}</span></div>
+            </div>
+            <div className="soon-item">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><polygon points="23 7 16 12 23 17 23 7"/><rect x="1" y="5" width="15" height="14" rx="2" ry="2"/></svg>
+              <div><strong>{t('Videos profesionales')}</strong><span>{t('Videos de tu posada para tu página y tus redes.')}</span></div>
+            </div>
+          </div>
         </div>
 
         {/* Vision callout */}

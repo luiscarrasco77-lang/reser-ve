@@ -26,7 +26,7 @@ export default function BecomeHost({ name }: { name: string }) {
   )
 
   return (
-    <div style={{ minHeight: '100vh', background: '#FDFBF7', fontFamily: "'Inter',system-ui,sans-serif", color: '#1A2B4C', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '2.5rem 1.25rem' }}>
+    <div style={{ minHeight: '100vh', background: '#FDFBF7', fontFamily: "var(--font-jakarta),'Plus Jakarta Sans',system-ui,sans-serif", color: '#1A2B4C', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '2.5rem 1.25rem' }}>
       <div style={{ background: 'white', border: '1.5px solid rgba(26,43,76,.08)', borderRadius: 24, boxShadow: '0 16px 56px rgba(26,43,76,.10)', padding: '2.2rem 2rem', maxWidth: 520, width: '100%' }}>
         <div style={{ fontSize: '.72rem', fontWeight: 800, letterSpacing: '.14em', textTransform: 'uppercase', color: '#E67E22' }}>{t('Modo posadero')}</div>
         <h1 style={{ fontFamily: "'Playfair Display',Georgia,serif", fontSize: '1.8rem', margin: '.4rem 0 .5rem', lineHeight: 1.15 }}>{name ? t('{name}, publica tu posada', { name: name.split(' ')[0] }) : t('Publica tu posada')}</h1>

@@ -20,7 +20,7 @@ export default function TasaDelDia({ dark = false, style }: { dark?: boolean; st
     <div title={t('Tasa con la que RESER-VE cobra en bolívares (Pago Móvil). Se fija cada mañana con el mercado de USDT en Binance.')}
       style={{
         display: 'inline-flex', alignItems: 'center', gap: '.45rem', padding: '.45rem .85rem', borderRadius: 999,
-        fontFamily: 'Inter, sans-serif', fontSize: '.8rem', fontWeight: 600, lineHeight: 1.2, maxWidth: '100%',
+        fontFamily: 'var(--font-jakarta), sans-serif', fontSize: '.8rem', fontWeight: 600, lineHeight: 1.2, maxWidth: '100%',
         background: dark ? 'rgba(255,255,255,.14)' : 'rgba(26,43,76,.06)', color: dark ? '#fff' : '#1A2B4C',
         border: dark ? '1px solid rgba(255,255,255,.25)' : '1px solid rgba(26,43,76,.1)', backdropFilter: dark ? 'blur(8px)' : undefined,
         ...style,

@@ -9,6 +9,7 @@ import { venezuelaLocations } from '@/lib/locations-ve'
 import { searchPosadas, resolveLocation, type SearchOptions } from '@/lib/search'
 import { regions, findRegionsByQuery, type Region } from '@/lib/regions'
 import NavUser from '@/components/NavUser'
+import { useRevealOnMobile, initialCalendarMonth } from '@/lib/use-reveal'
 import { ratingText } from '@/lib/rating'
 import { PAGO_PUBLICO } from '@/lib/payments-client'
 import { useBookingsOpen, PrivatePhaseNotice } from '@/components/PrivatePhase'
@@ -59,7 +60,7 @@ function Calendar({
 }) {
   const { t, lang } = useLang()
   const today = new Date(); today.setHours(0,0,0,0)
-  const [view, setView] = useState(()=>new Date(today.getFullYear(),today.getMonth(),1))
+  const [view, setView] = useState(()=>initialCalendarMonth(checkIn))
   const [hover, setHover] = useState<Date|null>(null)
   const [step, setStep] = useState<'in'|'out'>(checkIn?'out':'in')
   const next = addMonths(view,1)
@@ -398,7 +399,6 @@ function BuscarContent() {
 
   // UI state
   const [showDate,    setShowDate]    = useState(false)
-  const [showPay,     setShowPay]     = useState(false)
   const [suggestions, setSuggestions] = useState<Array<{label:string;sub:string;lat?:number;lng?:number;isStatic:boolean;isRegion?:boolean;regionId?:string}>>([])
   const [showSug,     setShowSug]     = useState(false)
   const [sugLoading,  setSugLoading]  = useState(false)
@@ -424,15 +424,17 @@ function BuscarContent() {
 
   const inputRef  = useRef<HTMLInputElement>(null)
   const dateRef   = useRef<HTMLDivElement>(null)
-  const payRef    = useRef<HTMLDivElement>(null)
+  const locRef    = useRef<HTMLDivElement>(null)
   const sugRef    = useRef<HTMLDivElement>(null)
+  // Teléfono: al abrir sugerencias o fechas, la página baja para que el panel se vea entero.
+  useRevealOnMobile(showSug, locRef)
+  useRevealOnMobile(showDate, dateRef)
   const nomTimer  = useRef<ReturnType<typeof setTimeout>|null>(null)
 
   // Close panels on outside click
   useEffect(()=>{
     function h(e:MouseEvent){
       if (dateRef.current && !dateRef.current.contains(e.target as Node)) setShowDate(false)
-      if (payRef.current  && !payRef.current.contains(e.target as Node))  setShowPay(false)
       if (sugRef.current  && !sugRef.current.contains(e.target as Node) && e.target!==inputRef.current) setShowSug(false)
     }
     document.addEventListener('mousedown',h)
@@ -565,7 +567,7 @@ function BuscarContent() {
       <style>{`
         :root{--indigo:#1A2B4C;--cacao:#E67E22;--cacao-dark:#C96510;--sand:#FDFBF7;--muted:#7A8699;--line:rgba(26,43,76,0.09);--sh:0 4px 24px rgba(26,43,76,0.10);--shl:0 16px 52px rgba(26,43,76,0.16);}
         *{margin:0;padding:0;box-sizing:border-box;}
-        html,body{font-family:var(--font-inter),'Inter',sans-serif;background:var(--sand);color:var(--indigo);}
+        html,body{font-family:var(--font-jakarta),'Plus Jakarta Sans',sans-serif;background:var(--sand);color:var(--indigo);}
         .nav{position:sticky;top:var(--pp-h,0px);z-index:200;display:flex;align-items:center;justify-content:space-between;padding:0.9rem 1.75rem;background:white;border-bottom:1px solid var(--line);}
         .logo{font-size:1.5rem;font-weight:800;letter-spacing:-0.04em;color:var(--indigo);text-decoration:none;}
         .logo span{color:var(--cacao);}
@@ -809,6 +811,19 @@ function BuscarContent() {
 
         /* El segmento activo del buscador se marca al enfocarlo con teclado. */
         .sb-seg:focus-within{background:rgba(230,126,34,0.07);}
+
+        /* ── Teléfono: la barra no se queda fija tapando la lista; paneles que caben ── */
+        .sb-seg{scroll-margin-top:calc(var(--pp-h,0px) + 70px);}
+        @media(max-width:680px){
+          .sb-wrap{position:static;padding:.6rem 1rem;}
+          .sb-txt,.sb-val{font-size:16px!important;} /* 16px: iOS no hace zoom al escribir */
+          .sb-drop,.sb-date-drop{left:0;right:0;min-width:0;width:auto;transform:none;max-height:calc(100dvh - var(--pp-h,0px) - 70px - 80px - 72px);overflow-y:auto;overscroll-behavior:contain;}
+          .sb-date-drop{padding:.85rem;}
+          .cal-double{grid-template-columns:1fr;}
+          .cal-double > :nth-child(2){display:none;} /* un mes a la vez */
+          .cal-grid{max-width:320px;margin:0 auto;}
+          .cal-day{aspect-ratio:auto;height:38px;font-size:.85rem;}
+        }
       `}</style>
 
       {/* NAV */}
@@ -826,7 +841,7 @@ function BuscarContent() {
       <div className="sb-wrap">
         <div className="sb-bar">
           {/* Location */}
-          <div className="sb-seg" style={{flex:'1.6'}}>
+          <div className="sb-seg" style={{flex:'1.6'}} ref={locRef}>
             <div className="sb-lbl">{t("Destino")}</div>
             <div className="sb-loc-row">
               <input ref={inputRef} className="sb-txt" aria-label={t('Destino')} placeholder={t('¿A dónde vas?')} value={query}
@@ -910,7 +925,7 @@ function BuscarContent() {
 
           {/* Dates */}
           <div className={`sb-seg${showDate?' open':''}`} style={{flex:'1.3'}} ref={dateRef}
-            onClick={()=>{setShowDate(v=>!v);setShowPay(false)}}>
+            onClick={()=>setShowDate(v=>!v)}>
             <div className="sb-lbl">{t("Fechas")}</div>
             <div className={`sb-val${!checkIn&&!isFlexible?' sb-ph':''}`}>{dateLabel}</div>
             {showDate && (
@@ -927,24 +942,7 @@ function BuscarContent() {
             )}
           </div>
 
-          {/* Payment */}
-          <div className={`sb-seg${showPay?' open':''}`} ref={payRef}
-            onClick={()=>{setShowPay(v=>!v);setShowDate(false)}}>
-            <div className="sb-lbl">{t("Pago")}</div>
-            <div className={`sb-val${!metodoPago?' sb-ph':''}`}>{metodoPago?t(metodoPago):t('Cualquier opción')}</div>
-            {showPay && (
-              <div className="sb-pay-drop" onClick={e=>e.stopPropagation()}>
-                {PAY_OPTS.map(({value,label})=>(
-                  <div key={value} className={`sb-pay-row${metodoPago===value?' sel':''}`}
-                    onMouseDown={()=>{setMetodoPago(value);setShowPay(false)}}>
-                    {t(label)}{metodoPago===value&&<span style={{marginLeft:'auto',color:'var(--cacao)'}}>✓</span>}
-                  </div>
-                ))}
-              </div>
-            )}
-          </div>
-
-          <button className="sb-go" onClick={()=>{setShowSug(false);setShowDate(false);setShowPay(false)}}>
+          <button className="sb-go" onClick={()=>{setShowSug(false);setShowDate(false)}}>
             <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
             {t("Buscar")}
           </button>

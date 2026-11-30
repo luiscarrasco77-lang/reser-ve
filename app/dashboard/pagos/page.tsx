@@ -62,7 +62,7 @@ export default function PagosPosadero() {
     <>
       <DashboardNav />
       <style>{`
-        body{background:#FDFBF7;font-family:'Inter',system-ui,sans-serif;color:#1A2B4C;margin:0}
+        body{background:#FDFBF7;font-family:var(--font-jakarta),'Plus Jakarta Sans',system-ui,sans-serif;color:#1A2B4C;margin:0}
         .w{max-width:1050px;width:100%;box-sizing:border-box;margin:0 auto;padding:2rem 1.25rem 4rem}
         h1{font-family:'Playfair Display',Georgia,serif;font-size:1.9rem;margin:0 0 .3rem}
         .muted{color:#7A8699}.small{font-size:.8rem}

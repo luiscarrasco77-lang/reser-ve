@@ -53,7 +53,7 @@ function RegisterForm() {
       <style>{`
         :root{--indigo:#1A2B4C;--cacao:#E67E22;--cacao-dark:#C96510;--sand:#FDFBF7;--muted:#7A8699;--line:rgba(26,43,76,0.08);}
         *,*::before,*::after{margin:0;padding:0;box-sizing:border-box;}
-        body{font-family:'Inter',sans-serif;background:var(--sand);color:var(--indigo);min-height:100dvh;display:flex;flex-direction:column;}
+        body{font-family:var(--font-jakarta),'Plus Jakarta Sans',sans-serif;background:var(--sand);color:var(--indigo);min-height:100dvh;display:flex;flex-direction:column;}
         .auth-wrap{flex:1;display:flex;align-items:center;justify-content:center;padding:2rem 1.25rem;}
         .auth-card{background:white;border:1.5px solid var(--line);border-radius:12px;padding:2.4rem 2.2rem;width:100%;max-width:440px;box-shadow:0 16px 56px rgba(26,43,76,0.10);}
         .auth-logo{text-align:center;margin-bottom:1.8rem;}

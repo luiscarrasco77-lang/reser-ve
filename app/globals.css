@@ -36,7 +36,7 @@ html {
 }
 
 body {
-  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  font-family: var(--font-jakarta), -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
   background: #0A0A08;
   color: #F5F0E8;
 }
@@ -123,3 +123,20 @@ input, select, textarea, button {
   outline-offset: 3px;
 }
 :where(input, select, textarea):focus-visible { outline-offset: 1px; }
+
+/* Flechas de filas deslizables (components/ScrollArrows). */
+.sa { display: flex; align-items: center; gap: .5rem; flex: none; }
+.sa-btns { display: inline-flex; gap: .5rem; flex: none; }
+.sa .sa-btn { flex: none; min-width: 40px; max-width: 40px; padding: 0; }
+.sa-btn { width: 40px; height: 40px; display: inline-flex; align-items: center; justify-content: center;
+  border: 1.5px solid rgba(26,43,76,.18); background: #fff; color: #1A2B4C; border-radius: 50% !important; cursor: pointer; }
+.sa-btn:disabled { opacity: .35; cursor: default; }
+@media (hover: hover) and (pointer: fine) { .sa-btn:not(:disabled):hover { border-color: #1A2B4C; } }
+.sa-hint { display: none; font-size: .85rem; font-weight: 600; color: #5B6880; white-space: nowrap; }
+.sa-hint-arrow { display: inline-block; animation: saNudge 1.6s var(--ease-out, ease-out) 3; }
+@keyframes saNudge { 0%, 60%, 100% { transform: none; } 30% { transform: translateX(4px); } }
+/* Pantallas táctiles: el aviso de deslizar; las flechas siguen ahí para quien prefiera tocarlas. */
+@media (hover: none), (max-width: 700px) { .sa-hint { display: inline; } }
+.sa-dark .sa-btn { background: transparent; color: #fff; border-color: rgba(255,255,255,.35); }
+.sa-dark .sa-hint { color: rgba(255,255,255,.75); }
+@media (prefers-reduced-motion: reduce) { .sa-hint-arrow { animation: none; } }

@@ -59,7 +59,7 @@ export default function FavoriteButton({ posadaId, variant = 'card' }: { posadaI
         background: 'rgba(255,255,255,0.95)', cursor: 'pointer',
         boxShadow: '0 2px 10px rgba(26,43,76,0.12)', transition: 'transform 160ms var(--ease-out), border-color 160ms ease, opacity 160ms ease',
         opacity: ready ? 1 : 0.6,
-        fontFamily: 'Inter, sans-serif', fontSize: '0.84rem', fontWeight: 600, color: 'var(--indigo, #1A2B4C)',
+        fontFamily: 'var(--font-jakarta), sans-serif', fontSize: '0.84rem', fontWeight: 600, color: 'var(--indigo, #1A2B4C)',
       }}
     >
       <svg width="18" height="18" viewBox="0 0 24 24"

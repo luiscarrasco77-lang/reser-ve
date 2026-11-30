@@ -18,7 +18,7 @@ export function PrivatePhaseNotice({ compact = false }: { compact?: boolean }) {
       background: 'linear-gradient(135deg, rgba(230,126,34,0.08), rgba(26,43,76,0.05))',
       border: '1.5px dashed rgba(230,126,34,0.45)', borderRadius: 14,
       padding: compact ? '0.75rem 0.9rem' : '1rem 1.1rem', textAlign: 'center',
-      fontFamily: "'Inter', system-ui, sans-serif", color: '#1A2B4C',
+      fontFamily: "var(--font-jakarta),'Plus Jakarta Sans', system-ui, sans-serif", color: '#1A2B4C',
     }}>
       <div style={{ fontWeight: 800, fontSize: compact ? '0.86rem' : '0.95rem' }}>{t("Reservas muy pronto")}</div>
       <div style={{ fontSize: compact ? '0.74rem' : '0.8rem', color: '#7A8699', marginTop: 4, lineHeight: 1.5 }}>
@@ -40,7 +40,7 @@ export function PrivatePhaseBar() {
         :root{--pp-h:34px}
         body{padding-top:var(--pp-h)}
         .pp-bar{position:fixed;top:0;left:0;right:0;height:var(--pp-h);z-index:250;display:flex;align-items:center;justify-content:center;gap:.4rem;
-          background:#1A2B4C;color:rgba(255,255,255,.88);font-family:'Inter',system-ui,sans-serif;font-size:.78rem;padding:0 1rem;white-space:nowrap;overflow:hidden}
+          background:#1A2B4C;color:rgba(255,255,255,.88);font-family:var(--font-jakarta),'Plus Jakarta Sans',system-ui,sans-serif;font-size:.78rem;padding:0 1rem;white-space:nowrap;overflow:hidden}
         .pp-bar strong{color:#FFC88A}
         .pp-bar a{color:#FFC88A;font-weight:700;text-decoration:none}
         .pp-long{overflow:hidden;text-overflow:ellipsis}

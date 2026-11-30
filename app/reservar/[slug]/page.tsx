@@ -9,7 +9,7 @@ import { useBookingsOpen, PrivatePhaseNotice } from '@/components/PrivatePhase'
 import { BOOKINGS_OPEN } from '@/lib/constants'
 import { useLang, useT } from '@/components/LangProvider'
 import type { Lang } from '@/lib/i18n'
-import { extraTotal, extraUnidad, nightlyPrice, suggest, type Extra, type PrecioModo, type RoomOffer } from '@/lib/room-types'
+import { extraTotal, extraUnidad, isEntera, nightlyPrice, suggest, type Extra, type PrecioModo, type RoomOffer } from '@/lib/room-types'
 import { PAGO_PUBLICO } from '@/lib/payments-client'
 
 const MONTHS: Record<Lang, string[]> = {
@@ -118,7 +118,17 @@ function ReservarContent() {
   const unidadPrecio = modo === 'persona' ? t('por persona / noche') : t('por noche')
   const sinCupo = !!offers && offers.length > 0 && llegada && salida && offers.every(o => o.libres === 0)
   const faltaCupo = chosen.length > 0 && capSel < huespedes
-  const setQty = (k: string, q: number) => { setTouched(true); setSel(s0 => ({ ...s0, [k]: q })) }
+  // La posada entera es excluyente: al elegirla se quitan las habitaciones sueltas, y al revés.
+  const setQty = (k: string, q: number) => {
+    setTouched(true)
+    const entera = (offers ?? []).some(o => o.key === k && isEntera(o))
+    setSel(s0 => {
+      if (q > 0 && entera) return { [k]: 1 }
+      const next = { ...s0, [k]: q }
+      if (q > 0) for (const o of offers ?? []) if (isEntera(o)) delete next[o.key]
+      return next
+    })
+  }
 
 
   const handleConfirmar = async (e: React.FormEvent) => {
@@ -156,12 +166,12 @@ function ReservarContent() {
   const isLoading = loadingPosada || authStatus === 'loading'
 
   if (isLoading) {
-    return <div style={{minHeight:'100vh',background:'#FDFBF7',display:'flex',alignItems:'center',justifyContent:'center',fontFamily:'Inter,sans-serif',color:'#1A2B4C'}}>{t("Cargando…")}</div>
+    return <div style={{minHeight:'100vh',background:'#FDFBF7',display:'flex',alignItems:'center',justifyContent:'center',fontFamily:'var(--font-jakarta), sans-serif',color:'#1A2B4C'}}>{t("Cargando…")}</div>
   }
 
   if (notFound || !posada) {
     return (
-      <div style={{minHeight:'100vh',background:'#FDFBF7',display:'flex',flexDirection:'column',alignItems:'center',justifyContent:'center',fontFamily:'Inter,sans-serif',color:'#1A2B4C',gap:'1rem'}}>
+      <div style={{minHeight:'100vh',background:'#FDFBF7',display:'flex',flexDirection:'column',alignItems:'center',justifyContent:'center',fontFamily:'var(--font-jakarta), sans-serif',color:'#1A2B4C',gap:'1rem'}}>
         <p style={{fontSize:'1.1rem',fontWeight:700}}>{t("Posada no encontrada")}</p>
         <Link href="/buscar" style={{color:'#E67E22',textDecoration:'none'}}>{t("← Volver a búsqueda")}</Link>
       </div>
@@ -172,13 +182,13 @@ function ReservarContent() {
     return (
       <div style={{minHeight:'100vh',background:'#FDFBF7',display:'flex',flexDirection:'column',alignItems:'center',justifyContent:'center',padding:'2rem 1.25rem',gap:'1rem'}}>
         <div style={{maxWidth:420,width:'100%'}}><PrivatePhaseNotice /></div>
-        <Link href={`/posadas/${slug}`} style={{color:'#E67E22',textDecoration:'none',fontFamily:'Inter,sans-serif',fontWeight:700,fontSize:'0.9rem'}}>{t('← Volver a {name}', { name: posada.nombre })}</Link>
+        <Link href={`/posadas/${slug}`} style={{color:'#E67E22',textDecoration:'none',fontFamily:'var(--font-jakarta), sans-serif',fontWeight:700,fontSize:'0.9rem'}}>{t('← Volver a {name}', { name: posada.nombre })}</Link>
       </div>
     )
   }
 
   if (authStatus === 'unauthenticated') {
-    return <div style={{minHeight:'100vh',background:'#FDFBF7',display:'flex',alignItems:'center',justifyContent:'center',fontFamily:'Inter,sans-serif',color:'#1A2B4C'}}>{t("Redirigiendo…")}</div>
+    return <div style={{minHeight:'100vh',background:'#FDFBF7',display:'flex',alignItems:'center',justifyContent:'center',fontFamily:'var(--font-jakarta), sans-serif',color:'#1A2B4C'}}>{t("Redirigiendo…")}</div>
   }
 
   return (
@@ -187,7 +197,7 @@ function ReservarContent() {
         @import url('https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;0,700;0,800;1,700&family=Inter:wght@300;400;500;600;700;800&display=swap');
         :root{--indigo:#1A2B4C;--cacao:#E67E22;--cacao-dark:#C96510;--sand:#FDFBF7;--cream:#F5EFE0;--text:#1A2B4C;--muted:#7A8699;--line:rgba(26,43,76,0.08);}
         *{margin:0;padding:0;box-sizing:border-box;}
-        body{font-family:'Inter',sans-serif;background:radial-gradient(circle at top left,rgba(230,126,34,0.05) 0%,transparent 30%),linear-gradient(180deg,#fffefb 0%,var(--sand) 100%);color:var(--text);min-height:100vh;}
+        body{font-family:var(--font-jakarta),'Plus Jakarta Sans',sans-serif;background:radial-gradient(circle at top left,rgba(230,126,34,0.05) 0%,transparent 30%),linear-gradient(180deg,#fffefb 0%,var(--sand) 100%);color:var(--text);min-height:100vh;}
         .grain{position:fixed;inset:0;pointer-events:none;z-index:100;opacity:0.018;background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)'/%3E%3C/svg%3E");}
         .nav{position:sticky;top:var(--pp-h,0px);z-index:60;display:flex;align-items:center;justify-content:space-between;padding:1rem 2rem;background:rgba(253,251,247,0.92);backdrop-filter:blur(18px);border-bottom:1px solid var(--line);box-shadow:0 4px 20px rgba(26,43,76,0.05);}
         .logo{font-size:1.6rem;font-weight:800;letter-spacing:-0.04em;color:var(--indigo);text-decoration:none;}
@@ -215,7 +225,7 @@ function ReservarContent() {
         .form-group{margin-bottom:1.1rem;}
         .form-label{display:block;font-size:0.75rem;font-weight:600;color:var(--indigo);margin-bottom:0.4rem;}
         .form-label .req{color:var(--cacao);margin-left:2px;}
-        .form-input{width:100%;padding:0.85rem 1rem;border:1.5px solid var(--line);border-radius:12px;font-family:'Inter',sans-serif;font-size:0.9rem;color:var(--text);background:white;outline:none;transition:border-color 0.22s,box-shadow 0.22s;}
+        .form-input{width:100%;padding:0.85rem 1rem;border:1.5px solid var(--line);border-radius:12px;font-family:var(--font-jakarta),'Plus Jakarta Sans',sans-serif;font-size:0.9rem;color:var(--text);background:white;outline:none;transition:border-color 0.22s,box-shadow 0.22s;}
         .form-input:focus{border-color:var(--cacao);box-shadow:0 0 0 3px rgba(230,126,34,0.12);}
         .form-input::placeholder{color:rgba(26,43,76,0.25);}
         .form-row{display:grid;grid-template-columns:1fr 1fr;gap:1rem;}
@@ -227,6 +237,10 @@ function ReservarContent() {
         .hab-list{display:flex;flex-direction:column;gap:.6rem;}
         .hab{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:.8rem;align-items:center;background:white;border:1.5px solid var(--line);border-radius:10px;padding:.85rem 1rem;transition:border-color .2s;}
         .hab.on{border-color:var(--cacao);background:rgba(230,126,34,0.04);}
+        .hab-entera{border-style:dashed;}
+        .hab-entera.on{border-style:solid;}
+        .hab-entera-pick{display:inline-flex;align-items:center;gap:.45rem;font-weight:600;font-size:.88rem;color:var(--indigo);cursor:pointer;min-height:44px;padding:0 .4rem;}
+        .hab-entera-pick input{width:18px;height:18px;accent-color:#C96510;cursor:pointer;}
         .hab.off{opacity:.55;}
         .hab-name{font-weight:700;font-size:.92rem;color:var(--indigo);}
         .hab-cap{font-size:.7rem;margin-left:.3rem;letter-spacing:-.1em;}
@@ -250,16 +264,16 @@ function ReservarContent() {
         .pay-chips span{font-size:.75rem;font-weight:700;background:rgba(26,43,76,.05);border-radius:999px;padding:.3rem .65rem;color:var(--indigo);}
         .pay-info p{font-size:.78rem;color:var(--muted);line-height:1.5;}
         .metodos{display:grid;grid-template-columns:1fr 1fr;gap:0.65rem;margin-bottom:1.5rem;}
-        .metodo-btn{padding:0.9rem 1rem;border:1.5px solid var(--line);border-radius:10px;background:white;cursor:pointer;transition:transform 0.22s var(--ease-out),background-color 0.22s ease,color 0.22s ease,border-color 0.22s ease,box-shadow 0.22s ease,opacity 0.22s ease;text-align:left;font-family:'Inter',sans-serif;position:relative;overflow:hidden;}
+        .metodo-btn{padding:0.9rem 1rem;border:1.5px solid var(--line);border-radius:10px;background:white;cursor:pointer;transition:transform 0.22s var(--ease-out),background-color 0.22s ease,color 0.22s ease,border-color 0.22s ease,box-shadow 0.22s ease,opacity 0.22s ease;text-align:left;font-family:var(--font-jakarta),'Plus Jakarta Sans',sans-serif;position:relative;overflow:hidden;}
         .metodo-btn:hover{border-color:rgba(230,126,34,0.3);background:rgba(230,126,34,0.02);}
         .metodo-btn.active{border-left:3px solid var(--cacao);background:rgba(230,126,34,0.05);border-color:var(--cacao);}
-        .metodo-icon{position:absolute;top:0.7rem;right:0.85rem;font-size:0.9rem;font-weight:800;color:rgba(26,43,76,0.18);font-family:'Inter',sans-serif;letter-spacing:-0.02em;}
+        .metodo-icon{position:absolute;top:0.7rem;right:0.85rem;font-size:0.9rem;font-weight:800;color:rgba(26,43,76,0.18);font-family:var(--font-jakarta),'Plus Jakarta Sans',sans-serif;letter-spacing:-0.02em;}
         .metodo-btn.active .metodo-icon{color:rgba(230,126,34,0.35);}
         .metodo-name{font-size:0.88rem;font-weight:700;color:var(--indigo);margin-bottom:0.2rem;padding-right:2rem;}
         .metodo-btn.active .metodo-name{color:var(--cacao);}
         .metodo-desc{font-size:0.72rem;color:var(--muted);line-height:1.4;}
         hr{border:none;border-top:1px solid var(--line);margin:1.75rem 0;}
-        .btn-confirmar{width:100%;padding:1.15rem;background:linear-gradient(135deg,var(--cacao),var(--cacao-dark));color:white;font-size:0.95rem;font-weight:700;border:none;border-radius:8px;cursor:pointer;font-family:'Inter',sans-serif;box-shadow:none;transition:transform 0.22s var(--ease-out),background-color 0.22s ease,color 0.22s ease,border-color 0.22s ease,box-shadow 0.22s ease,opacity 0.22s ease;letter-spacing:0.01em;}
+        .btn-confirmar{width:100%;padding:1.15rem;background:linear-gradient(135deg,var(--cacao),var(--cacao-dark));color:white;font-size:0.95rem;font-weight:700;border:none;border-radius:8px;cursor:pointer;font-family:var(--font-jakarta),'Plus Jakarta Sans',sans-serif;box-shadow:none;transition:transform 0.22s var(--ease-out),background-color 0.22s ease,color 0.22s ease,border-color 0.22s ease,box-shadow 0.22s ease,opacity 0.22s ease;letter-spacing:0.01em;}
         @media(hover:hover) and (pointer:fine){ .btn-confirmar:hover:not(:disabled){transform:translateY(-1px);box-shadow:none;filter:brightness(1.05);} }
         .btn-confirmar:disabled{opacity:0.4;cursor:not-allowed;transform:none;box-shadow:none;}
         .btn-confirmar[aria-busy="true"]{opacity:1;cursor:progress;}
@@ -348,6 +362,20 @@ function ReservarContent() {
                   <div className="hab-list">
                     {offers.map(o => {
                       const q = sel[o.key] ?? 0
+                      if (isEntera(o)) return (
+                        <div key={o.key} className={`hab hab-entera${q > 0 ? ' on' : ''}${o.libres === 0 ? ' off' : ''}`}>
+                          <div className="hab-info">
+                            <div className="hab-name">{t('Posada entera')}</div>
+                            <div className="hab-meta">{t('Todas las habitaciones, solo para tu grupo · hasta {n} personas', { n: o.capacity })}</div>
+                            <div className="hab-left">{o.libres === 0 ? t('No disponible entera en tus fechas') : t('Disponible entera en tus fechas')}</div>
+                          </div>
+                          <div className="hab-price"><strong>${o.precio}</strong><span>{t('por noche')}</span></div>
+                          <label className="hab-entera-pick">
+                            <input type="checkbox" checked={q > 0} disabled={o.libres === 0} onChange={e => setQty(o.key, e.target.checked ? 1 : 0)} />
+                            {t('Elegir')}
+                          </label>
+                        </div>
+                      )
                       return (
                         <div key={o.key} className={`hab${q > 0 ? ' on' : ''}${o.libres === 0 ? ' off' : ''}`}>
                           <div className="hab-info">
@@ -493,7 +521,7 @@ function ReservarContent() {
 
 export default function ReservarPage() {
   return (
-    <Suspense fallback={<div style={{minHeight:'100vh',background:'#FDFBF7',display:'flex',alignItems:'center',justifyContent:'center',fontFamily:'Inter,sans-serif',color:'#1A2B4C'}}><LoadingText /></div>}>
+    <Suspense fallback={<div style={{minHeight:'100vh',background:'#FDFBF7',display:'flex',alignItems:'center',justifyContent:'center',fontFamily:'var(--font-jakarta), sans-serif',color:'#1A2B4C'}}><LoadingText /></div>}>
       <ReservarContent />
     </Suspense>
   )
