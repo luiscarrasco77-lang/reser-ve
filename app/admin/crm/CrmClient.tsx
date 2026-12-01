@@ -252,6 +252,7 @@ function Ficha({ u, tags, onClose, onSave }: { u: U; tags: string[]; onClose: ()
         <div className="cr-muted">{ROLE[u.role]}{u.role === 'host' && p.rolPosada ? ` · ${rolLabel(p.rolPosada)}` : ''}</div>
         <h2>{u.name}</h2>
         <div style={{ display: 'flex', gap: '.4rem', flexWrap: 'wrap', margin: '.6rem 0 1rem' }}>
+          <Link className="cr-btn" href={`/admin/usuarios/${u.id}`}>Ver perfil completo</Link>
           <a className="cr-btn g" href={`mailto:${u.email}`}>Escribir correo</a>
           {u.phone && <a className="cr-btn g" href={waLink(u.phone)} target="_blank" rel="noopener noreferrer">WhatsApp</a>}
         </div>

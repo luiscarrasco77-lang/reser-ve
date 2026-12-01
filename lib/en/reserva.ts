@@ -146,4 +146,11 @@ export const reserva: Record<string, string> = {
   "Elige habitaciones y paga. La posada tiene 24 h para aceptar; si no, te devolvemos el 100%.": "Choose your rooms and pay. The posada has 24 h to accept; if not, you get a 100% refund.",
   "Pagas a RESER-VE al reservar. Si la posada no acepta en 24 horas, te devolvemos el 100%.": "You pay RESER-VE when you book. If the posada doesn't accept within 24 hours, you get a 100% refund.",
   "Pago protegido · Devolución íntegra si no aceptan": "Protected payment · Full refund if not accepted",
+  "Esta reserva no es reembolsable: si cancelas, no se devuelve el dinero.": "This booking is non-refundable: if you cancel, the money is not returned.",
+  "Después, se te devuelve el 50%.": "After that, you get 50% back.",
+  "Después, no hay reembolso.": "After that, there is no refund.",
+  "Para estas fechas ya pasó el plazo de cancelación gratis.": "For these dates the free cancellation period has already passed.",
+  "Cancelación gratis hasta el {d}.": "Free cancellation until {d}.",
+  "Si cancelas, se te devuelve el 50%.": "If you cancel, you get 50% back.",
+  "Si cancelas, no hay reembolso.": "If you cancel, there is no refund.",
 }

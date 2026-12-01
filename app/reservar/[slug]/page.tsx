@@ -12,6 +12,7 @@ import { useLang, useT } from '@/components/LangProvider'
 import type { Lang } from '@/lib/i18n'
 import { extraTotal, extraUnidad, isEntera, nightlyPrice, suggest, type Extra, type PrecioModo, type RoomOffer } from '@/lib/room-types'
 import { PAGO_PUBLICO } from '@/lib/payments-client'
+import { cancelSummary } from '@/lib/cancellation'
 
 const MONTHS: Record<Lang, string[]> = {
   es: ['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'],
@@ -470,6 +471,7 @@ function ReservarContent() {
                     ? <span style={{ display: 'inline-flex', alignItems: 'center', gap: '.55rem' }}><span className="btn-spinner" aria-hidden="true" />{t('Enviando solicitud…')}</span>
                     : t('Continuar al pago')}
                 </button>
+                {llegada && noches > 0 && posada && cancelSummary(posada.politicas, llegada, t, lang) && <p className="nota" style={{ color: '#067647', fontWeight: 600 }}>{cancelSummary(posada.politicas, llegada, t, lang)}</p>}
                 <p className="nota">
                   {t('Pagas ahora a RESER-VE (Zelle, Pago Móvil, Binance o tarjeta internacional).')}<br />{t('El dinero queda retenido: si la posada no acepta en 24 horas, te devolvemos el 100%.')}
                 </p>

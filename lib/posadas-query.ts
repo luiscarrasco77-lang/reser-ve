@@ -52,18 +52,35 @@ export async function queryPosadas(opts: {
   const base = [...bySlug.values()]
 
   const destN = opts.destino ? normalizeStr(opts.destino) : ''
-  const txtN = opts.texto ? normalizeStr(opts.texto) : ''
+  const words = keywords(opts.texto ?? '')
 
-  return base.filter(p => {
+  const filtered = base.filter(p => {
     if (opts.precioMax && p.precio > opts.precioMax) return false
     if (opts.huespedes && p.capacidad < opts.huespedes) return false
-    if (destN && !normalizeStr(p.destino).includes(destN) && !normalizeStr(p.destinoSlug).includes(destN)) return false
-    if (txtN) {
-      const hay = normalizeStr(`${p.nombre} ${p.tipo} ${p.descripcion} ${p.tags.join(' ')} ${p.servicios.join(' ')} ${p.destino}`)
-      if (!hay.includes(txtN)) return false
-    }
+    if (destN && !normalizeStr(p.destino).includes(destN) && !normalizeStr(p.destinoSlug).includes(destN) && !normalizeStr(p.nombre).includes(destN)) return false
     return true
   })
+  if (!words.length) return filtered
+  // Cada palabra suma: "playa aventura" encuentra las de playa, las de aventura y primero las que tienen ambas.
+  const scored = filtered.map(p => {
+    const hay = normalizeStr(`${p.nombre} ${p.tipo} ${p.descripcion} ${p.tags.join(' ')} ${p.servicios.join(' ')} ${p.destino}`)
+    return { p, score: words.filter(w => hay.includes(w)).length }
+  })
+  const hits = scored.filter(x => x.score > 0).sort((a, b) => b.score - a.score || a.p.precio - b.p.precio).map(x => x.p)
+  return hits
+}
+
+// Palabras clave útiles de una búsqueda libre, en español y sin tildes (traduce las más comunes del inglés).
+const STOP = new Set(['de', 'la', 'el', 'los', 'las', 'del', 'con', 'para', 'por', 'una', 'unos', 'and', 'the', 'with', 'for', 'que', 'muy', 'mas', 'entre', 'some', 'near', 'cerca'])
+const SYN: Record<string, string> = {
+  beach: 'playa', beaches: 'playa', playas: 'playa', mountain: 'montana', mountains: 'montana', montanas: 'montana', adventure: 'aventura', adventures: 'aventura',
+  romantic: 'romantic', romantica: 'romantic', romantico: 'romantic', honeymoon: 'romantic', family: 'famil', familia: 'famil', familiar: 'famil', kids: 'nino', ninos: 'nino',
+  diving: 'buceo', dive: 'buceo', island: 'isla', islands: 'isla', islas: 'isla', river: 'rio', rios: 'rio', waterfall: 'salto', waterfalls: 'salto', jungle: 'selva',
+  nature: 'naturaleza', pool: 'piscina', sea: 'mar', ocean: 'mar', desert: 'medano', dunes: 'medano', fishing: 'pesca', hiking: 'sender', trekking: 'sender', senderismo: 'sender',
+  cheap: '', budget: '', relax: 'relax', quiet: 'tranquil', tranquila: 'tranquil', tranquilo: 'tranquil',
+}
+function keywords(text: string): string[] {
+  return [...new Set(normalizeStr(text).split(/\s+/).filter(w => w.length > 2 && !STOP.has(w)).map(w => (w in SYN ? SYN[w] : w)).filter(Boolean))]
 }
 
 // ¿Está la posada libre en ese rango? (sin reservas pendientes/confirmadas que se solapen)

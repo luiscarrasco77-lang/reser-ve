@@ -1,6 +1,7 @@
 'use client'
 
 import { POLICY_EXTRAS, POLICY_FIELDS, type PolicyState } from '@/lib/policies'
+import { CANCEL_AFTER, CANCEL_WINDOWS, NO_REEMBOLSABLE, buildCancel, parseCancel } from '@/lib/cancellation'
 
 // Políticas de la posada con menús desplegables (se usa dentro de los formularios de
 // nueva posada y editar posada, que ya traen los estilos .field / .field-row).
@@ -12,8 +13,9 @@ export default function PoliciesPicker({ value, onChange }: { value: PolicyState
       <p style={{ fontSize: '0.82rem', color: 'var(--muted)', margin: '0 0 1rem', lineHeight: 1.5 }}>
         Elige las que apliquen; las que dejes en “Sin especificar” no aparecen en tu página. Si tienes alguna regla distinta, escríbela abajo.
       </p>
+      <CancelPicker value={value.values.cancelacion ?? ''} onChange={v => set('cancelacion', v)} />
       <div className="field-row">
-        {POLICY_FIELDS.map(f => (
+        {POLICY_FIELDS.filter(f => f.key !== 'cancelacion').map(f => (
           <div className="field" key={f.key}>
             <label>{f.label}</label>
             <select value={value.values[f.key] ?? ''} onChange={e => set(f.key, e.target.value)}>
@@ -48,6 +50,45 @@ export default function PoliciesPicker({ value, onChange }: { value: PolicyState
         <textarea value={value.otras} onChange={e => onChange({ ...value, otras: e.target.value })} rows={2}
           placeholder={'Ej: Se ofrece traslado desde el aeropuerto con costo adicional'} />
       </div>
+    </div>
+  )
+}
+
+// Cancelación como en Airbnb: ¿cancelación gratis?, ¿hasta cuándo?, ¿y después?
+function CancelPicker({ value, onChange }: { value: string; onChange: (v: string) => void }) {
+  const c = parseCancel(value)
+  const mode = c.mode === 'other' ? 'other' : c.mode
+  const win = c.win ?? '48 h'
+  const after = c.after ?? 'nada'
+  const box = { border: '1.5px solid var(--line)', borderRadius: 10, padding: '1rem', marginBottom: '1.2rem', background: '#FFFDF9' } as const
+  const chip = (on: boolean) => ({ padding: '.5rem .85rem', borderRadius: 999, fontSize: '.82rem', fontFamily: 'inherit', cursor: 'pointer', border: `1.5px solid ${on ? 'var(--cacao)' : 'var(--line)'}`, background: on ? 'rgba(230,126,34,0.08)' : 'white', color: on ? 'var(--cacao)' : 'var(--indigo)', fontWeight: on ? 700 : 500 }) as const
+  return (
+    <div style={box}>
+      <div style={{ fontWeight: 700, fontSize: '.9rem', color: 'var(--indigo)', marginBottom: '.2rem' }}>Cancelación</div>
+      <p style={{ fontSize: '.8rem', color: 'var(--muted)', margin: '0 0 .7rem', lineHeight: 1.5 }}>El huésped verá la fecha exacta hasta la que puede cancelar gratis, según el día que llegue (como en Airbnb).</p>
+      <div style={{ display: 'flex', flexWrap: 'wrap', gap: '.45rem', marginBottom: '.8rem' }}>
+        <button type="button" style={chip(mode === 'free')} aria-pressed={mode === 'free'} onClick={() => onChange(buildCancel(win, after))}>Acepto cancelación gratis</button>
+        <button type="button" style={chip(mode === 'none')} aria-pressed={mode === 'none'} onClick={() => onChange(NO_REEMBOLSABLE)}>No reembolsable</button>
+        <button type="button" style={chip(mode === '')} aria-pressed={mode === ''} onClick={() => onChange('')}>Sin especificar</button>
+      </div>
+      {mode === 'other' && <p style={{ fontSize: '.8rem', color: '#B54708', margin: '0 0 .6rem' }}>Tu política actual: «{value}». Elige una opción de arriba para cambiarla.</p>}
+      {mode === 'free' && (
+        <div className="field-row">
+          <div className="field">
+            <label>¿Hasta cuándo puede cancelar gratis?</label>
+            <select value={win} onChange={e => onChange(buildCancel(e.target.value, after))}>
+              {CANCEL_WINDOWS.map(w => <option key={w.k} value={w.k}>Hasta {w.k} antes de la llegada</option>)}
+            </select>
+          </div>
+          <div className="field">
+            <label>Si cancela después de ese plazo…</label>
+            <select value={after} onChange={e => onChange(buildCancel(win, e.target.value))}>
+              {CANCEL_AFTER.map(a => <option key={a.key} value={a.key}>{a.label}</option>)}
+            </select>
+          </div>
+        </div>
+      )}
+      {mode === 'free' && <p style={{ fontSize: '.8rem', color: 'var(--muted)', margin: '.2rem 0 0' }}>Ejemplo: si llega el 20 de diciembre, podrá cancelar gratis hasta el {(() => { const d = new Date(Date.UTC(2026, 11, 20) - (CANCEL_WINDOWS.find(w => w.k === win)?.h ?? 48) * 3600_000); return `${d.getUTCDate()} de ${['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'][d.getUTCMonth()]}` })()}.</p>}
     </div>
   )
 }

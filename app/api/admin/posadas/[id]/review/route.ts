@@ -6,6 +6,7 @@ import { posadas, users } from '@/lib/db/schema'
 import { eq } from 'drizzle-orm'
 import { auth } from '@/auth'
 import { emailHostPosadaApproved, emailHostPosadaRejected } from '@/lib/email'
+import { sendAdminMessage } from '@/lib/admin-message'
 
 export async function POST(req: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   const session = await auth()
@@ -53,7 +54,20 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ id:
     after(() => restoreDemoOf(updated.id))
   }
 
-  if (updated.hostId && action !== 'suspend') {
+  // Rechazo: el posadero recibe el motivo por correo Y en su bandeja de Mensajes (si el correo falla,
+  // igual lo ve al entrar). Se espera el resultado para decirle al admin si el correo salió.
+  if (action === 'reject' && updated.hostId) {
+    const adminId = parseInt((session.user as any).id)
+    const [host] = await db.select({ email: users.email, name: users.name }).from(users).where(eq(users.id, updated.hostId))
+    const body = `Hola ${host?.name?.split(' ')[0] ?? ''}, revisamos «${updated.nombre}» y todavía no la podemos publicar.\n\nQué tienes que cambiar:\n${notes}\n\nCómo seguir:\n1. Entra a Mi posada.\n2. Toca «Editar» en ${updated.nombre} y haz los cambios.\n3. Toca «Guardar y enviar a revisión». La revisamos de nuevo en 24 a 72 horas.\n\nSi tienes dudas, respóndenos aquí mismo.`
+    const [msg, mail] = await Promise.all([
+      sendAdminMessage({ adminId, userId: updated.hostId, subject: `Tu posada ${updated.nombre} necesita ajustes`, body, email: false }).catch(() => null),
+      host ? emailHostPosadaRejected({ hostEmail: host.email, hostName: host.name, posadaNombre: updated.nombre, notes: notes ?? '' }).catch(() => false) : Promise.resolve(false),
+    ])
+    return NextResponse.json({ ok: true, status: newStatus, posada: updated, emailed: !!mail, messaged: !!msg })
+  }
+
+  if (updated.hostId && action === 'approve') {
     const hostId = updated.hostId
     after(async () => {
       const [host] = await db.select({ email: users.email, name: users.name }).from(users).where(eq(users.id, hostId))
@@ -62,8 +76,6 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ id:
         // Reactivar una suspendida no repite el correo de "publicada".
         if (current.status === 'suspended') return
         await emailHostPosadaApproved({ hostEmail: host.email, hostName: host.name, posadaNombre: updated.nombre, slug: updated.slug })
-      } else {
-        await emailHostPosadaRejected({ hostEmail: host.email, hostName: host.name, posadaNombre: updated.nombre, notes: notes ?? 'Revisa los requisitos de RESER-VE.' })
       }
     })
   }

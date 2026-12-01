@@ -520,11 +520,12 @@ export async function emailHostPosadaRejected(opts: {
 
   const html = baseHtml(`
     <div class="card">
-      <div class="title">Posada en revisión</div>
-      <div class="sub">Hola ${esc(opts.hostName)}, revisamos <strong>${esc(opts.posadaNombre)}</strong> y necesitamos que hagas algunos ajustes antes de publicarla.</div>
-      <div class="info-box"><strong>Comentarios del equipo RESER-VE:</strong><br/>${esc(opts.notes)}</div>
-      <div style="margin-top:1rem;font-size:0.85rem;color:#7A8699;">Realiza los cambios y vuelve a enviar desde tu dashboard. Estamos aquí para ayudarte.</div>
-      <a href="${SITE_URL}/dashboard" class="btn">Ir a mi dashboard →</a>
+      <div class="title">Tu posada necesita unos ajustes</div>
+      <div class="sub">Hola ${esc(opts.hostName)}, revisamos <strong>${esc(opts.posadaNombre)}</strong> y todavía no la podemos publicar. No te preocupes: con estos cambios queda lista.</div>
+      <div class="info-box"><strong>Qué tienes que cambiar:</strong><br/>${esc(opts.notes).replace(/\n/g, '<br/>')}</div>
+      <div style="margin-top:1rem;font-size:0.88rem;color:#1A2B4C;line-height:1.7;"><strong>Cómo seguir:</strong><br/>1. Entra a <strong>Mi posada</strong>.<br/>2. Toca <strong>Editar</strong> y haz los cambios.<br/>3. Toca <strong>Guardar y enviar a revisión</strong>. La revisamos de nuevo en 24 a 72 horas.</div>
+      <div style="margin-top:.8rem;font-size:0.85rem;color:#7A8699;">También te dejamos este mensaje en tu bandeja de Mensajes: si tienes dudas, respóndenos ahí.</div>
+      <a href="${SITE_URL}/dashboard/posadas" class="btn">Corregir mi posada →</a>
     </div>
   `)
 

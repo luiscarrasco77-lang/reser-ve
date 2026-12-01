@@ -1,3 +1,5 @@
+import { CANCEL_AFTER, CANCEL_PHRASES, CANCEL_WINDOWS } from './cancellation'
+
 // Políticas predeterminadas para el formulario de posadas (al estilo de Airbnb y Booking).
 // Se guardan como frases normales en `politicas` (string[]), así la ficha no cambia y
 // las frases conocidas se pueden traducir al inglés. Lo que no coincide con ninguna
@@ -17,6 +19,8 @@ export const POLICY_FIELDS: PolicyField[] = [
   { key: 'checkout', label: 'Check-out', options: ['', ...HOURS_OUT.map(h => `Check-out hasta las ${h}`), 'Check-out flexible (coordinar por el chat)'] },
   { key: 'cancelacion', label: 'Cancelación', options: [
     '',
+    // Las que arma el formulario (plazo + qué pasa después); las de abajo son antiguas y se siguen reconociendo.
+    ...CANCEL_PHRASES,
     'Cancelación gratis hasta 24 h antes de la llegada',
     'Cancelación gratis hasta 48 h antes de la llegada',
     'Cancelación gratis hasta 72 h antes de la llegada',
@@ -143,6 +147,10 @@ export const POLICY_EN: Record<string, string> = {
   'Cancelación gratis hasta 7 días antes; después se cobra el 50%': 'Free cancellation up to 7 days before; after that, 50% is charged',
   'Reembolso del 50% si cancelas hasta 7 días antes; después no hay reembolso': '50% refund if you cancel up to 7 days before; no refund after that',
   'No reembolsable': 'Non-refundable',
+  ...Object.fromEntries(CANCEL_WINDOWS.flatMap(w => CANCEL_AFTER.map(a => [
+    `Cancelación gratis hasta ${w.k} antes de la llegada; ${a.suffix}`,
+    `Free cancellation up to ${w.k.replace('días', 'days')} before arrival; after that, ${a.key === '50' ? '50% is refunded' : 'no refund'}`,
+  ]))),
   'Se paga el 100% al confirmar la reserva': '100% is paid when the booking is confirmed',
   'Se paga un anticipo del 50% al confirmar y el resto al llegar': '50% deposit when confirmed, the rest on arrival',
   'Se paga un anticipo del 30% al confirmar y el resto al llegar': '30% deposit when confirmed, the rest on arrival',

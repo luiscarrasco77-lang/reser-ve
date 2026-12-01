@@ -6,7 +6,7 @@ import { channel } from '@/lib/channels'
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 type Stats = { totalUsers: number; totalPosadas: number; totalBookings: number; pendingReview: number; pendingBookings: number; revenue: number; commission?: number; channels?: { source: string; reservas: number; noches: number }[] }
-type Posada = { id: number; slug: string; nombre: string; destino: string; tipo: string; precio: number; status: string; hostName: string; hostEmail: string; createdAt: string; reviewNotes: string | null; imgs: string[]; isDemo?: boolean }
+type Posada = { id: number; slug: string; nombre: string; destino: string; tipo: string; precio: number; status: string; hostName: string; hostEmail: string; hostId?: number | null; createdAt: string; reviewNotes: string | null; imgs: string[]; isDemo?: boolean }
 type Booking = { id: number; bookingCode: string; posadaNombre: string; posadaSlug: string; guestName: string; guestEmail: string; checkIn: string; checkOut: string; nights: number; totalPrice: number; status: string; paymentMethod: string | null; createdAt: string }
 type User = { id: number; name: string; email: string; role: string; country: string | null; createdAt: string }
 
@@ -113,7 +113,11 @@ export default function AdminDashboard({ adminName, adminEmail }: { adminName: s
       method: 'POST', headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ action, notes }),
     })
-    if (!res.ok) { alert((await res.json().catch(() => ({}))).error ?? 'No se pudo actualizar'); setReviewLoading(null); return }
+    const out = await res.json().catch(() => ({}))
+    if (!res.ok) { alert(out.error ?? 'No se pudo actualizar'); setReviewLoading(null); return }
+    if (action === 'reject') alert(out.emailed
+      ? '✓ Rechazada. Le enviamos al posadero el motivo por correo y por Mensajes.'
+      : out.messaged ? '⚠ Rechazada. El correo no se pudo enviar, pero el posadero tiene el motivo en su bandeja de Mensajes.' : '⚠ Rechazada, pero no se pudo avisar al posadero. Escríbele desde su perfil.')
     setPosadas(prev => prev.map(p => p.id === id ? { ...p, status: action === 'approve' ? 'active' : 'rejected' } : p))
     setExpanded(null)
     fetchStats()
@@ -372,7 +376,7 @@ export default function AdminDashboard({ adminName, adminEmail }: { adminName: s
                           <span className="rc-tag">{p.destino}</span>
                           <span className="rc-tag">{p.tipo}</span>
                           <span className="rc-tag">${p.precio}/noche</span>
-                          {p.hostName && <span style={{color:'var(--muted)'}}>Posadero: <strong style={{color:'var(--indigo)'}}>{p.hostName}</strong></span>}
+                          {p.hostName && <span style={{color:'var(--muted)'}}>Posadero: {p.hostId ? <Link href={`/admin/usuarios/${p.hostId}`} style={{color:'var(--indigo)',fontWeight:700}}>{p.hostName}</Link> : <strong style={{color:'var(--indigo)'}}>{p.hostName}</strong>}</span>}
                           <span style={{color:'var(--muted)'}}>Enviada: {fmtDate(p.createdAt)}</span>
                         </div>
                       </div>
@@ -448,7 +452,7 @@ export default function AdminDashboard({ adminName, adminEmail }: { adminName: s
                         <td>{p.destino}</td>
                         <td>${p.precio}</td>
                         <td>
-                          <div className="tbl-name" style={{fontWeight:500}}>{p.hostName || '—'}</div>
+                          <div className="tbl-name" style={{fontWeight:500}}>{p.hostId ? <Link href={`/admin/usuarios/${p.hostId}`} style={{color:'var(--indigo)'}}>{p.hostName || '—'}</Link> : (p.hostName || '—')}</div>
                           <div className="tbl-sub">{p.hostEmail}</div>
                         </td>
                         <td><Badge status={p.status} map={POSADA_STATUS} /></td>
@@ -563,7 +567,7 @@ export default function AdminDashboard({ adminName, adminEmail }: { adminName: s
                     : filteredUsers.length === 0 ? <tr><td colSpan={6} style={{textAlign:'center',padding:'2rem',color:'var(--muted)'}}>Sin resultados</td></tr>
                     : filteredUsers.map(u => (
                       <tr key={u.id}>
-                        <td><div className="tbl-name">{u.name}</div></td>
+                        <td><Link href={`/admin/usuarios/${u.id}`} className="tbl-name" style={{ color: 'var(--indigo)', fontWeight: 700 }}>{u.name}</Link></td>
                         <td style={{fontSize:'0.8rem',color:'var(--muted)'}}>{u.email}</td>
                         <td style={{fontSize:'0.8rem',color:'var(--muted)'}}>{u.country ?? '—'}</td>
                         <td><Badge status={u.role} map={Object.fromEntries(Object.entries(ROLES).map(([k,v])=>[k,{...v,bg:`rgba(0,0,0,0.05)`}]))} /></td>

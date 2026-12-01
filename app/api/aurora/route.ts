@@ -31,6 +31,21 @@ const SYSTEM = `Eres **Aurora**, la guacamaya viajera de RESER-VE (una guacamaya
 
 Si la petición no tiene que ver con viajar por Venezuela, redirige con amabilidad.`
 
+// Fecha de hoy (Venezuela), para entender "en agosto", "este fin de semana", "en Semana Santa"…
+function dateNote() {
+  const today = new Date(Date.now() - 4 * 3600_000).toISOString().slice(0, 10)
+  return `
+
+# Fecha de hoy
+Hoy es ${today}. Si el viajero nombra un mes o una fecha sin año, es la PRÓXIMA vez que llega (si ya pasó este año, es el año que viene). Nunca uses fechas pasadas en verDisponibilidad.
+
+# Siempre busca primero
+En tu PRIMERA respuesta SIEMPRE llamas a buscarPosadas antes de escribir, aunque falten datos: si no dice cuántas personas son, asume 2 y dilo al final ("calculé para 2 personas; dime si son más"). Nunca respondas solo con preguntas.
+
+# Si la búsqueda no trae nada
+Antes de decir que no hay opciones, vuelve a llamar a buscarPosadas más amplio: primero solo con la vibra en palabras sueltas (ej. "playa aventura"), sin precio; luego sin texto. Recomienda lo más cercano a lo que pidió y explica la diferencia de precio. Solo di que no hay nada si la búsqueda sin filtros tampoco devuelve posadas.`
+}
+
 export async function POST(req: Request) {
   const limited = rateLimit(req as NextRequest, 'aurora', 20, 10 * 60_000)
   if (limited) return limited
@@ -41,7 +56,7 @@ export async function POST(req: Request) {
   try {
     const result = streamText({
       model: MODEL,
-      system: SYSTEM + aiLanguageNote(await getLang()),
+      system: SYSTEM + dateNote() + aiLanguageNote(await getLang()),
       messages: await convertToModelMessages(messages),
       stopWhen: stepCountIs(6),
       tools: {
@@ -49,9 +64,9 @@ export async function POST(req: Request) {
           description: 'Busca posadas reales activas en RESER-VE por destino, precio máximo por noche, número de huéspedes y/o palabras clave (playa, aventura, montaña, snorkel, etc.). Devuelve opciones reales para el itinerario.',
           inputSchema: z.object({
             destino: z.string().optional().describe('Destino o zona, ej: "Los Roques", "Canaima", "Mérida".'),
-            precioMax: z.number().optional().describe('Precio máximo por noche en USD.'),
+            precioMax: z.number().optional().describe('Precio máximo por noche en USD (presupuesto total ÷ noches; si es para varias personas, es por la posada o habitación, no por persona).'),
             huespedes: z.number().optional().describe('Número de personas.'),
-            texto: z.string().optional().describe('Palabras clave de la vibra: playa, aventura, snorkel, montaña, romántico, familiar…'),
+            texto: z.string().optional().describe('Palabras clave sueltas EN ESPAÑOL (se busca cada una): ej. "playa aventura", "montaña familiar", "romántico mar".'),
           }),
           execute: async (args) => {
             try {

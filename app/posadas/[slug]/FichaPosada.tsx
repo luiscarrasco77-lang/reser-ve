@@ -6,13 +6,14 @@ import Link from 'next/link'
 import { useRouter, useParams } from 'next/navigation'
 import { type Posada } from '@/lib/data'
 import NavUser from '@/components/NavUser'
+import { cancelSummary } from '@/lib/cancellation'
 import { useBookingsOpen, PrivatePhaseNotice } from '@/components/PrivatePhase'
 import FavoriteButton from '@/components/FavoriteButton'
 import { SITE_URL } from '@/lib/constants'
 import { ratingText } from '@/lib/rating'
 import { PAGO_PUBLICO } from '@/lib/payments-client'
 import { isEntera, extraUnidad, nightlyPrice, suggest, type Extra, type PrecioModo, type RoomOffer } from '@/lib/room-types'
-import { useT } from '@/components/LangProvider'
+import { useLang } from '@/components/LangProvider'
 
 // Convierte la respuesta de /api/posadas/[slug] (campos planos de la BD) a la forma Posada.
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -35,7 +36,7 @@ export default function FichaPosada({ initial = null }: { initial?: Record<strin
   const rawParams = useParams<{ slug: string }>()
   const slug = rawParams?.slug ?? ''
   const router = useRouter()
-  const t = useT()
+  const { t, lang } = useLang()
   const bookingsOpen = useBookingsOpen()
 
   const [posada, setPosada] = useState<Posada | null>(() => initial ? toPosada(initial) : null)
@@ -306,6 +307,7 @@ export default function FichaPosada({ initial = null }: { initial?: Record<strin
         .booking-desglose{border-top:1px solid var(--line);padding-top:1rem;margin-top:1rem;}
         .booking-linea{display:flex;justify-content:space-between;font-size:0.82rem;color:var(--muted);margin-bottom:0.45rem;}
         .booking-total{display:flex;justify-content:space-between;font-size:0.95rem;font-weight:800;color:var(--indigo);border-top:1px solid var(--line);padding-top:0.75rem;margin-top:0.5rem;}
+        .booking-cancel{font-size:0.78rem;color:#067647;background:rgba(14,159,110,.07);border-radius:8px;padding:.55rem .7rem;margin-top:.8rem;line-height:1.5;}
         .booking-nota{font-size:0.72rem;color:var(--muted);text-align:center;margin-top:0.85rem;line-height:1.6;}
         .booking-badges{display:flex;gap:0.5rem;justify-content:center;margin-top:0.75rem;flex-wrap:wrap;}
         .booking-badge{font-size:0.65rem;padding:0.25rem 0.55rem;border-radius:999px;border:1px solid var(--line);color:var(--muted);}
@@ -572,6 +574,7 @@ export default function FichaPosada({ initial = null }: { initial?: Record<strin
                   <p style={{ fontSize: '.7rem', color: 'var(--muted)', marginTop: '.4rem' }}>{t('La opción más económica para {n} huéspedes. Puedes cambiar las habitaciones en el siguiente paso.', { n: huespedes })}</p>
                 </div>
               )}
+              {fechaEntrada && noches > 0 && cancelSummary(posada.politicas, fechaEntrada, t, lang) && <p className="booking-cancel">{cancelSummary(posada.politicas, fechaEntrada, t, lang)}</p>}
               {bookingsOpen && !isDemo && <p className="booking-nota">{t('Pagas a RESER-VE al reservar. Si la posada no acepta en 24 horas, te devolvemos el 100%.')}</p>}
               <div className="booking-badges">
                 {PAGO_PUBLICO.map(m => (

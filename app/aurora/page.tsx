@@ -6,7 +6,8 @@ import { useChat } from '@ai-sdk/react'
 import { DefaultChatTransport } from 'ai'
 import NavUser from '@/components/NavUser'
 import RichText from '@/components/RichText'
-import { useT } from '@/components/LangProvider'
+import { useLang } from '@/components/LangProvider'
+import { auroraExamples } from '@/lib/aurora-examples'
 import { ratingText } from '@/lib/rating'
 
 type PosadaCard = {
@@ -14,15 +15,12 @@ type PosadaCard = {
   precio: number; rating: number; reviews: number; img: string; tags: string[]; resumen: string
 }
 
-const EJEMPLOS = [
-  '5 días entre playa y aventura en agosto, presupuesto $500',
-  'Luna de miel romántica frente al mar, 4 noches',
-  'Escapada familiar a la montaña con 2 niños',
-  'Quiero ver el Salto Ángel y los tepuyes, 6 días',
-]
 
 export default function AuroraPage() {
-  const tr = useT()
+  const { t: tr, lang } = useLang()
+  // Ejemplos con meses y temporadas que vienen (se calculan en el navegador con la fecha de hoy).
+  const [ejemplos, setEjemplos] = useState<string[]>([])
+  useEffect(() => { setEjemplos(auroraExamples(lang)) }, [lang])
   const [input, setInput] = useState('')
   const scrollRef = useRef<HTMLDivElement>(null)
 
@@ -121,8 +119,8 @@ export default function AuroraPage() {
             <h1 className="a-title">{tr('¡Epa! Soy')} <em>Aurora</em></h1>
             <p className="a-sub">{tr("He volado de Los Roques a los tepuyes y de los Andes a Margarita. Cuéntame qué viaje sueñas y te armo la ruta con posadas reales, fechas y precios. ¿Pa' dónde vamos?")}</p>
             <div className="chips">
-              {EJEMPLOS.map(e => (
-                <button key={e} className="chip" onClick={() => send(tr(e))}>{tr(e)}</button>
+              {ejemplos.map(e => (
+                <button key={e} className="chip" onClick={() => send(e)}>{e}</button>
               ))}
             </div>
           </div>
