@@ -26,7 +26,7 @@ export async function GET(req: NextRequest) {
     currentRate(),
   ])
   return NextResponse.json({
-    posadas: mine.map(x => ({ slug: x.slug, nombre: x.nombre, status: x.status, isDemo: x.isDemo })),
+    posadas: mine.map(x => ({ slug: x.slug, nombre: x.nombre, status: x.status, isDemo: x.isDemo, destino: x.destino })),
     posada: { slug: p.slug, nombre: p.nombre, habitaciones: p.habitaciones, capacidad: p.capacidad, precio: p.precio, precioModo: p.precioModo, extras: p.extras, enteraPrecio: p.enteraPrecio ?? null, alojamiento: p.alojamiento },
     isAdmin: (session.user as any).role === 'admin',
     // Las solicitudes aún sin pagar no se le muestran al posadero (ocupan la fecha mientras el huésped paga).

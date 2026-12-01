@@ -123,7 +123,7 @@ export async function listReservations(p: { id: number; habitaciones: number; ca
 // Posadas que puede gestionar el usuario (admin: todas, primero las reales).
 export async function managedPosadas(userId: number, role: string) {
   const db = getDb()
-  const cols = { id: posadas.id, slug: posadas.slug, nombre: posadas.nombre, status: posadas.status, isDemo: posadas.isDemo }
+  const cols = { id: posadas.id, slug: posadas.slug, nombre: posadas.nombre, status: posadas.status, isDemo: posadas.isDemo, destino: posadas.destino }
   return role === 'admin'
     ? (await db.select(cols).from(posadas)).sort((a, b) => Number(a.isDemo) - Number(b.isDemo) || a.nombre.localeCompare(b.nombre))
     : await db.select(cols).from(posadas).where(eq(posadas.hostId, userId))

@@ -19,7 +19,7 @@ export async function GET(req: NextRequest) {
 
   // Posadas que puede gestionar (para el selector).
   // Los admins ven todas las posadas (primero las reales); el posadero, solo las suyas.
-  const cols = { slug: posadas.slug, nombre: posadas.nombre, status: posadas.status, isDemo: posadas.isDemo }
+  const cols = { slug: posadas.slug, nombre: posadas.nombre, status: posadas.status, isDemo: posadas.isDemo, destino: posadas.destino }
   const mine = role === 'admin'
     ? (await db.select(cols).from(posadas)).sort((a, b) => Number(a.isDemo) - Number(b.isDemo) || a.nombre.localeCompare(b.nombre))
     : await db.select(cols).from(posadas).where(eq(posadas.hostId, userId))

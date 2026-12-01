@@ -2,6 +2,7 @@
 
 import { Suspense, useCallback, useEffect, useState } from 'react'
 import { useRouter, useSearchParams } from 'next/navigation'
+import PosadaSearch from '@/components/PosadaSearch'
 import DashboardNav from '@/components/DashboardNav'
 import { PmsStyles, fmtDay } from '@/components/pms/shared'
 import { channel } from '@/lib/channels'
@@ -159,9 +160,7 @@ function CanalesInner() {
           </div>
           <div style={{ display: 'flex', gap: '.5rem', flexWrap: 'wrap' }}>
             {data && data.posadas.length > 1 && (
-              <select className="pms-select" value={data.posada?.slug} onChange={e => router.push(`?posada=${e.target.value}`)}>
-                {data.posadas.map(p => <option key={p.slug} value={p.slug}>{p.nombre}{p.isDemo ? ' (demo)' : ''}</option>)}
-              </select>
+              <PosadaSearch posadas={data.posadas} value={data.posada?.slug} onChange={s => router.push(`?posada=${s}`)} />
             )}
             {data?.feeds.some(f => f.url) && <button className="pms-btn ghost" disabled={busy} onClick={syncAll}>{busy ? 'Sincronizando…' : '↻ Sincronizar ahora'}</button>}
           </div>

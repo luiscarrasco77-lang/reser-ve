@@ -45,7 +45,7 @@ export async function GET(req: NextRequest) {
   feeds = feeds.sort((a, b) => a.id - b.id)
 
   return NextResponse.json({
-    posadas: mine.map(x => ({ slug: x.slug, nombre: x.nombre, isDemo: x.isDemo })),
+    posadas: mine.map(x => ({ slug: x.slug, nombre: x.nombre, isDemo: x.isDemo, status: x.status, destino: x.destino })),
     posada: { slug: p.slug, nombre: p.nombre },
     rooms: rooms.map(r => ({ id: r.id, name: r.name, exportUrl: ical(tokens.get(r.id)!) })),
     posadaExportUrl: ical(posadaToken),

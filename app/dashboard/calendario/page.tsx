@@ -3,6 +3,7 @@
 import { Suspense, useCallback, useEffect, useMemo, useState } from 'react'
 import DateInput from '@/components/DateInput'
 import { useRouter, useSearchParams } from 'next/navigation'
+import PosadaSearch from '@/components/PosadaSearch'
 import DashboardNav from '@/components/DashboardNav'
 import ImportarIA from '@/components/pms/ImportarIA'
 import { CHANNELS, channel } from '@/lib/channels'
@@ -211,9 +212,7 @@ function CalendarioInner() {
             <div className="sub">Anota aquí las reservas que recibes por WhatsApp, teléfono u otras plataformas para no vender la misma habitación dos veces. <button className="x" onClick={() => setShowGuide(g => !g)}>{showGuide ? 'Ocultar guía' : '¿Cómo funciona?'}</button></div>
           </div>
           {data && data.posadas.length > 1 && (
-            <select value={data.posada?.slug ?? ''} onChange={e => router.push(`/dashboard/calendario?posada=${e.target.value}`)}>
-              {data.posadas.map(p => <option key={p.slug} value={p.slug}>{p.nombre}{p.isDemo ? ' · demo' : ''}{p.status !== 'active' ? ` · ${p.status === 'pending_review' ? 'en revisión' : p.status}` : ''}</option>)}
-            </select>
+            <PosadaSearch posadas={data.posadas} value={data.posada?.slug} onChange={s => router.push(`/dashboard/calendario?posada=${s}`)} />
           )}
         </div>
 

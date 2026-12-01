@@ -5,6 +5,7 @@ import DateInput from '@/components/DateInput'
 import { useRouter, useSearchParams } from 'next/navigation'
 import { CHANNELS, channel } from '@/lib/channels'
 import { METHODS } from '@/lib/payments-client'
+import PosadaSearch from '@/components/PosadaSearch'
 
 // ─── Tipos (espejo de lib/pms.ts) ─────────────────────────────────────────────
 export type Room = { id: number; name: string; capacity: number; sort: number; housekeeping: string; tipo?: string | null; precio?: number | null }
@@ -18,7 +19,7 @@ export type Res = {
   feedId: number | null; depositUsd: number | null; balanceStatus: string
 }
 export type PmsData = {
-  posadas: { slug: string; nombre: string; status: string; isDemo?: boolean }[]
+  posadas: { slug: string; nombre: string; status: string; isDemo?: boolean; destino?: string }[]
   posada: { slug: string; nombre: string; habitaciones: number; capacidad: number; precio: number; precioModo?: string; alojamiento?: string; extras?: { id: string; nombre: string; precio: number; unidad: string; desc?: string }[] } | null
   isAdmin?: boolean
   rooms: Room[]; reservations: Res[]
@@ -68,11 +69,7 @@ export function usePms(range?: { from: string; to: string }) {
 
 export function PosadaPicker({ data, onChange }: { data: PmsData; onChange: (s: string) => void }) {
   if (data.posadas.length <= 1) return <div className="pms-posada">{data.posada?.nombre}</div>
-  return (
-    <select className="pms-select" value={data.posada?.slug} onChange={e => onChange(e.target.value)}>
-      {data.posadas.map(p => <option key={p.slug} value={p.slug}>{p.nombre}{p.isDemo ? ' (demo)' : ''}</option>)}
-    </select>
-  )
+  return <PosadaSearch posadas={data.posadas} value={data.posada?.slug} onChange={onChange} />
 }
 
 // ─── Estilos comunes del módulo ───────────────────────────────────────────────

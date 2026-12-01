@@ -44,7 +44,11 @@ const FLAG_LABEL: Record<string, string> = { fuera_de_plataforma: 'Fuera de la p
 export default function AdminDashboard({ adminName, adminEmail }: { adminName: string; adminEmail: string }) {
   const [tab, setTab] = useState<Tab>('overview')
   // ?tab=alertas (enlace del correo de alerta) abre directamente esa pestaña.
-  useEffect(() => { if (new URLSearchParams(window.location.search).get('tab') === 'alertas') setTab('alertas') }, [])
+  // ?tab=… abre directamente esa sección (lo usan el menú plegable y los enlaces de otras pantallas).
+  useEffect(() => {
+    const t = new URLSearchParams(window.location.search).get('tab')
+    if (t && ['overview', 'review', 'posadas', 'bookings', 'users', 'alertas'].includes(t)) setTab(t as Tab)
+  }, [])
   const [flags, setFlags] = useState<Flag[]>([])
   const [flagFilter, setFlagFilter] = useState<'abierta' | 'todas'>('abierta')
   const loadFlags = useCallback(() => fetch('/api/admin/flags').then(r => r.ok ? r.json() : []).then(setFlags).catch(() => {}), [])
