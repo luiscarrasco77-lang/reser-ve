@@ -622,3 +622,18 @@ export async function emailPaymentExpired(opts: { to: string; name: string; book
     </div>`)
   return deliver(resend, { from: FROM, to: opts.to, subject: `Reserva cancelada por falta de pago: ${opts.bookingCode}`, html })
 }
+
+// ─── Equipo (solo admins): mensaje interno o tarea asignada ───────────────────
+export async function emailTeamNotice(opts: { to: string[]; fromName: string; kind: 'mensaje' | 'tarea'; body: string; forAll: boolean }) {
+  const resend = getResend()
+  if ((!resend && !process.env.BREVO_API_KEY) || opts.to.length === 0) return false
+  const title = opts.kind === 'tarea' ? `${esc(opts.fromName)} te asignó una tarea` : `Mensaje interno de ${esc(opts.fromName)}`
+  const html = baseHtml(`
+    <div class="card">
+      <div class="title">${title}</div>
+      <div class="sub">${opts.kind === 'mensaje' ? (opts.forAll ? 'Para todo el equipo de admins.' : 'Solo para ti.') : 'En la lista de tareas del equipo.'}</div>
+      <div style="background:rgba(26,43,76,0.04);border-left:3px solid #E67E22;border-radius:10px;padding:1rem 1.2rem;margin:1rem 0;font-size:0.92rem;line-height:1.6;color:#1A2B4C;white-space:pre-wrap;">${esc(opts.body)}</div>
+      <a href="${SITE_URL}/admin?tab=equipo" class="btn">Abrir Equipo →</a>
+    </div>`)
+  return deliver(resend, { from: FROM, to: opts.to, subject: opts.kind === 'tarea' ? `Nueva tarea: ${opts.body.slice(0, 80)}` : `[Equipo] ${opts.fromName}: ${opts.body.slice(0, 70)}`, html })
+}

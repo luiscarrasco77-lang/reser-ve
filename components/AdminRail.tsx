@@ -15,6 +15,7 @@ const LINKS: { href: string; label: string; tab?: string; accent?: boolean; sep?
   { href: '/admin?tab=bookings', label: 'Reservas', tab: 'bookings' },
   { href: '/admin?tab=users', label: 'Usuarios', tab: 'users' },
   { href: '/admin?tab=alertas', label: 'Alertas', tab: 'alertas' },
+  { href: '/admin?tab=equipo', label: 'Equipo · mensajes y tareas', tab: 'equipo' },
   { href: '/mensajes', label: 'Mensajes (todos)', sep: true },
   { href: '/dashboard/calendario', label: 'Calendarios' },
   { href: '/admin/crm', label: 'CRM · usuarios', accent: true },

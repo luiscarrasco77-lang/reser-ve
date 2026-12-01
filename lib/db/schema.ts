@@ -27,6 +27,32 @@ export const users = pgTable('users', {
   createdAt: timestamp('created_at').defaultNow().notNull(),
 })
 
+// Mensajes internos del equipo (solo admins). toUserId null = para todos los admins.
+export const teamMessages = pgTable('team_messages', {
+  id: serial('id').primaryKey(),
+  authorId: integer('author_id').references(() => users.id, { onDelete: 'set null' }),
+  authorName: text('author_name').notNull(),
+  toUserId: integer('to_user_id').references(() => users.id, { onDelete: 'cascade' }),
+  body: text('body').notNull(),
+  readBy: json('read_by').$type<number[]>().notNull().default([]),
+  createdAt: timestamp('created_at').defaultNow().notNull(),
+})
+
+// Lista de tareas del equipo (to-do). assigneeId null = sin asignar (de todos).
+export const teamTodos = pgTable('team_todos', {
+  id: serial('id').primaryKey(),
+  title: text('title').notNull(),
+  notes: text('notes'),
+  assigneeId: integer('assignee_id').references(() => users.id, { onDelete: 'set null' }),
+  dueDate: text('due_date'), // AAAA-MM-DD
+  done: boolean('done').notNull().default(false),
+  doneBy: integer('done_by').references(() => users.id, { onDelete: 'set null' }),
+  doneAt: timestamp('done_at'),
+  createdBy: integer('created_by').references(() => users.id, { onDelete: 'set null' }),
+  createdByName: text('created_by_name'),
+  createdAt: timestamp('created_at').defaultNow().notNull(),
+})
+
 // Notas internas del CRM sobre un usuario (llamadas, acuerdos, seguimiento).
 export const crmNotes = pgTable('crm_notes', {
   id: serial('id').primaryKey(),

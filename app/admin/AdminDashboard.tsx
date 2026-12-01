@@ -3,6 +3,7 @@
 import { useState, useEffect, useCallback } from 'react'
 import Link from 'next/link'
 import { channel } from '@/lib/channels'
+import Equipo from './Equipo'
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 type Stats = { totalUsers: number; totalPosadas: number; totalBookings: number; pendingReview: number; pendingBookings: number; revenue: number; commission?: number; channels?: { source: string; reservas: number; noches: number }[] }
@@ -37,17 +38,20 @@ function Badge({ status, map }: { status: string; map: Record<string, { label: s
   return <span style={{ display:'inline-block', padding:'0.2rem 0.6rem', borderRadius:'99px', fontSize:'0.7rem', fontWeight:700, background:s.bg, color:s.color }}>{s.label}</span>
 }
 
-type Tab = 'overview' | 'review' | 'posadas' | 'bookings' | 'users' | 'alertas'
+type Tab = 'overview' | 'review' | 'posadas' | 'bookings' | 'users' | 'alertas' | 'equipo'
 type Flag = { id: number; kind: string; severity: string; reason: string; excerpt: string | null; conversationId: number | null; status: string; createdAt: string; userName: string | null; userRole: string | null; posada: { nombre: string; slug: string } | null }
 const FLAG_LABEL: Record<string, string> = { fuera_de_plataforma: 'Fuera de la plataforma', precio: 'Precio distinto', conducta: 'Conducta', reporte_precio: 'Reporte de precio' }
 
 export default function AdminDashboard({ adminName, adminEmail }: { adminName: string; adminEmail: string }) {
   const [tab, setTab] = useState<Tab>('overview')
+  // Mensajes internos del equipo sin leer (para el globito del menú).
+  const [teamUnread, setTeamUnread] = useState(0)
+  useEffect(() => { fetch('/api/admin/team').then(r => r.ok ? r.json() : null).then(d => setTeamUnread(d?.unread ?? 0)).catch(() => {}) }, [])
   // ?tab=alertas (enlace del correo de alerta) abre directamente esa pestaña.
   // ?tab=… abre directamente esa sección (lo usan el menú plegable y los enlaces de otras pantallas).
   useEffect(() => {
     const t = new URLSearchParams(window.location.search).get('tab')
-    if (t && ['overview', 'review', 'posadas', 'bookings', 'users', 'alertas'].includes(t)) setTab(t as Tab)
+    if (t && ['overview', 'review', 'posadas', 'bookings', 'users', 'alertas', 'equipo'].includes(t)) setTab(t as Tab)
   }, [])
   const [flags, setFlags] = useState<Flag[]>([])
   const [flagFilter, setFlagFilter] = useState<'abierta' | 'todas'>('abierta')
@@ -160,6 +164,7 @@ export default function AdminDashboard({ adminName, adminEmail }: { adminName: s
     { id: 'bookings',  label: 'Reservas', badge: stats?.pendingBookings || undefined },
     { id: 'users',     label: 'Usuarios' },
     { id: 'alertas',   label: 'Alertas', badge: flags.filter(f => f.status === 'abierta').length || undefined },
+    { id: 'equipo',    label: 'Equipo · mensajes y tareas', badge: teamUnread || undefined },
   ]
 
   return (
@@ -300,6 +305,14 @@ export default function AdminDashboard({ adminName, adminEmail }: { adminName: s
         <main className="main">
 
           {/* ── OVERVIEW ── */}
+          {tab === 'equipo' && (
+            <div>
+              <h1 style={{ fontFamily: "'Playfair Display',Georgia,serif", fontSize: '1.7rem', margin: '0 0 .3rem' }}>Equipo</h1>
+              <p style={{ color: 'var(--muted)', fontSize: '.88rem', margin: '0 0 1.2rem' }}>Mensajes entre admins (a todos o a uno en concreto) y la lista de tareas del equipo.</p>
+              <Equipo onUnread={setTeamUnread} />
+            </div>
+          )}
+
           {tab === 'overview' && (
             <>
               <div className="page-title">Panel de administración</div>
