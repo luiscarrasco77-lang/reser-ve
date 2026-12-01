@@ -98,4 +98,6 @@ export const viajero: Record<string, string> = {
   "Enviar": "Send",
   "Relacionado con: {name}": "Related to: {name}",
   "Escribe tu mensaje…": "Write your message…",
+  "✓ Le avisamos por correo.": "✓ We let them know by email.",
+  "El mensaje quedó guardado, pero no pudimos avisarle por correo. Lo verá al entrar a RESER-VE.": "Your message was saved, but we couldn't email them. They'll see it when they log in to RESER-VE.",
 }

@@ -57,22 +57,24 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ id:
     await generateVeraReply(conv.id)
   }
 
-  // Notify the other participant (fire-and-forget)
+  // Avisa por correo a la otra persona (como Airbnb). Se espera el envío para poder decirle a
+  // quien escribe si el aviso salió. Si escribe alguien del equipo en un hilo de soporte, firma
+  // como "Equipo RESER-VE".
+  let emailed: boolean | null = null
   const recipientId = conv.userId === userId ? conv.hostId : conv.userId
-  if (recipientId) {
-    after(async () => {
-      const [recipient] = await db.select({ email: users.email, name: users.name }).from(users).where(eq(users.id, recipientId))
-      if (recipient) {
-        await emailNewMessage({
-          recipientEmail: recipient.email,
-          recipientName: recipient.name,
-          senderName,
-          subject: conv.subject,
-          body: body.trim(),
-          conversationId: conv.id,
-        })
-      }
-    })
+  if (recipientId && recipientId !== userId) {
+    const [recipient] = await db.select({ email: users.email, name: users.name }).from(users).where(eq(users.id, recipientId))
+    if (recipient) {
+      emailed = await emailNewMessage({
+        recipientEmail: recipient.email,
+        recipientName: recipient.name,
+        senderName: role === 'admin' && conv.type === 'support' ? 'Equipo RESER-VE' : senderName,
+        subject: conv.subject,
+        body: body.trim(),
+        conversationId: conv.id,
+      }).catch(() => false)
+      if (!emailed) console.error('[email] aviso de mensaje no enviado', { conversationId: conv.id, recipientId })
+    }
   } else if (role !== 'admin') {
     // Ticket de soporte: avisa a los admins.
     after(async () => {
@@ -84,5 +86,5 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ id:
     })
   }
 
-  return NextResponse.json(msg, { status: 201 })
+  return NextResponse.json({ ...msg, emailed }, { status: 201 })
 }

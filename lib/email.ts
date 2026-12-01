@@ -494,19 +494,22 @@ export async function emailNewMessage(opts: {
   const resend = getResend()
   if (!resend && !process.env.BREVO_API_KEY) return false
 
+  const first = (opts.recipientName || '').split(' ')[0]
+  const preview = opts.body.length > 600 ? opts.body.slice(0, 600) + '…' : opts.body
   const html = baseHtml(`
     <div class="card">
-      <div class="title">Nuevo mensaje de ${esc(opts.senderName)}</div>
-      <div class="sub">Tienes un mensaje nuevo en la conversación: <strong>${esc(opts.subject)}</strong></div>
-      <div style="background:rgba(26,43,76,0.04);border-radius:12px;padding:1rem 1.2rem;margin:1rem 0;font-size:0.88rem;line-height:1.6;color:#1A2B4C;">${esc(opts.body)}</div>
-      <a href="${SITE_URL}/mensajes/${opts.conversationId}" class="btn">Responder →</a>
+      <div class="title">${first ? `${esc(first)}, tienes` : 'Tienes'} un mensaje nuevo</div>
+      <div class="sub"><strong>${esc(opts.senderName)}</strong> te escribió sobre «${esc(opts.subject)}»:</div>
+      <div style="background:rgba(26,43,76,0.04);border-left:3px solid #E67E22;border-radius:10px;padding:1rem 1.2rem;margin:1rem 0;font-size:0.92rem;line-height:1.6;color:#1A2B4C;white-space:pre-wrap;">${esc(preview)}</div>
+      <a href="${SITE_URL}/mensajes/${opts.conversationId}" class="btn">Leer y responder →</a>
+      <div style="margin-top:1rem;font-size:0.78rem;color:#7A8699;">Responde siempre desde RESER-VE: así la conversación queda guardada y protegida. No respondas a este correo.</div>
     </div>
   `)
 
   return deliver(resend, {
     from: FROM,
     to: opts.recipientEmail,
-    subject: `Nuevo mensaje: ${opts.subject}`,
+    subject: `💬 ${opts.senderName} te escribió: ${opts.subject}`.slice(0, 140),
     html,
   })
 }

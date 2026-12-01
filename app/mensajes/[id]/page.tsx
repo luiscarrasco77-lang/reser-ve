@@ -43,6 +43,7 @@ export default function ConversationPage() {
   const [loading, setLoading] = useState(true)
   const [body, setBody] = useState('')
   const [sending, setSending] = useState(false)
+  const [notice, setNotice] = useState('')
   const bottomRef = useRef<HTMLDivElement>(null)
   const pollRef = useRef<ReturnType<typeof setInterval> | null>(null)
 
@@ -84,6 +85,7 @@ export default function ConversationPage() {
       const msg = await res.json()
       setConv(prev => prev ? { ...prev, messages: [...prev.messages, msg] } : prev)
       setBody('')
+      setNotice(msg.emailed === true ? t('✓ Le avisamos por correo.') : msg.emailed === false ? t('El mensaje quedó guardado, pero no pudimos avisarle por correo. Lo verá al entrar a RESER-VE.') : '')
     }
     setSending(false)
   }
@@ -215,6 +217,7 @@ export default function ConversationPage() {
           <div ref={bottomRef} />
         </div>
 
+        {notice && <div role="status" style={{ fontSize: '.78rem', color: notice.startsWith('✓') ? '#067647' : '#B54708', textAlign: 'right', margin: '0 0 .4rem' }}>{notice}</div>}
         <div className="input-area">
           <textarea
             className="msg-input"
