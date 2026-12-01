@@ -36,10 +36,13 @@ export type Room = { id: number; name: string; capacity: number; sort: number; h
 const nightsBetween = (a: string, b: string) => Math.max(0, Math.round((Date.parse(b) - Date.parse(a)) / 86_400_000))
 
 // Habitaciones de la posada; si aún no tiene, se crean según su número de habitaciones.
-export async function getRooms(p: { id: number; habitaciones: number; capacidad: number }): Promise<Room[]> {
+export async function getRooms(p: { id: number; habitaciones: number; capacidad: number; alojamiento?: string; precio?: number }): Promise<Room[]> {
   const db = getDb()
   let rows = await db.select().from(posadaRooms).where(eq(posadaRooms.posadaId, p.id)).orderBy(asc(posadaRooms.sort), asc(posadaRooms.id))
-  if (rows.length === 0 && p.habitaciones > 0) {
+  if (rows.length === 0 && p.alojamiento === 'casa') {
+    // Casa completa: una sola unidad para todas las personas.
+    rows = await db.insert(posadaRooms).values({ posadaId: p.id, name: 'Casa completa', capacity: Math.max(1, p.capacidad), sort: 0, tipo: 'casa', precio: p.precio ?? null }).returning()
+  } else if (rows.length === 0 && p.habitaciones > 0) {
     const per = Math.max(1, Math.ceil(p.capacidad / Math.max(1, p.habitaciones)))
     rows = await db.insert(posadaRooms).values(Array.from({ length: Math.min(p.habitaciones, 200) }, (_, i) => ({
       posadaId: p.id, name: `Habitación ${i + 1}`, capacity: per, sort: i,
@@ -105,7 +108,7 @@ export async function listReservations(p: { id: number; habitaciones: number; ca
     out.push({
       key: `m-${m.id}`, kind, id: m.id, code: null, start: m.startDate, end: m.endDate, nights: nightsBetween(m.startDate, m.endDate),
       rooms: ((m.roomIds as number[]) ?? []).length || m.rooms, roomIds: (m.roomIds as number[]) ?? [],
-      guestName: m.guestName ?? (kind === 'cierre' ? 'Cerrado' : kind === 'ical' ? (m.note || 'Reserva importada') : (m.note || 'Sin nombre')),
+      guestName: m.guestName ?? (kind === 'cierre' ? (m.note ? `Bloqueada · ${m.note}` : 'Bloqueada') : kind === 'ical' ? (m.note || 'Reserva importada') : (m.note || 'Sin nombre')),
       guestPhone: m.guestPhone, guestEmail: m.guestEmail, guestDoc: m.guestDoc, guests: m.guests,
       source: m.source, status: m.status === 'cancelada' ? 'cancelada' : kind === 'manual' ? stayStatus(m.startDate, m.endDate, today, m.status) : 'confirmada',
       totalUsd: total, incomeUsd: total, paidUsd: paid, balanceUsd: total != null ? round2(Math.max(0, total - paid)) : 0,

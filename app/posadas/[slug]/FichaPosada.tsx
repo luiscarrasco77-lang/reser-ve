@@ -383,7 +383,16 @@ export default function FichaPosada({ initial = null }: { initial?: Record<strin
             <h1 className="ficha-nombre">{posada.nombre}</h1>
             <div className="ficha-meta">
               <span className="ficha-rating">{ratingText(posada.rating, posada.reviews, false, t, isDemo)}</span>
-              <span className="ficha-hab">{t(posada.habitaciones === 1 ? '{n} habitación' : '{n} habitaciones', { n: posada.habitaciones })}</span>
+              {posada.alojamiento === 'casa' ? (
+                <span className="ficha-hab">{[
+                  t('Casa completa'),
+                  t(posada.capacidad === 1 ? 'hasta {n} persona' : 'hasta {n} personas', { n: posada.capacidad }),
+                  posada.dormitorios ? t(posada.dormitorios === 1 ? '{n} dormitorio' : '{n} dormitorios', { n: posada.dormitorios }) : null,
+                  posada.banos ? t(posada.banos === 1 ? '{n} baño' : '{n} baños', { n: posada.banos }) : null,
+                ].filter(Boolean).join(' · ')}</span>
+              ) : (
+                <span className="ficha-hab">{t(posada.habitaciones === 1 ? '{n} habitación' : '{n} habitaciones', { n: posada.habitaciones })}</span>
+              )}
             </div>
             {isDemo && (
               <div className="demo-notice" role="note">
@@ -392,10 +401,10 @@ export default function FichaPosada({ initial = null }: { initial?: Record<strin
               </div>
             )}
             <hr />
-            <div className="section-label">{t("Sobre esta posada")}</div>
+            <div className="section-label">{posada.alojamiento === 'casa' ? t('Sobre esta casa') : t('Sobre esta posada')}</div>
             <p className="descripcion" style={{ whiteSpace: 'pre-line' }}>{posada.descripcion}</p>
             {offers && offers.length > 0 && (<>
-              <div className="section-label">{t("Habitaciones")}</div>
+              <div className="section-label">{posada.alojamiento === 'casa' ? t('La casa') : t('Habitaciones')}</div>
               <div className="hab-tabla">
                 {offers.map(o => isEntera(o) ? (
                   <div className="hab-fila hab-fila-entera" key={o.key}>
@@ -510,7 +519,7 @@ export default function FichaPosada({ initial = null }: { initial?: Record<strin
               </div>
               {comboLines.length > 0 && (
                 <div className="booking-rooms">
-                  <div className="booking-rooms-h">{t(nRooms === 1 ? 'Reservas 1 habitación' : 'Reservas {n} habitaciones', { n: nRooms })}</div>
+                  <div className="booking-rooms-h">{posada.alojamiento === 'casa' ? t('Reservas la casa completa') : t(nRooms === 1 ? 'Reservas 1 habitación' : 'Reservas {n} habitaciones', { n: nRooms })}</div>
                   {comboLines.map(c => <div key={c.o.key}>{c.qty} × {t(c.o.label)} <span>· {t(c.o.capacity === 1 ? 'para {n} persona' : 'para {n} personas', { n: c.o.capacity })}</span></div>)}
                   <div className="booking-rooms-p">${porNoche} {t('por noche')}{modo === 'persona' ? ` · ${t('{n} huéspedes', { n: huespedes })}` : ''}</div>
                 </div>

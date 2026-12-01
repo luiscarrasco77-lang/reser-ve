@@ -13,6 +13,27 @@ export const users = pgTable('users', {
   phone: text('phone'),
   country: text('country'),
   avatarUrl: text('avatar_url'),
+  // Perfil (registro): fecha de nacimiento AAAA-MM-DD, estado/región de residencia y cómo nos conoció.
+  birthDate: text('birth_date'),
+  region: text('region'),
+  howHeard: text('how_heard'),
+  marketingOptIn: boolean('marketing_opt_in').notNull().default(false),
+  // Resto del perfil (ver lib/profile.ts): género, con quién viaja, rol en la posada, otras plataformas…
+  perfil: json('perfil').$type<import('../profile').Perfil>().notNull().default({}),
+  // CRM (solo admins): etapa del posadero, etiquetas y última vez que entró.
+  crmStage: text('crm_stage'),
+  crmTags: json('crm_tags').$type<string[]>().notNull().default([]),
+  lastLoginAt: timestamp('last_login_at'),
+  createdAt: timestamp('created_at').defaultNow().notNull(),
+})
+
+// Notas internas del CRM sobre un usuario (llamadas, acuerdos, seguimiento).
+export const crmNotes = pgTable('crm_notes', {
+  id: serial('id').primaryKey(),
+  userId: integer('user_id').notNull().references(() => users.id, { onDelete: 'cascade' }),
+  authorId: integer('author_id').references(() => users.id, { onDelete: 'set null' }),
+  authorName: text('author_name'),
+  body: text('body').notNull(),
   createdAt: timestamp('created_at').defaultNow().notNull(),
 })
 
@@ -56,6 +77,10 @@ export const posadas = pgTable('posadas', {
   // Alquiler de la posada entera: precio por noche (USD) de todas las habitaciones juntas.
   // null = el posadero no la ofrece entera.
   enteraPrecio: integer('entera_precio'),
+  // Qué se publica: una posada (habitaciones) o una casa completa (se alquila entera, para N personas).
+  alojamiento: text('alojamiento').notNull().default('posada'), // posada | casa
+  dormitorios: integer('dormitorios'),
+  banos: integer('banos'),
   // Servicios adicionales que el huésped puede añadir al reservar (desayuno, traslado, tour…).
   extras: json('extras').$type<{ id: string; nombre: string; precio: number; unidad: string; desc?: string }[]>().notNull().default([]),
   datosPago: json('datos_pago').$type<{ metodo: string; datos: Record<string, string> }[]>().notNull().default([]),

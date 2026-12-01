@@ -80,4 +80,8 @@ export const catalog: Record<string, string> = {
   'Región Central': 'Central Region',
   'Capital': 'Capital District',
   'Dependencias Federales': 'Federal Dependencies',
+  "Casa de playa": "Beach house",
+  "Casa de montaña": "Mountain house",
+  "Casa de campo": "Country house",
+  "Casa en la ciudad": "City house",
 }

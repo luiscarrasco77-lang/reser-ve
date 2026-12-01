@@ -13,6 +13,7 @@ import { DEFAULT_CONFIRM_MESSAGE } from '@/lib/confirm-message'
 const tiposOpciones = [
   'Posada de playa', 'Posada de montaña', 'Posada rural', 'Posada urbana', 'Posada de aventura', 'Eco-posada',
 ]
+const tiposCasa = ['Casa de playa', 'Casa de montaña', 'Casa de campo', 'Casa en la ciudad', 'Cabaña']
 
 const tagsOpciones = [
   'Frente al mar', 'Vista a la montaña', 'Desayuno incluido', 'Pet friendly',
@@ -40,7 +41,10 @@ export default function NuevaPosadaPage() {
   const [nombre, setNombre] = useState('')
   const [destinoSlug, setDestinoSlug] = useState(DESTINOS[0].slug)
   const [localidad, setLocalidad] = useState('')
+  const [alojamiento, setAlojamiento] = useState<'posada' | 'casa'>('posada')
   const [tipo, setTipo] = useState(tiposOpciones[0])
+  const [dormitorios, setDormitorios] = useState('2')
+  const [banos, setBanos] = useState('1')
   const [politicas, setPoliticas] = useState<PolicyState>({ values: { checkin: 'Check-in desde las 2:00 pm', checkout: 'Check-out hasta las 12:00 pm' }, extras: [], otras: '' })
   const [mensajeConfirmacion, setMensajeConfirmacion] = useState(DEFAULT_CONFIRM_MESSAGE)
   const [descripcion, setDescripcion] = useState('')
@@ -123,8 +127,10 @@ export default function NuevaPosadaPage() {
       tipo,
       descripcion,
       precio: parseInt(precio),
-      habitaciones: parseInt(habitaciones),
+      alojamiento,
+      habitaciones: alojamiento === 'casa' ? 1 : parseInt(habitaciones),
       capacidad: parseInt(capacidad),
+      ...(alojamiento === 'casa' ? { dormitorios: parseInt(dormitorios) || null, banos: parseInt(banos) || null } : {}),
       tags,
       servicios,
       politicas: buildPolicies(politicas),
@@ -170,6 +176,12 @@ export default function NuevaPosadaPage() {
         .field input,.field textarea,.field select{width:100%;padding:0.82rem 1rem;border:1.5px solid var(--line);border-radius:12px;font-size:0.9rem;font-family:inherit;color:var(--indigo);background:white;transition:border-color 0.2s;outline:none;resize:vertical;}
         .field input:focus,.field textarea:focus,.field select:focus{border-color:var(--cacao);}
         .field-row{display:grid;grid-template-columns:1fr 1fr;gap:1rem;}
+        .aloj-grid{display:grid;grid-template-columns:1fr 1fr;gap:.8rem;margin-bottom:1.3rem;}
+        @media(max-width:560px){.aloj-grid{grid-template-columns:1fr;}}
+        .aloj{text-align:left;border:2px solid var(--line);background:white;padding:1rem;cursor:pointer;font-family:inherit;color:var(--indigo);border-radius:10px !important;}
+        .aloj b{display:block;font-size:.95rem;margin-bottom:.25rem;}
+        .aloj span{font-size:.8rem;color:var(--muted);line-height:1.45;}
+        .aloj.on{border-color:var(--cacao);background:rgba(230,126,34,.05);}
         .checkbox-grid{display:flex;flex-wrap:wrap;gap:0.5rem;}
         .cb-item{display:flex;align-items:center;gap:0.4rem;padding:0.4rem 0.75rem;border:1.5px solid var(--line);border-radius:8px;cursor:pointer;font-size:0.82rem;font-weight:500;transition:transform 0.15s var(--ease-out),background-color 0.15s ease,color 0.15s ease,border-color 0.15s ease,box-shadow 0.15s ease,opacity 0.15s ease;user-select:none;}
         .cb-item:hover{border-color:rgba(230,126,34,0.4);}
@@ -201,9 +213,17 @@ export default function NuevaPosadaPage() {
         <form onSubmit={handleSubmit}>
           {/* Basic info */}
           <div className="form-section">
-            <div className="section-head">Información básica</div>
+            <div className="section-head">¿Qué vas a publicar?</div>
+            <div className="aloj-grid">
+              <button type="button" className={`aloj${alojamiento === 'posada' ? ' on' : ''}`} aria-pressed={alojamiento === 'posada'} onClick={() => { setAlojamiento('posada'); setTipo(tiposOpciones[0]); setCapacidad('8') }}>
+                <b>Una posada</b><span>Tiene varias habitaciones y cada una se reserva por separado.</span>
+              </button>
+              <button type="button" className={`aloj${alojamiento === 'casa' ? ' on' : ''}`} aria-pressed={alojamiento === 'casa'} onClick={() => { setAlojamiento('casa'); setTipo(tiposCasa[0]); setCapacidad('6') }}>
+                <b>Una casa completa</b><span>Se alquila entera a un solo grupo, para el número de personas que tú digas.</span>
+              </button>
+            </div>
             <div className="field">
-              <label>Nombre de la posada *</label>
+              <label>{alojamiento === 'casa' ? 'Nombre de la casa *' : 'Nombre de la posada *'}</label>
               <input type="text" value={nombre} onChange={e => setNombre(e.target.value)} required placeholder="Ej: Posada La Brisa del Mar" />
             </div>
             <div className="field-row">
@@ -218,9 +238,9 @@ export default function NuevaPosadaPage() {
                 )}
               </div>
               <div className="field">
-                <label>Tipo de posada *</label>
+                <label>{alojamiento === 'casa' ? 'Tipo de casa *' : 'Tipo de posada *'}</label>
                 <select value={tipo} onChange={e => setTipo(e.target.value)}>
-                  {tiposOpciones.map(t => <option key={t} value={t}>{t}</option>)}
+                  {(alojamiento === 'casa' ? tiposCasa : tiposOpciones).map(t => <option key={t} value={t}>{t}</option>)}
                 </select>
               </div>
             </div>
@@ -240,18 +260,32 @@ export default function NuevaPosadaPage() {
             <div className="section-head">Precio y capacidad</div>
             <div className="field-row">
               <div className="field">
-                <label>Precio por noche (USD) *</label>
-                <input type="number" value={precio} onChange={e => setPrecio(e.target.value)} required min="1" placeholder="80" />
+                <label>{alojamiento === 'casa' ? 'Precio por noche de la casa (USD) *' : 'Precio por noche (USD) *'}</label>
+                <input type="number" value={precio} onChange={e => setPrecio(e.target.value)} required min="1" placeholder={alojamiento === 'casa' ? '150' : '80'} />
               </div>
-              <div className="field">
-                <label>Habitaciones</label>
-                <input type="number" value={habitaciones} onChange={e => setHabitaciones(e.target.value)} min="1" />
+              {alojamiento === 'casa' ? (
+                <div className="field">
+                  <label>¿Para cuántas personas? *</label>
+                  <input type="number" value={capacidad} onChange={e => setCapacidad(e.target.value)} min="1" max="100" required />
+                </div>
+              ) : (
+                <div className="field">
+                  <label>Habitaciones</label>
+                  <input type="number" value={habitaciones} onChange={e => setHabitaciones(e.target.value)} min="1" />
+                </div>
+              )}
+            </div>
+            {alojamiento === 'casa' ? (
+              <div className="field-row">
+                <div className="field"><label>Dormitorios</label><input type="number" value={dormitorios} onChange={e => setDormitorios(e.target.value)} min="0" max="50" /></div>
+                <div className="field"><label>Baños</label><input type="number" value={banos} onChange={e => setBanos(e.target.value)} min="0" max="50" /></div>
               </div>
-            </div>
-            <div className="field" style={{maxWidth:'240px'}}>
-              <label>Capacidad máxima (personas)</label>
-              <input type="number" value={capacidad} onChange={e => setCapacidad(e.target.value)} min="1" />
-            </div>
+            ) : (
+              <div className="field" style={{maxWidth:'240px'}}>
+                <label>Capacidad máxima (personas)</label>
+                <input type="number" value={capacidad} onChange={e => setCapacidad(e.target.value)} min="1" />
+              </div>
+            )}
           </div>
 
           {/* Tags */}

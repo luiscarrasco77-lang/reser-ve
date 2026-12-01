@@ -32,4 +32,15 @@ export const ficha: Record<string, string> = {
   "Escribir al posadero": "Message the host",
   "{n} noches": "{n} nights",
   "{n} noche": "{n} night",
+  // Casa completa
+  "Casa completa": "Entire house",
+  "hasta {n} persona": "up to {n} guest",
+  "hasta {n} personas": "up to {n} guests",
+  "{n} dormitorio": "{n} bedroom",
+  "{n} dormitorios": "{n} bedrooms",
+  "{n} baño": "{n} bathroom",
+  "{n} baños": "{n} bathrooms",
+  "Sobre esta casa": "About this house",
+  "La casa": "The house",
+  "Reservas la casa completa": "You're booking the entire house",
 }

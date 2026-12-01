@@ -11,7 +11,7 @@ function RecepcionInner() {
   const today = todayVE()
   const { data, reload, setPosada } = usePms({ from: addDays(today, -60), to: addDays(today, 31) })
   const [open, setOpen] = useState<Res | null>(null)
-  const [create, setCreate] = useState(false)
+  const [create, setCreate] = useState<false | 'reserva' | 'cierre'>(false)
 
   const v = useMemo(() => {
     if (!data) return null
@@ -94,7 +94,8 @@ function RecepcionInner() {
         <div style={{ display: 'flex', gap: '.5rem', flexWrap: 'wrap' }}>
           <PosadaPicker data={data} onChange={setPosada} />
           <Link href="/dashboard/planning" className="pms-btn ghost" style={{ textDecoration: 'none' }}>Ver por habitación</Link>
-          <button className="pms-btn" onClick={() => setCreate(true)}>+ Nueva reserva</button>
+          <button className="pms-btn ghost" onClick={() => setCreate('cierre')}>🧹 Bloquear habitación</button>
+          <button className="pms-btn" onClick={() => setCreate('reserva')}>+ Nueva reserva</button>
         </div>
       </div>
 
@@ -141,7 +142,7 @@ function RecepcionInner() {
           {data.rate && <div className="pms-muted pms-small" style={{ marginTop: '.5rem' }}>Tasa del día (Binance): Bs {data.rate.usd.toLocaleString('es-VE', { maximumFractionDigits: 2 })} por USD ({data.rate.fechaValor})</div>}</div>
       </div>
       {open && <ReservationDrawer data={data} res={open} onClose={() => setOpen(null)} onChanged={async () => { await reload(); setOpen(null) }} />}
-      {create && <NewReservationModal data={data} onClose={() => setCreate(false)} onDone={reload} />}
+      {create && <NewReservationModal data={data} initial={{ kind: create }} onClose={() => setCreate(false)} onDone={reload} />}
     </>
   )
 }

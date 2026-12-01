@@ -13,6 +13,7 @@ import { DEFAULT_CONFIRM_MESSAGE } from '@/lib/confirm-message'
 const tiposOpciones = [
   'Posada de playa', 'Posada de montaña', 'Posada rural', 'Posada urbana', 'Posada de aventura', 'Eco-posada',
 ]
+const tiposCasa = ['Casa de playa', 'Casa de montaña', 'Casa de campo', 'Casa en la ciudad', 'Cabaña']
 
 const tagsOpciones = [
   'Frente al mar', 'Vista a la montaña', 'Desayuno incluido', 'Pet friendly',
@@ -42,6 +43,9 @@ type Posada = {
   precio: number
   habitaciones: number
   capacidad: number
+  alojamiento?: string
+  dormitorios?: number | null
+  banos?: number | null
   tags: unknown
   servicios: unknown
   metodoPago: unknown
@@ -71,6 +75,9 @@ export default function EditarPosadaForm({ posada }: { posada: Posada }) {
   const [precio, setPrecio] = useState(String(posada.precio ?? ''))
   const [habitaciones, setHabitaciones] = useState(String(posada.habitaciones ?? 4))
   const [capacidad, setCapacidad] = useState(String(posada.capacidad ?? 8))
+  const esCasa = posada.alojamiento === 'casa'
+  const [dormitorios, setDormitorios] = useState(String(posada.dormitorios ?? ''))
+  const [banos, setBanos] = useState(String(posada.banos ?? ''))
   const [tags, setTags] = useState<string[]>((posada.tags as string[]) ?? [])
   const [servicios, setServicios] = useState<string[]>((posada.servicios as string[]) ?? [])
   const [metodosPago, setMetodosPago] = useState<string[]>((posada.metodoPago as string[]) ?? [])
@@ -141,6 +148,7 @@ export default function EditarPosadaForm({ posada }: { posada: Posada }) {
       precio: parseInt(precio),
       habitaciones: parseInt(habitaciones),
       capacidad: parseInt(capacidad),
+      ...(esCasa ? { dormitorios: dormitorios === '' ? null : parseInt(dormitorios), banos: banos === '' ? null : parseInt(banos) } : {}),
       tags,
       servicios,
       metodoPago: metodosPago,
@@ -277,9 +285,9 @@ export default function EditarPosadaForm({ posada }: { posada: Posada }) {
                 )}
               </div>
               <div className="field">
-                <label>Tipo de posada *</label>
+                <label>{esCasa ? 'Tipo de casa *' : 'Tipo de posada *'}</label>
                 <select value={tipo} onChange={e => setTipo(e.target.value)}>
-                  {tiposOpciones.map(t => <option key={t} value={t}>{t}</option>)}
+                  {[...new Set([tipo, ...(esCasa ? tiposCasa : tiposOpciones)])].map(t => <option key={t} value={t}>{t}</option>)}
                 </select>
               </div>
             </div>
@@ -297,6 +305,15 @@ export default function EditarPosadaForm({ posada }: { posada: Posada }) {
           {/* Pricing & capacity */}
           <div className="form-section">
             <div className="section-head">Precio y capacidad</div>
+            {esCasa ? (
+              <>
+                <p style={{ fontSize: '.85rem', color: '#7A8699', margin: '-.4rem 0 .8rem', lineHeight: 1.5 }}>Es una <strong>casa completa</strong>: se alquila entera. El precio por noche y para cuántas personas es se cambian en <a href={`/dashboard/habitaciones?posada=${posada.slug}`} style={{ color: '#C96510', fontWeight: 700 }}>Mi casa y precio</a>.</p>
+                <div className="field-row">
+                  <div className="field"><label>Dormitorios</label><input type="number" value={dormitorios} onChange={e => setDormitorios(e.target.value)} min="0" max="50" /></div>
+                  <div className="field"><label>Baños</label><input type="number" value={banos} onChange={e => setBanos(e.target.value)} min="0" max="50" /></div>
+                </div>
+              </>
+            ) : (<>
             <p style={{ fontSize: '.8rem', color: '#7A8699', margin: '-.4rem 0 .8rem', lineHeight: 1.5 }}>Los <strong>tipos de habitación</strong> (individual, matrimonial, cuádruple…), cuántas tienes de cada una y su precio se editan en <a href={`/dashboard/habitaciones?posada=${posada.slug}`} style={{ color: '#E67E22', fontWeight: 700 }}>Habitaciones</a>. Si todas tus habitaciones cuestan lo mismo, puedes cambiar el precio aquí; si tienen precios distintos, cámbialos en Habitaciones (aquí se muestra el más barato).</p>
             <div className="field-row">
               <div className="field">
@@ -312,6 +329,7 @@ export default function EditarPosadaForm({ posada }: { posada: Posada }) {
               <label>Capacidad máxima (personas)</label>
               <input type="number" value={capacidad} onChange={e => setCapacidad(e.target.value)} min="1" />
             </div>
+            </>)}
           </div>
 
           {/* Tags */}

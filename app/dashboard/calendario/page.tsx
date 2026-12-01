@@ -307,10 +307,11 @@ function CalendarioInner() {
                       <div className="chips">
                         {SOURCES.map(c => (
                           <button key={c.key} className={`chip${source === c.key ? ' on' : ''}`} onClick={() => setSource(c.key)}>
-                            <i className="dot" style={{ background: c.color }} />{c.key === 'cerrado' ? 'Cerrar posada' : c.label}
+                            <i className="dot" style={{ background: c.color }} />{c.key === 'cerrado' ? 'Bloquear toda la posada' : c.label}
                           </button>
                         ))}
                       </div>
+                      {source === 'cerrado' && <p className="muted" style={{ margin: '-.2rem 0 .6rem' }}>Para bloquear solo algunas habitaciones (limpieza, mantenimiento…), usa <a href="/dashboard/planning" style={{ color: '#C96510', fontWeight: 700 }}>Por habitación → Bloquear habitación</a>.</p>}
                       {source !== 'cerrado' && (
                         <div className="row" style={{ marginBottom: '.7rem' }}>
                           <span className="muted">Habitaciones</span>

@@ -62,6 +62,41 @@ function HabitacionesInner() {
     })
   }
 
+  // Casa completa: una sola unidad. Solo se elige para cuántas personas y el precio por noche.
+  if (data?.posada?.alojamiento === 'casa') {
+    const casa = rows[0] ?? { name: 'Casa completa', tipo: 'casa', capacity: data.posada.capacidad, precio: data.posada.precio }
+    const setCasa = (v: Partial<Row>) => setRows([{ ...casa, ...v, tipo: 'casa', name: 'Casa completa' }])
+    const saveCasa = async () => {
+      setBusy(true); setMsg('')
+      const r = await fetch('/api/host/rooms', { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ posada: data.posada!.slug, rooms: [{ ...casa, tipo: 'casa', name: 'Casa completa' }], precioModo: 'habitacion', extras, enteraPrecio: null }) })
+      const d = await r.json().catch(() => ({}))
+      setBusy(false)
+      setMsg(r.ok ? `✓ Guardado: casa completa para ${d.capacidad} personas, $${d.precio} la noche.` : d.error ?? 'No se pudo guardar')
+      if (r.ok) reload()
+    }
+    return (
+      <>
+        <DashboardNav />
+        <PmsStyles />
+        <div className="pms" style={{ maxWidth: 640 }}>
+          <div className="pms-head">
+            <div><h1>Mi casa y precio</h1><p className="pms-sub">Tu casa se alquila completa a un solo grupo. Di para cuántas personas es y cuánto cobras por noche.</p></div>
+            <PosadaPicker data={data} onChange={setPosada} />
+          </div>
+          <div className="pms-card">
+            <div className="pms-grid2">
+              <label className="pms-field">¿Para cuántas personas?<input className="pms-in" type="number" min={1} max={100} value={casa.capacity || ''} onChange={e => setCasa({ capacity: Math.max(1, parseInt(e.target.value) || 1) })} /></label>
+              <label className="pms-field">Precio por noche (USD)<input className="pms-in" type="number" min={1} max={10000} value={casa.precio || ''} onChange={e => setCasa({ precio: Math.max(0, parseInt(e.target.value) || 0) })} /></label>
+            </div>
+            <p className="pms-muted pms-small">El huésped verá «Casa completa · hasta {casa.capacity} personas · ${casa.precio} la noche». Los dormitorios y baños se cambian en <a href={`/dashboard/posada/${data.posada.slug}/editar`} style={{ color: '#C96510', fontWeight: 700 }}>Editar casa</a>.</p>
+            <div className="pms-actions"><button className="pms-btn" disabled={busy || casa.precio < 1} onClick={saveCasa}>{busy ? 'Guardando…' : 'Guardar'}</button></div>
+            {msg && <div className="pms-muted" role="status" style={{ marginTop: '.6rem' }}>{msg}</div>}
+          </div>
+        </div>
+      </>
+    )
+  }
+
   return (
     <>
       <DashboardNav />

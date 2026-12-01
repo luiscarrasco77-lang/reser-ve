@@ -12,10 +12,12 @@ const SECCIONES: { t: string; p: string[] }[] = [
   { t: '1. Datos que recopilamos', p: [
     'Recopilamos los datos que nos proporcionas al crear una cuenta (nombre, correo electrónico y contraseña cifrada), al reservar (fechas, número de huéspedes, método de pago preferido y notas) y al comunicarte con posaderos o con soporte.',
     'Si publicas una posada, recopilamos la información del listado (fotos, descripción, ubicación, precios y datos de contacto).',
+    'Al crear tu cuenta también te pedimos tu fecha de nacimiento (para confirmar que eres mayor de edad), tu país y estado de residencia y, si eres posadero, tu rol en el alojamiento. Otros datos son opcionales: teléfono, género, cómo te gusta viajar, dónde recibes reservas hoy y cómo nos conociste. Los usamos para conocer a nuestra comunidad, recomendarte posadas y mejorar el servicio; solo los ve el equipo de RESER-VE y puedes cambiarlos en «Mi cuenta».',
   ]},
   { t: '2. Cómo usamos tus datos', p: [
     'Usamos tus datos para operar la plataforma: mostrar posadas, gestionar solicitudes de reserva, facilitar la comunicación entre viajero y posadero, enviar notificaciones por correo y mejorar el servicio.',
     'No vendemos tus datos personales a terceros.',
+    'Solo te enviamos ofertas y novedades por correo si lo aceptas; puedes dejar de recibirlas cuando quieras.',
   ]},
   { t: '3. Asistente de IA', p: [
     'Nuestros asistentes de IA (Chigüi y Aurora) procesan tus mensajes para ayudarte a reservar y responder consultas. No compartimos datos sensibles de pago con ellos y sus respuestas pueden contener errores.',
@@ -62,7 +64,7 @@ export default async function PrivacidadPage() {
       </nav>
       <main className="wrap">
         <h1>{t("Política de Privacidad")}</h1>
-        <div className="sub">{t('Última actualización: noviembre 2026')}{t('_legal_nota') !== '_legal_nota' && <> · {t('_legal_nota')}</>}</div>
+        <div className="sub">{t('Última actualización: diciembre 2026')}{t('_legal_nota') !== '_legal_nota' && <> · {t('_legal_nota')}</>}</div>
         {SECCIONES.map(s => (
           <section key={s.t}>
             <h2>{t(s.t)}</h2>

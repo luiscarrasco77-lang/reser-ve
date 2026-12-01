@@ -62,7 +62,7 @@ export const HOST_GUIDE: GuideSection[] = [
       'Pon el **total** de la estadía. Si ya te pagó una parte, anótala en “¿Ya te pagó algo?”.',
       'Pulsa **Crear reserva**. Si esa habitación ya está ocupada esas noches, el sistema te avisa antes de guardar.',
     ],
-    tip: '¿Vas a cerrar unos días por vacaciones o arreglos? En + Nueva reserva elige “Cerrar habitaciones”.',
+    tip: '¿Limpieza, mantenimiento, arreglos o vacaciones? Toca **🧹 Bloquear habitación** (en Hoy o en «Por habitación»), elige las fechas, las habitaciones y el motivo. Nadie podrá reservarlas esos días.',
   },
   {
     id: 'plano', icon: '🛏️', t: '«Por habitación»: todas tus habitaciones de un vistazo',
@@ -131,7 +131,7 @@ export const HOST_GUIDE: GuideSection[] = [
   },
   {
     id: 'posada', icon: '🏡', t: '«Mi posada»: fotos, descripción, habitaciones y precios',
-    intro: 'Lo que ven los viajeros en la web.',
+    intro: 'Lo que ven los viajeros en la web. Puedes publicar una **posada** (varias habitaciones) o una **casa completa** (se alquila entera a un grupo, para las personas que tú digas).',
     pasos: [
       'Cambia fotos, descripción, servicios (wifi, piscina…), normas y política de cancelación.',
       'En **Mis habitaciones y precios** cambias tipos, cantidades y precios cuando quieras.',

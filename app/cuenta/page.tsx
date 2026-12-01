@@ -6,8 +6,10 @@ import { signOut } from 'next-auth/react'
 import NavUser from '@/components/NavUser'
 import { useLang } from '@/components/LangProvider'
 import { LOCALE } from '@/lib/i18n'
+import ProfileFields, { EMPTY_PROFILE, profileError, type ProfileForm } from '@/components/ProfileFields'
+import type { Perfil } from '@/lib/profile'
 
-type Info = { user: { name: string; email: string; role: string; createdAt: string }; activeBookings: number; activePosadas: string[] }
+type Info = { user: { name: string; email: string; role: string; createdAt: string; birthDate: string | null; country: string | null; region: string | null; phone: string | null; howHeard: string | null; marketingOptIn: boolean; perfil: Perfil | null }; activeBookings: number; activePosadas: string[] }
 
 export default function CuentaPage() {
   const { t, lang } = useLang()
@@ -18,7 +20,33 @@ export default function CuentaPage() {
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
 
-  useEffect(() => { fetch('/api/account').then(r => r.ok ? r.json() : null).then(setInfo).catch(() => {}) }, [])
+  const [prof, setProf] = useState<ProfileForm>(EMPTY_PROFILE)
+  const [profMsg, setProfMsg] = useState('')
+  const [savingProf, setSavingProf] = useState(false)
+  useEffect(() => {
+    fetch('/api/account').then(r => r.ok ? r.json() : null).then((d: Info | null) => {
+      setInfo(d)
+      if (d?.user) {
+        const u = d.user, p = u.perfil ?? {}
+        setProf({
+          birthDate: u.birthDate ?? '', country: u.country ?? 'Venezuela', region: u.region ?? '', phone: u.phone ?? '', howHeard: u.howHeard ?? '',
+          marketingOptIn: !!u.marketingOptIn, genero: p.genero ?? '', viajaCon: p.viajaCon ?? [], motivos: p.motivos ?? [],
+          rolPosada: p.rolPosada ?? '', numAlojamientos: p.numAlojamientos ?? '', plataformas: p.plataformas ?? [],
+        })
+      }
+    }).catch(() => {})
+  }, [])
+
+  async function guardarPerfil() {
+    const role = info?.user.role === 'traveler' ? 'traveler' : 'host'
+    const pe = profileError(prof, role)
+    if (pe) { setProfMsg(t(pe)); return }
+    setSavingProf(true); setProfMsg('')
+    const res = await fetch('/api/account', { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(prof) })
+    const d = await res.json().catch(() => ({}))
+    setSavingProf(false)
+    setProfMsg(res.ok ? t('✓ Guardado') : t(d.error ?? 'No se pudo guardar'))
+  }
 
   const blocked = !!info && (info.activeBookings > 0 || info.activePosadas.length > 0)
 
@@ -72,6 +100,16 @@ export default function CuentaPage() {
               <div className="row"><span>{t("Tipo de cuenta")}</span><strong>{rol}</strong></div>
               <div className="row"><span>{t("Miembro desde")}</span><strong>{new Date(info.user.createdAt).toLocaleDateString(LOCALE[lang], { month: 'long', year: 'numeric' })}</strong></div>
               <p className="muted" style={{ marginTop: '.6rem' }}>{t('¿Quieres cambiar tu contraseña?')} <Link href="/recuperar" style={{ color: 'var(--cacao)' }}>{t("Te enviamos un enlace")}</Link>.</p>
+            </div>
+
+            <div className="card">
+              <div className="h">{t('Mi perfil')}</div>
+              <p className="muted">{t('Nos ayuda a mostrarte posadas que te gusten y a mejorar RESER-VE. Solo lo ve nuestro equipo.')}</p>
+              <ProfileFields value={prof} onChange={setProf} role={info.user.role === 'traveler' ? 'traveler' : 'host'} />
+              <div style={{ display: 'flex', gap: '.7rem', alignItems: 'center', marginTop: '1rem' }}>
+                <button className="btn" style={{ background: 'var(--cacao)', color: 'white' }} disabled={savingProf} onClick={guardarPerfil}>{savingProf ? t('Guardando…') : t('Guardar perfil')}</button>
+                {profMsg && <span className="muted" role="status">{profMsg}</span>}
+              </div>
             </div>
 
             <div className="card danger">

@@ -29,7 +29,7 @@ function PlanningInner() {
   const to = addDays(from, span)
   const { data, loading, reload, setPosada } = usePms({ from, to })
   const [open, setOpen] = useState<Res | null>(null)
-  const [create, setCreate] = useState<{ start: string; roomIds: number[] } | null>(null)
+  const [create, setCreate] = useState<{ start: string; roomIds: number[]; kind?: 'reserva' | 'cierre' } | null>(null)
   const today = todayVE()
   // Arrastrar y soltar: mover una reserva de habitación o de fechas.
   const [drag, setDrag] = useState<{ r: Res; rowId: number; x: number; y: number; dx: number; dy: number; moved: boolean } | null>(null)
@@ -144,6 +144,7 @@ function PlanningInner() {
           <div className="pl-tools">
             {data?.posada && <PosadaPicker data={data} onChange={setPosada} />}
             <a href="/dashboard/habitaciones" className="pms-btn ghost" style={{ textDecoration: 'none' }}>Mis habitaciones y precios</a>
+            {data?.posada && <button className="pms-btn ghost" onClick={() => setCreate({ start: today, roomIds: [], kind: 'cierre' })}>🧹 Bloquear habitación</button>}
             {data?.posada && <button className="pms-btn" onClick={() => setCreate({ start: today, roomIds: [] })}>+ Nueva reserva</button>}
           </div>
         </div>
@@ -189,7 +190,7 @@ function PlanningInner() {
                               borderTopLeftRadius: clipL ? 0 : 8, borderBottomLeftRadius: clipL ? 0 : 8,
                               ...(drag?.r.key === r.key && drag.moved ? { transform: `translate(${(r.kind === 'reserve' || r.kind === 'ical') ? 0 : Math.round(drag.dx / colW) * colW}px, ${drag.dy}px)`, zIndex: 20, opacity: .9, boxShadow: '0 10px 24px rgba(15,27,48,.3)', cursor: 'grabbing', pointerEvents: 'none' } : {}),
                             }}>
-                            {r.status === 'en_casa' && '● '}{r.kind === 'cierre' ? 'Cerrado' : r.guestName}
+                            {r.status === 'en_casa' && '● '}{r.guestName}
                             {r.kind === 'manual' && r.balanceUsd > 0 && span <= 14 && <span style={{ opacity: .85, fontWeight: 600 }}>· debe ${r.balanceUsd}</span>}
                           </div>
                         )
@@ -215,7 +216,7 @@ function PlanningInner() {
       </div>
       {toast && <div className="pl-toast">{toast}</div>}
       {open && data && <ReservationDrawer data={data} res={open} onClose={() => setOpen(null)} onChanged={async () => { await reload(); setOpen(null) }} />}
-      {create && data && <NewReservationModal data={data} initial={{ start: create.start, end: addDays(create.start, 1), roomIds: create.roomIds }} onClose={() => setCreate(null)} onDone={reload} />}
+      {create && data && <NewReservationModal data={data} initial={{ start: create.start, end: addDays(create.start, 1), roomIds: create.roomIds, ...(create.kind ? { kind: create.kind } : {}) }} onClose={() => setCreate(null)} onDone={reload} />}
     </>
   )
 }

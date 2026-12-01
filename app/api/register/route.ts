@@ -5,13 +5,15 @@ import { users } from '@/lib/db/schema'
 import { eq } from 'drizzle-orm'
 import bcrypt from 'bcryptjs'
 import { emailWelcome } from '@/lib/email'
+import { cleanProfileInput } from '@/lib/profile'
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 
 export async function POST(req: NextRequest) {
   const limited = rateLimit(req, 'register', 10, 60 * 60_000)
   if (limited) return limited
-  const { name, email, password, role } = await readJson(req)
+  const body = await readJson(req)
+  const { name, email, password, role } = body
   if (typeof name !== 'string' || typeof email !== 'string' || typeof password !== 'string' || !name.trim() || !email || !password) return NextResponse.json({ error: 'Faltan campos' }, { status: 400 })
 
   // Never trust the client for privilege: only traveler/host can self-register.
@@ -27,8 +29,15 @@ export async function POST(req: NextRequest) {
   const [existing] = await db.select().from(users).where(eq(users.email, cleanEmail))
   if (existing) return NextResponse.json({ error: 'Email ya registrado' }, { status: 400 })
 
+  // Perfil: edad (18+), residencia y, para posaderos, su rol en la posada.
+  const prof = cleanProfileInput(body)
+  if (!prof.birthDate) return NextResponse.json({ error: 'Indica tu fecha de nacimiento (debes ser mayor de edad)' }, { status: 400 })
+  if (!prof.country) return NextResponse.json({ error: 'Indica tu país de residencia' }, { status: 400 })
+  if (prof.country === 'Venezuela' && !prof.region) return NextResponse.json({ error: 'Indica tu estado de residencia' }, { status: 400 })
+  if (safeRole === 'host' && !prof.perfil?.rolPosada) return NextResponse.json({ error: 'Cuéntanos cuál es tu rol en la posada' }, { status: 400 })
+
   const passwordHash = await bcrypt.hash(password, 12)
-  const [user] = await db.insert(users).values({ name: cleanName, email: cleanEmail, passwordHash, role: safeRole }).returning()
+  const [user] = await db.insert(users).values({ name: cleanName, email: cleanEmail, passwordHash, role: safeRole, ...prof, lastLoginAt: new Date() }).returning()
 
   // Correo de bienvenida tras responder (after mantiene viva la función hasta enviarlo).
   after(() => emailWelcome({ email: user.email, name: user.name, role: user.role }))

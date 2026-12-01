@@ -5,6 +5,7 @@ import { signIn } from 'next-auth/react'
 import { useRouter, useSearchParams } from 'next/navigation'
 import { useT } from '@/components/LangProvider'
 import LangCorner from '@/components/LangCorner'
+import ProfileFields, { EMPTY_PROFILE, profileError, type ProfileForm } from '@/components/ProfileFields'
 
 function RegisterForm() {
   const router = useRouter()
@@ -14,18 +15,21 @@ function RegisterForm() {
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [role, setRole] = useState<'traveler' | 'host'>(searchParams.get('role') === 'host' ? 'host' : 'traveler')
+  const [profile, setProfile] = useState<ProfileForm>(EMPTY_PROFILE)
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState('')
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault()
+    const pe = profileError(profile, role)
+    if (pe) { setError(t(pe)); return }
     setLoading(true)
     setError('')
 
     const res = await fetch('/api/register', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ name, email, password, role }),
+      body: JSON.stringify({ name, email, password, role, ...profile }),
     })
 
     if (!res.ok) {
@@ -55,7 +59,7 @@ function RegisterForm() {
         *,*::before,*::after{margin:0;padding:0;box-sizing:border-box;}
         body{font-family:var(--font-jakarta),'Plus Jakarta Sans',sans-serif;background:var(--sand);color:var(--indigo);min-height:100dvh;display:flex;flex-direction:column;}
         .auth-wrap{flex:1;display:flex;align-items:center;justify-content:center;padding:2rem 1.25rem;}
-        .auth-card{background:white;border:1.5px solid var(--line);border-radius:12px;padding:2.4rem 2.2rem;width:100%;max-width:440px;box-shadow:0 16px 56px rgba(26,43,76,0.10);}
+        .auth-card{background:white;border:1.5px solid var(--line);border-radius:12px;padding:2.4rem 2.2rem;width:100%;max-width:480px;box-shadow:0 16px 56px rgba(26,43,76,0.10);}
         .auth-logo{text-align:center;margin-bottom:1.8rem;}
         .auth-logo a{font-size:1.6rem;font-weight:800;letter-spacing:-0.04em;color:var(--indigo);text-decoration:none;}
         .auth-logo span{color:var(--cacao);}
@@ -97,8 +101,6 @@ function RegisterForm() {
             <h1 className="auth-title">{t("Crea tu cuenta")}</h1>
             <p className="auth-sub">{t("Únete a la comunidad de posadas venezolanas")}</p>
 
-            {error && <div className="auth-error">{error}</div>}
-
             <form onSubmit={handleSubmit}>
               <div className="role-section-label">{t("Soy…")}</div>
               <div className="role-grid">
@@ -139,6 +141,10 @@ function RegisterForm() {
                 <label htmlFor="reg-pass">{t("Contraseña")}</label>
                 <input id="reg-pass" type="password" autoComplete="new-password" value={password} onChange={e => setPassword(e.target.value)} required placeholder={t('Mínimo 8 caracteres')} minLength={8} />
               </div>
+
+              <ProfileFields value={profile} onChange={setProfile} role={role} />
+
+              {error && <div className="auth-error" role="alert" style={{ marginTop: '1rem' }}>{error}</div>}
 
               <button type="submit" className="btn-submit" disabled={loading}>
                 {loading ? t('Creando cuenta…') : t('Crear cuenta gratis')}

@@ -5,6 +5,7 @@ import { auth } from '@/auth'
 import { getDb } from '@/lib/db'
 import { bookings, favorites, messages, passwordResets, posadas, reviews, users } from '@/lib/db/schema'
 import { readJson, rateLimit } from '@/lib/http'
+import { cleanProfileInput } from '@/lib/profile'
 
 // Comprueba qué impide borrar la cuenta: reservas activas (como huésped o en sus posadas)
 // y posadas publicadas o en revisión.
@@ -24,8 +25,21 @@ export async function GET() {
   const session = await auth()
   if (!session?.user) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
   const userId = parseInt((session.user as any).id)
-  const [u] = await getDb().select({ name: users.name, email: users.email, role: users.role, createdAt: users.createdAt }).from(users).where(eq(users.id, userId))
+  const [u] = await getDb().select({ name: users.name, email: users.email, role: users.role, createdAt: users.createdAt, birthDate: users.birthDate, country: users.country, region: users.region, phone: users.phone, howHeard: users.howHeard, marketingOptIn: users.marketingOptIn, perfil: users.perfil }).from(users).where(eq(users.id, userId))
   return NextResponse.json({ user: u, ...(await blockers(userId)) })
+}
+
+// Actualiza el perfil (Mi cuenta): nombre, fecha de nacimiento, residencia, teléfono y preferencias.
+export async function PATCH(req: NextRequest) {
+  const session = await auth()
+  if (!session?.user) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
+  const userId = parseInt((session.user as any).id)
+  const body = await readJson(req)
+  const prof = cleanProfileInput(body)
+  if ('birthDate' in body && body.birthDate && !prof.birthDate) return NextResponse.json({ error: 'Revisa tu fecha de nacimiento (debes ser mayor de edad)' }, { status: 400 })
+  const name = typeof body.name === 'string' && body.name.trim() ? body.name.trim().slice(0, 80) : undefined
+  await getDb().update(users).set({ ...prof, ...(name ? { name } : {}) }).where(eq(users.id, userId))
+  return NextResponse.json({ ok: true })
 }
 
 // Elimina la cuenta. Los datos personales se borran o anonimizan; el historial de reservas
@@ -61,6 +75,7 @@ export async function DELETE(req: NextRequest) {
   await db.update(users).set({
     name: 'Usuario eliminado', email: `eliminado-${userId}-${Date.now()}@reserve.test`,
     passwordHash: null, phone: null, country: null, avatarUrl: null, role: 'traveler',
+    birthDate: null, region: null, howHeard: null, marketingOptIn: false, perfil: {}, crmTags: [], crmStage: null,
   }).where(eq(users.id, userId))
   return NextResponse.json({ ok: true })
 }

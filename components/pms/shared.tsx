@@ -19,7 +19,7 @@ export type Res = {
 }
 export type PmsData = {
   posadas: { slug: string; nombre: string; status: string; isDemo?: boolean }[]
-  posada: { slug: string; nombre: string; habitaciones: number; capacidad: number; precio: number; precioModo?: string; extras?: { id: string; nombre: string; precio: number; unidad: string; desc?: string }[] } | null
+  posada: { slug: string; nombre: string; habitaciones: number; capacidad: number; precio: number; precioModo?: string; alojamiento?: string; extras?: { id: string; nombre: string; precio: number; unidad: string; desc?: string }[] } | null
   isAdmin?: boolean
   rooms: Room[]; reservations: Res[]
   rate: { usd: number; eur: number | null; fechaValor: string } | null
@@ -41,6 +41,8 @@ export const STATUS: Record<Res['status'], { l: string; c: string; bg: string }>
   salio: { l: 'Salió', c: '#7A8699', bg: '#F0ECE6' },
   cancelada: { l: 'Cancelada', c: '#B42318', bg: 'rgba(180,35,24,.08)' },
 }
+// Motivos rápidos para bloquear habitaciones.
+export const BLOCK_REASONS = ['Limpieza', 'Mantenimiento', 'Reparación', 'Uso personal', 'Vacaciones']
 export const resColor = (r: Res) => r.kind === 'cierre' ? '#1A2B4C' : channel(r.source).color
 
 // Datos de recepción para una posada y un rango (o todo, sin rango).
@@ -171,7 +173,7 @@ export function ReservationForm({ data, initial, editing, onDone, onCancel }: {
       {!editing && (
         <div className="pms-chips" style={{ marginBottom: '1rem' }}>
           <button type="button" className={`pms-chip${f.kind === 'reserva' ? ' on' : ''}`} onClick={() => set({ kind: 'reserva' })}>Reserva</button>
-          <button type="button" className={`pms-chip${f.kind === 'cierre' ? ' on' : ''}`} onClick={() => set({ kind: 'cierre', roomIds: [] })}>Cerrar habitaciones</button>
+          <button type="button" className={`pms-chip${f.kind === 'cierre' ? ' on' : ''}`} onClick={() => set({ kind: 'cierre', roomIds: [] })}>Bloquear habitaciones</button>
         </div>
       )}
       {!isRes && (
@@ -180,7 +182,7 @@ export function ReservationForm({ data, initial, editing, onDone, onCancel }: {
           <label className="pms-field">Salida<DateInput className="pms-in" value={f.end} min={addDays(f.start, 1)} onChange={v => set({ end: v })} /></label>
         </div>
       )}
-      <div className="pms-muted pms-small" style={{ margin: '-.3rem 0 .8rem' }}>{nights} {nights === 1 ? 'noche' : 'noches'}{f.kind === 'cierre' ? ' · si no eliges habitaciones, se cierra toda la posada' : ''}</div>
+      <div className="pms-muted pms-small" style={{ margin: '-.3rem 0 .8rem' }}>{nights} {nights === 1 ? 'noche' : 'noches'}{f.kind === 'cierre' ? ' · si no eliges habitaciones, se bloquea toda la posada' : ''}</div>
 
       <div className="pms-field">Habitaciones
         <div className="pms-chips" style={{ marginTop: '.4rem' }}>
@@ -228,11 +230,19 @@ export function ReservationForm({ data, initial, editing, onDone, onCancel }: {
           <label className="pms-field">Notas<textarea className="pms-in" rows={2} value={f.note} onChange={e => set({ note: e.target.value })} placeholder="Hora de llegada, alergias, traslado…" /></label>
         </>
       )}
-      {f.kind === 'cierre' && <label className="pms-field">Motivo (opcional)<input className="pms-in" value={f.note} onChange={e => set({ note: e.target.value })} placeholder="Mantenimiento, vacaciones…" /></label>}
+      {f.kind === 'cierre' && (
+        <div className="pms-field">Motivo
+          <div className="pms-chips" style={{ margin: '.35rem 0 .45rem' }}>
+            {BLOCK_REASONS.map(m => <button key={m} type="button" className={`pms-chip${f.note === m ? ' on' : ''}`} onClick={() => set({ note: m })}>{m}</button>)}
+          </div>
+          <input className="pms-in" value={f.note} onChange={e => set({ note: e.target.value })} placeholder="U otro motivo (opcional)" />
+          <div className="pms-muted pms-small" style={{ marginTop: '.35rem' }}>Nadie podrá reservar esas fechas: ni en RESER-VE ni en Booking o Airbnb si los tienes conectados. Para reabrir, toca el bloqueo y pulsa «Reabrir fechas».</div>
+        </div>
+      )}
 
       {err && <div className="pms-err">{err.msg}{err.conflict && <div style={{ marginTop: '.5rem' }}><button className="pms-btn red" disabled={busy} onClick={() => save(true)}>Guardar de todos modos</button></div>}</div>}
       <div className="pms-actions">
-        <button className="pms-btn" disabled={busy || (f.kind === 'reserva' && !isRes && !f.guestName.trim()) || nights < 1} onClick={() => save(false)}>{busy ? 'Guardando…' : editing ? 'Guardar cambios' : f.kind === 'cierre' ? 'Cerrar fechas' : 'Crear reserva'}</button>
+        <button className="pms-btn" disabled={busy || (f.kind === 'reserva' && !isRes && !f.guestName.trim()) || nights < 1} onClick={() => save(false)}>{busy ? 'Guardando…' : editing ? 'Guardar cambios' : f.kind === 'cierre' ? 'Bloquear fechas' : 'Crear reserva'}</button>
         <button className="pms-btn ghost" onClick={onCancel}>Cancelar</button>
       </div>
     </div>
@@ -293,7 +303,7 @@ export function ReservationDrawer({ data, res, onClose, onChanged }: { data: Pms
       <div className="pms-drawer" onClick={e => e.stopPropagation()}>
         <button className="pms-x" onClick={onClose} aria-label="Cerrar">✕</button>
         <div className="pms-small" style={{ fontWeight: 800, color: resColor(res), letterSpacing: '.06em', textTransform: 'uppercase' }}>
-          {res.kind === 'reserve' ? 'Reserva de RESER-VE' : res.kind === 'ical' ? `Importada · ${channel(res.source).label}` : res.kind === 'cierre' ? 'Cierre' : `Reserva · ${channel(res.source).label}`}
+          {res.kind === 'reserve' ? 'Reserva de RESER-VE' : res.kind === 'ical' ? `Importada · ${channel(res.source).label}` : res.kind === 'cierre' ? 'Bloqueo' : `Reserva · ${channel(res.source).label}`}
         </div>
         <h2>{res.guestName}</h2>
         <div className="pms-muted pms-small">{fmtDay(res.start, true)} → {fmtDay(res.end, true)} · {res.nights} {res.nights === 1 ? 'noche' : 'noches'}{res.code ? ` · ${res.code}` : ''}</div>
@@ -399,8 +409,10 @@ export function NewReservationModal({ data, initial, onClose, onDone }: { data: 
     <div className="pms-overlay" onClick={onClose}>
       <div className="pms-drawer" onClick={e => e.stopPropagation()}>
         <button className="pms-x" onClick={onClose} aria-label="Cerrar">✕</button>
-        <h2>Nueva reserva</h2>
-        <p className="pms-muted pms-small" style={{ marginTop: 0 }}>Anota aquí las reservas que te llegan por WhatsApp, teléfono, Instagram, Booking o en persona. Así ves todo en un solo lugar y nunca vendes la misma habitación dos veces.</p>
+        <h2>{initial?.kind === 'cierre' ? 'Bloquear habitaciones' : 'Nueva reserva'}</h2>
+        <p className="pms-muted pms-small" style={{ marginTop: 0 }}>{initial?.kind === 'cierre'
+          ? 'Para limpieza, mantenimiento, arreglos o uso personal: elige las fechas y las habitaciones que no quieres vender.'
+          : 'Anota aquí las reservas que te llegan por WhatsApp, teléfono, Instagram, Booking o en persona. Así ves todo en un solo lugar y nunca vendes la misma habitación dos veces.'}</p>
         <ReservationForm data={data} initial={initial} onDone={() => { onDone(); onClose() }} onCancel={onClose} />
       </div>
     </div>

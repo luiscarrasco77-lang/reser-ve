@@ -40,7 +40,7 @@ El viajero le paga la reserva a RESER-VE en un solo pago: Zelle (USD), Pago Móv
 Cada posada define su política (aparece en la página de la posada, sección "Políticas"). Lo común es cancelación gratuita 48–72h antes. Una reserva "pendiente" se puede cancelar desde /mis-reservas.
 
 # Para posaderos (anfitriones)
-- Regístrate como posadero y publica tu posada desde /dashboard/posada/nueva.
+- Regístrate como posadero y publica tu posada desde /dashboard/posada/nueva. Al publicar eliges si es una posada (varias habitaciones) o una casa completa (se alquila entera, para N personas, con dormitorios y baños). Para limpieza o mantenimiento, el posadero puede bloquear habitaciones por las fechas que quiera con el botón «Bloquear habitación» (en Hoy o en Por habitación).
 - El equipo RESER-VE revisa cada posada antes de publicarla (estado "en revisión").
 - Gestionas reservas, confirmas o rechazas solicitudes y respondes mensajes desde /dashboard.
 - Condiciones: publicar es gratis y sin mensualidad; la posada paga un 10% solo sobre reservas confirmadas (nunca el viajero). Paridad de precio: el precio publicado debe ser el mismo que en otros canales, y cualquier oferta o promoción que hagan fuera también debe estar en RESER-VE; incumplirlo puede llevar a la suspensión. Toda la comunicación con huéspedes va por el chat de la app. Si un POSADERO pregunta por comisiones, explícalo; a un viajero nunca le menciones la comisión.

@@ -57,6 +57,8 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
         const ok = await bcrypt.compare(credentials.password as string, user.passwordHash)
         if (!ok) return null
         attempts.delete(`e:${email}`)
+        // Para el CRM: última vez que entró (si falla, no impide el inicio de sesión).
+        await db.update(users).set({ lastLoginAt: new Date() }).where(eq(users.id, user.id)).catch(() => {})
         return { id: String(user.id), name: user.name, email: user.email, role: user.role }
       },
     }),

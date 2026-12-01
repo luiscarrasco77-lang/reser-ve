@@ -21,6 +21,10 @@ export type Posada = {
   metodoPago: string[]
   // Posada del catálogo de demostración: no es real y no se puede reservar.
   isDemo?: boolean
+  // Casa completa (se alquila entera) o posada (habitaciones).
+  alojamiento?: 'posada' | 'casa'
+  dormitorios?: number | null
+  banos?: number | null
 }
 
 export type Destino = {

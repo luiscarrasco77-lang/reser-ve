@@ -59,6 +59,19 @@ export function parsePosadaInput(body: any, partial = false): Result {
     }
   }
   if (!partial || has('tipo')) d.tipo = String(body.tipo || 'Posada').slice(0, 60)
+  // Posada (habitaciones) o casa completa (una sola unidad, se alquila entera).
+  if (!partial || has('alojamiento')) {
+    d.alojamiento = body.alojamiento === 'casa' ? 'casa' : 'posada'
+    if (d.alojamiento === 'casa') d.habitaciones = 1
+  }
+  for (const k of ['dormitorios', 'banos'] as const) {
+    if (has(k)) {
+      const raw = body[k]
+      const v = raw === null || raw === '' ? null : Number(raw)
+      if (v !== null && (!Number.isInteger(v) || v < 0 || v > 50)) return { ok: false, error: k === 'banos' ? 'Revisa el número de baños' : 'Revisa el número de dormitorios' }
+      d[k] = v
+    }
+  }
   // Mensaje privado al huésped al confirmar (puede llevar datos de pago: no se valida como texto público).
   if (has('mensajeConfirmacion')) {
     d.mensajeConfirmacion = String(body.mensajeConfirmacion ?? '').trim().slice(0, 2000) || null

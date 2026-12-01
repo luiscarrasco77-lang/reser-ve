@@ -12,6 +12,8 @@ export const ROOM_TIPOS: { key: string; label: string; cap: number; camas: strin
   { key: 'suite', label: 'Suite', cap: 2, camas: 'Cama matrimonial grande y espacio extra' },
   { key: 'cabana', label: 'Cabaña', cap: 4, camas: 'Cabaña independiente' },
   { key: 'estandar', label: 'Habitación', cap: 2, camas: '' },
+  // Casa completa: una sola unidad que se alquila entera.
+  { key: 'casa', label: 'Casa completa', cap: 6, camas: '' },
 ]
 export const roomTipo = (k?: string | null) => ROOM_TIPOS.find(t => t.key === (k || 'estandar')) ?? ROOM_TIPOS[ROOM_TIPOS.length - 1]
 
