@@ -14,7 +14,7 @@ import { METHODS, method, type Account, type MethodKey } from './payments-client
 export { METHODS, method, type Account, type MethodKey }
 
 // Métodos con los que el huésped puede pagarle a RESER-VE.
-export const GUEST_METHODS: MethodKey[] = ['zelle', 'pago_movil', 'binance', 'tarjeta']
+export const GUEST_METHODS: MethodKey[] = ['zelle', 'pago_movil', 'binance', 'sepa', 'tarjeta']
 
 export const PAY_WINDOW_HOURS = 3   // para pagar tras enviar la solicitud
 export const HOST_WINDOW_HOURS = 24 // para que el posadero acepte desde que el huésped paga
@@ -44,10 +44,23 @@ export const ANTICIPO_PCTS = [30, 50]
 // Las reservas antiguas que ya tienen anticipo se siguen gestionando igual.
 export const depositFor = (_total: number, _modalidad: string, _pct: number): number | null => null
 // Lo que el huésped le paga a RESER-VE (el anticipo, o el total).
-export const dueOnline = (b: { totalPrice: number; depositUsd: number | null }) => b.depositUsd ?? b.totalPrice
+export const dueOnline = (b: { totalPrice: number; depositUsd: number | null; discountUsd?: number | null }) => round2((b.depositUsd ?? b.totalPrice) - (b.discountUsd ?? 0))
 // Lo que RESER-VE le transfiere a la posada: lo cobrado online menos la comisión sobre el total.
-export const payoutOnline = (b: { totalPrice: number; depositUsd: number | null; commissionRate: number }) =>
-  round2(dueOnline(b) - b.totalPrice * b.commissionRate)
+// El descuento de bienvenida lo asume RESER-VE, así que se le suma de vuelta a la posada.
+export const payoutOnline = (b: { totalPrice: number; depositUsd: number | null; discountUsd?: number | null; commissionRate: number }) =>
+  round2(dueOnline(b) + (b.discountUsd ?? 0) - b.totalPrice * b.commissionRate)
+
+// ¿Le toca el 5% de bienvenida? Se registró durante la promoción y es su primera reserva
+// (no cuentan las solicitudes que se cancelaron sin pagar).
+export async function welcomeEligible(userId: number): Promise<boolean> {
+  const { promoActive, registeredInPromo } = await import('./promo')
+  if (!promoActive()) return false
+  const db = getDb()
+  const [u] = await db.select({ createdAt: users.createdAt, role: users.role }).from(users).where(eq(users.id, userId))
+  if (!u || u.role === 'admin' || !registeredInPromo(u.createdAt)) return false
+  const prev = await db.select({ status: bookings.status, paymentStatus: bookings.paymentStatus }).from(bookings).where(eq(bookings.guestId, userId))
+  return !prev.some(b => !(b.status === 'cancelled' && b.paymentStatus === 'no_aplica'))
+}
 
 // Suma de cobros confirmados de una reserva y estado derivado.
 export async function recalcBooking(bookingId: number) {

@@ -10,7 +10,8 @@ import { bookings, posadas, users } from '@/lib/db/schema'
 import { eq, inArray } from 'drizzle-orm'
 import { auth } from '@/auth'
 import { emailGuestBookingReceived } from '@/lib/email'
-import { PAY_WINDOW_HOURS, depositFor, expireUnpaid } from '@/lib/payments'
+import { COMMISSION_RATE, PAY_WINDOW_HOURS, depositFor, dueOnline, expireUnpaid, welcomeEligible } from '@/lib/payments'
+import { welcomeDiscount } from '@/lib/promo'
 
 type BookingRow = typeof bookings.$inferSelect
 
@@ -187,8 +188,13 @@ export async function POST(req: NextRequest) {
   // Habitaciones concretas de los tipos elegidos (el posadero puede moverlas en el plano).
   const roomIds = enteraSel ? enteraSel.o!.freeIds : chosen.flatMap(c => c.o!.freeIds.slice(0, c.qty))
 
+  // 5% de bienvenida en la primera reserva (lo asume RESER-VE).
+  const guestId = parseInt((session.user as any).id)
+  const discountUsd = await welcomeEligible(guestId).catch(() => false) ? welcomeDiscount(totalPrice) : null
+
   const [booking] = await db.insert(bookings).values({
     bookingCode, posadaId, checkIn, checkOut, nights, totalPrice, roomIds, roomSelection, extrasSelection,
+    commissionRate: COMMISSION_RATE, discountUsd,
     paymentStatus: 'pendiente', payDueAt: new Date(Date.now() + PAY_WINDOW_HOURS * 3600_000),
     depositUsd: depositFor(totalPrice, posada.pagoModalidad, posada.anticipoPct),
     paymentMethod, guestCount: guests, notes,
@@ -203,7 +209,7 @@ export async function POST(req: NextRequest) {
   // Correos tras responder: after() mantiene viva la función hasta que salen.
   // Al posadero le llega la solicitud cuando el huésped reporta el pago (ver /payment).
   after(async () => {
-    await emailGuestBookingReceived({ guestEmail, guestName, posadaNombre: posada.nombre, bookingCode, checkIn, checkOut, nights, totalPrice, paymentMethod, bookingId: booking.id, dueUsd: booking.depositUsd ?? totalPrice, payHours: PAY_WINDOW_HOURS })
+    await emailGuestBookingReceived({ guestEmail, guestName, posadaNombre: posada.nombre, bookingCode, checkIn, checkOut, nights, totalPrice, paymentMethod, bookingId: booking.id, dueUsd: dueOnline(booking), payHours: PAY_WINDOW_HOURS })
   })
 
   return NextResponse.json({ ...booking, posadaNombre: posada.nombre }, { status: 201 })

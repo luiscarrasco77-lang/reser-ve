@@ -1,6 +1,7 @@
 'use client'
 
 import { useState, Suspense } from 'react'
+import { promoActive } from '@/lib/promo'
 import { signIn } from 'next-auth/react'
 import { useRouter, useSearchParams } from 'next/navigation'
 import { useT } from '@/components/LangProvider'
@@ -101,6 +102,11 @@ function RegisterForm() {
             </div>
             <h1 className="auth-title">{t("Crea tu cuenta")}</h1>
             <p className="auth-sub">{t("Únete a la comunidad de posadas venezolanas")}</p>
+            {role === 'traveler' && promoActive() && (
+              <div role="note" style={{ background: 'rgba(6,118,71,.07)', border: '1px solid rgba(6,118,71,.25)', color: '#067647', borderRadius: 10, padding: '.7rem .9rem', fontSize: '.84rem', fontWeight: 600, lineHeight: 1.45, margin: '-1rem 0 1.4rem', textAlign: 'center' }}>
+                🎁 {t('Regístrate antes del 31 de diciembre y tu primera reserva tiene un 5% de descuento.')}
+              </div>
+            )}
 
             <form onSubmit={handleSubmit}>
               <div className="role-section-label">{t("Soy…")}</div>

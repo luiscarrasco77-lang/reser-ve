@@ -178,4 +178,8 @@ export const home: Record<string, string> = {
   "Desliza para ver más": "Swipe to see more",
   "Anterior": "Previous",
   "Siguiente": "Next",
+  "Reserva tu": "Book your",
+  "posada o casa": "posada or home",
+  "Zelle, Binance (USDT), Pago Móvil en bolívares, transferencia en Europa o tarjeta internacional.": "Zelle, Binance (USDT), Pago Móvil in bolívars, bank transfer in Europe or international card.",
+  "Zelle, Binance, Pago Móvil, transferencia en Europa o tarjeta internacional": "Zelle, Binance, Pago Móvil, bank transfer in Europe or international card",
 }

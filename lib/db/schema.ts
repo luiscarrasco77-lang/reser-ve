@@ -151,6 +151,8 @@ export const bookings = pgTable('bookings', {
   payoutAt: timestamp('payout_at'),
   // Anticipo: el huésped paga a RESER-VE solo `depositUsd` y el resto en la posada al llegar.
   depositUsd: real('deposit_usd'), // null = pago completo
+  // Descuento de bienvenida (5% de la primera reserva). Lo asume RESER-VE: no cambia lo que recibe la posada.
+  discountUsd: real('discount_usd'),
   balanceStatus: text('balance_status').notNull().default('no_aplica'), // no_aplica | pendiente | pagado | no_pagado | no_show
   // Habitaciones elegidas por el huésped (tipo, cantidad y precio por noche al reservar).
   extrasSelection: json('extras_selection').$type<{ nombre: string; precio: number; unidad: string; qty: number; total: number }[]>().notNull().default([]),

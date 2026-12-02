@@ -199,4 +199,5 @@ export const auth: Record<string, string> = {
   "No pudimos enviar el correo. Inténtalo en unos minutos.": "We couldn't send the email. Try again in a few minutes.",
   "Inicia sesión para reenviar el correo": "Log in to resend the email",
   "Confirma tu correo para continuar. Te enviamos un enlace al registrarte.": "Confirm your email to continue. We sent you a link when you signed up.",
+  "Regístrate antes del 31 de diciembre y tu primera reserva tiene un 5% de descuento.": "Sign up before December 31 and get 5% off your first booking.",
 }

@@ -13,6 +13,8 @@ import type { Lang } from '@/lib/i18n'
 import { extraTotal, extraUnidad, isEntera, nightlyPrice, suggest, type Extra, type PrecioModo, type RoomOffer } from '@/lib/room-types'
 import { PAGO_PUBLICO } from '@/lib/payments-client'
 import { cancelSummary } from '@/lib/cancellation'
+import { welcomeDiscount } from '@/lib/promo'
+import UsdtHint from '@/components/UsdtHint'
 
 const MONTHS: Record<Lang, string[]> = {
   es: ['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'],
@@ -50,6 +52,9 @@ function ReservarContent() {
   const [notes, setNotes] = useState('')
   const [submitting, setSubmitting] = useState(false)
   const [error, setError] = useState('')
+  // 5% de bienvenida en la primera reserva (si le toca).
+  const [promo, setPromo] = useState(false)
+  useEffect(() => { fetch('/api/promo').then(r => r.ok ? r.json() : null).then(d => setPromo(!!d?.eligible)).catch(() => {}) }, [])
   const [bookedRanges, setBookedRanges] = useState<{ checkIn: string; checkOut: string }[]>([])
 
   // Cargar fechas ocupadas para avisar de solapamientos antes de enviar.
@@ -500,9 +505,11 @@ function ReservarContent() {
                         <div className="resumen-linea" key={c.o.key}><span>{c.qty} × {t(c.o.label)}{modo === 'persona' ? '' : ` · ${c.o.precio} USDT × ${t(noches>1?'{n} noches':'{n} noche', { n: noches })}`}</span><span>{modo === 'persona' ? '' : `${c.qty * c.o.precio * noches} USDT`}</span></div>
                       ))}
                       {modo === 'persona' && chosen.length > 0 && <div className="resumen-linea"><span>{t('Alojamiento')} · {porNoche} USDT × {t(noches>1?'{n} noches':'{n} noche', { n: noches })}</span><span>{porNoche * noches} USDT</span></div>}
-                      {exChosen.map(e => <div className="resumen-linea" key={e.x.id}><span>{e.x.nombre}{e.x.unidad === 'unidad' ? ` × ${e.qty}` : ''}</span><span>${e.total}</span></div>)}
+                      {exChosen.map(e => <div className="resumen-linea" key={e.x.id}><span>{e.x.nombre}{e.x.unidad === 'unidad' ? ` × ${e.qty}` : ''}</span><span>{e.total} USDT</span></div>)}
                       <div className="resumen-linea"><span>{t('{n} huéspedes', { n: huespedes })}</span><span /></div>
-                      <div className="resumen-total"><span>{t("Total")}</span><span>{total} USDT</span></div>
+                      {promo && total > 0 && <div className="resumen-linea" style={{ color: '#067647', fontWeight: 700 }}><span>{t('Descuento de bienvenida ({p}%)', { p: 5 })}</span><span>−{welcomeDiscount(total)} USDT</span></div>}
+                      <div className="resumen-total"><span>{t("Total")}</span><span>{promo ? Math.round((total - welcomeDiscount(total)) * 100) / 100 : total} USDT</span></div>
+                      <UsdtHint style={{ marginTop: '.4rem' }} />
                     </>
                   ) : (
                     <>

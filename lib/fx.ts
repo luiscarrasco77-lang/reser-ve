@@ -8,7 +8,7 @@ import { appSettings, exchangeRates } from './db/schema'
 // próximo día hábil). Respaldo: ve.dolarapi.com (devuelve la vigente). Se guarda por
 // fecha valor y la "vigente" es la última con fecha valor <= hoy en Caracas.
 
-export type Rate = { fechaValor: string; usd: number; eur: number | null; source: string }
+export type Rate = { fechaValor: string; usd: number; eur: number | null; source: string; at?: string }
 
 const MESES: Record<string, string> = { enero: '01', febrero: '02', marzo: '03', abril: '04', mayo: '05', junio: '06', julio: '07', agosto: '08', septiembre: '09', octubre: '10', noviembre: '11', diciembre: '12' }
 
@@ -123,7 +123,7 @@ export async function refreshBinance(force = false): Promise<Rate | null> {
   const today = todayCaracas()
   if (process.env.DATABASE_URL && !force) {
     const cur = await readBinance()
-    if (cur?.fecha === today) return { fechaValor: cur.fecha, usd: cur.usd, eur: null, source: cur.source }
+    if (cur?.fecha === today) return { fechaValor: cur.fecha, usd: cur.usd, eur: null, source: cur.source, at: cur.at }
   }
   let usd = await fromBinanceP2P(), source = 'binance'
   if (!usd) { usd = await fromParalelo(); source = 'paralelo' }
@@ -134,7 +134,7 @@ export async function refreshBinance(force = false): Promise<Rate | null> {
     await getDb().insert(appSettings).values({ key: 'tasa_binance', value, updatedAt: new Date() })
       .onConflictDoUpdate({ target: appSettings.key, set: { value, updatedAt: new Date() } })
   }
-  return { fechaValor: today, usd, eur: null, source }
+  return { fechaValor: today, usd, eur: null, source, at: new Date().toISOString() }
 }
 
 let cache: { at: number; rate: Rate } | null = null
@@ -145,13 +145,13 @@ export async function currentRate(): Promise<Rate | null> {
   let rate: Rate | null = null
   if (process.env.DATABASE_URL) {
     const cur = await readBinance()
-    if (cur?.fecha === todayCaracas()) rate = { fechaValor: cur.fecha, usd: cur.usd, eur: null, source: cur.source }
+    if (cur?.fecha === todayCaracas()) rate = { fechaValor: cur.fecha, usd: cur.usd, eur: null, source: cur.source, at: cur.at }
   }
   if (!rate) rate = await refreshBinance(true)
   if (!rate && process.env.DATABASE_URL) {
     // Sin conexión con Binance ni DolarAPI: la última conocida.
     const cur = await readBinance()
-    if (cur) rate = { fechaValor: cur.fecha, usd: cur.usd, eur: null, source: cur.source }
+    if (cur) rate = { fechaValor: cur.fecha, usd: cur.usd, eur: null, source: cur.source, at: cur.at }
   }
   if (rate) cache = { at: Date.now(), rate }
   return rate

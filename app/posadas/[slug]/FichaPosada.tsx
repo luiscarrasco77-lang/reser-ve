@@ -14,6 +14,7 @@ import { ratingText } from '@/lib/rating'
 import { PAGO_PUBLICO } from '@/lib/payments-client'
 import { isEntera, extraUnidad, nightlyPrice, suggest, type Extra, type PrecioModo, type RoomOffer } from '@/lib/room-types'
 import { useLang } from '@/components/LangProvider'
+import UsdtHint from '@/components/UsdtHint'
 
 // Convierte la respuesta de /api/posadas/[slug] (campos planos de la BD) a la forma Posada.
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -499,7 +500,8 @@ export default function FichaPosada({ initial = null }: { initial?: Record<strin
 
           <div>
             <div className="booking-card" id="reservar">
-              <div className="booking-precio">{desde != null && offers!.length > 1 && <span style={{ marginRight: '.3rem' }}>{t('desde')}</span>}{desde ?? posada.precio} USDT <span>{modo === 'persona' ? t('USDT / persona / noche') : t('USDT / noche')}</span></div>
+              <div className="booking-precio">{desde != null && offers!.length > 1 && <span style={{ marginRight: '.3rem' }}>{t('desde')}</span>}{desde ?? posada.precio} <span>{modo === 'persona' ? t('USDT / persona / noche') : t('USDT / noche')}</span></div>
+              <UsdtHint style={{ marginBottom: '.4rem' }} />
               <div className="booking-rating"><strong>{ratingText(posada.rating, posada.reviews, false, t, isDemo)}</strong></div>
               <div className="booking-fields">
                 <div className="booking-row">

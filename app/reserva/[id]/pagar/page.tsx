@@ -8,9 +8,10 @@ import { useLang } from '@/components/LangProvider'
 import { METHODS, type Account } from '@/lib/payments-client'
 
 type Data = {
-  booking: { id: number; code: string; status: string; paymentStatus: string; payDueAt: string | null; checkIn: string; checkOut: string; nights: number; guests: number; total: number; deposit: number | null; due: number; balanceAtPosada: number; balanceStatus: string; posada: string; posadaSlug: string; img: string }
+  booking: { id: number; code: string; status: string; paymentStatus: string; payDueAt: string | null; checkIn: string; checkOut: string; nights: number; guests: number; total: number; deposit: number | null; discount: number; due: number; balanceAtPosada: number; balanceStatus: string; posada: string; posadaSlug: string; img: string }
   paid: number; pending: number
-  rate: { usd: number; fechaValor: string } | null
+  rate: { usd: number; fechaValor: string; at: string | null } | null
+  eurPerUsd: number | null
   accounts: Account[]
   payments: { id: number; method: string; amountUsd: number; amountBs: number | null; reference: string | null; status: string; note: string | null; createdAt: string; hasProof: boolean }[]
   canPay: boolean
@@ -18,6 +19,13 @@ type Data = {
 
 const money = (n: number) => n.toLocaleString('en-US', { minimumFractionDigits: 0, maximumFractionDigits: 2 })
 const bs = (n: number) => n.toLocaleString('es-VE', { minimumFractionDigits: 2, maximumFractionDigits: 2 })
+const eur = (n: number) => n.toLocaleString('es-ES', { minimumFractionDigits: 2, maximumFractionDigits: 2 })
+// Hora (de Caracas) en que se actualizó la tasa.
+const hora = (iso: string | null, fecha: string) => {
+  if (!iso) return fecha
+  const d = new Date(iso)
+  return d.toLocaleString('es-VE', { timeZone: 'America/Caracas', day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' })
+}
 
 // Reduce la foto del comprobante antes de subirla (JPEG, máx. 1400 px).
 async function compress(file: File): Promise<string> {
@@ -135,6 +143,7 @@ export default function PagarPage() {
                 {reported.length > 0 && (
                   <div className="note">🔎 {t('Recibimos tu reporte de pago. Lo verificamos en pocas horas y te avisamos por correo.')}</div>
                 )}
+                {b.discount > 0 && <div className="note">🎁 {t('Incluye tu descuento de bienvenida de {d} USDT.', { d: money(b.discount) })}</div>}
                 {b.deposit != null && b.balanceAtPosada > 0 && (
                   <div className="note">💡 {t('Esta posada pide un anticipo: ahora pagas {d} USDT a RESER-VE y el resto ({r} USDT) en la posada al llegar.', { d: money(b.deposit), r: money(b.balanceAtPosada) })}</div>
                 )}
@@ -144,7 +153,7 @@ export default function PagarPage() {
                     <div className="methods">
                       {data.accounts.map(a => {
                         const mi = METHODS.find(m => m.key === a.metodo)
-                        return <button type="button" key={a.metodo} className={`method${metodo === a.metodo ? ' on' : ''}`} onClick={() => setMetodo(a.metodo)}>{t(mi?.label ?? a.metodo)}{mi?.bs ? <small>Bs</small> : <small>USDT</small>}</button>
+                        return <button type="button" key={a.metodo} className={`method${metodo === a.metodo ? ' on' : ''}`} onClick={() => setMetodo(a.metodo)}>{t(mi?.label ?? a.metodo)}{mi?.bs ? <small>Bs</small> : a.metodo === 'sepa' ? <small>EUR</small> : <small>USDT</small>}</button>
                       })}
                     </div>
 
@@ -156,12 +165,20 @@ export default function PagarPage() {
                             {info.bs && amountBs != null ? (
                               <>
                                 <div className="big">Bs {bs(amountBs)}</div>
-                                <div className="muted small">= {money(amountNum)} USDT × {t('tasa Binance')} {bs(data.rate!.usd)} ({data.rate!.fechaValor})</div>
+                                <div className="muted small">= {money(amountNum)} USDT × {t('tasa USDT/Bs')} {bs(data.rate!.usd)}</div>
+                                <div className="muted small">{t('Tasa actualizada el {h} (hora de Venezuela).', { h: hora(data.rate!.at, data.rate!.fechaValor) })}</div>
                                 <button type="button" className="copy" onClick={() => copy(bs(amountBs), 'monto')}>{copied === 'monto' ? t('¡Copiado!') : t('Copiar monto')}</button>
                               </>
                             ) : (
                               <>
-                                <div className="big">{money(amountNum)} USDT</div>
+                                {metodo === 'sepa' && data.eurPerUsd ? (
+                                  <>
+                                    <div className="big">€ {eur(amountNum * data.eurPerUsd)}</div>
+                                    <div className="muted small">= {money(amountNum)} USDT × {eur(data.eurPerUsd)} € {t('(cambio oficial del día)')}</div>
+                                    <div className="muted small">{t('Las comisiones de tu banco por la transferencia corren por tu cuenta: tiene que llegarnos el monto completo.')}</div>
+                                  </>
+                                ) : <div className="big">{money(amountNum)} USDT</div>}
+                                {metodo === 'sepa' && !data.eurPerUsd && <div className="muted small">{t('Transfiere el equivalente en euros; las comisiones de tu banco corren por tu cuenta.')}</div>}
                                 {metodo === 'binance' && <div className="muted small">{t('Envía USDT por la red de Binance Pay (sin comisión).')}</div>}
                               </>
                             )}

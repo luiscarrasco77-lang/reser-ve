@@ -2,7 +2,6 @@
 
 import React, { useEffect, useState, useRef, useCallback } from 'react'
 import { useRouter } from 'next/navigation'
-import TasaDelDia from '@/components/TasaDelDia'
 import { venezuelaLocations } from '@/lib/locations-ve'
 import { normalizeStr } from '@/lib/search'
 import { regions, findRegionsByQuery, type Region } from '@/lib/regions'
@@ -984,7 +983,7 @@ export default function Home() {
         <div className="hero-content">
           <div className="hero-panel">
             <h1 className={`hero-h1 ${loaded ? 'anim-1' : ''}`}>
-              {t('Encuentra tu')} <em>{t('posada')}</em><br />{t('en Venezuela')}
+              {t('Reserva tu')} <em>{t('posada o casa')}</em><br />{t('en Venezuela')}
             </h1>
             <p className={`hero-sub ${loaded ? 'anim-2' : ''}`}>
               {t('Posadas familiares de Los Roques a la Gran Sabana. Compara fotos, precios y formas de pago, y paga exactamente el precio publicado.')}
@@ -993,7 +992,6 @@ export default function Home() {
               <a href="/buscar" className="btn-primary">{t('Ver posadas')}</a>
               <a href="/posaderos" className="btn-secondary">{t('Publica tu posada')}</a>
             </div>
-            <div className={loaded ? 'anim-3' : ''} style={{ marginTop: '1rem' }}><TasaDelDia dark /></div>
             {/* Slide indicators — inline below buttons, no overlap with search bar */}
             <div className="slide-dots">
               {heroSlides.map((_, i) => (
@@ -1296,7 +1294,7 @@ export default function Home() {
             <h3 className="porque-who">{t('Si viajas')}</h3>
             <ul className="porque-list">
               {[
-                [t('Pagas como te sirva'), t('Zelle, Pago Móvil en bolívares a la tasa Binance del día, USDT o tarjeta internacional.')],
+                [t('Pagas como te sirva'), t('Zelle, Binance (USDT), Pago Móvil en bolívares, transferencia en Europa o tarjeta internacional.')],
                 [t('Tu dinero, protegido'), t('Pagas a RESER-VE, no a la posada. Si no acepta en 24 horas, te devolvemos el 100%.')],
                 [t('Posadas revisadas'), t('Nuestro equipo revisa cada posada antes de publicarla. Y pagas exactamente el precio publicado.')],
                 [t('Todo en un solo lugar'), t('Chat con el posadero dentro de la web, y Aurora te arma el itinerario con posadas reales.')],
@@ -1346,7 +1344,7 @@ export default function Home() {
                 },
                 {
                   icon: <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--cacao)" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><rect x="1" y="4" width="22" height="16" rx="2" ry="2"/><line x1="1" y1="10" x2="23" y2="10"/></svg>,
-                  title:t('Pago en USDT o Bs'), desc:t('Zelle, Pago Móvil (Bs a tasa Binance), Binance o tarjeta internacional')
+                  title:t('Pago en USDT o Bs'), desc:t('Zelle, Binance, Pago Móvil, transferencia en Europa o tarjeta internacional')
                 },
                 {
                   icon: <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--cacao)" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><polyline points="9 12 11 14 15 10"/></svg>,

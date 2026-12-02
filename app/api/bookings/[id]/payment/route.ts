@@ -5,7 +5,7 @@ import { auth } from '@/auth'
 import { getDb } from '@/lib/db'
 import { bookings, payments, posadas, users } from '@/lib/db/schema'
 import { parseId, rateLimit, readJson } from '@/lib/http'
-import { currentRate, toBs } from '@/lib/fx'
+import { bcvRate, currentRate, toBs } from '@/lib/fx'
 import { GUEST_METHODS, HOST_WINDOW_HOURS, dueOnline, method as methodInfo, recalcBooking, reserveAccounts, round2 } from '@/lib/payments'
 import { emailAdminPaymentReported, emailHostNewBooking } from '@/lib/email'
 
@@ -40,16 +40,19 @@ export async function GET(_: NextRequest, { params }: { params: Promise<{ id: st
   const due = dueOnline(b)
   const pending = round2(Math.max(0, due - paid))
   const canPay = ['pending', 'confirmed'].includes(b.status) && ['pendiente', 'reportado', 'parcial'].includes(b.paymentStatus) && (isGuest || role === 'admin')
-  const rate = await currentRate()
+  const [rate, bcv] = await Promise.all([currentRate(), bcvRate().catch(() => null)])
+  // Euros por USDT para la transferencia en Europa (cruce de la tasa oficial del día).
+  const eurPerUsd = bcv?.usd && bcv?.eur ? Math.round((bcv.usd / bcv.eur) * 10000) / 10000 : null
   return NextResponse.json({
     booking: {
       id: b.id, code: b.bookingCode, status: b.status, paymentStatus: b.paymentStatus, payDueAt: b.payDueAt,
       checkIn: b.checkIn, checkOut: b.checkOut, nights: b.nights, guests: b.guestCount, total: b.totalPrice,
-      deposit: b.depositUsd ?? null, due, balanceAtPosada: b.depositUsd != null ? round2(b.totalPrice - b.depositUsd) : 0, balanceStatus: b.balanceStatus,
+      deposit: b.depositUsd ?? null, discount: b.discountUsd ?? 0, due, balanceAtPosada: b.depositUsd != null ? round2(b.totalPrice - b.depositUsd) : 0, balanceStatus: b.balanceStatus,
       posada: p?.nombre ?? '', posadaSlug: p?.slug ?? '', img: ((p?.imgs as string[]) ?? [])[0] ?? '',
     },
     paid, pending,
-    rate: rate ? { usd: rate.usd, fechaValor: rate.fechaValor } : null,
+    rate: rate ? { usd: rate.usd, fechaValor: rate.fechaValor, at: rate.at ?? null } : null,
+    eurPerUsd,
     accounts: canPay ? await reserveAccounts() : [],
     payments: rows.map(x => ({ ...x, hasProof: !!x.hasProof })),
     canPay,

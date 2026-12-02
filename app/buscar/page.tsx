@@ -973,7 +973,7 @@ function BuscarContent() {
           <div className="price-box">
             <div className="price-row">
               <span className="price-lbl">{t("Precio máximo / noche")}</span>
-              <span className="price-val">{precioMax} USDT <small>USDT</small></span>
+              <span className="price-val">{precioMax} <small>USDT</small></span>
             </div>
             <div className="sl-wrap">
               <div className="sl-track"/>
