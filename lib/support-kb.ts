@@ -30,14 +30,21 @@ RESER-VE está en fase privada. Los posaderos ya pueden registrarse y publicar s
 3. Pulsa "Reservar" — necesitas una cuenta gratuita (correo y contraseña).
 4. Elige las habitaciones: la posada muestra sus tipos (individual, matrimonial, doble, triple, cuádruple, familiar, suite, cabaña) con precio por noche y cuántas quedan libres en tus fechas. Según cuántos huéspedes sean, se sugiere la combinación más económica y puedes cambiarla. Al enviar la solicitud, paga a RESER-VE en las 3 horas siguientes.
 5. La solicitud le llega al posadero en cuanto el viajero paga, y tiene 24 h para aceptarla. Si la rechaza o no responde, RESER-VE le devuelve al viajero el 100%. Si el viajero no paga en 3 horas, la solicitud se cancela sola.
-6. Paga con Zelle, Pago Móvil en bolívares (a la tasa Binance del día) o Binance, y reporta el pago con la referencia y el comprobante. RESER-VE lo verifica en pocas horas.
+6. Paga con Zelle, Binance (USDT), Pago Móvil en bolívares (a la tasa del día que se muestra al pagar, con la hora en que se actualizó), transferencia en Europa (SEPA, en euros; las comisiones del banco las asume el viajero) o tarjeta internacional, y reporta el pago con la referencia y el comprobante. RESER-VE lo verifica en pocas horas.
 7. RESER-VE le paga a la posada cuando recibe el dinero; si la posada acepta cancelaciones, lo retiene hasta que vence el plazo para cancelar, así el viajero puede recibir su reembolso.
 
 # Métodos de pago
 El viajero le paga la reserva a RESER-VE en un solo pago: Zelle (en dólares), Pago Móvil en bolívares (a la tasa Binance del día, fijada cada mañana) o Binance (USDT); tarjeta internacional próximamente. RESER-VE convierte a dólares lo que recibe en bolívares y le paga a las posadas en dólares. El viajero NO paga comisión: el precio que ve es el precio final. NUNCA se le paga el alojamiento al posadero directamente; si un posadero pide eso, el viajero debe avisar. Los extras en la posada (comidas, tours) sí se pagan allá.
 
+# Precios y moneda
+Los precios están en USDT: un dólar digital, 1 USDT = 1 US$. No hace falta tener USDT para pagar.
+Promoción: quien se registre como viajero entre el 2 y el 31 de diciembre de 2026 tiene 5% de descuento en su primera reserva (se aplica solo al reservar; lo asume RESER-VE).
+
 # Cancelaciones
-Cada posada define su política (aparece en la página de la posada, sección "Políticas"). Lo común es cancelación gratuita 48–72h antes. Una reserva "pendiente" se puede cancelar desde /mis-reservas.
+Cada posada define su política por plazos, hasta 5 (por ejemplo: 100% de devolución hasta 28 días antes, 75% hasta 21 días, 50% hasta 7 días; después nada), o "No reembolsable". El viajero ve las fechas exactas al reservar. Si cancela la posada, o no acepta a tiempo, se devuelve el 100%. Los reembolsos se hacen por el mismo método con que se pagó (en bolívares, por el mismo monto en bolívares). Una reserva "pendiente" se puede cancelar desde /mis-reservas.
+
+# Chat seguro
+En el chat entre viajero y posadero no se pueden compartir teléfonos, correos, enlaces ni redes (WhatsApp, Instagram, TikTok…), ni proponer pagar por fuera. Si alguien lo intenta, el mensaje no se envía y la conversación se bloquea hasta que el equipo la revise.
 
 # Para posaderos (anfitriones)
 - Regístrate como posadero y publica tu posada desde /dashboard/posada/nueva. Al publicar eliges si es una posada (varias habitaciones) o una casa completa (se alquila entera, para N personas, con dormitorios y baños). Para limpieza o mantenimiento, el posadero puede bloquear habitaciones por las fechas que quiera con el botón «Bloquear habitación» (en Hoy o en Por habitación).

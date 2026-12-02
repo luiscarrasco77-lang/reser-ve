@@ -57,4 +57,6 @@ export const legal: Record<string, string> = {
   "Al crear tu cuenta también te pedimos tu fecha de nacimiento (para confirmar que eres mayor de edad), tu país y estado de residencia y, si eres posadero, tu rol en el alojamiento. Otros datos son opcionales: teléfono, género, cómo te gusta viajar, dónde recibes reservas hoy y cómo nos conociste. Los usamos para conocer a nuestra comunidad, recomendarte posadas y mejorar el servicio; solo los ve el equipo de RESER-VE y puedes cambiarlos en «Mi cuenta».": "When you create your account we also ask for your date of birth (to confirm you are an adult), your country and state of residence and, if you are a host, your role at the property. Other data is optional: phone, gender, how you like to travel, where you get bookings today and how you heard about us. We use it to get to know our community, recommend posadas to you and improve the service; only the RESER-VE team sees it and you can change it in «My account».",
   "Solo te enviamos ofertas y novedades por correo si lo aceptas; puedes dejar de recibirlas cuando quieras.": "We only send you offers and news by email if you agree; you can stop receiving them at any time.",
   "Última actualización: diciembre 2026": "Last updated: December 2026",
+  "Última actualización: {d}": "Last updated: {d}",
+  "2 de diciembre de 2026": "December 2, 2026",
 }

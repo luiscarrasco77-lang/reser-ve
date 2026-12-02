@@ -2,50 +2,14 @@ import Link from 'next/link'
 import type { Metadata } from 'next'
 import NavUser from '@/components/NavUser'
 import { getT } from '@/lib/i18n-server'
+import { TERMS, TERMS_UPDATED } from '@/lib/terms'
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getT()
   return { title: t('Términos y Condiciones'), description: t('Términos y condiciones de uso de RESER-VE.') }
 }
 
-const SECCIONES: { t: string; p: string[] }[] = [
-  { t: '1. Qué es RESER-VE', p: [
-    'RESER-VE es una plataforma que conecta viajeros con posadas y anfitriones locales ("posaderos") en Venezuela. RESER-VE facilita el descubrimiento y la solicitud de reservas, pero no es propietaria ni operadora de las posadas listadas.',
-    'La relación de alojamiento se establece directamente entre el viajero y el posadero.',
-  ]},
-  { t: '2. Reservas y pagos', p: [
-    'Al solicitar una reserva, el viajero envía una solicitud que el posadero puede confirmar o rechazar. Una reserva solo es firme cuando el posadero la confirma.',
-    'El precio mostrado es el precio final que paga el viajero; RESER-VE no añade comisiones al viajero. Al enviar la solicitud, el viajero paga el importe a RESER-VE, que lo recibe en nombre del posadero, a través de los métodos disponibles (Zelle, Pago Móvil, Binance o tarjeta internacional). Los pagos en bolívares se calculan a la tasa del día que publica RESER-VE, tomada del mercado de USDT en Binance P2P y fijada cada mañana. Si el pago no se reporta dentro de las 3 horas siguientes, la solicitud se cancela y las fechas vuelven a quedar disponibles. RESER-VE retiene el pago mientras la posada decide: si la posada no acepta la solicitud en 24 horas, o la rechaza, RESER-VE devuelve al viajero el 100% de lo pagado por el mismo medio (los pagos en bolívares se devuelven por el mismo monto en bolívares).',
-    'RESER-VE paga al posadero lo cobrado por la reserva, descontada su comisión sobre el total, por Zelle o USDT por Binance (en dólares) o por Pago Móvil (en bolívares, a la tasa del día), en cuanto RESER-VE recibe el pago. Si la política de cancelación de la posada todavía permite al viajero cancelar con reembolso, RESER-VE retiene el importe hasta que vence ese plazo y entonces lo paga; si el viajero cancela dentro del plazo, se le reembolsa según la política. Los reembolsos por cancelación se calculan según la política de cancelación publicada por la posada y los realiza RESER-VE por el mismo medio de pago o uno equivalente. El viajero nunca debe pagar el alojamiento al posadero ni a terceros por fuera de la plataforma.',
-  ]},
-  { t: '3. Cancelaciones', p: [
-    'Cada posada define su propia política de cancelación, indicada en su página. El viajero puede cancelar una solicitud en estado "pendiente" desde su panel de reservas.',
-    'Las solicitudes pagadas que el posadero no acepte en 24 horas se cancelan automáticamente y se reembolsan íntegramente.',
-    'Si el posadero cancela una reserva confirmada sin una causa justificada (hechos imprevisibles que impidan la estadía), el viajero recibe el reembolso total de lo pagado a RESER-VE, y RESER-VE puede bloquear esas fechas en el calendario de la posada, aplicar una penalización al posadero o suspender su anuncio.',
-    'Está prohibido pactar o realizar pagos del alojamiento por fuera de RESER-VE (en efectivo, transferencias directas u otros medios). RESER-VE puede suspender las cuentas que lo hagan.',
-  ]},
-  { t: '4. Responsabilidades del posadero', p: [
-    'El posadero es responsable de la exactitud de la información publicada (fotos, precios, servicios, disponibilidad) y de la calidad del alojamiento. RESER-VE revisa las posadas antes de publicarlas, pero no garantiza cada estancia.',
-    'Paridad de precios: el precio publicado en RESER-VE debe ser igual o mejor que el ofrecido por el posadero en otros canales (WhatsApp, redes sociales, página propia, Booking, Airbnb u otros) para la misma posada y fechas. No se permite inflar el precio en la plataforma para trasladar la comisión al viajero.',
-    'Ofertas y promociones: si el posadero ofrece un descuento, promoción o tarifa especial en cualquier otro canal, debe ofrecer la misma condición en RESER-VE durante el mismo periodo.',
-    'Comunicación y pagos dentro de la plataforma: el posadero no debe invitar a los viajeros que lo contactaron por RESER-VE a reservar o pagar por otros canales para evitar la comisión.',
-    'Incumplimientos: RESER-VE revisa las conversaciones de la plataforma con herramientas automáticas y atiende los avisos de los viajeros. Incumplir la paridad de precios, las ofertas equivalentes o la regla de comunicación dentro de la plataforma puede dar lugar a un aviso y, si se repite, a la suspensión de la posada o de la cuenta.',
-  ]},
-  { t: '5. Conducta del usuario', p: [
-    'Los usuarios se comprometen a proporcionar información veraz, a no usar la plataforma con fines fraudulentos y a tratar con respeto a anfitriones y demás viajeros.',
-    'Para prevenir fraudes y proteger a ambas partes, los mensajes entre viajeros y posaderos pueden ser revisados de forma automatizada y, si hay una alerta, por el equipo de RESER-VE.',
-    'RESER-VE puede suspender cuentas o posadas que incumplan estos términos.',
-  ]},
-  { t: '6. Reseñas', p: [
-    'Solo los viajeros con una reserva confirmada o completada pueden dejar reseñas. Las reseñas deben ser honestas y respetuosas.',
-  ]},
-  { t: '7. Limitación de responsabilidad', p: [
-    'RESER-VE actúa como intermediario tecnológico. No se hace responsable de disputas, daños o incumplimientos derivados de la relación directa entre viajero y posadero, dentro de lo permitido por la ley.',
-  ]},
-  { t: '8. Cambios', p: [
-    'RESER-VE puede actualizar estos términos. El uso continuado de la plataforma implica la aceptación de la versión vigente.',
-  ]},
-]
+const SECCIONES = TERMS
 
 export default async function TerminosPage() {
   const t = await getT()
@@ -72,7 +36,7 @@ export default async function TerminosPage() {
       </nav>
       <main className="wrap">
         <h1>{t("Términos y Condiciones")}</h1>
-        <div className="sub">{t('Última actualización: noviembre 2026')}{t('_legal_nota') !== '_legal_nota' && <> · {t('_legal_nota')}</>}</div>
+        <div className="sub">{t('Última actualización: {d}', { d: t(TERMS_UPDATED) })}{t('_legal_nota') !== '_legal_nota' && <> · {t('_legal_nota')}</>}</div>
         {SECCIONES.map(s => (
           <section key={s.t}>
             <h2>{t(s.t)}</h2>

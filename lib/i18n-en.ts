@@ -15,6 +15,7 @@ import { unify } from './en/unify'
 import { viajero } from './en/viajero'
 import { pagos } from './en/pagos'
 import { POLICY_EN } from './policies'
+import { TERMS_EN } from './terms'
 
 export const EN: Record<string, string> = {
   ...common,
@@ -33,4 +34,5 @@ export const EN: Record<string, string> = {
   ...viajero,
   ...pagos,
   ...POLICY_EN,
+  ...TERMS_EN,
 }
