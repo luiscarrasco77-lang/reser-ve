@@ -21,7 +21,7 @@ export function PrivatePhaseNotice({ compact = false }: { compact?: boolean }) {
       fontFamily: "var(--font-jakarta),'Plus Jakarta Sans', system-ui, sans-serif", color: '#1A2B4C',
     }}>
       <div style={{ fontWeight: 800, fontSize: compact ? '0.86rem' : '0.95rem' }}>{t("Reservas muy pronto")}</div>
-      <div style={{ fontSize: compact ? '0.74rem' : '0.8rem', color: '#7A8699', marginTop: 4, lineHeight: 1.5 }}>
+      <div style={{ fontSize: compact ? '0.74rem' : '0.8rem', color: '#5E6A7D', marginTop: 4, lineHeight: 1.5 }}>
         {t("RESER-VE está en fase privada mientras incorporamos posadas y perfeccionamos el pago. Crea tu cuenta gratis y guarda tus favoritas: te avisaremos por correo cuando abran las reservas.")}
       </div>
     </div>

@@ -44,7 +44,7 @@ function ConfirmadaContent() {
   if (!b) {
     return (
       <div style={{minHeight:'100vh',background:'#FDFBF7',display:'flex',flexDirection:'column',alignItems:'center',justifyContent:'center',fontFamily:'var(--font-jakarta), sans-serif',color:'#1A2B4C',gap:'1rem'}}>
-        <p style={{fontSize:'1rem',color:'#7A8699'}}>{t("No se encontraron datos de reserva.")}</p>
+        <p style={{fontSize:'1rem',color:'#5E6A7D'}}>{t("No se encontraron datos de reserva.")}</p>
         <Link href="/mis-reservas" style={{color:'#E67E22',textDecoration:'none',fontWeight:600}}>{t("Ver mis reservas →")}</Link>
       </div>
     )
@@ -67,7 +67,7 @@ function ConfirmadaContent() {
   return (
     <>
       <style>{`
-        :root{--indigo:#1A2B4C;--cacao:#E67E22;--cacao-dark:#C96510;--sand:#FDFBF7;--text:#1A2B4C;--muted:#7A8699;--line:rgba(26,43,76,0.08);--shadow:0 8px 30px rgba(26,43,76,0.08);}
+        :root{--indigo:#1A2B4C;--cacao:#E67E22;--cacao-dark:#C96510;--sand:#FDFBF7;--text:#1A2B4C;--muted:#5E6A7D;--line:rgba(26,43,76,0.08);--shadow:0 8px 30px rgba(26,43,76,0.08);}
         *{margin:0;padding:0;box-sizing:border-box;}
         body{font-family:var(--font-jakarta),'Plus Jakarta Sans',sans-serif;background:radial-gradient(circle at top left,rgba(230,126,34,0.06) 0%,transparent 30%),linear-gradient(180deg,#fffefb 0%,var(--sand) 100%);color:var(--text);min-height:100vh;}
         .grain{position:fixed;inset:0;pointer-events:none;z-index:100;opacity:0.018;background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)'/%3E%3C/svg%3E");}

@@ -109,7 +109,7 @@ export default async function PosaderosPage() {
           --cream: #F5EFE0;
           --cacao: #E67E22;
           --cacao-dark: #C96510;
-          --muted: #7A8699;
+          --muted: #5E6A7D;
           --line: rgba(26,43,76,0.08);
           --sh: 0 8px 32px rgba(26,43,76,0.10);
         }
@@ -155,7 +155,7 @@ export default async function PosaderosPage() {
         .hero-eyebrow {
           display:inline-flex; align-items:center; gap:0.5rem;
           font-size:0.76rem; font-weight:700; letter-spacing:0; 
-          background:rgba(230,126,34,0.9); color:white;
+          background:#B85A0D; color:white;
           padding:0.45rem 1rem; border-radius:999px; margin-bottom:1.5rem;
         }
         .hero h1 {
@@ -188,7 +188,7 @@ export default async function PosaderosPage() {
         .section { padding:4rem 2rem; max-width:1100px; margin:0 auto; }
         .sec-eyebrow {
           font-size:0.74rem; font-weight:700; letter-spacing:0; 
-          color:var(--cacao); margin-bottom:0.7rem;
+          color:#B85A0D; margin-bottom:0.7rem;
         }
         .sec-title {
           font-family:'Playfair Display',Georgia,serif;
@@ -239,8 +239,8 @@ export default async function PosaderosPage() {
         .term-big { font-family:'Playfair Display',Georgia,serif; font-size:2.1rem; font-weight:800; color:var(--cacao); line-height:1; margin-bottom:.7rem; }
         .term-t { font-size:.95rem; font-weight:700; margin-bottom:.4rem; }
         .term p { font-size:.84rem; color:var(--muted); line-height:1.6; }
-        .mvp-note { margin-top:1.6rem; background:var(--cream); border:1.5px solid rgba(230,126,34,0.18); border-radius:10px; padding:1.1rem 1.3rem; font-size:.88rem; line-height:1.65; color:var(--indigo); }
-        .mvp-note a { color:var(--cacao-dark); font-weight:700; text-decoration:none; }
+        .mvp-note { margin-top:1.6rem; background:var(--cream); border:1.5px solid rgba(230,126,34,0.18); border-radius:10px; padding:1.1rem 1.3rem; font-size:.88rem; line-height:1.65; color:var(--indigo); max-width:72ch; }
+        .mvp-note a { color:#B85A0D; font-weight:700; text-decoration:none; }
 
         /* Steps */
         .steps-section { background:var(--indigo); padding:4.5rem 2rem; }

@@ -111,12 +111,12 @@ export default function CrmClient() {
         .cr{max-width:1320px;margin:0 auto;padding:1.5rem 1.25rem 4rem}
         .cr-top{display:flex;justify-content:space-between;align-items:flex-end;gap:1rem;flex-wrap:wrap;margin-bottom:1.2rem}
         .cr h1{font-family:'Playfair Display',Georgia,serif;font-size:2rem;margin:.3rem 0 .2rem}
-        .cr-muted{color:#7A8699;font-size:.85rem}
+        .cr-muted{color:#5E6A7D;font-size:.85rem}
         .cr-kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:.7rem;margin-bottom:1rem}
         .cr-kpi{background:#fff;border:1px solid rgba(26,43,76,.08);border-radius:10px;padding:.85rem 1rem}
-        .cr-kpi span{display:block;font-size:.72rem;font-weight:700;color:#7A8699}
+        .cr-kpi span{display:block;font-size:.72rem;font-weight:700;color:#5E6A7D}
         .cr-kpi b{font-size:1.5rem;font-weight:800}
-        .cr-kpi small{display:block;color:#7A8699;font-size:.72rem}
+        .cr-kpi small{display:block;color:#5E6A7D;font-size:.72rem}
         .cr-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:.7rem;margin-bottom:1.3rem}
         .cr-card{background:#fff;border:1px solid rgba(26,43,76,.08);border-radius:10px;padding:.9rem 1rem}
         .cr-h{font-size:.75rem;font-weight:800;color:#C96510;margin-bottom:.55rem}
@@ -131,7 +131,7 @@ export default function CrmClient() {
         .cr-btn{border:none;border-radius:8px;padding:.55rem .9rem;font:inherit;font-weight:700;font-size:.85rem;cursor:pointer;background:#E67E22;color:#fff;text-decoration:none;display:inline-block}
         .cr-btn.g{background:#fff;color:#1A2B4C;border:1.5px solid rgba(26,43,76,.12)}
         .cr-table{width:100%;border-collapse:collapse;background:#fff;border:1px solid rgba(26,43,76,.08);border-radius:10px;overflow:hidden;font-size:.84rem}
-        .cr-table th{text-align:left;font-size:.7rem;color:#7A8699;font-weight:700;padding:.6rem .7rem;background:#FAF7F2;border-bottom:1px solid rgba(26,43,76,.08);white-space:nowrap}
+        .cr-table th{text-align:left;font-size:.7rem;color:#5E6A7D;font-weight:700;padding:.6rem .7rem;background:#FAF7F2;border-bottom:1px solid rgba(26,43,76,.08);white-space:nowrap}
         .cr-table td{padding:.6rem .7rem;border-bottom:1px solid rgba(26,43,76,.06);vertical-align:top}
         .cr-table tr{cursor:pointer}
         .cr-table tbody tr:hover{background:#FDFBF7}
@@ -142,17 +142,17 @@ export default function CrmClient() {
         .cr-dr{width:min(520px,100%);height:100%;overflow-y:auto;background:#FDFBF7;padding:1.4rem 1.4rem 3rem;box-sizing:border-box}
         .cr-dr h2{font-family:'Playfair Display',Georgia,serif;margin:.2rem 0 .1rem;font-size:1.5rem}
         .cr-row{display:flex;justify-content:space-between;gap:1rem;padding:.4rem 0;border-bottom:1px solid rgba(26,43,76,.07);font-size:.85rem}
-        .cr-row span:first-child{color:#7A8699}
+        .cr-row span:first-child{color:#5E6A7D}
         .cr-row span:last-child{text-align:right}
         .cr-chips{display:flex;flex-wrap:wrap;gap:.35rem;margin:.4rem 0}
         .cr .cr-chip{border:1.5px solid rgba(26,43,76,.12);background:#fff;font:inherit;font-size:.75rem;font-weight:600;padding:.3rem .6rem;border-radius:99px !important;cursor:pointer;color:#1A2B4C}
         .cr .cr-chip.on{border-color:currentColor;background:rgba(230,126,34,.08)}
         .cr textarea{width:100%;box-sizing:border-box;border:1.5px solid rgba(26,43,76,.12);border-radius:8px;padding:.6rem .7rem;font:inherit;font-size:.85rem;min-height:70px}
         .cr-note{background:#fff;border:1px solid rgba(26,43,76,.08);border-radius:8px;padding:.6rem .7rem;margin-top:.5rem;font-size:.84rem;white-space:pre-wrap}
-        .cr-note small{display:flex;justify-content:space-between;color:#7A8699;font-size:.7rem;margin-bottom:.25rem}
+        .cr-note small{display:flex;justify-content:space-between;color:#5E6A7D;font-size:.7rem;margin-bottom:.25rem}
         .cr-note button{background:none;border:none;color:#B42318;cursor:pointer;font-size:.7rem;padding:0}
       `}</style>
-      <Link href="/admin" style={{ color: '#7A8699', textDecoration: 'none', fontSize: '.85rem' }}>← Volver al panel</Link>
+      <Link href="/admin" style={{ color: '#5E6A7D', textDecoration: 'none', fontSize: '.85rem' }}>← Volver al panel</Link>
       <div className="cr-top">
         <div><h1>CRM</h1><div className="cr-muted">Viajeros y posaderos: quiénes son, qué hacen en RESER-VE y en qué punto está cada relación.</div></div>
         <button className="cr-btn g" onClick={exportCsv} disabled={!list.length}>Exportar a Excel ({list.length})</button>

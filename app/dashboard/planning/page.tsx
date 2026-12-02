@@ -112,8 +112,8 @@ function PlanningInner() {
         .pl{display:grid;min-width:max-content}
         .pl-cell{border-right:1px solid rgba(26,43,76,.06);border-bottom:1px solid rgba(26,43,76,.07);box-sizing:border-box}
         .pl-room{position:sticky;left:0;z-index:3;background:white;padding:.55rem .8rem;border-right:1.5px solid rgba(26,43,76,.1);border-bottom:1px solid rgba(26,43,76,.07);min-width:170px}
-        .pl-room b{display:block;font-size:.86rem}.pl-room small{color:#7A8699;font-size:.72rem}
-        .pl-day{text-align:center;padding:.45rem 0;font-size:.72rem;color:#7A8699;border-bottom:1.5px solid rgba(26,43,76,.1)}
+        .pl-room b{display:block;font-size:.86rem}.pl-room small{color:#5E6A7D;font-size:.72rem}
+        .pl-day{text-align:center;padding:.45rem 0;font-size:.72rem;color:#5E6A7D;border-bottom:1.5px solid rgba(26,43,76,.1)}
         .pl-day b{display:block;font-size:.95rem;color:#1A2B4C}
         .pl-day.today{background:rgba(230,126,34,.1)}.pl-day.today b{color:#C96510}
         .pl-day.we{background:#FBF8F3}
@@ -128,12 +128,12 @@ function PlanningInner() {
         .pl-bar.cierre{background:repeating-linear-gradient(45deg,#1A2B4C 0 6px,#2C4166 6px 12px)}
         .pl-bar.conf{outline:2.5px solid #B42318;outline-offset:1px}
         .pl-bar.out{opacity:.55}
-        .pl-free{position:sticky;left:0;background:#FBF8F3;padding:.5rem .8rem;font-size:.75rem;font-weight:800;color:#7A8699;border-right:1.5px solid rgba(26,43,76,.1);z-index:3}
+        .pl-free{position:sticky;left:0;background:#FBF8F3;padding:.5rem .8rem;font-size:.75rem;font-weight:800;color:#5E6A7D;border-right:1.5px solid rgba(26,43,76,.1);z-index:3}
         .pl-freec{text-align:center;font-size:.78rem;font-weight:800;padding:.5rem 0;background:#FBF8F3}
         .pl-bar{touch-action:none;user-select:none;cursor:grab}
         .pl-track.dropzone:hover{background:rgba(230,126,34,.08)}
         .pl-toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#1A2B4C;color:white;padding:.75rem 1.1rem;border-radius:12px;font-size:.86rem;font-weight:600;z-index:1000;box-shadow:0 10px 30px rgba(15,27,48,.3);max-width:calc(100vw - 32px)}
-        .pl-legend{display:flex;gap:1rem;flex-wrap:wrap;margin-top:.8rem;font-size:.76rem;color:#7A8699}
+        .pl-legend{display:flex;gap:1rem;flex-wrap:wrap;margin-top:.8rem;font-size:.76rem;color:#5E6A7D}
       `}</style>
       <div className="pms">
         <div className="pms-head">

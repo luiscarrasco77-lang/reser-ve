@@ -101,7 +101,7 @@ export default async function FaqPage() {
           --sand: #FDFBF7;
           --cacao: #E67E22;
           --cacao-dark: #C96510;
-          --muted: #7A8699;
+          --muted: #5E6A7D;
           --line: rgba(26,43,76,0.08);
         }
         *, *::before, *::after { margin:0; padding:0; box-sizing:border-box; }

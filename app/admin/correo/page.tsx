@@ -55,9 +55,9 @@ export default async function CorreoPage({ searchParams }: { searchParams: Promi
   return (
     <div style={{ minHeight: '100vh', background: '#FDFBF7', fontFamily: "var(--font-jakarta),'Plus Jakarta Sans',system-ui,sans-serif", color: '#1A2B4C' }}>
       <div style={{ maxWidth: 1150, margin: '0 auto', padding: '2rem 1.25rem' }}>
-        <Link href="/admin" style={{ color: '#7A8699', textDecoration: 'none', fontSize: '.85rem' }}>← Volver al panel</Link>
+        <Link href="/admin" style={{ color: '#5E6A7D', textDecoration: 'none', fontSize: '.85rem' }}>← Volver al panel</Link>
         <h1 style={{ fontFamily: "'Playfair Display',Georgia,serif", fontSize: '1.8rem', margin: '.6rem 0 .2rem' }}>Correo</h1>
-        <p style={{ color: '#7A8699', fontSize: '.88rem', margin: '0 0 1rem', lineHeight: 1.55 }}>
+        <p style={{ color: '#5E6A7D', fontSize: '.88rem', margin: '0 0 1rem', lineHeight: 1.55 }}>
           <b>Recibidos</b>: lo que la gente escribe a hola@reser-ve.com (también llega reenviado a tu Gmail). <b>Avisos al equipo</b>: los correos automáticos que la web manda a los admins. <b>Enviados</b>: todo lo que envía la plataforma, con su estado de entrega.
         </p>
         <div style={{ display: 'flex', gap: '.5rem', marginBottom: '1rem', flexWrap: 'wrap' }}>
@@ -68,12 +68,12 @@ export default async function CorreoPage({ searchParams }: { searchParams: Promi
         {!resend && <p>Falta RESEND_API_KEY.</p>}
         <div style={{ display: 'grid', gridTemplateColumns: 'minmax(260px, 400px) 1fr', gap: '1rem', alignItems: 'start' }}>
           <div style={{ background: 'white', border: '1px solid rgba(26,43,76,.1)', borderRadius: 14, overflow: 'hidden', maxHeight: '75vh', overflowY: 'auto' }}>
-            {list.length === 0 && <div style={{ padding: '1.2rem', color: '#7A8699', fontSize: '.88rem' }}>{tab === 'recibidos' ? 'Todavía no ha llegado ningún correo a hola@.' : 'No hay correos.'}</div>}
+            {list.length === 0 && <div style={{ padding: '1.2rem', color: '#5E6A7D', fontSize: '.88rem' }}>{tab === 'recibidos' ? 'Todavía no ha llegado ningún correo a hola@.' : 'No hay correos.'}</div>}
             {list.map(m => {
               const st = m.status ? STATUS[m.status] ?? { l: m.status, c: '#5B6B82' } : null
               return (
                 <Link key={m.id} href={`/admin/correo?tab=${tab}&id=${m.id}`} style={{ display: 'block', padding: '.75rem 1rem', borderBottom: '1px solid rgba(26,43,76,.07)', textDecoration: 'none', color: 'inherit', background: m.id === id ? 'rgba(230,126,34,.08)' : 'white' }}>
-                  <div style={{ fontSize: '.75rem', color: '#7A8699', display: 'flex', justifyContent: 'space-between', gap: '.5rem' }}>
+                  <div style={{ fontSize: '.75rem', color: '#5E6A7D', display: 'flex', justifyContent: 'space-between', gap: '.5rem' }}>
                     <span>{tab === 'recibidos' ? m.from : `Para ${m.to.join(', ')}`}</span><span style={{ whiteSpace: 'nowrap' }}>{fmt(m.created_at)}</span>
                   </div>
                   <div style={{ fontWeight: 700, fontSize: '.88rem', marginTop: 2 }}>{m.subject || '(sin asunto)'}</div>
@@ -86,16 +86,16 @@ export default async function CorreoPage({ searchParams }: { searchParams: Promi
             {open ? (
               <>
                 <div style={{ fontWeight: 800, fontSize: '1.1rem' }}>{open.subject || '(sin asunto)'}</div>
-                <div style={{ fontSize: '.82rem', color: '#7A8699', margin: '.3rem 0 1rem' }}>De <b>{open.from}</b> · para {open.to.join(', ')} · {fmt(open.created_at)}</div>
+                <div style={{ fontSize: '.82rem', color: '#5E6A7D', margin: '.3rem 0 1rem' }}>De <b>{open.from}</b> · para {open.to.join(', ')} · {fmt(open.created_at)}</div>
                 {tab === 'recibidos' && open.replyTo && (
                   <a href={`mailto:${open.replyTo}?subject=${encodeURIComponent('Re: ' + (open.subject ?? ''))}`} style={{ display: 'inline-block', marginBottom: '1rem', padding: '.5rem 1rem', borderRadius: 999, background: '#E67E22', color: 'white', fontWeight: 700, fontSize: '.82rem', textDecoration: 'none' }}>Responder</a>
                 )}
                 {open.html
                   ? <iframe sandbox="" srcDoc={CSP + open.html} style={{ width: '100%', minHeight: 520, border: '1px solid rgba(26,43,76,.08)', borderRadius: 10 }} />
                   : <pre style={{ whiteSpace: 'pre-wrap', fontFamily: 'inherit', fontSize: '.9rem' }}>{open.text}</pre>}
-                {!!open.attachments && <div style={{ fontSize: '.8rem', color: '#7A8699', marginTop: '.8rem' }}>Adjuntos: {open.attachments} (descárgalos desde Resend → Emails → Receiving)</div>}
+                {!!open.attachments && <div style={{ fontSize: '.8rem', color: '#5E6A7D', marginTop: '.8rem' }}>Adjuntos: {open.attachments} (descárgalos desde Resend → Emails → Receiving)</div>}
               </>
-            ) : <div style={{ color: '#7A8699', fontSize: '.88rem' }}>Selecciona un correo.</div>}
+            ) : <div style={{ color: '#5E6A7D', fontSize: '.88rem' }}>Selecciona un correo.</div>}
           </div>
         </div>
       </div>

@@ -112,7 +112,7 @@ function HabitacionesInner() {
         .hb-entera-price{display:flex;flex-wrap:wrap;align-items:center;gap:.5rem .8rem;font-size:.85rem;font-weight:600;color:#1A2B4C}
         .hb-modo>span{width:100%;font-weight:700;font-size:.85rem;color:#1A2B4C}
         .hb-modo button{flex:1 1 220px;text-align:left;border:1.5px solid rgba(26,43,76,.12);background:#fff;padding:.7rem .85rem;font:700 .88rem inherit;color:#1A2B4C;cursor:pointer;display:flex;flex-direction:column;gap:.2rem}
-        .hb-modo button small{font-weight:500;font-size:.75rem;color:#7A8699}
+        .hb-modo button small{font-weight:500;font-size:.75rem;color:#5E6A7D}
         .hb-modo button.on{border-color:#E67E22;background:#FFF7EF}
         .hb-ex{margin-top:1.5rem;padding-top:1.25rem;border-top:1px solid rgba(26,43,76,.1)}
         .hb-ex h2{font-size:1.05rem;margin:0 0 .2rem;color:#1A2B4C}
@@ -120,7 +120,7 @@ function HabitacionesInner() {
         .hb-ex-desc{grid-column:1/-1}
         .hb-ex-quick{display:flex;flex-wrap:wrap;gap:.4rem;margin-top:.75rem;align-items:center}
         @media(max-width:640px){.hb-ex-row{grid-template-columns:minmax(0,1fr) 80px auto}.hb-ex-row select{grid-column:1/-1;grid-row:2}}
-        .hb-head{font-size:0.74rem;letter-spacing:0;color:#7A8699;font-weight:700;border-bottom:1px solid rgba(26,43,76,.12)}
+        .hb-head{font-size:0.74rem;letter-spacing:0;color:#5E6A7D;font-weight:700;border-bottom:1px solid rgba(26,43,76,.12)}
         .hb-btns{display:flex;gap:.25rem}
         .hb-add{display:flex;flex-wrap:wrap;gap:.6rem;align-items:flex-end;background:#FBF6EE;border-radius:10px;padding:.9rem;margin-bottom:1rem}
         .hb-add label{display:flex;flex-direction:column;gap:.25rem;font-size:.72rem;font-weight:700;color:#1A2B4C}

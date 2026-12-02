@@ -24,7 +24,7 @@ type Data = {
 const ROLE: Record<string, string> = { traveler: 'Viajero', host: 'Posadero', admin: 'Admin' }
 const POSADA_STATUS: Record<string, { l: string; c: string }> = {
   active: { l: 'Publicada', c: '#067647' }, pending_review: { l: 'En revisión', c: '#B54708' }, rejected: { l: 'Rechazada', c: '#B42318' },
-  suspended: { l: 'Suspendida', c: '#7A8699' }, draft: { l: 'Borrador', c: '#5B6B82' },
+  suspended: { l: 'Suspendida', c: '#5E6A7D' }, draft: { l: 'Borrador', c: '#5B6B82' },
 }
 const BK_STATUS: Record<string, string> = { pending: 'Pendiente', confirmed: 'Confirmada', cancelled: 'Cancelada', completed: 'Completada', rejected: 'Rechazada' }
 const KIND: Record<string, string> = { cobro: 'Cobro al huésped', liquidacion: 'Pago a la posada', reembolso: 'Reembolso', directo: 'Cobro directo' }
@@ -66,7 +66,7 @@ export default function PerfilAdmin({ id }: { id: number }) {
   }
 
   if (err) return <div style={{ padding: '2rem', color: '#B42318' }}>{err}</div>
-  if (!d) return <div style={{ padding: '2rem', color: '#7A8699' }}>Cargando…</div>
+  if (!d) return <div style={{ padding: '2rem', color: '#5E6A7D' }}>Cargando…</div>
   const u = d.user, p = u.perfil ?? {}
   const asGuest = d.bookings.filter(b => b.asGuest), asHost = d.bookings.filter(b => !b.asGuest)
   const st = stageOf(u.crmStage)
@@ -77,16 +77,16 @@ export default function PerfilAdmin({ id }: { id: number }) {
         body{margin:0;background:#FDFBF7;font-family:var(--font-jakarta),'Plus Jakarta Sans',system-ui,sans-serif;color:#1A2B4C}
         .pa{max-width:1100px;margin:0 auto;padding:1.5rem 1.25rem 4rem}
         .pa h1{font-family:'Playfair Display',Georgia,serif;font-size:2rem;margin:.2rem 0}
-        .pa-m{color:#7A8699;font-size:.85rem}
+        .pa-m{color:#5E6A7D;font-size:.85rem}
         .pa-grid{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:1rem;align-items:start;margin-top:1rem}
         @media(max-width:900px){.pa-grid{grid-template-columns:1fr}}
         .pa-c{background:#fff;border:1px solid rgba(26,43,76,.08);border-radius:10px;padding:1rem 1.1rem;margin-bottom:1rem}
         .pa-h{font-size:.75rem;font-weight:800;color:#C96510;margin-bottom:.6rem;letter-spacing:.02em}
         .pa-row{display:flex;justify-content:space-between;gap:1rem;padding:.35rem 0;border-bottom:1px solid rgba(26,43,76,.06);font-size:.85rem}
-        .pa-row span:first-child{color:#7A8699}
+        .pa-row span:first-child{color:#5E6A7D}
         .pa-row span:last-child{text-align:right}
         .pa-t{width:100%;border-collapse:collapse;font-size:.82rem}
-        .pa-t th{text-align:left;font-size:.7rem;color:#7A8699;padding:.45rem .5rem;border-bottom:1px solid rgba(26,43,76,.08);white-space:nowrap}
+        .pa-t th{text-align:left;font-size:.7rem;color:#5E6A7D;padding:.45rem .5rem;border-bottom:1px solid rgba(26,43,76,.08);white-space:nowrap}
         .pa-t td{padding:.5rem;border-bottom:1px solid rgba(26,43,76,.05);vertical-align:top}
         .pa-wrap{overflow-x:auto}
         .pa-btn{border:none;border-radius:8px;padding:.55rem .9rem;font:inherit;font-weight:700;font-size:.85rem;cursor:pointer;background:#E67E22;color:#fff;text-decoration:none;display:inline-block}
@@ -96,7 +96,7 @@ export default function PerfilAdmin({ id }: { id: number }) {
         .pa-conv{border:1px solid rgba(26,43,76,.08);border-radius:8px;margin-bottom:.5rem;overflow:hidden}
         .pa-conv>button{width:100%;text-align:left;background:#FAF7F2;border:none;padding:.6rem .8rem;font:inherit;font-size:.85rem;cursor:pointer;display:flex;justify-content:space-between;gap:1rem;color:#1A2B4C}
         .pa-msg{padding:.55rem .8rem;border-top:1px solid rgba(26,43,76,.05);font-size:.84rem;white-space:pre-wrap}
-        .pa-msg small{display:block;color:#7A8699;font-size:.7rem;margin-bottom:.15rem}
+        .pa-msg small{display:block;color:#5E6A7D;font-size:.7rem;margin-bottom:.15rem}
         .pa-msg.adm{background:#FFF8EF}
         .pa-rej{background:rgba(180,35,24,.06);border-radius:8px;padding:.55rem .7rem;font-size:.82rem;margin-top:.4rem;white-space:pre-wrap}
         .pa-chips{display:flex;flex-wrap:wrap;gap:.35rem}
@@ -104,8 +104,8 @@ export default function PerfilAdmin({ id }: { id: number }) {
         .pa .pa-chip.on{border-color:currentColor;background:rgba(230,126,34,.08)}
       `}</style>
       <div style={{ display: 'flex', gap: '1rem', fontSize: '.85rem' }}>
-        <Link href="/admin" style={{ color: '#7A8699', textDecoration: 'none' }}>← Panel</Link>
-        <Link href="/admin/crm" style={{ color: '#7A8699', textDecoration: 'none' }}>CRM</Link>
+        <Link href="/admin" style={{ color: '#5E6A7D', textDecoration: 'none' }}>← Panel</Link>
+        <Link href="/admin/crm" style={{ color: '#5E6A7D', textDecoration: 'none' }}>CRM</Link>
       </div>
       <div className="pa-m" style={{ marginTop: '.8rem' }}>{ROLE[u.role] ?? u.role}{u.role === 'host' && p.rolPosada ? ` · ${rolLabel(p.rolPosada)}` : ''} · usuario #{u.id}</div>
       <h1>{u.name}</h1>

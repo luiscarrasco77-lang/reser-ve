@@ -21,7 +21,7 @@ export default function BecomeHost({ name }: { name: string }) {
   const item = (big: string, title: string, text: string) => (
     <div style={{ display: 'flex', gap: '.9rem', alignItems: 'flex-start', padding: '.85rem 0', borderBottom: '1px solid rgba(26,43,76,.08)' }}>
       <div style={{ flexShrink: 0, minWidth: 56, fontFamily: "'Playfair Display',Georgia,serif", fontWeight: 800, fontSize: '1.35rem', color: '#E67E22' }}>{big}</div>
-      <div><div style={{ fontWeight: 700, fontSize: '.92rem' }}>{t(title)}</div><div style={{ fontSize: '.84rem', color: '#7A8699', lineHeight: 1.5 }}>{t(text)}</div></div>
+      <div><div style={{ fontWeight: 700, fontSize: '.92rem' }}>{t(title)}</div><div style={{ fontSize: '.84rem', color: '#5E6A7D', lineHeight: 1.5 }}>{t(text)}</div></div>
     </div>
   )
 
@@ -30,7 +30,7 @@ export default function BecomeHost({ name }: { name: string }) {
       <div style={{ background: 'white', border: '1.5px solid rgba(26,43,76,.08)', borderRadius: 24, boxShadow: '0 16px 56px rgba(26,43,76,.10)', padding: '2.2rem 2rem', maxWidth: 520, width: '100%' }}>
         <div style={{ fontSize: '.72rem', fontWeight: 800, letterSpacing: '.14em', textTransform: 'uppercase', color: '#E67E22' }}>{t('Modo posadero')}</div>
         <h1 style={{ fontFamily: "'Playfair Display',Georgia,serif", fontSize: '1.8rem', margin: '.4rem 0 .5rem', lineHeight: 1.15 }}>{name ? t('{name}, publica tu posada', { name: name.split(' ')[0] }) : t('Publica tu posada')}</h1>
-        <p style={{ fontSize: '.9rem', color: '#7A8699', lineHeight: 1.55, margin: '0 0 .8rem' }}>
+        <p style={{ fontSize: '.9rem', color: '#5E6A7D', lineHeight: 1.55, margin: '0 0 .8rem' }}>
           {t('Usas la misma cuenta para viajar y para recibir huéspedes. Tus reservas como viajero siguen en')} <b>{t('Mis reservas')}</b>.
         </p>
         {item('$0', 'Publicar es gratis', 'Sin mensualidad, sin costo de alta, sin permanencia.')}
@@ -45,7 +45,7 @@ export default function BecomeHost({ name }: { name: string }) {
         <button onClick={activar} disabled={!ok || busy} style={{ width: '100%', marginTop: '.8rem', padding: '.95rem', border: 'none', borderRadius: 12, background: '#E67E22', color: 'white', fontWeight: 700, fontSize: '.95rem', fontFamily: 'inherit', cursor: ok && !busy ? 'pointer' : 'not-allowed', opacity: ok && !busy ? 1 : .55 }}>
           {busy ? t('Activando…') : t('Empezar a publicar mi posada')}
         </button>
-        <a href="/" style={{ display: 'block', textAlign: 'center', marginTop: '1rem', fontSize: '.84rem', color: '#7A8699', textDecoration: 'none' }}>{t('Ahora no')}</a>
+        <a href="/" style={{ display: 'block', textAlign: 'center', marginTop: '1rem', fontSize: '.84rem', color: '#5E6A7D', textDecoration: 'none' }}>{t('Ahora no')}</a>
       </div>
     </div>
   )

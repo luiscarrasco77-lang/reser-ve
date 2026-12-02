@@ -48,7 +48,7 @@ export default function Equipo({ onUnread }: { onUnread?: (n: number) => void })
     .sort((a, b) => filter === 'done' ? (b.doneAt ?? '').localeCompare(a.doneAt ?? '') : (a.dueDate ?? '9999').localeCompare(b.dueDate ?? '9999')), [d, filter])
 
   if (err) return <div style={{ color: '#B42318' }}>{err}</div>
-  if (!d) return <div style={{ color: '#7A8699' }}>Cargando…</div>
+  if (!d) return <div style={{ color: '#5E6A7D' }}>Cargando…</div>
   const pendientes = d.todos.filter(t => !t.done)
 
   return (
@@ -69,7 +69,7 @@ export default function Equipo({ onUnread }: { onUnread?: (n: number) => void })
         .eq-m{border:1px solid rgba(26,43,76,.07);border-radius:10px;padding:.65rem .8rem;font-size:.87rem;white-space:pre-wrap;word-break:break-word}
         .eq-m.mine{background:#FFF8EF}
         .eq-m.dm{border-left:3px solid #2563EB}
-        .eq-meta{display:flex;justify-content:space-between;gap:.5rem;font-size:.72rem;color:#7A8699;margin-bottom:.25rem}
+        .eq-meta{display:flex;justify-content:space-between;gap:.5rem;font-size:.72rem;color:#5E6A7D;margin-bottom:.25rem}
         .eq-meta button{background:none;border:none;color:#B42318;cursor:pointer;font-size:.72rem;padding:0}
         .eq-to{font-weight:700;color:#2563EB}
         .eq-tabs{display:flex;gap:.3rem}
@@ -78,25 +78,25 @@ export default function Equipo({ onUnread }: { onUnread?: (n: number) => void })
         .eq-t{display:flex;gap:.65rem;align-items:flex-start;padding:.6rem 0;border-bottom:1px solid rgba(26,43,76,.06)}
         .eq-t input[type=checkbox]{width:18px;height:18px;margin-top:.15rem;accent-color:#067647;flex:none;cursor:pointer}
         .eq-t .tt{font-size:.9rem;font-weight:600}
-        .eq-t.done .tt{text-decoration:line-through;color:#7A8699}
-        .eq-t small{display:block;color:#7A8699;font-size:.74rem;margin-top:.1rem}
+        .eq-t.done .tt{text-decoration:line-through;color:#5E6A7D}
+        .eq-t small{display:block;color:#5E6A7D;font-size:.74rem;margin-top:.1rem}
         .eq-late{color:#B42318;font-weight:700}
         .eq-t select{font-size:.75rem;padding:.2rem .4rem}
         .eq-t .x{margin-left:auto;background:none;border:none;color:#B42318;cursor:pointer;font-size:.75rem}
-        .eq-empty{color:#7A8699;font-size:.85rem;padding:.8rem 0}
+        .eq-empty{color:#5E6A7D;font-size:.85rem;padding:.8rem 0}
       `}</style>
 
       <div className="eq-c">
-        <div className="eq-h"><b>Mensajes internos</b><span style={{ fontSize: '.75rem', color: '#7A8699' }}>Solo los ven los admins · {d.admins.length} en el equipo</span></div>
+        <div className="eq-h"><b>Mensajes internos</b><span style={{ fontSize: '.75rem', color: '#5E6A7D' }}>Solo los ven los admins · {d.admins.length} en el equipo</span></div>
         <textarea value={body} onChange={e => setBody(e.target.value)} placeholder="Escribe al equipo…" onKeyDown={e => { if (e.key === 'Enter' && (e.metaKey || e.ctrlKey) && body.trim()) { post({ kind: 'message', body, to }).then(ok => ok && setBody('')) } }} />
         <div className="eq-row">
-          <span style={{ fontSize: '.8rem', color: '#7A8699' }}>Para</span>
+          <span style={{ fontSize: '.8rem', color: '#5E6A7D' }}>Para</span>
           <select value={to} onChange={e => setTo(e.target.value)}>
             <option value="all">Todos los admins</option>
             {d.admins.filter(a => a.id !== d.me).map(a => <option key={a.id} value={a.id}>{a.name}</option>)}
           </select>
           <button className="eq-btn" disabled={busy || !body.trim()} onClick={async () => { if (await post({ kind: 'message', body, to })) setBody('') }}>Enviar</button>
-          <span style={{ fontSize: '.72rem', color: '#7A8699' }}>Les avisamos por correo.</span>
+          <span style={{ fontSize: '.72rem', color: '#5E6A7D' }}>Les avisamos por correo.</span>
         </div>
         <div className="eq-feed">
           {d.messages.length === 0 ? <div className="eq-empty">Aún no hay mensajes. Escribe el primero.</div> : d.messages.map(m => {
@@ -116,7 +116,7 @@ export default function Equipo({ onUnread }: { onUnread?: (n: number) => void })
 
       <div className="eq-c">
         <div className="eq-h">
-          <b>Tareas <span style={{ color: '#7A8699', fontWeight: 600 }}>({pendientes.length} pendientes)</span></b>
+          <b>Tareas <span style={{ color: '#5E6A7D', fontWeight: 600 }}>({pendientes.length} pendientes)</span></b>
           <div className="eq-tabs">
             {([['pend', 'Pendientes'], ['mine', 'Mías'], ['done', 'Hechas']] as const).map(([k, l]) => <button key={k} className={`eq-tab${filter === k ? ' on' : ''}`} onClick={() => setFilter(k)}>{l}</button>)}
           </div>

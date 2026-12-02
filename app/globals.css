@@ -123,6 +123,8 @@ input, select, textarea, button {
   outline-offset: 3px;
 }
 :where(input, select, textarea):focus-visible { outline-offset: 1px; }
+/* Campo de fecha (components/DateInput): el control real es invisible, así que el anillo de foco va en la caja. */
+.di:has(.di-native:focus-visible) { outline: 2px solid #B85A0D; outline-offset: 2px; }
 
 /* Flechas de filas deslizables (components/ScrollArrows). */
 .sa { display: flex; align-items: center; gap: .5rem; flex: none; }
@@ -144,7 +146,7 @@ input, select, textarea, button {
 /* Campo de fecha dd/mm/aaaa (components/DateInput): texto visible + input nativo invisible encima. */
 .di { position: relative; display: flex; align-items: center; gap: .5rem; min-width: 0; cursor: pointer; }
 .di-text { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-variant-numeric: tabular-nums; }
-.di-ph { color: #8A94A6; }
+.di-ph { color: #6B7689; }
 .di-ic { flex: none; opacity: .55; }
 .di .di-native { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer;
   border: 0 !important; padding: 0 !important; margin: 0; background: transparent; font-size: 16px; color: transparent; }

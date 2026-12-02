@@ -116,7 +116,7 @@ function CanalesInner() {
         <span className="cn-logo" style={{ background: channel(f.source).color }}>{channel(f.source).label.slice(0, 1)}</span>
         <div style={{ flex: 1, minWidth: 0 }}>
           <b>{channel(f.source).label}</b>{f.name !== `${channel(f.source).label} · ${f.roomIds.map(roomName).join(', ')}` && <span className="pms-muted"> · {f.name}</span>}
-          <div className="pms-small" style={{ color: bad ? '#B42318' : f.conflicts ? '#B54708' : '#7A8699' }}>
+          <div className="pms-small" style={{ color: bad ? '#B42318' : f.conflicts ? '#B54708' : '#5E6A7D' }}>
             {f.roomIds.length !== 1 && <>{f.roomIds.length ? f.roomIds.map(roomName).join(', ') : `${f.rooms} hab. sin asignar`} · </>}
             {f.url ? <>⇄ Ida y vuelta · {bad ? f.lastStatus : f.lastStatus ?? '—'} · {ago(f.lastSyncAt)}</> : <>→ Solo enviamos tu ocupación</>}
           </div>
@@ -145,7 +145,7 @@ function CanalesInner() {
         .cn-logo{width:30px;height:30px;border-radius:9px !important;color:white;font-weight:800;display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:.85rem}
         .cn-acts{display:flex;gap:.35rem;align-items:center;flex-wrap:wrap}
         .cn-copy{padding:.4rem .7rem;font-size:.78rem}
-        .cn-empty{color:#7A8699;font-size:.84rem;margin-top:.5rem}
+        .cn-empty{color:#5E6A7D;font-size:.84rem;margin-top:.5rem}
         .cn-alert{background:rgba(180,35,24,.06);border:1.5px solid rgba(180,35,24,.25);border-radius:10px;padding:.9rem 1rem;margin-bottom:1rem;font-size:.86rem}
         .cn-step{display:flex;gap:.7rem;align-items:flex-start;margin:.9rem 0}
         .cn-n{width:26px;height:26px;border-radius:50%;background:#1A2B4C;color:white;font-weight:800;font-size:.8rem;display:flex;align-items:center;justify-content:center;flex-shrink:0}

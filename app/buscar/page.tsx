@@ -20,8 +20,8 @@ const MapView = dynamic(() => import('@/components/MapView'), {
   ssr: false,
   loading: () => (
     <div style={{ width: '100%', height: '100%', background: '#e8edf0', borderRadius: '20px', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-      <div style={{ textAlign: 'center', color: '#7A8699', fontFamily: 'inherit', fontSize: '0.9rem' }}>
-        <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#7A8699" strokeWidth="1.5" style={{ display: 'block', margin: '0 auto 0.5rem' }}><polygon points="1 6 1 22 8 18 16 22 23 18 23 2 16 6 8 2 1 6"/><line x1="8" y1="2" x2="8" y2="18"/><line x1="16" y1="6" x2="16" y2="22"/></svg>
+      <div style={{ textAlign: 'center', color: '#5E6A7D', fontFamily: 'inherit', fontSize: '0.9rem' }}>
+        <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#5E6A7D" strokeWidth="1.5" style={{ display: 'block', margin: '0 auto 0.5rem' }}><polygon points="1 6 1 22 8 18 16 22 23 18 23 2 16 6 8 2 1 6"/><line x1="8" y1="2" x2="8" y2="18"/><line x1="16" y1="6" x2="16" y2="22"/></svg>
         <MapLoadingText />
       </div>
     </div>
@@ -565,7 +565,7 @@ function BuscarContent() {
   return (
     <>
       <style>{`
-        :root{--indigo:#1A2B4C;--cacao:#E67E22;--cacao-dark:#C96510;--sand:#FDFBF7;--muted:#7A8699;--line:rgba(26,43,76,0.09);--sh:0 4px 24px rgba(26,43,76,0.10);--shl:0 16px 52px rgba(26,43,76,0.16);}
+        :root{--indigo:#1A2B4C;--cacao:#E67E22;--cacao-dark:#C96510;--sand:#FDFBF7;--muted:#5E6A7D;--line:rgba(26,43,76,0.09);--sh:0 4px 24px rgba(26,43,76,0.10);--shl:0 16px 52px rgba(26,43,76,0.16);}
         *{margin:0;padding:0;box-sizing:border-box;}
         html,body{font-family:var(--font-jakarta),'Plus Jakarta Sans',sans-serif;background:var(--sand);color:var(--indigo);}
         .nav{position:sticky;top:var(--pp-h,0px);z-index:200;display:flex;align-items:center;justify-content:space-between;padding:0.9rem 1.75rem;background:white;border-bottom:1px solid var(--line);}
@@ -586,7 +586,7 @@ function BuscarContent() {
         .sb-val{font-size:0.86rem;font-weight:500;color:var(--indigo);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
         .sb-ph{color:var(--muted)!important;font-weight:400!important;}
         .sb-loc-row{display:flex;align-items:center;gap:0.4rem;}
-        .sb-txt{border:none;outline:none;font-size:0.86rem;font-family:inherit;font-weight:500;color:var(--indigo);background:transparent;flex:1;padding:0;min-width:0;}
+        .sb-txt{border:none;outline:none;font-size:0.86rem;font-family:inherit;font-weight:500;color:var(--indigo);background:transparent;flex:1;padding:2px 0 3px;line-height:1.4;height:auto;min-width:0;}
         .sb-txt::placeholder{color:var(--muted);font-weight:400;}
         .sb-clear{background:none;border:none;cursor:pointer;color:var(--muted);font-size:0.9rem;padding:0 0.1rem;flex-shrink:0;display:flex;align-items:center;transition:color 0.15s;}
         .sb-clear:hover{color:var(--indigo);}
@@ -868,7 +868,7 @@ function BuscarContent() {
                       if (!loc) return null
                       return (
                         <div key={name} className="sb-sug-row" onMouseDown={()=>selectSuggestion({label:name,sub:loc.region,lat:loc.lat,lng:loc.lng})}>
-                          <span className="sb-sug-icon"><svg width="13" height="13" viewBox="0 0 24 24" fill="#7A8699"><path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5s1.12-2.5 2.5-2.5 2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5z"/></svg></span>
+                          <span className="sb-sug-icon"><svg width="13" height="13" viewBox="0 0 24 24" fill="#5E6A7D"><path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5s1.12-2.5 2.5-2.5 2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5z"/></svg></span>
                           <div className="sb-sug-main">
                             <div className="sb-sug-name">{name}</div>
                             <div className="sb-sug-sub">{t(loc.region)}</div>
@@ -900,8 +900,8 @@ function BuscarContent() {
                       <div key={i} className="sb-sug-row" onMouseDown={()=>s.isRegion&&s.regionId ? selectRegion({id:s.regionId,nombre:s.label,lat:s.lat!,lng:s.lng!,sub:s.sub,keywords:[]}) : selectSuggestion(s)}>
                         <span className="sb-sug-icon">
                           {s.isRegion
-                            ? <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#7A8699" strokeWidth="2"><polygon points="1 6 1 22 8 18 16 22 23 18 23 2 16 6 8 2 1 6"/><line x1="8" y1="2" x2="8" y2="18"/><line x1="16" y1="6" x2="16" y2="22"/></svg>
-                            : <svg width="14" height="14" viewBox="0 0 24 24" fill="#7A8699"><path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5s1.12-2.5 2.5-2.5 2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5z"/></svg>
+                            ? <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#5E6A7D" strokeWidth="2"><polygon points="1 6 1 22 8 18 16 22 23 18 23 2 16 6 8 2 1 6"/><line x1="8" y1="2" x2="8" y2="18"/><line x1="16" y1="6" x2="16" y2="22"/></svg>
+                            : <svg width="14" height="14" viewBox="0 0 24 24" fill="#5E6A7D"><path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5s1.12-2.5 2.5-2.5 2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5z"/></svg>
                           }
                         </span>
                         <div className="sb-sug-main">

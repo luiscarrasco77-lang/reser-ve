@@ -43,19 +43,21 @@ export default function PosadaSearch({ posadas, value, onChange }: { posadas: Op
         .ps .ps-btn{display:flex;align-items:center;gap:.5rem;width:100%;border:1.5px solid rgba(26,43,76,.14);background:#fff;color:#1A2B4C;font:inherit;font-size:.88rem;font-weight:600;padding:.55rem .8rem;cursor:pointer;border-radius:10px !important;text-align:left}
         .ps .ps-btn:hover{border-color:#E67E22}
         .ps-btn span{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-        .ps-pop{position:absolute;z-index:400;top:calc(100% + 6px);left:0;width:max(100%,320px);max-width:min(420px,calc(100vw - 2rem));background:#fff;border:1px solid rgba(26,43,76,.12);border-radius:12px;box-shadow:0 16px 40px rgba(26,43,76,.16);overflow:hidden}
+        .ps-pop{transform-origin:top left;animation:psIn 160ms var(--ease-out);position:absolute;z-index:400;top:calc(100% + 6px);left:0;width:max(100%,320px);max-width:min(420px,calc(100vw - 2rem));background:#fff;border:1px solid rgba(26,43,76,.12);border-radius:12px;box-shadow:0 16px 40px rgba(26,43,76,.16);overflow:hidden}
         .ps-q{display:flex;align-items:center;gap:.5rem;padding:.6rem .8rem;border-bottom:1px solid rgba(26,43,76,.08)}
         .ps-q input{flex:1;border:none;outline:none;font:inherit;font-size:.9rem;color:#1A2B4C;background:transparent;padding:0;margin:0;min-width:0}
         .ps-list{max-height:320px;overflow-y:auto;padding:.3rem}
         .ps .ps-opt{display:block;width:100%;text-align:left;border:none;background:none;font:inherit;font-size:.86rem;color:#1A2B4C;padding:.5rem .6rem;cursor:pointer;border-radius:8px !important}
         .ps .ps-opt.hi{background:rgba(230,126,34,.09)}
         .ps .ps-opt.on{font-weight:800;color:#B85A0D}
-        .ps-opt small{display:block;color:#7A8699;font-size:.74rem;font-weight:500}
-        .ps-none{padding:.8rem;color:#7A8699;font-size:.85rem}
-        .ps-n{padding:.35rem .8rem;font-size:.72rem;color:#7A8699;border-top:1px solid rgba(26,43,76,.06)}
+        .ps-opt small{display:block;color:#5E6A7D;font-size:.74rem;font-weight:500}
+        .ps-none{padding:.8rem;color:#5E6A7D;font-size:.85rem}
+        @keyframes psIn{from{opacity:0;transform:translateY(-4px) scale(.98)}}
+        @media(prefers-reduced-motion:reduce){.ps-pop{animation:psFade 120ms ease}@keyframes psFade{from{opacity:0}}}
+        .ps-n{padding:.35rem .8rem;font-size:.72rem;color:#5E6A7D;border-top:1px solid rgba(26,43,76,.06)}
       `}</style>
       <button type="button" className="ps-btn" aria-haspopup="listbox" aria-expanded={open} onClick={() => setOpen(o => !o)}>
-        <Lupa /><span>{current ? label(current) : 'Elige una posada'}</span><span aria-hidden="true" style={{ flex: 'none', color: '#7A8699' }}>▾</span>
+        <Lupa /><span>{current ? label(current) : 'Elige una posada'}</span><span aria-hidden="true" style={{ flex: 'none', color: '#5E6A7D' }}>▾</span>
       </button>
       {open && (
         <div className="ps-pop">
@@ -86,5 +88,5 @@ export default function PosadaSearch({ posadas, value, onChange }: { posadas: Op
 }
 
 function Lupa() {
-  return <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#7A8699" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true" style={{ flex: 'none' }}><circle cx="11" cy="11" r="7" /><path d="m20 20-3.5-3.5" /></svg>
+  return <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#5E6A7D" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true" style={{ flex: 'none' }}><circle cx="11" cy="11" r="7" /><path d="m20 20-3.5-3.5" /></svg>
 }

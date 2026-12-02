@@ -64,7 +64,7 @@ export default function CuentaPage() {
   return (
     <>
       <style>{`
-        :root{--indigo:#1A2B4C;--cacao:#E67E22;--sand:#FDFBF7;--muted:#7A8699;--line:rgba(26,43,76,0.09);}
+        :root{--indigo:#1A2B4C;--cacao:#E67E22;--sand:#FDFBF7;--muted:#5E6A7D;--line:rgba(26,43,76,0.09);}
         body{font-family:var(--font-jakarta),'Plus Jakarta Sans',system-ui,sans-serif;background:var(--sand);color:var(--indigo);margin:0;}
         .nav{position:sticky;top:var(--pp-h,0px);z-index:50;background:white;border-bottom:1.5px solid var(--line);height:62px;display:flex;align-items:center;justify-content:space-between;padding:0 1.5rem;}
         .logo{font-size:1.25rem;font-weight:800;letter-spacing:-0.04em;color:var(--indigo);text-decoration:none;}

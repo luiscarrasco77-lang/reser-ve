@@ -31,7 +31,7 @@ export default function RecuperarPage() {
   return (
     <>
       <style>{`
-        :root{--indigo:#1A2B4C;--cacao:#E67E22;--cacao-dark:#C96510;--sand:#FDFBF7;--muted:#7A8699;--line:rgba(26,43,76,0.1);}
+        :root{--indigo:#1A2B4C;--cacao:#E67E22;--cacao-dark:#C96510;--sand:#FDFBF7;--muted:#5E6A7D;--line:rgba(26,43,76,0.1);}
         *,*::before,*::after{box-sizing:border-box;}
         body{margin:0;font-family:var(--font-jakarta),'Plus Jakarta Sans',system-ui,sans-serif;background:var(--sand);color:var(--indigo);}
         .wrap{min-height:calc(100vh - var(--pp-h,0px));display:flex;flex-direction:column;align-items:center;justify-content:center;padding:2rem 1.25rem;}

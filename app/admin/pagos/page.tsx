@@ -51,7 +51,7 @@ export default function AdminPagos() {
     return true
   }
 
-  if (!data) return <Page><p style={{ color: '#7A8699' }}>Cargando…</p></Page>
+  if (!data) return <Page><p style={{ color: '#5E6A7D' }}>Cargando…</p></Page>
   const tabs: { k: Tab; l: string; n?: number }[] = [
     { k: 'verificar', l: 'Por verificar', n: data.porVerificar.length },
     { k: 'liquidar', l: 'Pagar a posaderos', n: data.porLiquidar.filter(x => x.due).length },
@@ -152,9 +152,9 @@ function Page({ children }: { children: React.ReactNode }) {
     <div style={{ minHeight: '100vh', background: '#FDFBF7', fontFamily: "var(--font-jakarta),'Plus Jakarta Sans',system-ui,sans-serif", color: '#1A2B4C' }}>
       <style>{`
         .wrapA{max-width:1100px;width:100%;box-sizing:border-box;margin:0 auto;padding:2rem 1.25rem 4rem}
-        .muted{color:#7A8699}.small{font-size:.8rem}
+        .muted{color:#5E6A7D}.small{font-size:.8rem}
         .kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:.8rem;margin:1rem 0}@media(max-width:700px){.kpis{grid-template-columns:1fr}}
-        .kpi{background:white;border:1.5px solid rgba(26,43,76,.08);border-radius:10px;padding:1rem}.kpi span{display:block;font-size:0.74rem;font-weight:700;letter-spacing:0;color:#7A8699}.kpi b{font-size:1.5rem}
+        .kpi{background:white;border:1.5px solid rgba(26,43,76,.08);border-radius:10px;padding:1rem}.kpi span{display:block;font-size:0.74rem;font-weight:700;letter-spacing:0;color:#5E6A7D}.kpi b{font-size:1.5rem}
         .tabs{display:flex;gap:.4rem;flex-wrap:wrap;margin:1rem 0}
         .tabs button{border:1.5px solid rgba(26,43,76,.12);background:white;padding:.5rem .9rem;border-radius:999px !important;font-weight:700;font-size:.84rem;cursor:pointer;font-family:inherit;color:#1A2B4C;display:flex;gap:.4rem;align-items:center}
         .tabs button.on{background:#1A2B4C;color:white;border-color:#1A2B4C}
@@ -171,15 +171,15 @@ function Page({ children }: { children: React.ReactNode }) {
         .proof{max-width:420px;width:100%;border-radius:10px;border:1px solid rgba(26,43,76,.1);margin:.6rem 0}
         .note{background:#F6F2EC;border-radius:10px;padding:.5rem .7rem;margin-top:.5rem}
         .warn{background:rgba(180,35,24,.06);color:#B42318;border-radius:10px;padding:.7rem .9rem;margin:.6rem 0;font-size:.88rem}
-        .pill{font-size:.72rem;font-weight:800;padding:.25rem .6rem;border-radius:999px;background:#F6F2EC;color:#7A8699;white-space:nowrap}.pill.due{background:rgba(230,126,34,.12);color:#C96510}
+        .pill{font-size:.72rem;font-weight:800;padding:.25rem .6rem;border-radius:999px;background:#F6F2EC;color:#5E6A7D;white-space:nowrap}.pill.due{background:rgba(230,126,34,.12);color:#C96510}
         .accts{display:flex;gap:1.2rem;flex-wrap:wrap;background:#FFFCF8;border:1px dashed rgba(230,126,34,.4);border-radius:10px;padding:.6rem .8rem;margin-top:.5rem;font-size:.85rem}
         .acct{border-bottom:1px solid rgba(26,43,76,.06);padding:.8rem 0}
         .tog{display:flex;gap:.5rem;align-items:center;margin-bottom:.5rem}
         .fields{display:flex;flex-wrap:wrap;gap:.5rem}.fields input{flex:1;min-width:180px}
-        table{width:100%;border-collapse:collapse;font-size:.84rem}th,td{text-align:left;padding:.5rem;border-bottom:1px solid rgba(26,43,76,.06)}th{color:#7A8699;font-size:.72rem;text-transform:uppercase}
+        table{width:100%;border-collapse:collapse;font-size:.84rem}th,td{text-align:left;padding:.5rem;border-bottom:1px solid rgba(26,43,76,.06)}th{color:#5E6A7D;font-size:.72rem;text-transform:uppercase}
       `}</style>
       <div className="wrapA">
-        <Link href="/admin" style={{ color: '#7A8699', textDecoration: 'none', fontSize: '.85rem' }}>← Volver al panel</Link>
+        <Link href="/admin" style={{ color: '#5E6A7D', textDecoration: 'none', fontSize: '.85rem' }}>← Volver al panel</Link>
         <h1 style={{ fontFamily: "'Playfair Display',Georgia,serif", fontSize: '1.8rem', margin: '.6rem 0 .2rem' }}>Cobros y pagos</h1>
         <p className="muted" style={{ margin: 0, fontSize: '.88rem' }}>El huésped paga a RESER-VE; tú verificas el pago y le pagas a la posada su parte (total − comisión) desde la fecha indicada: de inmediato si es no reembolsable, o al vencer su plazo de cancelación.</p>
         {children}

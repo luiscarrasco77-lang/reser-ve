@@ -46,7 +46,7 @@ export default function ResubmitButton({ slug, status, action = 'resubmit' }: { 
         display: 'inline-flex', alignItems: 'center', gap: '0.4rem',
         padding: '0.55rem 1.1rem', borderRadius: 999,
         background: loading ? 'rgba(26,43,76,0.06)' : action === 'pause' ? 'white' : '#E67E22',
-        color: loading ? '#7A8699' : action === 'pause' ? '#7A8699' : 'white',
+        color: loading ? '#5E6A7D' : action === 'pause' ? '#5E6A7D' : 'white',
         boxShadow: action === 'pause' ? 'inset 0 0 0 1.5px rgba(26,43,76,0.12)' : 'none',
         fontSize: '0.82rem', fontWeight: 700,
         fontFamily: 'inherit', border: 'none', cursor: loading ? 'not-allowed' : 'pointer',

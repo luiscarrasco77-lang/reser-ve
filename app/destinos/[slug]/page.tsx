@@ -72,7 +72,7 @@ export default async function DestinoPage({
           --sand: #FDFBF7;
           --cream: #F5EFE0;
           --text: #1A2B4C;
-          --muted: #7A8699;
+          --muted: #5E6A7D;
           --line: rgba(26,43,76,0.08);
           --shadow: 0 8px 32px rgba(26,43,76,0.10);
         }

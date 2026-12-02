@@ -7,10 +7,10 @@ import { eq } from 'drizzle-orm'
 import ResubmitButton from './ResubmitButton'
 
 const statusConfig: Record<string, { label: string; color: string; bg: string; icon: string }> = {
-  draft:          { label: 'Borrador',             color: '#7A8699', bg: 'rgba(122,134,153,0.1)',  icon: '•' },
+  draft:          { label: 'Borrador',             color: '#5E6A7D', bg: 'rgba(122,134,153,0.1)',  icon: '•' },
   pending_review: { label: 'Pendiente de revisión', color: '#f59e0b', bg: 'rgba(245,158,11,0.1)',  icon: '⏳' },
   active:         { label: 'Publicada',             color: '#10b981', bg: 'rgba(16,185,129,0.1)',  icon: '✓' },
-  suspended:      { label: 'Pausada',               color: '#7A8699', bg: 'rgba(122,134,153,0.12)', icon: '⏸' },
+  suspended:      { label: 'Pausada',               color: '#5E6A7D', bg: 'rgba(122,134,153,0.12)', icon: '⏸' },
   rejected:       { label: 'Rechazada',             color: '#ef4444', bg: 'rgba(239,68,68,0.08)',  icon: '✕' },
 }
 
@@ -28,7 +28,7 @@ export default async function MisPosadasPage() {
   return (
     <>
       <style>{`
-        :root{--indigo:#1A2B4C;--cacao:#E67E22;--cacao-dark:#C96510;--sand:#FDFBF7;--muted:#7A8699;--line:rgba(26,43,76,0.08);}
+        :root{--indigo:#1A2B4C;--cacao:#E67E22;--cacao-dark:#C96510;--sand:#FDFBF7;--muted:#5E6A7D;--line:rgba(26,43,76,0.08);}
         *,*::before,*::after{box-sizing:border-box;}
         body{font-family:var(--font-jakarta),'Plus Jakarta Sans',sans-serif;background:var(--sand);color:var(--indigo);margin:0;}
         .nav{background:white;border-bottom:1.5px solid var(--line);padding:0 2rem;height:64px;display:flex;align-items:center;justify-content:space-between;}

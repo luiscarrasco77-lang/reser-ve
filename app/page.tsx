@@ -508,7 +508,7 @@ export default function Home() {
         .sb-seg-lbl { font-size:0.62rem; font-weight:700; letter-spacing:0.1em; text-transform:uppercase; color:rgba(26,43,76,0.5); margin-bottom:0.18rem; }
         .sb-seg-val { font-size:0.88rem; font-weight:500; color:#1A2B4C; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
         .sb-seg-val.ph { color:rgba(26,43,76,0.4); font-weight:400; }
-        .sb-input { border:none; outline:none; font-size:0.88rem; font-family:inherit; font-weight:500; color:#1A2B4C; background:transparent; width:100%; padding:0; }
+        .sb-input { border:none; outline:none; font-size:0.88rem; font-family:inherit; font-weight:500; color:#1A2B4C; background:transparent; width:100%; padding:2px 0 3px; line-height:1.4; height:auto; }
         .sb-input::placeholder { color:rgba(26,43,76,0.4); font-weight:400; }
         .sb-go {
           flex-shrink:0; display:flex; align-items:center; gap:0.45rem;

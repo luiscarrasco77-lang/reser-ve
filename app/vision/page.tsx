@@ -22,7 +22,7 @@ export default async function VisionPage() {
           --cacao-dark: #C96510;
           --cacao-light: rgba(230,126,34,0.12);
           --text: #1A2B4C;
-          --muted: #7A8699;
+          --muted: #5E6A7D;
           --line: rgba(26,43,76,0.08);
           --shadow: 0 8px 32px rgba(26,43,76,0.10);
           --shadow-lg: 0 20px 60px rgba(26,43,76,0.14);

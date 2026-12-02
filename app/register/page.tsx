@@ -55,7 +55,7 @@ function RegisterForm() {
   return (
     <>
       <style>{`
-        :root{--indigo:#1A2B4C;--cacao:#E67E22;--cacao-dark:#C96510;--sand:#FDFBF7;--muted:#7A8699;--line:rgba(26,43,76,0.08);}
+        :root{--indigo:#1A2B4C;--cacao:#E67E22;--cacao-dark:#C96510;--sand:#FDFBF7;--muted:#5E6A7D;--line:rgba(26,43,76,0.08);}
         *,*::before,*::after{margin:0;padding:0;box-sizing:border-box;}
         body{font-family:var(--font-jakarta),'Plus Jakarta Sans',sans-serif;background:var(--sand);color:var(--indigo);min-height:100dvh;display:flex;flex-direction:column;}
         .auth-wrap{flex:1;display:flex;align-items:center;justify-content:center;padding:2rem 1.25rem;}
@@ -82,7 +82,7 @@ function RegisterForm() {
         .btn-submit:disabled{opacity:0.6;cursor:not-allowed;}
         .auth-error{background:rgba(220,38,38,0.07);border:1px solid rgba(220,38,38,0.2);border-radius:10px;padding:0.7rem 1rem;font-size:0.84rem;color:#dc2626;margin-bottom:1rem;text-align:center;}
         .auth-footer{text-align:center;margin-top:1.5rem;font-size:0.84rem;color:var(--muted);}
-        .auth-footer a{color:var(--cacao);font-weight:600;text-decoration:none;}
+        .auth-footer a{color:#B85A0D;font-weight:600;text-decoration:none;}
         .auth-footer a:hover{text-decoration:underline;}
         .back-link{display:flex;align-items:center;justify-content:center;gap:0.35rem;font-size:0.8rem;color:var(--muted);text-decoration:none;margin-bottom:1.5rem;transition:color 0.2s;}
         .back-link:hover{color:var(--indigo);}
@@ -128,7 +128,7 @@ function RegisterForm() {
                 </div>
               </div>
 
-              <p style={{ fontSize: '0.78rem', color: '#7A8699', textAlign: 'center', margin: '-0.4rem 0 1.1rem' }}>{t('Con la misma cuenta puedes viajar y también publicar tu posada.')}</p>
+              <p style={{ fontSize: '0.78rem', color: '#5E6A7D', textAlign: 'center', margin: '-0.4rem 0 1.1rem' }}>{t('Con la misma cuenta puedes viajar y también publicar tu posada.')}</p>
               <div className="field">
                 <label htmlFor="reg-name">{t("Nombre completo")}</label>
                 <input id="reg-name" type="text" autoComplete="name" value={name} onChange={e => setName(e.target.value)} required placeholder={t('Tu nombre')} />
@@ -149,9 +149,9 @@ function RegisterForm() {
               <button type="submit" className="btn-submit" disabled={loading}>
                 {loading ? t('Creando cuenta…') : t('Crear cuenta gratis')}
               </button>
-              <p style={{ fontSize: '0.74rem', color: '#7A8699', textAlign: 'center', marginTop: '0.8rem', lineHeight: 1.5 }}>
-                {t('Al crear tu cuenta aceptas los')} <a href="/terminos" target="_blank" style={{ color: '#E67E22' }}>{t("Términos")}</a> {t('y la')} <a href="/privacidad" target="_blank" style={{ color: '#E67E22' }}>{t("Política de privacidad")}</a>
-                {role === 'host' && <> {t('y las')} <a href="/posaderos#condiciones" target="_blank" style={{ color: '#E67E22' }}>{t("condiciones para posaderos")}</a> ({t('10% por reserva confirmada, mismo precio y mismas ofertas que en otros canales, y comunicación dentro de la app')})</>}.
+              <p style={{ fontSize: '0.74rem', color: '#5E6A7D', textAlign: 'center', marginTop: '0.8rem', lineHeight: 1.5 }}>
+                {t('Al crear tu cuenta aceptas los')} <a href="/terminos" target="_blank" style={{ color: '#B85A0D' }}>{t("Términos")}</a> {t('y la')} <a href="/privacidad" target="_blank" style={{ color: '#B85A0D' }}>{t("Política de privacidad")}</a>
+                {role === 'host' && <> {t('y las')} <a href="/posaderos#condiciones" target="_blank" style={{ color: '#B85A0D' }}>{t("condiciones para posaderos")}</a> ({t('10% por reserva confirmada, mismo precio y mismas ofertas que en otros canales, y comunicación dentro de la app')})</>}.
               </p>
             </form>
 

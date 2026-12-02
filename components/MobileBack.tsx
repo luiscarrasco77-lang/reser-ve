@@ -47,7 +47,7 @@ export default function MobileBack() {
   }
 
   // Altura según lo que haya abajo en cada página (barra de pestañas, barra de reservar, chat).
-  const raised = path.startsWith('/posadas/') ? 'mb-high' : path.startsWith('/mensajes/') ? 'mb-chat' : ''
+  const raised = path.startsWith('/posadas/') ? 'mb-high' : path.startsWith('/mensajes/') ? 'mb-chat' : path === '/aurora' ? 'mb-aurora' : ''
 
   return (
     <>
@@ -57,8 +57,9 @@ export default function MobileBack() {
           .mb-back{display:flex;position:fixed;left:14px;bottom:calc(env(safe-area-inset-bottom,0px) + 22px);z-index:899;width:46px;height:46px;border-radius:50% !important;border:none;background:rgba(255,255,255,.96);color:#1A2B4C;align-items:center;justify-content:center;box-shadow:0 4px 16px rgba(15,27,48,.22),0 0 0 1px rgba(26,43,76,.08);cursor:pointer;-webkit-tap-highlight-color:transparent;transition:transform .15s ease}
           .mb-back:active{transform:scale(.94)}
           html.has-mtb .mb-back{bottom:calc(env(safe-area-inset-bottom,0px) + 84px)}
-          .mb-back.mb-high{bottom:calc(env(safe-area-inset-bottom,0px) + 96px)}
-          .mb-back.mb-chat{bottom:calc(env(safe-area-inset-bottom,0px) + 92px)}
+          html .mb-back.mb-high{bottom:calc(env(safe-area-inset-bottom,0px) + 96px)}
+          html .mb-back.mb-chat{bottom:calc(env(safe-area-inset-bottom,0px) + 92px)}
+          html.has-mtb .mb-back.mb-aurora,html .mb-back.mb-aurora{bottom:calc(env(safe-area-inset-bottom,0px) + 150px)}
         }
         @media print{.mb-back{display:none!important}}
       `}</style>

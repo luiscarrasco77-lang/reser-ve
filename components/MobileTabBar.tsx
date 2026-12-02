@@ -50,7 +50,7 @@ export default function MobileTabBar() {
         .mtb{display:none}
         @media(max-width:767px){
           .mtb{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:880;background:#fff;border-top:1px solid #E6E6E6;padding:6px 4px calc(6px + env(safe-area-inset-bottom));justify-content:space-around;font-family:var(--font-jakarta),'Plus Jakarta Sans',system-ui,sans-serif}
-          .mtb a{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;text-decoration:none;color:#717171;font-size:10.5px;font-weight:600;padding:4px 0;-webkit-tap-highlight-color:transparent}
+          .mtb a{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;text-decoration:none;color:#5E6A7D;font-size:11px;font-weight:600;padding:4px 0;-webkit-tap-highlight-color:transparent}
           .mtb a.on{color:#E67E22}
           .mtb svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
           .mtb-spacer{height:calc(64px + env(safe-area-inset-bottom));flex:none}

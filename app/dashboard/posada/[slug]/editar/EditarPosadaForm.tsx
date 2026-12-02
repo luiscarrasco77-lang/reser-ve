@@ -205,7 +205,7 @@ export default function EditarPosadaForm({ posada }: { posada: Posada }) {
   return (
     <>
       <style>{`
-        :root{--indigo:#1A2B4C;--cacao:#E67E22;--cacao-dark:#C96510;--sand:#FDFBF7;--muted:#7A8699;--line:rgba(26,43,76,0.08);}
+        :root{--indigo:#1A2B4C;--cacao:#E67E22;--cacao-dark:#C96510;--sand:#FDFBF7;--muted:#5E6A7D;--line:rgba(26,43,76,0.08);}
         *,*::before,*::after{box-sizing:border-box;}
         body{font-family:var(--font-jakarta),'Plus Jakarta Sans',sans-serif;background:var(--sand);color:var(--indigo);margin:0;}
         .form-nav{background:white;border-bottom:1.5px solid var(--line);padding:0 2rem;height:64px;display:flex;align-items:center;justify-content:space-between;}
@@ -307,14 +307,14 @@ export default function EditarPosadaForm({ posada }: { posada: Posada }) {
             <div className="section-head">Precio y capacidad</div>
             {esCasa ? (
               <>
-                <p style={{ fontSize: '.85rem', color: '#7A8699', margin: '-.4rem 0 .8rem', lineHeight: 1.5 }}>Es una <strong>casa completa</strong>: se alquila entera. El precio por noche y para cuántas personas es se cambian en <a href={`/dashboard/habitaciones?posada=${posada.slug}`} style={{ color: '#C96510', fontWeight: 700 }}>Mi casa y precio</a>.</p>
+                <p style={{ fontSize: '.85rem', color: '#5E6A7D', margin: '-.4rem 0 .8rem', lineHeight: 1.5 }}>Es una <strong>casa completa</strong>: se alquila entera. El precio por noche y para cuántas personas es se cambian en <a href={`/dashboard/habitaciones?posada=${posada.slug}`} style={{ color: '#C96510', fontWeight: 700 }}>Mi casa y precio</a>.</p>
                 <div className="field-row">
                   <div className="field"><label>Dormitorios</label><input type="number" value={dormitorios} onChange={e => setDormitorios(e.target.value)} min="0" max="50" /></div>
                   <div className="field"><label>Baños</label><input type="number" value={banos} onChange={e => setBanos(e.target.value)} min="0" max="50" /></div>
                 </div>
               </>
             ) : (<>
-            <p style={{ fontSize: '.8rem', color: '#7A8699', margin: '-.4rem 0 .8rem', lineHeight: 1.5 }}>Los <strong>tipos de habitación</strong> (individual, matrimonial, cuádruple…), cuántas tienes de cada una y su precio se editan en <a href={`/dashboard/habitaciones?posada=${posada.slug}`} style={{ color: '#E67E22', fontWeight: 700 }}>Habitaciones</a>. Si todas tus habitaciones cuestan lo mismo, puedes cambiar el precio aquí; si tienen precios distintos, cámbialos en Habitaciones (aquí se muestra el más barato).</p>
+            <p style={{ fontSize: '.8rem', color: '#5E6A7D', margin: '-.4rem 0 .8rem', lineHeight: 1.5 }}>Los <strong>tipos de habitación</strong> (individual, matrimonial, cuádruple…), cuántas tienes de cada una y su precio se editan en <a href={`/dashboard/habitaciones?posada=${posada.slug}`} style={{ color: '#E67E22', fontWeight: 700 }}>Habitaciones</a>. Si todas tus habitaciones cuestan lo mismo, puedes cambiar el precio aquí; si tienen precios distintos, cámbialos en Habitaciones (aquí se muestra el más barato).</p>
             <div className="field-row">
               <div className="field">
                 <label>Precio por noche (USD) *</label>

@@ -79,11 +79,11 @@ function RecepcionInner() {
         .rc-item{display:flex;align-items:center;gap:.6rem;width:100%;text-align:left;background:#FDFBF7;border:1px solid rgba(26,43,76,.07);border-radius:12px !important;padding:.6rem .7rem;margin-bottom:.45rem;cursor:pointer;font-family:inherit;color:#1A2B4C}
         .rc-item:hover{border-color:rgba(230,126,34,.4)}
         .rc-go{font-size:.75rem;font-weight:800;color:#E67E22;white-space:nowrap}
-        .rc-empty{color:#7A8699;font-size:.84rem;padding:.4rem 0}
+        .rc-empty{color:#5E6A7D;font-size:.84rem;padding:.4rem 0}
         .rc-bar{height:8px;border-radius:99px;background:#F0ECE6;overflow:hidden;margin-top:.4rem}.rc-bar div{height:100%;background:#0E9F6E;border-radius:99px}
         .rc-rooms{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:.5rem}
         .rc-room{display:flex;flex-direction:column;align-items:flex-start;gap:.3rem;text-align:left;background:#FDFBF7;border:1px solid rgba(26,43,76,.07);border-radius:12px !important;padding:.6rem .7rem;cursor:pointer;font-family:inherit;color:#1A2B4C}
-        .rc-room:hover{border-color:rgba(230,126,34,.4)}.rc-room small{color:#7A8699;font-size:.72rem}
+        .rc-room:hover{border-color:rgba(230,126,34,.4)}.rc-room small{color:#5E6A7D;font-size:.72rem}
         .rc-alert{display:flex;justify-content:space-between;align-items:center;gap:.8rem;border-radius:12px;padding:.7rem .9rem;margin-bottom:.6rem;font-size:.88rem;text-decoration:none;color:inherit}
       `}</style>
       <div className="rc-top">

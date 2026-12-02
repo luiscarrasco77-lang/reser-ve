@@ -33,11 +33,11 @@ export default function ProfileFields({ value: v, onChange, role }: { value: Pro
     <div className="pf">
       <style>{`
         .pf .field{margin-bottom:1rem}
-        .pf .field label{display:block;font-size:.75rem;font-weight:700;color:#7A8699;margin-bottom:.4rem}
+        .pf .field label{display:block;font-size:.75rem;font-weight:700;color:#5E6A7D;margin-bottom:.4rem}
         .pf .field input:not([type=checkbox]){width:100%;box-sizing:border-box;margin:0;padding:.82rem 1rem;border:1.5px solid rgba(26,43,76,.08);border-radius:12px;font-size:.9rem;font-family:inherit;color:#1A2B4C;background:white;outline:none}
         .pf .field input:focus{border-color:#E67E22}
         .pf .pf-check input{width:auto;margin:.15rem 0 0;padding:0}
-                .pf-sec{font-size:.75rem;font-weight:800;color:#C96510;margin:1.2rem 0 .7rem;letter-spacing:.02em}
+                .pf-sec{font-size:.75rem;font-weight:800;color:#B85A0D;margin:1.2rem 0 .7rem;letter-spacing:.02em}
         .pf-row{display:grid;grid-template-columns:1fr 1fr;gap:.7rem}
         @media(max-width:460px){.pf-row{grid-template-columns:1fr}}
         .pf .field select{width:100%;padding:.82rem 1rem;border:1.5px solid rgba(26,43,76,.08);border-radius:12px;font-size:.9rem;font-family:inherit;color:#1A2B4C;background:white;outline:none}
@@ -46,8 +46,8 @@ export default function ProfileFields({ value: v, onChange, role }: { value: Pro
         .pf-chips{display:flex;flex-wrap:wrap;gap:.4rem}
         .pf .pf-chip{border:1.5px solid rgba(26,43,76,.12);background:white;color:#1A2B4C;font:inherit;font-size:.8rem;font-weight:600;padding:.45rem .75rem;border-radius:99px !important;cursor:pointer}
         .pf .pf-chip.on{border-color:#E67E22;background:rgba(230,126,34,.08);color:#B85A0D}
-        .pf-q{display:block;font-size:.75rem;font-weight:700;color:#7A8699;margin-bottom:.45rem}
-        .pf-opt{font-weight:500;color:#A0A9B8}
+        .pf-q{display:block;font-size:.75rem;font-weight:700;color:#5E6A7D;margin-bottom:.45rem}
+        .pf-opt{font-weight:500;color:#6B7689}
         .pf-check{display:flex;gap:.55rem;align-items:flex-start;font-size:.8rem;color:#4A5568;margin-top:1rem;cursor:pointer}
         .pf-check input{margin-top:.15rem;accent-color:#E67E22}
       `}</style>

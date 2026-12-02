@@ -55,7 +55,7 @@ export default function AyudaChat() {
         .ach-in:focus{border-color:#E67E22}
         .ach .ach-send{flex:none;min-height:48px;padding:0 1.2rem;border:none;background:#E67E22;color:#fff;font:inherit;font-weight:800;font-size:1rem;cursor:pointer}
         .ach .ach-send:disabled{opacity:.45;cursor:not-allowed}
-        .ach-disc{font-size:.78rem;color:#7A8699;padding:0 1.2rem .8rem;background:#FDFBF7}
+        .ach-disc{font-size:.78rem;color:#5E6A7D;padding:0 1.2rem .8rem;background:#FDFBF7}
       `}</style>
       <div className="ach-head">
         <img src="/images/chigui/chigui.svg" alt="" />

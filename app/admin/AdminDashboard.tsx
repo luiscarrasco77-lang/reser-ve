@@ -13,7 +13,7 @@ type User = { id: number; name: string; email: string; role: string; country: st
 
 // ─── Helpers ─────────────────────────────────────────────────────────────────
 const POSADA_STATUS: Record<string, { label: string; color: string; bg: string }> = {
-  draft:          { label: 'Borrador',    color: '#7A8699', bg: 'rgba(122,134,153,0.1)' },
+  draft:          { label: 'Borrador',    color: '#5E6A7D', bg: 'rgba(122,134,153,0.1)' },
   pending_review: { label: 'En revisión', color: '#92400e', bg: 'rgba(245,158,11,0.12)' },
   active:         { label: 'Activa',      color: '#047857', bg: 'rgba(16,185,129,0.1)'  },
   suspended:      { label: 'Suspendida',  color: '#b91c1c', bg: 'rgba(239,68,68,0.08)'  },
@@ -34,7 +34,7 @@ function fmtDate(d: string) {
   return new Date(d).toLocaleDateString('es-VE', { day: 'numeric', month: 'short', year: 'numeric' })
 }
 function Badge({ status, map }: { status: string; map: Record<string, { label: string; color: string; bg: string }> }) {
-  const s = map[status] ?? { label: status, color: '#7A8699', bg: 'rgba(122,134,153,0.1)' }
+  const s = map[status] ?? { label: status, color: '#5E6A7D', bg: 'rgba(122,134,153,0.1)' }
   return <span style={{ display:'inline-block', padding:'0.2rem 0.6rem', borderRadius:'99px', fontSize:'0.7rem', fontWeight:700, background:s.bg, color:s.color }}>{s.label}</span>
 }
 
@@ -184,7 +184,7 @@ export default function AdminDashboard({ adminName, adminEmail }: { adminName: s
   return (
     <>
       <style>{`
-        :root{--indigo:#1A2B4C;--cacao:#E67E22;--cacao-dark:#C96510;--sand:#FDFBF7;--muted:#7A8699;--line:rgba(26,43,76,0.09);--green:#10b981;--red:#ef4444;}
+        :root{--indigo:#1A2B4C;--cacao:#E67E22;--cacao-dark:#C96510;--sand:#FDFBF7;--muted:#5E6A7D;--line:rgba(26,43,76,0.09);--green:#10b981;--red:#ef4444;}
         *,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
         body{font-family:var(--font-jakarta),'Plus Jakarta Sans',sans-serif;background:#F4F6F9;color:var(--indigo);}
         a{color:inherit;text-decoration:none;}

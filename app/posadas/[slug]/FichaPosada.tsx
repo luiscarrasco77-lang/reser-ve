@@ -162,7 +162,7 @@ export default function FichaPosada({ initial = null }: { initial?: Record<strin
       />
       <style>{`
         @import url('https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;0,700;0,800;1,700&family=Inter:wght@300;400;500;600;700;800&display=swap');
-        :root{--indigo:#1A2B4C;--cacao:#E67E22;--cacao-dark:#C96510;--sand:#FDFBF7;--cream:#F5EFE0;--text:#1A2B4C;--muted:#7A8699;--line:rgba(26,43,76,0.08);}
+        :root{--indigo:#1A2B4C;--cacao:#E67E22;--cacao-dark:#C96510;--sand:#FDFBF7;--cream:#F5EFE0;--text:#1A2B4C;--muted:#5E6A7D;--line:rgba(26,43,76,0.08);}
         *{margin:0;padding:0;box-sizing:border-box;}
         body{font-family:var(--font-jakarta),'Plus Jakarta Sans',sans-serif;background:radial-gradient(circle at top left,rgba(230,126,34,0.05) 0%,transparent 30%),linear-gradient(180deg,#fffefb 0%,var(--sand) 100%);color:var(--text);}
         .grain{position:fixed;inset:0;pointer-events:none;z-index:100;opacity:0.018;background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)'/%3E%3C/svg%3E");}
@@ -213,15 +213,15 @@ export default function FichaPosada({ initial = null }: { initial?: Record<strin
         .booking-field input{min-width:0;width:100%;max-width:100%}
 
         /* LEFT */
-        .ficha-tipo{font-size:0.74rem;letter-spacing:0;color:var(--cacao);font-weight:700;margin-bottom:0.6rem;}
+        .ficha-tipo{font-size:0.74rem;letter-spacing:0;color:#B85A0D;font-weight:700;margin-bottom:0.6rem;}
         .ficha-nombre{font-family:'Playfair Display',Georgia,serif;font-size:clamp(2rem,5vw,3rem);font-weight:700;letter-spacing:-0.02em;color:var(--indigo);margin-bottom:0.75rem;line-height:1.1;}
         .ficha-meta{display:flex;align-items:center;gap:1rem;margin-bottom:1.5rem;flex-wrap:wrap;}
         .ficha-rating{font-size:0.88rem;color:var(--cacao);font-weight:700;}
         .ficha-reviews{font-size:0.82rem;color:var(--muted);}
         .ficha-hab{font-size:0.82rem;color:var(--muted);padding-left:1rem;border-left:1px solid var(--line);}
         hr{border:none;border-top:1px solid var(--line);margin:1.75rem 0;}
-        .section-label{font-size:0.74rem;letter-spacing:0;color:var(--cacao);font-weight:700;margin-bottom:0.9rem;}
-        .descripcion{font-size:0.94rem;line-height:1.85;color:var(--muted);margin-bottom:1.5rem;}
+        .section-label{font-size:0.74rem;letter-spacing:0;color:#B85A0D;font-weight:700;margin-bottom:0.9rem;}
+        .descripcion{font-size:0.94rem;line-height:1.85;color:var(--muted);margin-bottom:1.5rem;max-width:68ch;}
 
         /* SERVICIOS — pill chips */
         .servicios-grid{display:flex;flex-wrap:wrap;gap:0.5rem;margin-bottom:1.5rem;}
@@ -274,12 +274,12 @@ export default function FichaPosada({ initial = null }: { initial?: Record<strin
         .booking-precio{font-family:'Playfair Display',serif;font-size:2.4rem;font-weight:700;letter-spacing:-0.03em;color:var(--indigo);margin-bottom:0.2rem;line-height:1;}
         .booking-precio span{font-family:var(--font-jakarta),'Plus Jakarta Sans',sans-serif;font-size:0.82rem;font-weight:400;color:var(--muted);}
         .booking-rating{font-size:0.8rem;color:var(--muted);margin-bottom:1.25rem;}
-        .booking-rating strong{color:var(--cacao);}
+        .booking-rating strong{color:#B85A0D;}
         .booking-fields{border:1px solid var(--line);border-radius:10px;overflow:hidden;margin-bottom:0.75rem;}
         .booking-row{display:grid;grid-template-columns:1fr 1fr;}
         .booking-field{padding:0.75rem 1rem;}
         .booking-field:first-child{border-right:1px solid var(--line);}
-        .booking-field label{display:block;font-size:0.74rem;letter-spacing:0;color:var(--cacao);font-weight:700;margin-bottom:0.3rem;}
+        .booking-field label{display:block;font-size:0.74rem;letter-spacing:0;color:#B85A0D;font-weight:700;margin-bottom:0.3rem;}
         .booking-field input,.booking-field select{background:transparent;border:none;outline:none;font-family:var(--font-jakarta),'Plus Jakarta Sans',sans-serif;font-size:0.85rem;color:var(--text);width:100%;font-weight:500;}
         .hab-tabla{display:flex;flex-direction:column;gap:.5rem;margin-bottom:1.75rem;}
         .hab-fila{display:flex;justify-content:space-between;gap:1rem;align-items:center;border:1px solid var(--line);border-radius:10px;padding:.8rem 1rem;background:white;}
@@ -310,7 +310,7 @@ export default function FichaPosada({ initial = null }: { initial?: Record<strin
         .booking-cancel{font-size:0.78rem;color:#067647;background:rgba(14,159,110,.07);border-radius:8px;padding:.55rem .7rem;margin-top:.8rem;line-height:1.5;}
         .booking-nota{font-size:0.72rem;color:var(--muted);text-align:center;margin-top:0.85rem;line-height:1.6;}
         .booking-badges{display:flex;gap:0.5rem;justify-content:center;margin-top:0.75rem;flex-wrap:wrap;}
-        .booking-badge{font-size:0.65rem;padding:0.25rem 0.55rem;border-radius:999px;border:1px solid var(--line);color:var(--muted);}
+        .booking-badge{font-size:0.72rem;padding:0.25rem 0.55rem;border-radius:999px;border:1px solid var(--line);color:var(--muted);}
 
         /* Pulsación: el botón se hunde un poco (gana al hover que lo levanta). */
         .btn-reservar:active{transform:scale(0.97);}
@@ -560,7 +560,7 @@ export default function FichaPosada({ initial = null }: { initial?: Record<strin
                 </div>
               )}
               {noches > 0 && comboLines.length > 0 && (
-                <div className="booking-desglose">
+                <div className="booking-desglose ui-appear">
                   {comboLines.map(c => (
                     <div className="booking-linea" key={c.o.key}>
                       <span>{c.qty} × {t(c.o.label)}{modo === 'persona' ? '' : ` · $${c.o.precio}`} × {t(noches > 1 ? '{n} noches' : '{n} noche', { n: noches })}</span>
@@ -574,7 +574,7 @@ export default function FichaPosada({ initial = null }: { initial?: Record<strin
                   <p style={{ fontSize: '.7rem', color: 'var(--muted)', marginTop: '.4rem' }}>{t('La opción más económica para {n} huéspedes. Puedes cambiar las habitaciones en el siguiente paso.', { n: huespedes })}</p>
                 </div>
               )}
-              {fechaEntrada && noches > 0 && cancelSummary(posada.politicas, fechaEntrada, t, lang) && <p className="booking-cancel">{cancelSummary(posada.politicas, fechaEntrada, t, lang)}</p>}
+              {fechaEntrada && noches > 0 && cancelSummary(posada.politicas, fechaEntrada, t, lang) && <p className="booking-cancel ui-appear">{cancelSummary(posada.politicas, fechaEntrada, t, lang)}</p>}
               {bookingsOpen && !isDemo && <p className="booking-nota">{t('Pagas a RESER-VE al reservar. Si la posada no acepta en 24 horas, te devolvemos el 100%.')}</p>}
               <div className="booking-badges">
                 {PAGO_PUBLICO.map(m => (

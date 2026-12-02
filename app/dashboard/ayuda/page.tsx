@@ -24,7 +24,7 @@ export default function AyudaPage() {
         .ay-h2{font-family:'Playfair Display',Georgia,serif;font-size:1.35rem;color:#1A2B4C;margin:0 0 .7rem}
         .ay-sec{background:white;border:1.5px solid rgba(26,43,76,.08);border-radius:10px;margin-bottom:.7rem;overflow:hidden}
         .ay-q{width:100%;display:flex;align-items:center;gap:.8rem;background:none;border:none;padding:1.05rem 1.2rem;min-height:56px;font-family:inherit;font-size:1.05rem;font-weight:700;color:#1A2B4C;cursor:pointer;text-align:left}
-        .ay-q span.i{font-size:1.4rem}.ay-q span.c{margin-left:auto;color:#7A8699;transition:transform .2s}
+        .ay-q span.i{font-size:1.4rem}.ay-q span.c{margin-left:auto;color:#5E6A7D;transition:transform .2s}
         .ay-body{padding:0 1.2rem 1.2rem 3.4rem}
         .ay-body ol{margin:.6rem 0 0;padding-left:1.1rem}.ay-body li{margin:.5rem 0;line-height:1.6;font-size:1rem}
         .ay-tip{background:#F6F2EC;border-radius:10px;padding:.65rem .85rem;font-size:.85rem;margin-top:.8rem}

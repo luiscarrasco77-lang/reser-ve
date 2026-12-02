@@ -68,7 +68,7 @@ function MensajesInner() {
   const role = (session?.user as any)?.role
   const filtered = filter === 'all' ? conversations : conversations.filter(c => c.type === filter)
 
-  if (status === 'loading') return <div style={{ padding: '3rem', textAlign: 'center', color: '#7A8699', fontFamily: 'var(--font-jakarta), sans-serif' }}><LoadingText /></div>
+  if (status === 'loading') return <div style={{ padding: '3rem', textAlign: 'center', color: '#5E6A7D', fontFamily: 'var(--font-jakarta), sans-serif' }}><LoadingText /></div>
 
   return (
     <main className="main">
@@ -159,7 +159,7 @@ export default function MensajesPage() {
   return (
     <>
       <style>{`
-        :root{--indigo:#1A2B4C;--cacao:#E67E22;--sand:#FDFBF7;--muted:#7A8699;--line:rgba(26,43,76,0.08);}
+        :root{--indigo:#1A2B4C;--cacao:#E67E22;--sand:#FDFBF7;--muted:#5E6A7D;--line:rgba(26,43,76,0.08);}
         *,*::before,*::after{box-sizing:border-box;}
         body{font-family:var(--font-jakarta),'Plus Jakarta Sans',sans-serif;background:var(--sand);color:var(--indigo);margin:0;}
         .nav{background:white;border-bottom:1.5px solid var(--line);padding:0 2rem;height:64px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:var(--pp-h,0px);z-index:100;}
@@ -207,7 +207,7 @@ export default function MensajesPage() {
         </nav>
       )}
 
-      <Suspense fallback={<div style={{ padding: '3rem', textAlign: 'center', color: '#7A8699' }}><LoadingText /></div>}>
+      <Suspense fallback={<div style={{ padding: '3rem', textAlign: 'center', color: '#5E6A7D' }}><LoadingText /></div>}>
         <MensajesInner />
       </Suspense>
     </>

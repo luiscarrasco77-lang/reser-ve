@@ -94,11 +94,11 @@ export default function ConversationPage() {
   const myRole = (session?.user as any)?.role
 
   if (status === 'loading' || loading) {
-    return <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', height: '100vh', fontFamily: 'var(--font-jakarta), sans-serif', color: '#7A8699' }}>{t("Cargando…")}</div>
+    return <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', height: '100vh', fontFamily: 'var(--font-jakarta), sans-serif', color: '#5E6A7D' }}>{t("Cargando…")}</div>
   }
 
   if (!conv) {
-    return <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', height: '100vh', fontFamily: 'var(--font-jakarta), sans-serif', color: '#7A8699' }}>{t("Conversación no encontrada.")}</div>
+    return <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', height: '100vh', fontFamily: 'var(--font-jakarta), sans-serif', color: '#5E6A7D' }}>{t("Conversación no encontrada.")}</div>
   }
 
   function getRoleLabel(role: string) {
@@ -110,7 +110,7 @@ export default function ConversationPage() {
   return (
     <>
       <style>{`
-        :root{--indigo:#1A2B4C;--cacao:#E67E22;--sand:#FDFBF7;--muted:#7A8699;--line:rgba(26,43,76,0.08);}
+        :root{--indigo:#1A2B4C;--cacao:#E67E22;--sand:#FDFBF7;--muted:#5E6A7D;--line:rgba(26,43,76,0.08);}
         *,*::before,*::after{box-sizing:border-box;}
         html,body{height:100%;margin:0;}
         body{font-family:var(--font-jakarta),'Plus Jakarta Sans',sans-serif;background:var(--sand);color:var(--indigo);display:flex;flex-direction:column;}
