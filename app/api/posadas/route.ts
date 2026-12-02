@@ -1,3 +1,4 @@
+import { isEmailVerified } from '@/lib/email-verify'
 import { NextRequest, NextResponse, after } from 'next/server'
 import { readJson } from '@/lib/http'
 import { getDb } from '@/lib/db'
@@ -77,6 +78,7 @@ export async function GET(req: NextRequest) {
 export async function POST(req: NextRequest) {
   const session = await auth()
   if (!session?.user) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
+  if (!(await isEmailVerified(parseInt((session!.user as any).id)))) return NextResponse.json({ error: 'Confirma tu correo para continuar. Te enviamos un enlace al registrarte.', needVerify: true }, { status: 403 })
 
   const role = (session.user as any).role
   if (role !== 'host' && role !== 'admin') return NextResponse.json({ error: 'Solo los posaderos pueden publicar posadas' }, { status: 403 })

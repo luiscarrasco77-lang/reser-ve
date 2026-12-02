@@ -123,6 +123,15 @@ export function parsePolicies(list: string[]): PolicyState {
   return { values, extras, otras: otras.join('\n') }
 }
 
+// Obligatorias: sin esto el huésped no sabe a qué hora llegar, irse ni cómo paga.
+export const REQUIRED_POLICIES: { key: string; prefix: RegExp; label: string }[] = [
+  { key: 'checkin', prefix: /^check-in/i, label: 'Check-in' },
+  { key: 'checkout', prefix: /^check-out/i, label: 'Check-out' },
+  { key: 'pago', prefix: /^se paga/i, label: 'Pago' },
+]
+export const missingPolicies = (s: PolicyState) => REQUIRED_POLICIES.filter(r => !s.values[r.key]).map(r => r.label)
+export const missingInList = (list: string[]) => REQUIRED_POLICIES.filter(r => !list.some(p => r.prefix.test(p))).map(r => r.label)
+
 export function buildPolicies(s: PolicyState): string[] {
   const out = POLICY_FIELDS.map(f => s.values[f.key]).filter(Boolean) as string[]
   const extras = POLICY_EXTRAS.flatMap(g => g.items.map(([es]) => es)).filter(e => s.extras.includes(e))

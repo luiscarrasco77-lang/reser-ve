@@ -14,5 +14,6 @@ export async function GET() {
     id: users.id, name: users.name, email: users.email,
     role: users.role, country: users.country, createdAt: users.createdAt,
   }).from(users).orderBy(desc(users.createdAt))
-  return NextResponse.json(all)
+  // Las cuentas eliminadas (anonimizadas) no se listan.
+  return NextResponse.json(all.filter(u => !u.email.startsWith('eliminado-')))
 }

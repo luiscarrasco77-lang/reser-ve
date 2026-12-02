@@ -1,3 +1,4 @@
+import { missingInList } from './policies'
 // Validación y lista blanca de campos de una posada (alta y edición por el posadero).
 // Nunca incluye status, hostId, rating, reviews ni slug.
 
@@ -101,6 +102,10 @@ export function parsePosadaInput(body: any, partial = false): Result {
   }
   for (const k of ['tags', 'servicios', 'politicas', 'imgs', 'metodoPago'] as const) {
     if (!partial || has(k)) d[k] = arr(body[k])
+  }
+  if (Array.isArray(d.politicas)) {
+    const faltan = missingInList(d.politicas as string[])
+    if (faltan.length) return { ok: false, error: `Elige ${faltan.join(', ')} en las políticas de la posada (son obligatorias).` }
   }
   const texts = [d.nombre, d.descripcion, ...((d.politicas as string[]) ?? [])].filter(Boolean).map(String)
   if (texts.some(hasContactInfo)) {

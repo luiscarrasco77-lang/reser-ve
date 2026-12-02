@@ -1,20 +1,73 @@
 'use client'
 
-import DateInput from '@/components/DateInput'
+import { useEffect, useState } from 'react'
 import { useT } from '@/components/LangProvider'
-import { COMO_NOS_CONOCISTE, GENEROS, MOTIVO_VIAJE, NUM_ALOJAMIENTOS, OTRAS_PLATAFORMAS, PAISES, ROL_POSADA, VE_ESTADOS, VIAJA_CON } from '@/lib/profile'
+import { COMO_NOS_CONOCISTE, GENEROS, MOTIVO_VIAJE, NUM_ALOJAMIENTOS, OTRAS_PLATAFORMAS, PAISES, PREFIJOS, ROL_POSADA, VE_ESTADOS, VIAJA_CON, joinPhone, prefijoDe, splitPhone } from '@/lib/profile'
 
 export type ProfileForm = {
   birthDate: string; country: string; region: string; phone: string; howHeard: string; marketingOptIn: boolean
   genero: string; viajaCon: string[]; motivos: string[]; rolPosada: string; numAlojamientos: string; plataformas: string[]
 }
 export const EMPTY_PROFILE: ProfileForm = {
-  birthDate: '', country: 'Venezuela', region: '', phone: '', howHeard: '', marketingOptIn: true,
+  birthDate: '', country: 'Venezuela', region: '', phone: '+58', howHeard: '', marketingOptIn: true,
   genero: '', viajaCon: [], motivos: [], rolPosada: '', numAlojamientos: '', plataformas: [],
 }
 
-// Hace 18 años (fecha máxima de nacimiento).
-const maxBirth = () => { const d = new Date(); d.setFullYear(d.getFullYear() - 18); return d.toISOString().slice(0, 10) }
+const MESES = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre']
+
+// Fecha de nacimiento con tres menús (día, mes, año), como Booking: llegar al año es un toque.
+function BirthDate({ value, onChange }: { value: string; onChange: (v: string) => void }) {
+  const t = useT()
+  const [d, setD] = useState(''), [m, setM] = useState(''), [y, setY] = useState('')
+  useEffect(() => {
+    const x = /^(\d{4})-(\d{2})-(\d{2})$/.exec(value)
+    if (x) { setY(x[1]); setM(String(Number(x[2]))); setD(String(Number(x[3]))) }
+  }, [value])
+  const upd = (nd: string, nm: string, ny: string) => {
+    setD(nd); setM(nm); setY(ny)
+    if (nd && nm && ny) {
+      const max = new Date(Number(ny), Number(nm), 0).getDate()
+      const day = Math.min(Number(nd), max)
+      onChange(`${ny}-${String(nm).padStart(2, '0')}-${String(day).padStart(2, '0')}`)
+    } else onChange('')
+  }
+  const now = new Date().getFullYear()
+  const years = Array.from({ length: 83 }, (_, i) => String(now - 18 - i))
+  return (
+    <div className="pf-bd" role="group" aria-label={t('Fecha de nacimiento')}>
+      <select aria-label={t('Día')} value={d} onChange={e => upd(e.target.value, m, y)} required>
+        <option value="">{t('Día')}</option>{Array.from({ length: 31 }, (_, i) => <option key={i} value={String(i + 1)}>{i + 1}</option>)}
+      </select>
+      <select aria-label={t('Mes')} value={m} onChange={e => upd(d, e.target.value, y)} required>
+        <option value="">{t('Mes')}</option>{MESES.map((x, i) => <option key={x} value={String(i + 1)}>{t(x.charAt(0).toUpperCase() + x.slice(1))}</option>)}
+      </select>
+      <select aria-label={t('Año')} value={y} onChange={e => upd(d, m, e.target.value)} required>
+        <option value="">{t('Año')}</option>{years.map(x => <option key={x} value={x}>{x}</option>)}
+      </select>
+    </div>
+  )
+}
+
+// Teléfono: país (con su prefijo) + número, como en las plataformas grandes.
+function PhoneField({ value, country, onChange }: { value: string; country: string; onChange: (v: string) => void }) {
+  const t = useT()
+  const sp = splitPhone(value)
+  const code = sp.code || prefijoDe(country)
+  const num = sp.num
+  const ok = !num || !!joinPhone(code, num)
+  return (
+    <>
+      <div className="pf-tel">
+        <select aria-label={t('Prefijo del país')} value={code} onChange={e => onChange(`${e.target.value} ${num}`.trim())}>
+          {PREFIJOS.filter((p, i, a) => a.findIndex(q => q.code === p.code && q.pais === p.pais) === i).map(p => <option key={p.pais} value={p.code}>{p.flag} {t(p.pais)} ({p.code})</option>)}
+        </select>
+        <input id="pf-tel" type="tel" inputMode="tel" autoComplete="tel-national" value={num} maxLength={16} required
+          onChange={e => onChange(`${code} ${e.target.value.replace(/[^\d]/g, '')}`)} placeholder={code === '+58' ? '414 1234567' : t('Tu número')} aria-describedby="pf-tel-h" />
+      </div>
+      <div id="pf-tel-h" className="pf-help" style={{ color: ok ? undefined : '#B42318' }}>{ok ? t('Para avisarte de tus reservas por WhatsApp. Sin el 0 inicial.') : t('Revisa el número: debe tener entre 6 y 14 dígitos.')}</div>
+    </>
+  )
+}
 
 // Campos de perfil del registro y de «Mi cuenta». Cortos, con opciones para tocar.
 export default function ProfileFields({ value: v, onChange, role }: { value: ProfileForm; onChange: (v: ProfileForm) => void; role: 'traveler' | 'host' }) {
@@ -43,6 +96,10 @@ export default function ProfileFields({ value: v, onChange, role }: { value: Pro
         .pf .field select{width:100%;padding:.82rem 1rem;border:1.5px solid rgba(26,43,76,.08);border-radius:12px;font-size:.9rem;font-family:inherit;color:#1A2B4C;background:white;outline:none}
         .pf .field select:focus{border-color:#E67E22}
         .pf .di.pf-date{display:flex;align-items:center;width:100%;padding:.82rem 1rem;border:1.5px solid rgba(26,43,76,.08);border-radius:12px;font-size:.9rem;background:white;color:#1A2B4C}
+        .pf-bd{display:grid;grid-template-columns:.8fr 1.4fr 1fr;gap:.4rem}
+        .pf .pf-bd select{padding:.82rem .6rem}
+        .pf-tel{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1.4fr);gap:.4rem}
+        .pf-help{font-size:.74rem;color:#5E6A7D;margin-top:.35rem}
         .pf-chips{display:flex;flex-wrap:wrap;gap:.4rem}
         .pf .pf-chip{border:1.5px solid rgba(26,43,76,.12);background:white;color:#1A2B4C;font:inherit;font-size:.8rem;font-weight:600;padding:.45rem .75rem;border-radius:99px !important;cursor:pointer}
         .pf .pf-chip.on{border-color:#E67E22;background:rgba(230,126,34,.08);color:#B85A0D}
@@ -55,7 +112,7 @@ export default function ProfileFields({ value: v, onChange, role }: { value: Pro
       <div className="pf-row">
         <div className="field">
           <label>{t('Fecha de nacimiento')}</label>
-          <DateInput className="pf-date" value={v.birthDate} max={maxBirth()} onChange={x => set({ birthDate: x })} aria-label={t('Fecha de nacimiento')} required />
+          <BirthDate value={v.birthDate} onChange={x => set({ birthDate: x })} />
         </div>
         <div className="field">
           <label htmlFor="pf-gen">{t('Género')} <span className="pf-opt">({t('opcional')})</span></label>
@@ -67,7 +124,7 @@ export default function ProfileFields({ value: v, onChange, role }: { value: Pro
       <div className="pf-row">
         <div className="field">
           <label htmlFor="pf-pais">{t('País donde vives')}</label>
-          <select id="pf-pais" value={v.country} onChange={e => set({ country: e.target.value, region: '' })} required>
+          <select id="pf-pais" value={v.country} onChange={e => set({ country: e.target.value, region: '', ...(splitPhone(v.phone).num ? {} : { phone: prefijoDe(e.target.value) }) })} required>
             {PAISES.map(p => <option key={p} value={p}>{t(p)}</option>)}
           </select>
         </div>
@@ -88,8 +145,8 @@ export default function ProfileFields({ value: v, onChange, role }: { value: Pro
         </div>
       </div>
       <div className="field">
-        <label htmlFor="pf-tel">{t('Teléfono o WhatsApp')} <span className="pf-opt">({t('opcional')})</span></label>
-        <input id="pf-tel" type="tel" autoComplete="tel" value={v.phone} maxLength={25} onChange={e => set({ phone: e.target.value })} placeholder="+58 414 1234567" />
+        <label htmlFor="pf-tel">{t('Teléfono o WhatsApp')}</label>
+        <PhoneField value={v.phone} country={v.country} onChange={x => set({ phone: x })} />
       </div>
 
       {role === 'host' ? (
@@ -131,6 +188,7 @@ export default function ProfileFields({ value: v, onChange, role }: { value: Pro
 // Valida lo mínimo antes de enviar. Devuelve el texto del error o null.
 export function profileError(v: ProfileForm, role: 'traveler' | 'host'): string | null {
   if (!v.birthDate) return 'Indica tu fecha de nacimiento (debes ser mayor de edad)'
+  { const p = splitPhone(v.phone); if (!joinPhone(p.code, p.num)) return 'Escribe tu teléfono o WhatsApp' }
   if (!v.country) return 'Indica tu país de residencia'
   if (v.country === 'Venezuela' && !v.region) return 'Indica tu estado de residencia'
   if (role === 'host' && !v.rolPosada) return 'Cuéntanos cuál es tu rol en la posada'

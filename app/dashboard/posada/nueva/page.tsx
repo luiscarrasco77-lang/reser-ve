@@ -5,7 +5,7 @@ import { DESTINOS, OTRO, slugify } from '@/lib/destinos-form'
 import { uploadPosadaImage } from '@/lib/upload-image'
 import { useRouter } from 'next/navigation'
 import PoliciesPicker from '@/components/PoliciesPicker'
-import { buildPolicies, type PolicyState } from '@/lib/policies'
+import { buildPolicies, type PolicyState, missingPolicies } from '@/lib/policies'
 import ConfirmMessageEditor from '@/components/ConfirmMessageEditor'
 import { DEFAULT_CONFIRM_MESSAGE } from '@/lib/confirm-message'
 
@@ -45,7 +45,7 @@ export default function NuevaPosadaPage() {
   const [tipo, setTipo] = useState(tiposOpciones[0])
   const [dormitorios, setDormitorios] = useState('2')
   const [banos, setBanos] = useState('1')
-  const [politicas, setPoliticas] = useState<PolicyState>({ values: { checkin: 'Check-in desde las 2:00 pm', checkout: 'Check-out hasta las 12:00 pm' }, extras: [], otras: '' })
+  const [politicas, setPoliticas] = useState<PolicyState>({ values: { checkin: 'Check-in desde las 2:00 pm', checkout: 'Check-out hasta las 12:00 pm', pago: 'Se paga el 100% al confirmar la reserva' }, extras: [], otras: '' })
   const [mensajeConfirmacion, setMensajeConfirmacion] = useState(DEFAULT_CONFIRM_MESSAGE)
   const [descripcion, setDescripcion] = useState('')
   const [precio, setPrecio] = useState('')
@@ -113,6 +113,7 @@ export default function NuevaPosadaPage() {
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault()
     if (!destinoLabel) { setError('Escribe el nombre de la localidad de tu posada'); return }
+    { const f = missingPolicies(politicas); if (f.length) { setError(`Elige ${f.join(', ')} en las políticas (son obligatorias).`); return } }
     if (!nombre || !descripcion || !precio) {
       setError('Completa todos los campos obligatorios')
       return

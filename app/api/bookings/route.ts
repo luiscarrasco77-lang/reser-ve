@@ -1,3 +1,4 @@
+import { isEmailVerified } from '@/lib/email-verify'
 import { NextRequest, NextResponse, after } from 'next/server'
 import { isRangeAvailable, syncStaleFeeds } from '@/lib/availability'
 import { roomOffers } from '@/lib/canales'
@@ -77,6 +78,7 @@ export async function GET(req: NextRequest) {
 export async function POST(req: NextRequest) {
   const session = await auth()
   if (!session?.user) return NextResponse.json({ error: 'Inicia sesión para reservar' }, { status: 401 })
+  if (!(await isEmailVerified(parseInt((session!.user as any).id)))) return NextResponse.json({ error: 'Confirma tu correo para continuar. Te enviamos un enlace al registrarte.', needVerify: true }, { status: 403 })
 
   if (!BOOKINGS_OPEN && (session.user as any).role !== 'admin') {
     return NextResponse.json({ error: PRIVATE_PHASE_MSG }, { status: 403 })

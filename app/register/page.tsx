@@ -49,7 +49,8 @@ function RegisterForm() {
       return
     }
 
-    router.replace(role === 'host' ? '/dashboard' : '/')
+    // Antes de seguir: confirmar el correo.
+    router.replace('/verificar')
   }
 
   return (

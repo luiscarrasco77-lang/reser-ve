@@ -4,6 +4,7 @@ import { useState, useEffect, useCallback } from 'react'
 import Link from 'next/link'
 import { channel } from '@/lib/channels'
 import Equipo from './Equipo'
+import { adminDeleteUser } from '@/lib/admin-delete-client'
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 type Stats = { totalUsers: number; totalPosadas: number; totalBookings: number; pendingReview: number; pendingBookings: number; revenue: number; commission?: number; channels?: { source: string; reservas: number; noches: number }[] }
@@ -644,6 +645,9 @@ export default function AdminDashboard({ adminName, adminEmail }: { adminName: s
                               <option value="host">Posadero</option>
                               <option value="admin">Admin</option>
                             </select>
+                          )}
+                          {u.role !== 'admin' && (
+                            <button className="action-btn" style={{ marginLeft: '.4rem', color: '#B42318', borderColor: 'rgba(180,35,24,.3)' }} onClick={async () => { if (await adminDeleteUser(u.id, u.name)) setUsers(prev => prev.filter(x => x.id !== u.id)) }}>Eliminar</button>
                           )}
                         </td>
                       </tr>

@@ -5,6 +5,7 @@ import { getDb } from '@/lib/db'
 import { bookings, conversations, crmNotes, favorites, messages, payments, posadas, reviews, users } from '@/lib/db/schema'
 import { parseId, readJson } from '@/lib/http'
 import { sendAdminMessage } from '@/lib/admin-message'
+import { anonymizeUser, deletionBlockers } from '@/lib/delete-account'
 
 async function admin() {
   const session = await auth()
@@ -114,4 +115,25 @@ export async function PATCH(req: NextRequest, { params }: { params: Promise<{ id
     .returning({ id: users.id, name: users.name, email: users.email, role: users.role })
   if (!updated) return NextResponse.json({ error: 'Usuario no encontrado' }, { status: 404 })
   return NextResponse.json(updated)
+}
+
+// Eliminar a un usuario (viajero o posadero). Nunca a un admin. Si tiene reservas activas o posadas
+// publicadas, avisa; con { force: true } las posadas quedan suspendidas y la cuenta se anonimiza igual.
+export async function DELETE(req: NextRequest, { params }: { params: Promise<{ id: string }> }) {
+  const me = await admin()
+  if (!me) return NextResponse.json({ error: 'Forbidden' }, { status: 403 })
+  const id = parseId((await params).id)
+  if (!id) return NextResponse.json({ error: 'Usuario no encontrado' }, { status: 404 })
+  if (id === me.id) return NextResponse.json({ error: 'No puedes eliminarte a ti mismo desde aquí.' }, { status: 400 })
+  const db = getDb()
+  const [u] = await db.select({ role: users.role, email: users.email }).from(users).where(eq(users.id, id))
+  if (!u || u.email.startsWith('eliminado-')) return NextResponse.json({ error: 'Usuario no encontrado' }, { status: 404 })
+  if (u.role === 'admin') return NextResponse.json({ error: 'No se puede eliminar a un admin. Quítale el rol de admin primero.' }, { status: 403 })
+  const force = (await readJson(req).catch(() => null) as { force?: boolean } | null)?.force === true
+  const b = await deletionBlockers(id)
+  if (!force && (b.activeBookings > 0 || b.activePosadas.length > 0)) {
+    return NextResponse.json({ error: 'Tiene reservas activas o posadas publicadas.', ...b, needForce: true }, { status: 409 })
+  }
+  await anonymizeUser(id, 'Cuenta eliminada por el equipo de RESER-VE.')
+  return NextResponse.json({ ok: true })
 }

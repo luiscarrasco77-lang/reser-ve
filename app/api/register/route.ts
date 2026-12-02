@@ -6,6 +6,7 @@ import { eq } from 'drizzle-orm'
 import bcrypt from 'bcryptjs'
 import { emailWelcome } from '@/lib/email'
 import { cleanProfileInput } from '@/lib/profile'
+import { sendVerification } from '@/lib/email-verify'
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 
@@ -33,6 +34,7 @@ export async function POST(req: NextRequest) {
   const prof = cleanProfileInput(body)
   if (!prof.birthDate) return NextResponse.json({ error: 'Indica tu fecha de nacimiento (debes ser mayor de edad)' }, { status: 400 })
   if (!prof.country) return NextResponse.json({ error: 'Indica tu país de residencia' }, { status: 400 })
+  if (!prof.phone) return NextResponse.json({ error: 'Escribe tu teléfono o WhatsApp' }, { status: 400 })
   if (prof.country === 'Venezuela' && !prof.region) return NextResponse.json({ error: 'Indica tu estado de residencia' }, { status: 400 })
   if (safeRole === 'host' && !prof.perfil?.rolPosada) return NextResponse.json({ error: 'Cuéntanos cuál es tu rol en la posada' }, { status: 400 })
 
@@ -40,7 +42,8 @@ export async function POST(req: NextRequest) {
   const [user] = await db.insert(users).values({ name: cleanName, email: cleanEmail, passwordHash, role: safeRole, ...prof, lastLoginAt: new Date() }).returning()
 
   // Correo de bienvenida tras responder (after mantiene viva la función hasta enviarlo).
-  after(() => emailWelcome({ email: user.email, name: user.name, role: user.role }))
+  // Primero confirmar el correo (como las plataformas grandes); luego la bienvenida.
+  after(async () => { await sendVerification(user.id); await emailWelcome({ email: user.email, name: user.name, role: user.role }) })
 
   return NextResponse.json({ id: user.id, name: user.name, email: user.email, role: user.role }, { status: 201 })
 }

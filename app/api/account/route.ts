@@ -1,25 +1,14 @@
 import { NextRequest, NextResponse } from 'next/server'
-import { and, eq, inArray, or } from 'drizzle-orm'
+import { eq } from 'drizzle-orm'
 import bcrypt from 'bcryptjs'
 import { auth } from '@/auth'
 import { getDb } from '@/lib/db'
-import { bookings, favorites, messages, passwordResets, posadas, reviews, users } from '@/lib/db/schema'
+import { users } from '@/lib/db/schema'
 import { readJson, rateLimit } from '@/lib/http'
 import { cleanProfileInput } from '@/lib/profile'
+import { anonymizeUser, deletionBlockers } from '@/lib/delete-account'
 
-// Comprueba qué impide borrar la cuenta: reservas activas (como huésped o en sus posadas)
-// y posadas publicadas o en revisión.
-async function blockers(userId: number) {
-  const db = getDb()
-  const mine = await db.select({ id: posadas.id, nombre: posadas.nombre, status: posadas.status }).from(posadas).where(eq(posadas.hostId, userId))
-  const activePosadas = mine.filter(p => p.status === 'active' || p.status === 'pending_review')
-  const ids = mine.map(p => p.id)
-  const active = await db.select({ id: bookings.id }).from(bookings).where(and(
-    inArray(bookings.status, ['pending', 'confirmed']),
-    ids.length ? or(eq(bookings.guestId, userId), inArray(bookings.posadaId, ids)) : eq(bookings.guestId, userId),
-  ))
-  return { activeBookings: active.length, activePosadas: activePosadas.map(p => p.nombre) }
-}
+const blockers = deletionBlockers
 
 export async function GET() {
   const session = await auth()
@@ -67,15 +56,6 @@ export async function DELETE(req: NextRequest) {
     return NextResponse.json({ error: 'Primero cancela tus reservas activas y pausa tus posadas.', ...b }, { status: 409 })
   }
 
-  await db.delete(favorites).where(eq(favorites.userId, userId))
-  await db.delete(passwordResets).where(eq(passwordResets.email, u.email))
-  await db.update(posadas).set({ status: 'suspended', reviewNotes: 'Cuenta del posadero eliminada.', updatedAt: new Date() }).where(eq(posadas.hostId, userId))
-  await db.update(messages).set({ senderName: 'Usuario eliminado' }).where(eq(messages.senderId, userId))
-  await db.update(reviews).set({ authorName: 'Usuario eliminado', authorCountry: null }).where(eq(reviews.authorId, userId))
-  await db.update(users).set({
-    name: 'Usuario eliminado', email: `eliminado-${userId}-${Date.now()}@reserve.test`,
-    passwordHash: null, phone: null, country: null, avatarUrl: null, role: 'traveler',
-    birthDate: null, region: null, howHeard: null, marketingOptIn: false, perfil: {}, crmTags: [], crmStage: null,
-  }).where(eq(users.id, userId))
+  await anonymizeUser(userId)
   return NextResponse.json({ ok: true })
 }

@@ -5,6 +5,7 @@ import Link from 'next/link'
 import { CRM_STAGES, stageOf } from '@/lib/crm'
 import { edad, rolLabel, type Perfil } from '@/lib/profile'
 import { METHODS } from '@/lib/payments-client'
+import { adminDeleteUser } from '@/lib/admin-delete-client'
 
 type Msg = { id: number; senderName: string; senderRole: string; body: string; createdAt: string }
 type Data = {
@@ -227,6 +228,14 @@ export default function PerfilAdmin({ id }: { id: number }) {
             <button className="pa-btn g" disabled={!note.trim()} onClick={() => crm({ note })}>Guardar nota</button>
             {d.notes.map(n => <div key={n.id} className="pa-msg" style={{ border: '1px solid rgba(26,43,76,.06)', borderRadius: 8, marginTop: '.5rem' }}><small>{n.authorName ?? 'Equipo'} · {fdt(n.createdAt)}</small>{n.body}</div>)}
           </div>
+
+          {u.role !== 'admin' && (
+            <div className="pa-c" style={{ borderColor: 'rgba(180,35,24,.25)' }}>
+              <div className="pa-h" style={{ color: '#B42318' }}>ELIMINAR CUENTA</div>
+              <p className="pa-m" style={{ marginTop: 0 }}>Borra sus datos personales y no podrá volver a entrar. Sus reservas y mensajes se conservan sin su nombre. No se puede deshacer.</p>
+              <button className="pa-btn" style={{ background: '#B42318' }} onClick={async () => { if (await adminDeleteUser(u.id, u.name)) window.location.href = '/admin?tab=users' }}>Eliminar a {u.name.split(' ')[0]}</button>
+            </div>
+          )}
         </div>
       </div>
     </div>

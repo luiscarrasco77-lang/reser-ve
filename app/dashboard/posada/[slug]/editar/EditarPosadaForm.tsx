@@ -5,7 +5,7 @@ import { DESTINOS, OTRO, slugify } from '@/lib/destinos-form'
 import { uploadPosadaImage } from '@/lib/upload-image'
 import { useRouter } from 'next/navigation'
 import PoliciesPicker from '@/components/PoliciesPicker'
-import { buildPolicies, parsePolicies, type PolicyState } from '@/lib/policies'
+import { buildPolicies, parsePolicies, type PolicyState, missingPolicies } from '@/lib/policies'
 import ConfirmMessageEditor from '@/components/ConfirmMessageEditor'
 import { DEFAULT_CONFIRM_MESSAGE } from '@/lib/confirm-message'
 
@@ -165,6 +165,7 @@ export default function EditarPosadaForm({ posada }: { posada: Posada }) {
     if (!destinoLabel) { setError('Escribe el nombre de la localidad de tu posada'); return }
     if (!destinoLabel) { setError('Escribe el nombre de la localidad de tu posada'); return }
     if (!nombre || !descripcion || !precio) { setError('Completa todos los campos obligatorios'); return }
+    { const f = missingPolicies(politicas); if (f.length) { setError(`Elige ${f.join(', ')} en las políticas (son obligatorias).`); return } }
     setSaving(true)
     setError('')
     const res = await fetch(`/api/posadas/${posada.slug}`, {

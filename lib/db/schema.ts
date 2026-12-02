@@ -24,6 +24,10 @@ export const users = pgTable('users', {
   crmStage: text('crm_stage'),
   crmTags: json('crm_tags').$type<string[]>().notNull().default([]),
   lastLoginAt: timestamp('last_login_at'),
+  // Verificación de correo: null = sin verificar. El token se guarda con hash (sha256).
+  emailVerifiedAt: timestamp('email_verified_at'),
+  verifyTokenHash: text('verify_token_hash'),
+  verifySentAt: timestamp('verify_sent_at'),
   createdAt: timestamp('created_at').defaultNow().notNull(),
 })
 

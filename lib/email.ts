@@ -637,3 +637,18 @@ export async function emailTeamNotice(opts: { to: string[]; fromName: string; ki
     </div>`)
   return deliver(resend, { from: FROM, to: opts.to, subject: opts.kind === 'tarea' ? `Nueva tarea: ${opts.body.slice(0, 80)}` : `[Equipo] ${opts.fromName}: ${opts.body.slice(0, 70)}`, html })
 }
+
+// ─── Verificar el correo al crear la cuenta ───────────────────────────────────
+export async function emailVerifyAccount(opts: { email: string; name: string; verifyUrl: string }) {
+  const resend = getResend()
+  if (!resend && !process.env.BREVO_API_KEY) return false
+  const html = baseHtml(`
+    <div class="card">
+      <div class="title">Confirma tu correo</div>
+      <div class="sub">Hola ${esc(opts.name)}, gracias por unirte a RESER-VE. Toca el botón para confirmar que este correo es tuyo y empezar a usar tu cuenta. El enlace vence en 48 horas.</div>
+      <a href="${opts.verifyUrl}" class="btn">Confirmar mi correo →</a>
+      <div class="info-box" style="margin-top:1.25rem">Si no creaste una cuenta en RESER-VE, ignora este correo.</div>
+    </div>
+  `)
+  return deliver(resend, { from: FROM, to: opts.email, subject: 'Confirma tu correo · RESER-VE', html })
+}

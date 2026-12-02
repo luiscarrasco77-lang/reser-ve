@@ -1,6 +1,6 @@
 'use client'
 
-import { POLICY_EXTRAS, POLICY_FIELDS, type PolicyState } from '@/lib/policies'
+import { POLICY_EXTRAS, POLICY_FIELDS, REQUIRED_POLICIES, type PolicyState } from '@/lib/policies'
 import { CANCEL_AFTER, CANCEL_WINDOWS, NO_REEMBOLSABLE, buildCancel, parseCancel } from '@/lib/cancellation'
 
 // Políticas de la posada con menús desplegables (se usa dentro de los formularios de
@@ -11,16 +11,25 @@ export default function PoliciesPicker({ value, onChange }: { value: PolicyState
   return (
     <div>
       <p style={{ fontSize: '0.82rem', color: 'var(--muted)', margin: '0 0 1rem', lineHeight: 1.5 }}>
-        Elige las que apliquen; las que dejes en “Sin especificar” no aparecen en tu página. Si tienes alguna regla distinta, escríbela abajo.
+        Check-in, check-out y pago son obligatorios (*). Las demás, elige las que apliquen; las que dejes en “Sin especificar” no aparecen en tu página. Si tienes alguna regla distinta, escríbela abajo.
       </p>
       <CancelPicker value={value.values.cancelacion ?? ''} onChange={v => set('cancelacion', v)} />
       <div className="field-row">
         {POLICY_FIELDS.filter(f => f.key !== 'cancelacion').map(f => (
           <div className="field" key={f.key}>
-            <label>{f.label}</label>
-            <select value={value.values[f.key] ?? ''} onChange={e => set(f.key, e.target.value)}>
-              {f.options.map(o => <option key={o} value={o}>{o || 'Sin especificar'}</option>)}
-            </select>
+            {(() => {
+              const req = REQUIRED_POLICIES.some(r => r.key === f.key)
+              const empty = req && !value.values[f.key]
+              return (
+                <>
+                  <label>{f.label}{req && <span style={{ color: '#B42318' }}> *</span>}</label>
+                  <select value={value.values[f.key] ?? ''} onChange={e => set(f.key, e.target.value)} required={req} aria-required={req}
+                    style={empty ? { borderColor: 'rgba(180,35,24,.45)' } : undefined}>
+                    {f.options.map(o => <option key={o} value={o} disabled={req && !o}>{o || (req ? 'Elige una opción' : 'Sin especificar')}</option>)}
+                  </select>
+                </>
+              )
+            })()}
           </div>
         ))}
       </div>

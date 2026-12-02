@@ -14,6 +14,32 @@ export const PAISES = [
   'Otro país',
 ]
 
+// Prefijos telefónicos (se elige el país y se escribe solo el número, como en las plataformas grandes).
+export const PREFIJOS: { pais: string; code: string; flag: string }[] = [
+  { pais: 'Venezuela', code: '+58', flag: '🇻🇪' }, { pais: 'Colombia', code: '+57', flag: '🇨🇴' }, { pais: 'España', code: '+34', flag: '🇪🇸' },
+  { pais: 'Estados Unidos', code: '+1', flag: '🇺🇸' }, { pais: 'Panamá', code: '+507', flag: '🇵🇦' }, { pais: 'Chile', code: '+56', flag: '🇨🇱' },
+  { pais: 'Perú', code: '+51', flag: '🇵🇪' }, { pais: 'Argentina', code: '+54', flag: '🇦🇷' }, { pais: 'México', code: '+52', flag: '🇲🇽' },
+  { pais: 'Ecuador', code: '+593', flag: '🇪🇨' }, { pais: 'República Dominicana', code: '+1', flag: '🇩🇴' }, { pais: 'Costa Rica', code: '+506', flag: '🇨🇷' },
+  { pais: 'Brasil', code: '+55', flag: '🇧🇷' }, { pais: 'Canadá', code: '+1', flag: '🇨🇦' }, { pais: 'Italia', code: '+39', flag: '🇮🇹' },
+  { pais: 'Portugal', code: '+351', flag: '🇵🇹' }, { pais: 'Francia', code: '+33', flag: '🇫🇷' }, { pais: 'Alemania', code: '+49', flag: '🇩🇪' },
+  { pais: 'Reino Unido', code: '+44', flag: '🇬🇧' }, { pais: 'Aruba', code: '+297', flag: '🇦🇼' }, { pais: 'Curazao', code: '+599', flag: '🇨🇼' },
+  { pais: 'Trinidad y Tobago', code: '+1', flag: '🇹🇹' }, { pais: 'Uruguay', code: '+598', flag: '🇺🇾' }, { pais: 'Paraguay', code: '+595', flag: '🇵🇾' },
+  { pais: 'Bolivia', code: '+591', flag: '🇧🇴' }, { pais: 'Países Bajos', code: '+31', flag: '🇳🇱' }, { pais: 'Suiza', code: '+41', flag: '🇨🇭' },
+]
+export const prefijoDe = (pais?: string | null) => PREFIJOS.find(p => p.pais === pais)?.code ?? '+58'
+
+// "+58 4141234567" → { code: '+58', num: '4141234567' }
+export function splitPhone(phone?: string | null): { code: string; num: string } {
+  const m = /^(\+\d{1,4})\s*(.*)$/.exec((phone ?? '').trim())
+  return m ? { code: m[1], num: m[2].replace(/\D/g, '') } : { code: '', num: (phone ?? '').replace(/\D/g, '') }
+}
+// Une prefijo y número quitando el 0 inicial nacional (0414… → 414…). null si no parece un teléfono.
+export function joinPhone(code: string, num: string): string | null {
+  const c = /^\+\d{1,4}$/.test(code) ? code : ''
+  const n = num.replace(/\D/g, '').replace(/^0+/, '')
+  return c && n.length >= 6 && n.length <= 14 ? `${c} ${n}` : null
+}
+
 export const COMO_NOS_CONOCISTE = ['Instagram', 'TikTok', 'Facebook', 'Google', 'Un amigo o familiar', 'Una posada', 'Prensa o radio', 'Otro']
 
 // Viajeros
@@ -79,7 +105,7 @@ export function cleanProfileInput(b: Record<string, unknown>) {
     const r = typeof b.region === 'string' ? b.region.trim().slice(0, 60) : ''
     out.region = (out.country ?? b.country) === 'Venezuela' ? (VE_ESTADOS.includes(r) ? r : null) : (r || null)
   }
-  if ('phone' in b) out.phone = typeof b.phone === 'string' && b.phone.trim() ? b.phone.trim().replace(/[^\d+\-\s()]/g, '').slice(0, 25) : null
+  if ('phone' in b) { const p = splitPhone(typeof b.phone === 'string' ? b.phone : ''); out.phone = joinPhone(p.code, p.num) }
   if ('howHeard' in b) out.howHeard = pick(b.howHeard, COMO_NOS_CONOCISTE) ?? null
   if ('marketingOptIn' in b) out.marketingOptIn = b.marketingOptIn === true
   const p: Perfil = {}
