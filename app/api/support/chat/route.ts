@@ -11,6 +11,7 @@ import { HOST_ASSISTANT_PROMPT } from '@/lib/host-guide'
 import { AI_MODEL } from '@/lib/constants'
 import { getLang, aiLanguageNote } from '@/lib/i18n-server'
 import { emailNewMessage } from '@/lib/email'
+import { adminRecipients } from '@/lib/admin-recipients'
 
 // El asistente puede dar varios pasos (responder + usar herramienta)
 export const maxDuration = 30
@@ -86,7 +87,7 @@ export async function POST(req: Request) {
                 body: ticketBody(resumen),
               })
               // Avisa a los admins del nuevo ticket.
-              const admins = await db.select({ email: users.email, name: users.name }).from(users).where(eq(users.role, 'admin'))
+              const admins = await adminRecipients()
               await Promise.all(admins.map(a => emailNewMessage({
                 recipientEmail: a.email, recipientName: a.name, senderName: userName ?? 'Usuario',
                 subject: `[Soporte] ${asunto}`, body: resumen, conversationId: conv.id,

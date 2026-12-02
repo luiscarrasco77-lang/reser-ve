@@ -5,6 +5,7 @@ import { getDb } from './db'
 import { bookings, conversations, messages, moderationFlags, posadas, users } from './db/schema'
 import { AI_MODEL } from './constants'
 import { emailAdminModeration } from './email'
+import { adminRecipients } from './admin-recipients'
 
 // ─── Agente moderador ─────────────────────────────────────────────────────────
 // Revisa cada mensaje de los chats viajero ↔ posadero y avisa a los admins si detecta:
@@ -67,7 +68,7 @@ ${msg.body.slice(0, 2000)}`
       kind: output.kind, severity: output.severity, reason: output.reason.slice(0, 500),
       excerpt: msg.body.slice(0, 500), conversationId: conv.id, messageId: msg.id, posadaId, userId: msg.senderId,
     })
-    const admins = await db.select({ email: users.email }).from(users).where(eq(users.role, 'admin'))
+    const admins = await adminRecipients()
     await emailAdminModeration({
       to: admins.map(a => a.email), kind: output.kind, severity: output.severity, reason: output.reason,
       excerpt: msg.body, who: `${msg.senderName} (${role(msg.senderRole).toLowerCase()})`, conversationId: conv.id,
