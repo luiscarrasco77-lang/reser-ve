@@ -94,13 +94,14 @@ function CancelPicker({ value, onChange }: { value: string; onChange: (v: string
       {mode === 'other' && <p style={{ fontSize: '.8rem', color: '#B54708', margin: '0 0 .6rem' }}>Tu política actual: «{value}». Elige una opción de arriba para cambiarla.</p>}
       {mode === 'tiers' && (
         <div style={{ display: 'flex', flexDirection: 'column', gap: '.5rem' }}>
+          <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0,1.3fr) minmax(0,1fr) 36px', gap: '.5rem', fontSize: '.74rem', fontWeight: 700, color: 'var(--muted)' }}><span>Cancela hasta… (antes de llegar)</span><span>Se le devuelve</span><span /></div>
           {tiers.map((t, i) => (
             <div key={i} style={{ display: 'grid', gridTemplateColumns: 'minmax(0,1.3fr) minmax(0,1fr) 36px', gap: '.5rem', alignItems: 'center' }}>
               <select aria-label={`Plazo ${i + 1}`} style={sel} value={t.days} onChange={e => setTier(i, { days: Number(e.target.value) })}>
-                {DAY_OPTIONS.map(d => <option key={d} value={d}>Hasta {dayLabel(d)}{d === 0 ? '' : ''}</option>)}
+                {DAY_OPTIONS.map(d => <option key={d} value={d}>{d === 0 ? 'El día de llegada' : d === 1 ? '1 día' : `${d} días`}</option>)}
               </select>
               <select aria-label={`Devolución del plazo ${i + 1}`} style={sel} value={t.pct} onChange={e => setTier(i, { pct: Number(e.target.value) })}>
-                {PCT_OPTIONS.map(p => <option key={p} value={p}>se devuelve el {p}%</option>)}
+                {PCT_OPTIONS.map(p => <option key={p} value={p}>{p}%</option>)}
               </select>
               <button type="button" aria-label="Quitar este plazo" disabled={tiers.length === 1} onClick={() => setTiers(tiers.filter((_, j) => j !== i))}
                 style={{ width: 36, height: 36, border: '1.5px solid var(--line)', background: '#fff', borderRadius: 8, cursor: 'pointer', color: '#B42318', opacity: tiers.length === 1 ? .35 : 1 }}>✕</button>
