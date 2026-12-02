@@ -1,3 +1,4 @@
+import { forViewer } from '@/lib/internal-messages'
 import { NextRequest, NextResponse } from 'next/server'
 import { parseId } from '@/lib/http'
 import { getDb } from '@/lib/db'
@@ -25,9 +26,10 @@ export async function GET(_: NextRequest, { params }: { params: Promise<{ id: st
     return NextResponse.json({ error: 'Forbidden' }, { status: 403 })
   }
 
-  const msgs = await db.select().from(messages)
+  const rawMsgs = await db.select().from(messages)
     .where(eq(messages.conversationId, conv.id))
     .orderBy(asc(messages.createdAt))
+  const msgs = forViewer(rawMsgs, role === 'admin')
 
   // Marca como leídos (solo si quien lee es participante: un admin revisando no los marca).
   const unread = isParticipant ? msgs.filter(m => !m.readAt && m.senderId !== userId) : []

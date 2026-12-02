@@ -11,66 +11,66 @@ export async function generateMetadata(): Promise<Metadata> {
 const benefits = [
   {
     icon: (
-      <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
-        <path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7z"/>
-        <circle cx="12" cy="9" r="2.5"/>
-      </svg>
+      <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M3 9h18M8 2v4M16 2v4M8 13h3M8 17h6"/></svg>
     ),
-    title: 'Más viajeros',
-    desc: 'Tu posada aparece en el buscador, el mapa y las páginas de destino, para viajeros de Venezuela y venezolanos que viven fuera.',
+    title: "Calendario y reservas por habitación",
+    desc: "Todas tus habitaciones, día por día. Anota en segundos las reservas de WhatsApp, teléfono o Instagram y nunca vendas la misma habitación dos veces.",
   },
   {
     icon: (
-      <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
-        <circle cx="12" cy="12" r="10"/>
-        <line x1="12" y1="8" x2="12" y2="12"/>
-        <line x1="12" y1="16" x2="12.01" y2="16"/>
-      </svg>
+      <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/></svg>
     ),
-    title: 'Solo pagas si ganas',
-    desc: 'Publicar es gratis y sin mensualidad. Solo aplica un 10% sobre las reservas confirmadas, menos que el 15–18% de las grandes plataformas. El huésped nunca paga comisión extra.',
+    title: "Booking, Airbnb y Expedia conectados",
+    desc: "Sincroniza sus calendarios: lo que se reserva en una web se cierra solo en las demás y en RESER-VE.",
   },
   {
     icon: (
-      <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
-        <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/>
-        <circle cx="9" cy="7" r="4"/>
-        <path d="M23 21v-2a4 4 0 0 0-3-3.87"/>
-        <path d="M16 3.13a4 4 0 0 1 0 7.75"/>
-      </svg>
+      <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M12 3l1.9 4.6L18.5 9l-4.6 1.9L12 15.5l-1.9-4.6L5.5 9l4.6-1.4z"/><path d="M19 15l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8z"/></svg>
     ),
-    title: 'Chat seguro con el huésped',
-    desc: 'Coordina llegada, preferencias y detalles con cada viajero desde la mensajería de RESER-VE. Todo queda registrado, lo que protege a ambas partes si hay un malentendido.',
+    title: "Asistente IA para tu cuaderno",
+    desc: "Mándale una foto de tu libreta, tu Excel o un mensaje de WhatsApp y pasa todas tus reservas al calendario de una vez.",
   },
   {
     icon: (
-      <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
-        <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/>
-      </svg>
+      <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><rect x="2" y="6" width="20" height="12" rx="2"/><path d="M2 10h20M6 15h4"/></svg>
     ),
-    title: 'Reseñas verificadas',
-    desc: 'Solo pueden opinar huéspedes que se alojaron en tu posada a través de RESER-VE.',
+    title: "Cobros sin perseguir a nadie",
+    desc: "RESER-VE cobra al huésped (Zelle, Pago Móvil, Binance) y te paga lo tuyo. En tus reservas propias anotas pagos y saldos, en dólares o bolívares a la tasa del día.",
   },
   {
     icon: (
-      <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
-        <rect x="2" y="3" width="20" height="14" rx="2"/>
-        <line x1="8" y1="21" x2="16" y2="21"/>
-        <line x1="12" y1="17" x2="12" y2="21"/>
-      </svg>
+      <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M3 12l9-8 9 8M5 10v10h14V10"/><path d="M9 20v-6h6v6"/></svg>
     ),
-    title: 'Tu propia página',
-    desc: 'Fotos, descripción, servicios, políticas, ubicación y reseñas, sin tener que crear ni mantener un sitio web.',
+    title: "Recepción del día",
+    desc: "Quién llega, quién se va y quién está en casa. Check-in y check-out en un toque, estado de limpieza de cada habitación y bloqueos por mantenimiento.",
   },
   {
     icon: (
-      <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
-        <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>
-        <polyline points="9 22 9 12 15 12 15 22"/>
-      </svg>
+      <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M3 3v18h18"/><path d="M7 15l4-4 3 3 5-6"/></svg>
     ),
-    title: 'Calendario sin overbooking',
-    desc: 'Un sistema propio de control de reservas: anota las que te llegan por WhatsApp o teléfono, sincroniza tus reservas externas y Google Calendar, y ve cada noche qué habitaciones te quedan libres.',
+    title: "Estadísticas y libreta de huéspedes",
+    desc: "Qué tan llena estuvo tu posada, cuánto ganaste y de dónde vienen tus clientes. Tus huéspedes guardados, con quién repite, y todo exportable a Excel.",
+  },
+  {
+    icon: (
+      <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7z"/><circle cx="12" cy="9" r="2.5"/></svg>
+    ),
+    title: "Más viajeros",
+    desc: "Tu posada en el buscador, el mapa, las páginas de destino y en Aurora, nuestra asistente de viajes, para viajeros de Venezuela y del exterior.",
+  },
+  {
+    icon: (
+      <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/><path d="M8 9h8M8 13h5"/></svg>
+    ),
+    title: "Chat seguro y reseñas verificadas",
+    desc: "Hablas con cada huésped desde RESER-VE, todo queda registrado. Solo opina quien se alojó de verdad.",
+  },
+  {
+    icon: (
+      <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M9.1 9a3 3 0 0 1 5.8 1c0 2-3 3-3 3M12 17h.01"/></svg>
+    ),
+    title: "Ayuda siempre a mano",
+    desc: "Chigüi, nuestro asistente, te explica cualquier pantalla con palabras sencillas. Un manual paso a paso y, si lo necesitas, una persona del equipo.",
   },
 ]
 
@@ -337,8 +337,8 @@ export default async function PosaderosPage() {
       {/* Benefits */}
       <div className="section">
         <div className="sec-eyebrow">{t("Por qué RESER-VE")}</div>
-        <h2 className="sec-title">{t("Qué te ofrece RESER-VE")}</h2>
-        <p className="sec-sub">{t("Hecha para cómo funcionan las posadas en Venezuela.")}</p>
+        <h2 className="sec-title">{t("Un sistema completo para tu posada. Gratis.")}</h2>
+        <p className="sec-sub">{t("Todo lo que necesitas para gestionar tu posada en un solo lugar: calendario, cobros, recepción, estadísticas y más. Sin mensualidad: solo pagas el 10% de las reservas que te llegan por RESER-VE.")}</p>
         <div className="benefits-grid">
           {benefits.map(b => (
             <div key={b.title} className="benefit-card">

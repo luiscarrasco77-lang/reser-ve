@@ -1,3 +1,4 @@
+import { forViewer } from '@/lib/internal-messages'
 import { NextRequest, NextResponse, after } from 'next/server'
 import { readJson, rateLimit } from '@/lib/http'
 import { emailNewMessage } from '@/lib/email'
@@ -28,10 +29,11 @@ export async function GET() {
 
   // Enrich with last message + unread count + participant names
   const enriched = await Promise.all(rows.map(async (conv) => {
-    const [lastMsg] = await db.select().from(messages)
+    const [rawLast] = await db.select().from(messages)
       .where(eq(messages.conversationId, conv.id))
       .orderBy(desc(messages.createdAt))
       .limit(1)
+    const [lastMsg] = rawLast ? forViewer([rawLast], role === 'admin') : []
 
     const unread = (await db.select().from(messages)
       .where(eq(messages.conversationId, conv.id))).filter(

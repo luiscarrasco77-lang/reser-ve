@@ -1,6 +1,7 @@
 'use client'
 
 import { useState, useRef, useEffect, useCallback } from 'react'
+import { usePathname } from 'next/navigation'
 import { useChat } from '@ai-sdk/react'
 import { DefaultChatTransport } from 'ai'
 import { WELCOME_MESSAGE, SUGGESTED_QUESTIONS } from '@/lib/support-kb'
@@ -65,6 +66,10 @@ export default function SupportChat() {
       if (Array.isArray(list)) setPending(list.filter(c => c.type === 'support' && c.unread > 0 && c.id !== ticketId).map(c => ({ id: c.id, subject: c.subject })))
     }).catch(() => {})
   }, [open, ticketId])
+
+  // Dentro de un chat (y en Ayuda, que ya trae a Chigüi) el botón flotante tapaba la caja de escribir.
+  const path = usePathname()
+  if (!open && (/^\/mensajes\/.+/.test(path) || path === '/dashboard/ayuda')) return null
 
   return (
     <>

@@ -83,7 +83,7 @@ export async function POST(req: Request) {
                 conversationId: conv.id,
                 senderId: userId,
                 senderName: userName ?? 'Usuario',
-                senderRole: userRole,
+                senderRole: 'internal', // resumen y conversación con Chigüi: solo para el equipo
                 body: ticketBody(resumen),
               })
               // Avisa a los admins del nuevo ticket.

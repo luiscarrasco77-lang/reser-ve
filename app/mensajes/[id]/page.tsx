@@ -143,7 +143,17 @@ export default function ConversationPage() {
         .send-btn{padding:0.75rem 1.3rem;background:var(--cacao);color:white;border:none;border-radius:10px;font-size:0.86rem;font-weight:700;font-family:inherit;cursor:pointer;transition:background 0.15s;flex-shrink:0;}
         .send-btn:hover:not(:disabled){background:#c96510;}
         .send-btn:disabled{opacity:0.5;cursor:not-allowed;}
-        @media(max-width:600px){.msg{max-width:88%;}.chat-wrap{padding:0 0.5rem;}}
+        .msg-system{align-self:center;max-width:92%;background:rgba(16,185,129,.08);border:1px solid rgba(16,185,129,.25);color:#065F46;font-size:.84rem;line-height:1.55;padding:.7rem .95rem;border-radius:10px;text-align:center}
+        .msg-internal{align-self:stretch;background:#FFF8EF;border:1.5px dashed rgba(230,126,34,.45);border-radius:10px;padding:.75rem .95rem;font-size:.84rem;line-height:1.55;white-space:pre-wrap;word-break:break-word}
+        .msg-internal-h{font-size:.72rem;font-weight:800;color:#B85A0D;margin-bottom:.35rem}
+        .input-area{position:sticky;bottom:0;background:var(--sand);}
+        .msg-input{min-width:0;}
+        @media(max-width:600px){
+          .msg{max-width:88%;}
+          .chat-wrap{padding:0 .75rem;}
+          .input-area{padding:.75rem 0 calc(.75rem + env(safe-area-inset-bottom,0px));gap:.5rem;}
+          .send-btn{padding:.75rem 1rem;}
+        }
       `}</style>
 
       {/* Posaderos y admins siguen viendo el menú de su panel. */}
@@ -196,6 +206,12 @@ export default function ConversationPage() {
             // El admin ve a la derecha lo que escribe el equipo; el resto ve a la derecha lo suyo.
             const isMine = conv.viewerIsAdmin && msg.senderId !== conv.userId ? msg.senderRole === 'admin' : msg.senderId === myId
             const isAdmin = msg.senderRole === 'admin'
+            if (msg.senderRole === 'system') return (
+              <div key={msg.id} className="msg-system" role="note"><RichText text={t(msg.body)} /></div>
+            )
+            if (msg.senderRole === 'internal') return (
+              <div key={msg.id} className="msg-internal"><div className="msg-internal-h">🔒 {t('Nota interna · solo la ve el equipo')}</div><RichText text={msg.body} /></div>
+            )
             return (
               <div key={msg.id} className={`msg ${isMine ? 'mine' : isAdmin ? 'admin theirs' : 'theirs'}`}>
                 {!isMine && (

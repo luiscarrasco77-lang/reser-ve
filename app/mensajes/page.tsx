@@ -197,6 +197,23 @@ export default function MensajesPage() {
         .btn-primary:disabled{opacity:0.5;cursor:not-allowed;}
         .btn-ghost{padding:0.6rem 1.1rem;background:none;color:var(--muted);border:1.5px solid var(--line);border-radius:8px;font-size:0.86rem;font-weight:600;font-family:inherit;cursor:pointer;}
         .empty{text-align:center;padding:3rem;color:var(--muted);font-size:0.9rem;}
+        .main,.conv-list,.conv-card{min-width:0;max-width:100%;}
+        .conv-top>*{min-width:0;}
+        .conv-subject{overflow-wrap:anywhere;}
+        .page-sub{overflow-wrap:anywhere;}
+        @media(max-width:600px){
+          .nav{padding:0 1rem;}
+          .main{padding:1.6rem 1rem calc(7rem + env(safe-area-inset-bottom,0px));}
+          .page-title{font-size:1.6rem;}
+          .page-sub{margin-bottom:1.2rem;}
+          .new-btn{width:100%;justify-content:center;}
+          .tabs{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin-left:-1rem;margin-right:-1rem;padding:0 1rem;}
+          .tabs::-webkit-scrollbar{display:none}
+          .tab{flex:none;}
+          .conv-card{padding:.95rem 1rem;}
+          .conv-top{flex-direction:column;gap:.25rem;}
+          .conv-meta{white-space:normal;}
+        }
       `}</style>
 
       {/* Posaderos y admins siguen viendo el menú de su panel. */}
