@@ -82,7 +82,7 @@ const decode = (data: string) => Buffer.from(data, 'base64url').toString('utf8')
 // Lista los correos dirigidos a hola@ (incluye spam, para no perder nada).
 export async function listHolaMail(): Promise<InboxRow[]> {
   const q = encodeURIComponent('to:hola@reser-ve.com -in:trash')
-  const list = await gget(`/messages?q=${q}&maxResults=50&includeSpamTrash=false`)
+  const list = await gget(`/messages?q=${q}&maxResults=50&includeSpamTrash=true`)
   if (!list?.messages?.length) return []
   const items = await Promise.all(
     list.messages.map((m: { id: string }) =>
