@@ -3,6 +3,7 @@ import { readJson } from '@/lib/http'
 import { getDb } from '@/lib/db'
 import { posadas, users } from '@/lib/db/schema'
 import { emailAdminPosadaPending, emailHostPosadaReceived } from '@/lib/email'
+import { adminRecipients } from '@/lib/admin-recipients'
 import { parsePosadaInput } from '@/lib/posada-input'
 import { eq } from 'drizzle-orm'
 import { auth } from '@/auth'
@@ -101,7 +102,7 @@ export async function POST(req: NextRequest) {
   // Avisa a los admins para que la revisen.
   after(async () => {
     if (session.user?.email) await emailHostPosadaReceived({ hostEmail: session.user.email, hostName: session.user.name ?? 'Posadero', posadaNombre: nombre })
-    const admins = await db.select({ email: users.email }).from(users).where(eq(users.role, 'admin'))
+    const admins = await adminRecipients()
     await emailAdminPosadaPending({
       to: admins.map(a => a.email), nombre, destino: created.destino, precio,
       hostName: session.user?.name ?? 'Posadero', hostEmail: session.user?.email ?? '',
