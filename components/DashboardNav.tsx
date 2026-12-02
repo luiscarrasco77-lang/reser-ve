@@ -1,6 +1,7 @@
 'use client'
 
 import Link from 'next/link'
+import { useEffect } from 'react'
 import { usePathname } from 'next/navigation'
 import { signOut } from 'next-auth/react'
 
@@ -23,6 +24,8 @@ const LINKS: { href: string; label: string; icon: string; also?: string[] }[] = 
 // Navegación común del panel del posadero (se adapta a móvil con scroll horizontal).
 export default function DashboardNav() {
   const path = usePathname()
+  // Teléfono: la sección activa siempre a la vista en la fila deslizable del menú.
+  useEffect(() => { document.querySelector('.dnav-a.on')?.scrollIntoView({ inline: 'center', block: 'nearest' }) }, [path])
   return (
     <>
       <style>{`

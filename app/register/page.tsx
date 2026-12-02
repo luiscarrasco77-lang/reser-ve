@@ -45,11 +45,11 @@ function RegisterForm() {
 
     if (signInRes?.error) {
       setError(t('Cuenta creada, pero error al iniciar sesión automáticamente'))
-      router.push('/login')
+      router.replace('/login')
       return
     }
 
-    router.push(role === 'host' ? '/dashboard' : '/')
+    router.replace(role === 'host' ? '/dashboard' : '/')
   }
 
   return (

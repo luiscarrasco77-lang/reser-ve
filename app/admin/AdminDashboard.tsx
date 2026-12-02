@@ -50,9 +50,23 @@ export default function AdminDashboard({ adminName, adminEmail }: { adminName: s
   // ?tab=alertas (enlace del correo de alerta) abre directamente esa pestaña.
   // ?tab=… abre directamente esa sección (lo usan el menú plegable y los enlaces de otras pantallas).
   useEffect(() => {
-    const t = new URLSearchParams(window.location.search).get('tab')
-    if (t && ['overview', 'review', 'posadas', 'bookings', 'users', 'alertas', 'equipo'].includes(t)) setTab(t as Tab)
+    const read = () => {
+      const t = new URLSearchParams(window.location.search).get('tab') ?? 'overview'
+      setTab(['overview', 'review', 'posadas', 'bookings', 'users', 'alertas', 'equipo'].includes(t) ? t as Tab : 'overview')
+    }
+    read()
+    window.addEventListener('popstate', read)
+    return () => window.removeEventListener('popstate', read)
   }, [])
+  // Teléfono: la pestaña activa siempre a la vista en la fila deslizable.
+  useEffect(() => { document.querySelector('.m-tab.on')?.scrollIntoView({ inline: 'center', block: 'nearest' }) }, [tab])
+  // Cambiar de sección deja una entrada en el historial (como en Airbnb): «atrás» vuelve a la anterior.
+  function go(t: Tab) {
+    setTab(t); setSearch('')
+    const url = t === 'overview' ? '/admin' : `/admin?tab=${t}`
+    if (window.location.pathname + window.location.search !== url) window.history.pushState({ tab: t }, '', url)
+    window.scrollTo({ top: 0 })
+  }
   const [flags, setFlags] = useState<Flag[]>([])
   const [flagFilter, setFlagFilter] = useState<'abierta' | 'todas'>('abierta')
   const loadFlags = useCallback(() => fetch('/api/admin/flags').then(r => r.ok ? r.json() : []).then(setFlags).catch(() => {}), [])
@@ -259,7 +273,20 @@ export default function AdminDashboard({ adminName, adminEmail }: { adminName: s
         :disabled{opacity:0.5;cursor:not-allowed!important;transform:none!important;}
         .alert-banner{background:rgba(245,158,11,0.1);border:1px solid rgba(245,158,11,0.3);border-radius:10px;padding:0.85rem 1.1rem;font-size:0.84rem;color:#92400e;margin-bottom:1.5rem;display:flex;align-items:center;gap:0.6rem;}
 
+        .m-nav{display:none}
         @media(max-width:768px){
+          .m-nav{display:block;position:fixed;top:var(--pp-h,0px);left:0;right:0;z-index:60;background:#1A2B4C;padding:.55rem 0 .6rem;box-shadow:0 6px 18px rgba(15,27,48,.18)}
+          .main{padding-top:calc(1.25rem + 104px)!important}
+          .m-top{display:flex;align-items:center;gap:.7rem;padding:0 1rem .45rem;min-height:36px}
+          .m-logo{color:#fff;font-weight:800;font-size:1rem;letter-spacing:-.03em}.m-logo>span:first-child{color:#E67E22}
+          .m-nav .m-back{background:rgba(255,255,255,.12);color:#fff;border:none;font:inherit;font-weight:700;font-size:.88rem;padding:.45rem .8rem;border-radius:99px !important;cursor:pointer;min-height:36px}
+          .m-title{color:rgba(255,255,255,.75);font-size:.85rem;font-weight:600;margin-left:auto;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+          .m-tabs{display:flex;gap:.4rem;overflow-x:auto;padding:0 1rem;scrollbar-width:none;-webkit-overflow-scrolling:touch;scroll-snap-type:x proximity}
+          .m-tabs::-webkit-scrollbar{display:none}
+          .m-nav .m-tab{flex:none;display:inline-flex;align-items:center;gap:.35rem;background:rgba(255,255,255,.08);color:rgba(255,255,255,.85);border:none;font:inherit;font-size:.84rem;font-weight:600;padding:.5rem .85rem;border-radius:99px !important;cursor:pointer;text-decoration:none;white-space:nowrap;scroll-snap-align:start;min-height:36px}
+          .m-nav .m-tab.on{background:#E67E22;color:#fff}
+          .m-badge{background:#E67E22;color:#fff;border-radius:99px;font-size:.68rem;font-weight:800;padding:0 .4rem;min-width:18px;text-align:center}
+          .m-tab.on .m-badge{background:#fff;color:#C96510}
           .layout{grid-template-columns:1fr;}
           .sidebar{display:none;}
           .main{padding:1.25rem;}
@@ -273,7 +300,7 @@ export default function AdminDashboard({ adminName, adminEmail }: { adminName: s
           <div className="sb-admin"><strong>{adminName}</strong>{adminEmail}</div>
           <nav className="sb-nav">
             {NAV.map(n => (
-              <div key={n.id} className={`sb-item${tab === n.id ? ' active' : ''}`} onClick={() => { setTab(n.id); setSearch('') }}>
+              <div key={n.id} className={`sb-item${tab === n.id ? ' active' : ''}`} onClick={() => go(n.id)}>
                 {n.label}
                 {n.badge ? <span className="sb-badge-count">{n.badge}</span> : null}
               </div>
@@ -303,6 +330,27 @@ export default function AdminDashboard({ adminName, adminEmail }: { adminName: s
 
         {/* Main */}
         <main className="main">
+          {/* Teléfono: la barra lateral no cabe; arriba quedan siempre todas las secciones y un «atrás» claro. */}
+          <div className="m-nav">
+            <div className="m-top">
+              {tab !== 'overview'
+                ? <button className="m-back" onClick={() => go('overview')} aria-label="Volver al resumen">‹ Resumen</button>
+                : <span className="m-logo">RESER<span>-VE</span> <span className="sb-badge">ADMIN</span></span>}
+              <span className="m-title">{NAV.find(n => n.id === tab)?.label}</span>
+            </div>
+            <div className="m-tabs" role="tablist">
+              {NAV.map(n => (
+                <button key={n.id} role="tab" aria-selected={tab === n.id} className={`m-tab${tab === n.id ? ' on' : ''}`} onClick={() => go(n.id)}>
+                  {n.label.replace(' · mensajes y tareas', '')}{n.badge ? <span className="m-badge">{n.badge}</span> : null}
+                </button>
+              ))}
+              <a className="m-tab" href="/admin/crm">CRM</a>
+              <a className="m-tab" href="/admin/pagos">Cobros</a>
+              <a className="m-tab" href="/mensajes">Mensajes</a>
+              <a className="m-tab" href="/dashboard/calendario">Calendarios</a>
+              <a className="m-tab" href="/admin/correo">Correo</a>
+            </div>
+          </div>
 
           {/* ── OVERVIEW ── */}
           {tab === 'equipo' && (
@@ -351,13 +399,13 @@ export default function AdminDashboard({ adminName, adminEmail }: { adminName: s
               {stats && stats.pendingReview > 0 && (
                 <div className="alert-banner">
                   <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" style={{flexShrink:0}}><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
-                  <span>Tienes <strong>{stats.pendingReview} posada{stats.pendingReview > 1 ? 's' : ''}</strong> esperando revisión. <button onClick={() => setTab('review')} style={{background:'none',border:'none',color:'#92400e',fontWeight:700,cursor:'pointer',textDecoration:'underline',fontFamily:'inherit',fontSize:'inherit'}}>Revisar ahora →</button></span>
+                  <span>Tienes <strong>{stats.pendingReview} posada{stats.pendingReview > 1 ? 's' : ''}</strong> esperando revisión. <button onClick={() => go('review')} style={{background:'none',border:'none',color:'#92400e',fontWeight:700,cursor:'pointer',textDecoration:'underline',fontFamily:'inherit',fontSize:'inherit'}}>Revisar ahora →</button></span>
                 </div>
               )}
 
               <div style={{display:'grid',gridTemplateColumns:'repeat(auto-fit,minmax(220px,1fr))',gap:'1rem',marginTop:'0.5rem'}}>
                 {NAV.filter(n => n.id !== 'overview').map(n => (
-                  <div key={n.id} onClick={() => setTab(n.id)} style={{background:'white',border:'1.5px solid var(--line)',borderRadius:'12px',padding:'1.1rem 1.3rem',cursor:'pointer',transition:'box-shadow 0.18s',boxShadow:'0 2px 8px rgba(26,43,76,0.05)'}} onMouseEnter={e=>(e.currentTarget.style.boxShadow='0 6px 20px rgba(26,43,76,0.10)')} onMouseLeave={e=>(e.currentTarget.style.boxShadow='0 2px 8px rgba(26,43,76,0.05)')}>
+                  <div key={n.id} onClick={() => go(n.id)} style={{background:'white',border:'1.5px solid var(--line)',borderRadius:'12px',padding:'1.1rem 1.3rem',cursor:'pointer',transition:'box-shadow 0.18s',boxShadow:'0 2px 8px rgba(26,43,76,0.05)'}} onMouseEnter={e=>(e.currentTarget.style.boxShadow='0 6px 20px rgba(26,43,76,0.10)')} onMouseLeave={e=>(e.currentTarget.style.boxShadow='0 2px 8px rgba(26,43,76,0.05)')}>
                     <div style={{fontWeight:700,fontSize:'0.9rem',marginBottom:'0.2rem'}}>{n.label}</div>
                     <div style={{fontSize:'0.78rem',color:'var(--muted)'}}>Gestionar →</div>
                   </div>
@@ -478,7 +526,7 @@ export default function AdminDashboard({ adminName, adminEmail }: { adminName: s
                           {p.status === 'active' && <button className="action-btn btn-sus" onClick={() => suspendPosada(p.id, true)}>Suspender</button>}
                           {p.status === 'suspended' && p.reviewNotes !== 'Pausada por el posadero.' && <button className="action-btn btn-act" onClick={() => suspendPosada(p.id, false)}>Reactivar</button>}
                           {p.status === 'suspended' && p.reviewNotes === 'Pausada por el posadero.' && <span style={{ fontSize: '0.75rem', color: 'var(--muted)' }}>Pausada por el posadero</span>}
-                          {p.status === 'pending_review' && <button className="action-btn btn-act" onClick={() => { setTab('review'); setExpanded(p.id) }}>Revisar</button>}
+                          {p.status === 'pending_review' && <button className="action-btn btn-act" onClick={() => { go('review'); setExpanded(p.id) }}>Revisar</button>}
                         </td>
                       </tr>
                     ))}

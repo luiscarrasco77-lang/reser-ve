@@ -1,7 +1,7 @@
 'use client'
 
-import { useState, Suspense } from 'react'
-import { signIn } from 'next-auth/react'
+import { useState, useEffect, Suspense } from 'react'
+import { signIn, useSession } from 'next-auth/react'
 import { useRouter, useSearchParams } from 'next/navigation'
 import { useT } from '@/components/LangProvider'
 import LangCorner from '@/components/LangCorner'
@@ -26,6 +26,15 @@ function LoginForm() {
   const [password, setPassword] = useState('')
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState('')
+  const { data: session, status } = useSession()
+
+  // Ya con sesión (p. ej. al tocar «atrás» desde el panel): no mostrar el login, volver a su panel.
+  // Se usa replace para que el login no quede en el historial del navegador.
+  useEffect(() => {
+    if (status !== 'authenticated') return
+    const role = (session?.user as { role?: string } | undefined)?.role
+    router.replace(callbackUrl || (role === 'host' ? '/dashboard' : role === 'admin' ? '/admin' : '/'))
+  }, [status, session, callbackUrl, router])
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault()
@@ -37,10 +46,11 @@ function LoginForm() {
       setError(t('Email o contraseña incorrectos'))
       return
     }
-    if (callbackUrl) { router.push(callbackUrl); return }
+    // replace: el login no queda en el historial (así «atrás» no te devuelve al formulario).
+    if (callbackUrl) { router.replace(callbackUrl); return }
     // Sin destino: cada rol a su panel.
     const role = (await fetch('/api/auth/session').then(r => r.json()).catch(() => null))?.user?.role
-    router.push(role === 'host' ? '/dashboard' : role === 'admin' ? '/admin' : '/')
+    router.replace(role === 'host' ? '/dashboard' : role === 'admin' ? '/admin' : '/')
   }
 
   return (

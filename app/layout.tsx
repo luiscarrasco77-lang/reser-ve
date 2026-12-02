@@ -6,6 +6,7 @@ import SessionProviderWrapper from "@/components/SessionProviderWrapper";
 import MobileTabBar from '@/components/MobileTabBar'
 import SupportChat from "@/components/SupportChat";
 import AdminRail from "@/components/AdminRail";
+import MobileBack from "@/components/MobileBack";
 import { Suspense } from "react";
 import { PrivatePhaseBar } from "@/components/PrivatePhase";
 import { LangProvider } from "@/components/LangProvider";
@@ -104,6 +105,7 @@ export default async function RootLayout({
             {children}
             <SupportChat />
             <Suspense><AdminRail /></Suspense>
+            <MobileBack />
             <MobileTabBar />
             </LangProvider>
           </SessionProviderWrapper>
