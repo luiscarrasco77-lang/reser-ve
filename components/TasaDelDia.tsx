@@ -17,7 +17,7 @@ export default function TasaDelDia({ dark = false, style }: { dark?: boolean; st
   const fecha = new Date(Date.UTC(y, m - 1, d)).toLocaleDateString(lang === 'en' ? 'en-US' : 'es-VE', { day: 'numeric', month: 'short', timeZone: 'UTC' })
   const n = rate.usd.toLocaleString('es-VE', { minimumFractionDigits: 2, maximumFractionDigits: 2 })
   return (
-    <div title={t('Tasa con la que RESER-VE cobra en bolívares (Pago Móvil). Se fija cada mañana con el mercado de USDT en Binance.')}
+    <div title={t('Tasa con la que RESER-VE cobra en bolívares (Pago Móvil). Se actualiza cada hora con el mercado de USDT en Binance.')}
       style={{
         display: 'inline-flex', alignItems: 'center', gap: '.45rem', padding: '.45rem .85rem', borderRadius: 999,
         fontFamily: 'var(--font-jakarta), sans-serif', fontSize: '.8rem', fontWeight: 600, lineHeight: 1.2, maxWidth: '100%',

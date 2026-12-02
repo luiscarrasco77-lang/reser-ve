@@ -84,8 +84,8 @@ export async function refreshRates(): Promise<Rate[]> {
 // ─── Tasa Binance (la que usa RESER-VE para cobrar en bolívares) ───────────────
 // RESER-VE convierte a USDT lo que recibe en Bs, así que cobra a la tasa a la que puede
 // comprar USDT: mediana de los 10 mejores anuncios de venta de USDT por Pago Móvil en
-// Binance P2P (para montos de ~20.000 Bs). Se fija una vez al día (hora de Caracas) para
-// que el precio en Bs no cambie durante el día. Respaldo: promedio "paralelo" de DolarAPI.
+// Binance P2P (para montos de ~20.000 Bs). Se actualiza cada hora y se muestra con su hora:
+// el monto en Bs es el del momento en que se paga. Respaldo: promedio "paralelo" de DolarAPI.
 
 async function fromBinanceP2P(): Promise<number | null> {
   try {
@@ -118,12 +118,15 @@ async function readBinance(): Promise<Stored | null> {
   return (row?.value as Stored) ?? null
 }
 
-// Fija la tasa del día (si ya hay una de hoy, la deja salvo `force`).
+export const RATE_MAX_AGE_MIN = 60
+const fresh = (s: Stored | null) => !!s?.at && Date.now() - Date.parse(s.at) < RATE_MAX_AGE_MIN * 60_000
+
+// Actualiza la tasa (si la guardada tiene menos de una hora, la deja salvo `force`).
 export async function refreshBinance(force = false): Promise<Rate | null> {
   const today = todayCaracas()
   if (process.env.DATABASE_URL && !force) {
     const cur = await readBinance()
-    if (cur?.fecha === today) return { fechaValor: cur.fecha, usd: cur.usd, eur: null, source: cur.source, at: cur.at }
+    if (cur && fresh(cur)) return { fechaValor: cur.fecha, usd: cur.usd, eur: null, source: cur.source, at: cur.at }
   }
   let usd = await fromBinanceP2P(), source = 'binance'
   if (!usd) { usd = await fromParalelo(); source = 'paralelo' }
@@ -139,13 +142,13 @@ export async function refreshBinance(force = false): Promise<Rate | null> {
 
 let cache: { at: number; rate: Rate } | null = null
 
-// Tasa del día con la que RESER-VE cobra y registra pagos en bolívares (Binance).
+// Tasa del momento con la que RESER-VE cobra y registra pagos en bolívares (Binance, como mucho de hace una hora).
 export async function currentRate(): Promise<Rate | null> {
-  if (cache && cache.rate.fechaValor === todayCaracas() && Date.now() - cache.at < 10 * 60_000) return cache.rate
+  if (cache && Date.now() - cache.at < 5 * 60_000) return cache.rate
   let rate: Rate | null = null
   if (process.env.DATABASE_URL) {
     const cur = await readBinance()
-    if (cur?.fecha === todayCaracas()) rate = { fechaValor: cur.fecha, usd: cur.usd, eur: null, source: cur.source, at: cur.at }
+    if (fresh(cur)) rate = { fechaValor: cur!.fecha, usd: cur!.usd, eur: null, source: cur!.source, at: cur!.at }
   }
   if (!rate) rate = await refreshBinance(true)
   if (!rate && process.env.DATABASE_URL) {
@@ -187,3 +190,31 @@ export async function bcvRate(): Promise<Rate | null> {
 
 export const toBs = (usd: number, rate: number) => Math.round(usd * rate * 100) / 100
 export const fmtBs = (n: number) => 'Bs ' + n.toLocaleString('es-VE', { minimumFractionDigits: 2, maximumFractionDigits: 2 })
+
+// ─── Euros (transferencia SEPA) ───────────────────────────────────────────────
+// RESER-VE convierte a USDT lo que recibe en euros, así que usa el precio EUR/USDT de Binance
+// (respaldo: cruce de la tasa oficial) y le suma un recargo que cubre las comisiones del banco
+// y de la conversión: RESER-VE no asume ninguna. El recargo se ajusta en Admin › Pagos.
+export const SEPA_FEE_DEFAULT = 3
+
+let eurCache: { at: number; usdtPerEur: number; source: string } | null = null
+async function usdtPerEur(): Promise<{ usdtPerEur: number; source: string } | null> {
+  if (eurCache && Date.now() - eurCache.at < 10 * 60_000) return eurCache
+  try {
+    const r = await fetch('https://api.binance.com/api/v3/ticker/price?symbol=EURUSDT', { cache: 'no-store', signal: AbortSignal.timeout(8000) })
+    const d = r.ok ? await r.json() : null
+    const p = Number(d?.price)
+    if (p > 0.5 && p < 2) { eurCache = { at: Date.now(), usdtPerEur: p, source: 'binance' }; return eurCache }
+  } catch (e) { console.error('[fx] eur binance', (e as Error).message) }
+  const bcv = await bcvRate().catch(() => null)
+  if (bcv?.usd && bcv?.eur) { eurCache = { at: Date.now(), usdtPerEur: bcv.eur / bcv.usd, source: 'bcv' }; return eurCache }
+  return null
+}
+
+// Euros que hay que transferir por cada USDT, con el recargo incluido.
+export async function eurQuote(feePct: number): Promise<{ eurPerUsdt: number; marketEurPerUsdt: number; feePct: number; source: string; at: string } | null> {
+  const q = await usdtPerEur()
+  if (!q) return null
+  const market = 1 / q.usdtPerEur
+  return { eurPerUsdt: Math.round(market * (1 + feePct / 100) * 10000) / 10000, marketEurPerUsdt: Math.round(market * 10000) / 10000, feePct, source: q.source, at: new Date().toISOString() }
+}

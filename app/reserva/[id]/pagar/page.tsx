@@ -11,7 +11,7 @@ type Data = {
   booking: { id: number; code: string; status: string; paymentStatus: string; payDueAt: string | null; checkIn: string; checkOut: string; nights: number; guests: number; total: number; deposit: number | null; discount: number; due: number; balanceAtPosada: number; balanceStatus: string; posada: string; posadaSlug: string; img: string }
   paid: number; pending: number
   rate: { usd: number; fechaValor: string; at: string | null } | null
-  eurPerUsd: number | null
+  eur: { eurPerUsdt: number; marketEurPerUsdt: number; feePct: number; source: string; at: string } | null
   accounts: Account[]
   payments: { id: number; method: string; amountUsd: number; amountBs: number | null; reference: string | null; status: string; note: string | null; createdAt: string; hasProof: boolean }[]
   canPay: boolean
@@ -171,14 +171,15 @@ export default function PagarPage() {
                               </>
                             ) : (
                               <>
-                                {metodo === 'sepa' && data.eurPerUsd ? (
+                                {metodo === 'sepa' && data.eur ? (
                                   <>
-                                    <div className="big">€ {eur(amountNum * data.eurPerUsd)}</div>
-                                    <div className="muted small">= {money(amountNum)} USDT × {eur(data.eurPerUsd)} € {t('(cambio oficial del día)')}</div>
-                                    <div className="muted small">{t('Las comisiones de tu banco por la transferencia corren por tu cuenta: tiene que llegarnos el monto completo.')}</div>
+                                    <div className="big">€ {eur(Math.ceil(amountNum * data.eur.eurPerUsdt * 100) / 100)}</div>
+                                    <div className="muted small">= {money(amountNum)} USDT × {eur(data.eur.marketEurPerUsdt)} € {t('(cambio EUR/USDT de este momento)')} + {data.eur.feePct}% {t('de comisiones de transferencia y conversión')}</div>
+                                    <div className="muted small">{t('Además, las comisiones de tu banco corren por tu cuenta: tiene que llegarnos este monto completo.')}</div>
+                                    <div className="muted small">{t('Cambio calculado a las {h} (hora de Venezuela).', { h: hora(data.eur.at, '') })}</div>
                                   </>
                                 ) : <div className="big">{money(amountNum)} USDT</div>}
-                                {metodo === 'sepa' && !data.eurPerUsd && <div className="muted small">{t('Transfiere el equivalente en euros; las comisiones de tu banco corren por tu cuenta.')}</div>}
+                                {metodo === 'sepa' && !data.eur && <div className="muted small">{t('Transfiere el equivalente en euros; las comisiones de tu banco corren por tu cuenta.')}</div>}
                                 {metodo === 'binance' && <div className="muted small">{t('Envía USDT por la red de Binance Pay (sin comisión).')}</div>}
                               </>
                             )}
@@ -190,7 +191,7 @@ export default function PagarPage() {
                               {!(metodo === 'tarjeta' && f.key === 'enlace') && <button type="button" className="copy" onClick={() => copy(acc.datos[f.key], f.key)}>{copied === f.key ? '✓' : t('Copiar')}</button>}
                             </div>
                           ) : null)}
-                          {info.bs && <div className="muted small" style={{ marginTop: '.6rem' }}>{t('Paga el mismo día: la tasa se fija cada mañana.')}</div>}
+                          {info.bs && <div className="muted small" style={{ marginTop: '.6rem' }}>{t('La tasa se actualiza cada hora: paga ahora para mantener este monto.')}</div>}
                         </div>
 
                         <h2>{t('3. Avísanos que pagaste')}</h2>

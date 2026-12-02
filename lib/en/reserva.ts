@@ -93,7 +93,7 @@ export const reserva: Record<string, string> = {
   "Usar la opción más económica": "Use the cheapest option",
   "Cómo pagas": "How you pay",
   "Pagas una sola vez a RESER-VE al enviar la solicitud. En bolívares, a la tasa Binance del día. Si la posada no acepta, te devolvemos el 100%.": "You pay RESER-VE once, when you send the request. In bolívars, at the day's Binance rate. If the posada doesn't accept, you get a 100% refund.",
-  "Tasa con la que RESER-VE cobra en bolívares (Pago Móvil). Se fija cada mañana con el mercado de USDT en Binance.": "Rate RESER-VE uses to charge in bolívars (Pago Móvil). Set every morning from the Binance USDT market.",
+  "Tasa con la que RESER-VE cobra en bolívares (Pago Móvil). Se actualiza cada hora con el mercado de USDT en Binance.": "Rate RESER-VE uses to charge in bolívars (Pago Móvil). Updated every hour from the Binance USDT market.",
   "Tasa del día": "Today's rate",
   "Binance": "Binance",
   "Individual": "Single",
@@ -165,4 +165,9 @@ export const reserva: Record<string, string> = {
   "Incluye tu descuento de bienvenida de {d} USDT.": "Includes your welcome discount of {d} USDT.",
   "Precios en USDT: 1 USDT = 1 US$": "Prices in USDT: 1 USDT = 1 US$",
   "USDT es un dólar digital (stablecoin): 1 USDT vale 1 dólar estadounidense. Puedes pagar con Zelle, tarjeta, transferencia o USDT.": "USDT is a digital dollar (stablecoin): 1 USDT is worth 1 US dollar. You can pay by Zelle, card, bank transfer or USDT.",
+  "(cambio EUR/USDT de este momento)": "(current EUR/USDT rate)",
+  "de comisiones de transferencia y conversión": "for transfer and conversion fees",
+  "Además, las comisiones de tu banco corren por tu cuenta: tiene que llegarnos este monto completo.": "Your bank's fees are also on you: this full amount has to reach us.",
+  "Cambio calculado a las {h} (hora de Venezuela).": "Rate calculated at {h} (Venezuela time).",
+  "La tasa se actualiza cada hora: paga ahora para mantener este monto.": "The rate updates every hour: pay now to keep this amount.",
 }

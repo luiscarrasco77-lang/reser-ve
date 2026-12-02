@@ -80,6 +80,7 @@ export async function GET() {
     porVerificar, porLiquidar, reembolsos, esperandoPago,
     historial: recent.map(r => ({ ...r, method: methodInfo(r.method).label, code: r.bookingId ? bMap.get(r.bookingId)?.bookingCode ?? `#${r.bookingId}` : '' })),
     cuentas: await getSetting<Account[]>('cuentas_cobro', []),
+    sepaRecargo: await getSetting<number>('sepa_recargo_pct', 3),
     methods: METHODS.filter(m => ['zelle', 'pago_movil', 'binance', 'sepa', 'tarjeta'].includes(m.key)),
     ganadoMes: ganado,
   })
@@ -96,6 +97,13 @@ export async function PATCH(req: NextRequest) {
       .filter((a: any) => METHODS.some(m => m.key === a?.metodo))
       .map((a: any) => ({ metodo: a.metodo, activo: !!a.activo, datos: Object.fromEntries(Object.entries(a.datos ?? {}).slice(0, 8).map(([k, v]) => [String(k).slice(0, 30), String(v ?? '').trim().slice(0, 160)])) }))
     await setSetting('cuentas_cobro', list)
+    return NextResponse.json({ ok: true })
+  }
+
+  if (body.action === 'sepa_recargo') {
+    const v = Number(body.value)
+    if (!(v >= 0 && v <= 15)) return NextResponse.json({ error: 'El recargo debe estar entre 0% y 15%' }, { status: 400 })
+    await setSetting('sepa_recargo_pct', Math.round(v * 10) / 10)
     return NextResponse.json({ ok: true })
   }
 

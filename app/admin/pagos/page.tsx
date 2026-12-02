@@ -16,6 +16,7 @@ type Data = {
   esperandoPago: BookingCard[]
   historial: { id: number; kind: string; method: string; amountUsd: number; status: string; reference: string | null; code: string; createdAt: string }[]
   cuentas: { metodo: string; datos: Record<string, string>; activo: boolean }[]
+  sepaRecargo?: number
   methods: { key: string; label: string; bs: boolean; fields: { key: string; label: string }[] }[]
   ganadoMes: number
 }
@@ -133,6 +134,13 @@ export default function AdminPagos() {
       {tab === 'cuentas' && (
         <div className="card">
           <p className="muted small" style={{ marginTop: 0 }}>Estas son las cuentas donde los huéspedes le pagan a RESER-VE. Solo se muestran las activas. Usa cuentas a nombre de la empresa en cuanto existan.</p>
+          <div className="note small" style={{ marginBottom: '1rem' }}>
+            <b>Transferencia en Europa (SEPA):</b> el viajero paga en euros al cambio EUR/USDT de Binance del momento más este recargo, que cubre las comisiones del banco y de la conversión a USDT (RESER-VE no asume ninguna).
+            <div style={{ display: 'flex', gap: '.5rem', alignItems: 'center', marginTop: '.5rem' }}>
+              <input type="number" step="0.1" min="0" max="15" defaultValue={data.sepaRecargo ?? 3} id="sepa-recargo" style={{ width: 90 }} /> %
+              <button className="ok" disabled={!!busy} onClick={() => act({ action: 'sepa_recargo', value: Number((document.getElementById('sepa-recargo') as HTMLInputElement).value) }, 'sepa')}>Guardar recargo</button>
+            </div>
+          </div>
           {cuentas.map((c, i) => {
             const m = data.methods.find(x => x.key === c.metodo)!
             return (

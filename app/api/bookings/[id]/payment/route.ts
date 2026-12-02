@@ -5,8 +5,8 @@ import { auth } from '@/auth'
 import { getDb } from '@/lib/db'
 import { bookings, payments, posadas, users } from '@/lib/db/schema'
 import { parseId, rateLimit, readJson } from '@/lib/http'
-import { bcvRate, currentRate, toBs } from '@/lib/fx'
-import { GUEST_METHODS, HOST_WINDOW_HOURS, dueOnline, method as methodInfo, recalcBooking, reserveAccounts, round2 } from '@/lib/payments'
+import { SEPA_FEE_DEFAULT, currentRate, eurQuote, toBs } from '@/lib/fx'
+import { GUEST_METHODS, HOST_WINDOW_HOURS, dueOnline, getSetting, method as methodInfo, recalcBooking, reserveAccounts, round2 } from '@/lib/payments'
 import { emailAdminPaymentReported, emailHostNewBooking } from '@/lib/email'
 
 const MAX_PROOF = 1_500_000 // ~1,1 MB de imagen en base64
@@ -40,9 +40,8 @@ export async function GET(_: NextRequest, { params }: { params: Promise<{ id: st
   const due = dueOnline(b)
   const pending = round2(Math.max(0, due - paid))
   const canPay = ['pending', 'confirmed'].includes(b.status) && ['pendiente', 'reportado', 'parcial'].includes(b.paymentStatus) && (isGuest || role === 'admin')
-  const [rate, bcv] = await Promise.all([currentRate(), bcvRate().catch(() => null)])
-  // Euros por USDT para la transferencia en Europa (cruce de la tasa oficial del día).
-  const eurPerUsd = bcv?.usd && bcv?.eur ? Math.round((bcv.usd / bcv.eur) * 10000) / 10000 : null
+  // Bolívares: tasa Binance del momento. Euros: precio EUR/USDT + recargo por comisiones (las asume el viajero).
+  const [rate, eur] = await Promise.all([currentRate(), getSetting<number>('sepa_recargo_pct', SEPA_FEE_DEFAULT).then(f => eurQuote(Number(f) || 0)).catch(() => null)])
   return NextResponse.json({
     booking: {
       id: b.id, code: b.bookingCode, status: b.status, paymentStatus: b.paymentStatus, payDueAt: b.payDueAt,
@@ -52,7 +51,7 @@ export async function GET(_: NextRequest, { params }: { params: Promise<{ id: st
     },
     paid, pending,
     rate: rate ? { usd: rate.usd, fechaValor: rate.fechaValor, at: rate.at ?? null } : null,
-    eurPerUsd,
+    eur,
     accounts: canPay ? await reserveAccounts() : [],
     payments: rows.map(x => ({ ...x, hasProof: !!x.hasProof })),
     canPay,
