@@ -441,6 +441,24 @@ function BuscarContent() {
     return ()=>document.removeEventListener('mousedown',h)
   },[])
 
+  // Vista previa como en Airbnb: "atrás" (navegador o teléfono) la cierra en vez de salir del buscador,
+  // y la página de fondo no se mueve mientras está abierta.
+  const drawerOpen = !!selectedPosada
+  useEffect(() => {
+    if (!drawerOpen) return
+    window.history.pushState({ rvDrawer: true }, '')
+    const onPop = () => setSelectedPosada(null)
+    window.addEventListener('popstate', onPop)
+    const prevOverflow = document.body.style.overflow
+    document.body.style.overflow = 'hidden'
+    return () => {
+      window.removeEventListener('popstate', onPop)
+      document.body.style.overflow = prevOverflow
+      // Cerrada con la X, tocando fuera o con Esc: quita la entrada que añadimos.
+      if (window.history.state?.rvDrawer) window.history.back()
+    }
+  }, [drawerOpen])
+
   // Escape key closes drawer
   useEffect(()=>{
     const h=(e:KeyboardEvent)=>{ if(e.key==='Escape') setSelectedPosada(null) }
@@ -743,10 +761,10 @@ function BuscarContent() {
         .empty p{font-size:1.02rem;font-weight:700;color:var(--indigo);margin-bottom:0.32rem;}
         .empty span{font-size:0.84rem;color:var(--muted);}
         /* Drawer */
-        .drw-overlay{position:fixed;inset:0;background:rgba(15,27,48,0.48);z-index:400;backdrop-filter:blur(4px);display:flex;justify-content:flex-end;}
+        .drw-overlay{position:fixed;inset:0;background:rgba(15,27,48,0.48);z-index:1100;overscroll-behavior:contain;backdrop-filter:blur(4px);display:flex;justify-content:flex-end;}
         @media(max-width:660px){.drw-overlay{align-items:flex-end;}}
         .drw{background:white;width:min(450px,96vw);height:100dvh;display:flex;flex-direction:column;box-shadow:-20px 0 80px rgba(0,0,0,0.18);animation:drwIn 0.28s cubic-bezier(0.16,1,0.3,1) both;overflow:hidden;position:relative;}
-        @media(max-width:660px){.drw{width:100%;height:90dvh;border-radius:12px 20px 0 0;animation:drwUp 0.28s cubic-bezier(0.16,1,0.3,1) both;}}
+        @media(max-width:660px){.drw{width:100%;height:92dvh;max-height:calc(100dvh - 12px);border-radius:12px 20px 0 0;animation:drwUp 0.28s cubic-bezier(0.16,1,0.3,1) both;}}
         @keyframes drwIn{from{transform:translateX(100%)}to{transform:translateX(0)}}
         @keyframes drwUp{from{transform:translateY(100%)}to{transform:translateY(0)}}
         .drw-close{position:absolute;top:0.85rem;right:0.85rem;z-index:10;width:32px;height:32px;border-radius:50%;background:rgba(255,255,255,0.92);border:1px solid rgba(0,0,0,0.1);backdrop-filter:blur(6px);cursor:pointer;display:flex;align-items:center;justify-content:center;box-shadow:0 2px 10px rgba(0,0,0,0.14);transition:transform 0.18s var(--ease-out),background-color 0.18s ease,color 0.18s ease,border-color 0.18s ease,box-shadow 0.18s ease,opacity 0.18s ease;}
@@ -761,7 +779,7 @@ function BuscarContent() {
         .drw-arrow.left{left:0.65rem;}
         .drw-arrow.right{right:0.65rem;}
         .drw-tipo-badge{position:absolute;bottom:0.65rem;left:0.7rem;background:rgba(26,43,76,0.72);color:white;font-size:0.62rem;font-weight:700;padding:0.22rem 0.6rem;border-radius:999px;backdrop-filter:blur(3px);}
-        .drw-body{flex:1;overflow-y:auto;padding:1.15rem 1.3rem 2rem;scrollbar-width:thin;scrollbar-color:rgba(26,43,76,0.15) transparent;}
+        .drw-body{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding:1.15rem 1.3rem calc(2rem + env(safe-area-inset-bottom,0px));scrollbar-width:thin;scrollbar-color:rgba(26,43,76,0.15) transparent;}
         .drw-header{display:flex;align-items:flex-start;justify-content:space-between;gap:0.7rem;margin-bottom:0.6rem;}
         .drw-name{font-family:var(--font-playfair),'Playfair Display',Georgia,serif;font-size:1.2rem;font-weight:700;color:var(--indigo);line-height:1.2;}
         .drw-meta{display:flex;align-items:center;gap:0.38rem;margin-top:0.32rem;flex-wrap:wrap;}
