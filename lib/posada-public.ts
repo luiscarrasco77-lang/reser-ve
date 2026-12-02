@@ -34,8 +34,8 @@ export const loadPosadaPublic = cache(async (slug: string) => {
   const rows = (await verifiedReviewsFor(posada.id)).sort((x, y) => +y.createdAt - +x.createdAt)
   const reseñas = rows.map(r => ({ autor: r.authorName, pais: r.authorCountry ?? '', rating: r.rating, texto: r.texto }))
 
-  // El token iCal, el mensaje de confirmación y los datos de pago nunca salen al público.
+  // El token iCal, el mensaje de confirmación, los datos de pago y la dirección exacta nunca salen al público.
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
-  const { reviewNotes, hostId, icalToken, mensajeConfirmacion, datosPago, replacedDemoId, ...pub } = posada
+  const { reviewNotes, hostId, icalToken, mensajeConfirmacion, datosPago, replacedDemoId, direccion, ...pub } = posada
   return { status: posada.status as string, hostId, reviewNotes, pub: { ...pub, reseñas } as Record<string, unknown> }
 })

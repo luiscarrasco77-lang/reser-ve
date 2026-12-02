@@ -8,6 +8,11 @@ import PoliciesPicker from '@/components/PoliciesPicker'
 import { buildPolicies, type PolicyState, missingPolicies } from '@/lib/policies'
 import ConfirmMessageEditor from '@/components/ConfirmMessageEditor'
 import { DEFAULT_CONFIRM_MESSAGE } from '@/lib/confirm-message'
+import { ROOM_TIPOS, roomTipo } from '@/lib/room-types'
+
+// Tipos de habitación al registrar (cada tipo con su cantidad, personas y precio).
+type TipoRow = { tipo: string; qty: string; cap: string; precio: string }
+const TIPOS_POSADA = ROOM_TIPOS.filter(t => t.key !== 'casa' && t.key !== 'estandar')
 
 
 const tiposOpciones = [
@@ -51,10 +56,13 @@ export default function NuevaPosadaPage() {
   const [precio, setPrecio] = useState('')
   const [habitaciones, setHabitaciones] = useState('4')
   const [capacidad, setCapacidad] = useState('8')
+  const [tiposHab, setTiposHab] = useState<TipoRow[]>([{ tipo: 'matrimonial', qty: '2', cap: '2', precio: '' }, { tipo: 'cuadruple', qty: '1', cap: '4', precio: '' }])
+  const setTipoRow = (i: number, v: Partial<TipoRow>) => setTiposHab(rs => rs.map((x, j) => j === i ? { ...x, ...v } : x))
   const [tags, setTags] = useState<string[]>([])
   const [servicios, setServicios] = useState<string[]>([])
   const [metodosPago, setMetodosPago] = useState<string[]>([])
   const [imgs, setImgs] = useState<string[]>([])
+  const [direccion, setDireccion] = useState<string>('')
   const [latStr, setLatStr] = useState(String(DESTINOS[0].lat))
   const [lngStr, setLngStr] = useState(String(DESTINOS[0].lng))
   const fileRef = useRef<HTMLInputElement>(null)
@@ -114,7 +122,14 @@ export default function NuevaPosadaPage() {
     e.preventDefault()
     if (!destinoLabel) { setError('Escribe el nombre de la localidad de tu posada'); return }
     { const f = missingPolicies(politicas); if (f.length) { setError(`Elige ${f.join(', ')} en las políticas (son obligatorias).`); return } }
-    if (!nombre || !descripcion || !precio) {
+    if (direccion.trim().length < 10) { setError('Escribe la dirección exacta de tu posada y cómo llegar'); return }
+    const validTipos = tiposHab.filter(r => Number(r.qty) > 0)
+    if (alojamiento === 'posada') {
+      if (!validTipos.length) { setError('Añade al menos un tipo de habitación'); return }
+      if (validTipos.some(r => !(Number(r.precio) >= 1) || !(Number(r.cap) >= 1))) { setError('Pon el precio por noche y las personas de cada tipo de habitación'); return }
+    }
+    const precioFinal = alojamiento === 'posada' ? Math.min(...validTipos.map(r => Math.round(Number(r.precio)))) : parseInt(precio)
+    if (!nombre || !descripcion || !(precioFinal >= 1)) {
       setError('Completa todos los campos obligatorios')
       return
     }
@@ -127,18 +142,19 @@ export default function NuevaPosadaPage() {
       destinoSlug: destinoSlugFinal,
       tipo,
       descripcion,
-      precio: parseInt(precio),
+      precio: precioFinal,
       alojamiento,
-      habitaciones: alojamiento === 'casa' ? 1 : parseInt(habitaciones),
-      capacidad: parseInt(capacidad),
+      habitaciones: alojamiento === 'casa' ? 1 : validTipos.reduce((n, r) => n + Number(r.qty), 0),
+      capacidad: alojamiento === 'casa' ? parseInt(capacidad) : validTipos.reduce((n, r) => n + Number(r.qty) * Number(r.cap), 0),
       ...(alojamiento === 'casa' ? { dormitorios: parseInt(dormitorios) || null, banos: parseInt(banos) || null } : {}),
       tags,
       servicios,
       politicas: buildPolicies(politicas),
       mensajeConfirmacion,
       imgs,
-      lat,
-      lng,
+      direccion: direccion.trim(),
+      lat: Number.isFinite(lat) ? lat : null,
+      lng: Number.isFinite(lng) ? lng : null,
       metodoPago: metodosPago,
     }
 
@@ -155,6 +171,16 @@ export default function NuevaPosadaPage() {
       return
     }
 
+    // Posada: guardar cada habitación con su tipo, personas y precio (luego se edita en «Mis habitaciones y precios»).
+    if (alojamiento === 'posada') {
+      const created = await res.json().catch(() => null)
+      if (created?.slug) {
+        const rooms = validTipos.flatMap(r => Array.from({ length: Math.min(50, Number(r.qty)) }, (_, k) => ({
+          name: `${roomTipo(r.tipo).label} ${k + 1}`, tipo: r.tipo, capacity: Number(r.cap), precio: Math.round(Number(r.precio)),
+        })))
+        await fetch('/api/host/rooms', { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ posada: created.slug, rooms, precioModo: 'habitacion', extras: [], enteraPrecio: null }) }).catch(() => null)
+      }
+    }
     router.push('/dashboard')
   }
 
@@ -177,6 +203,22 @@ export default function NuevaPosadaPage() {
         .field input,.field textarea,.field select{width:100%;padding:0.82rem 1rem;border:1.5px solid var(--line);border-radius:12px;font-size:0.9rem;font-family:inherit;color:var(--indigo);background:white;transition:border-color 0.2s;outline:none;resize:vertical;}
         .field input:focus,.field textarea:focus,.field select:focus{border-color:var(--cacao);}
         .field-row{display:grid;grid-template-columns:1fr 1fr;gap:1rem;}
+        .th-head,.th-row{display:grid;grid-template-columns:minmax(0,1.5fr) .7fr .8fr 1fr 36px;gap:.5rem;align-items:center}
+        .th-head{font-size:.72rem;font-weight:700;color:var(--muted);margin-bottom:.35rem}
+        .th-row{margin-bottom:.5rem}
+        .th-row select,.th-row input{width:100%;padding:.6rem .65rem;border:1.5px solid var(--line);border-radius:8px;font:inherit;font-size:.88rem;background:#fff;color:var(--indigo);min-width:0;box-sizing:border-box}
+        .th-x{width:36px;height:36px;border:1.5px solid var(--line);background:#fff;border-radius:8px !important;cursor:pointer;color:#B42318}
+        .th-x:disabled{opacity:.35;cursor:not-allowed}
+        .th-cell{display:block;min-width:0;margin:0}
+        .th-lab{display:none}
+        .th-add{border:1.5px dashed rgba(230,126,34,.5);background:rgba(230,126,34,.05);color:#B85A0D;font:inherit;font-weight:700;font-size:.86rem;padding:.6rem .9rem;border-radius:8px !important;cursor:pointer;margin-top:.2rem}
+        @media(max-width:560px){
+          .th-head{display:none}
+          .th-row{grid-template-columns:1fr 1fr;padding:.7rem;border:1.5px solid var(--line);border-radius:10px;background:#fffdf9}
+          .th-row select{grid-column:1/-1}
+          .th-x{justify-self:end;align-self:end}
+          .th-lab{display:block;font-size:.7rem;font-weight:700;color:var(--muted);margin-bottom:.2rem}
+        }
         .aloj-grid{display:grid;grid-template-columns:1fr 1fr;gap:.8rem;margin-bottom:1.3rem;}
         @media(max-width:560px){.aloj-grid{grid-template-columns:1fr;}}
         .aloj{text-align:left;border:2px solid var(--line);background:white;padding:1rem;cursor:pointer;font-family:inherit;color:var(--indigo);border-radius:10px !important;}
@@ -258,34 +300,44 @@ export default function NuevaPosadaPage() {
 
           {/* Pricing & capacity */}
           <div className="form-section">
-            <div className="section-head">Precio y capacidad</div>
-            <div className="field-row">
-              <div className="field">
-                <label>{alojamiento === 'casa' ? 'Precio por noche de la casa (USD) *' : 'Precio por noche (USD) *'}</label>
-                <input type="number" value={precio} onChange={e => setPrecio(e.target.value)} required min="1" placeholder={alojamiento === 'casa' ? '150' : '80'} />
-              </div>
-              {alojamiento === 'casa' ? (
-                <div className="field">
-                  <label>¿Para cuántas personas? *</label>
-                  <input type="number" value={capacidad} onChange={e => setCapacidad(e.target.value)} min="1" max="100" required />
-                </div>
-              ) : (
-                <div className="field">
-                  <label>Habitaciones</label>
-                  <input type="number" value={habitaciones} onChange={e => setHabitaciones(e.target.value)} min="1" />
-                </div>
-              )}
-            </div>
+            <div className="section-head">{alojamiento === 'casa' ? 'Precio y capacidad' : 'Habitaciones y precios'}</div>
             {alojamiento === 'casa' ? (
-              <div className="field-row">
-                <div className="field"><label>Dormitorios</label><input type="number" value={dormitorios} onChange={e => setDormitorios(e.target.value)} min="0" max="50" /></div>
-                <div className="field"><label>Baños</label><input type="number" value={banos} onChange={e => setBanos(e.target.value)} min="0" max="50" /></div>
-              </div>
+              <>
+                <div className="field-row">
+                  <div className="field">
+                    <label>Precio por noche de la casa (USD) *</label>
+                    <input type="number" value={precio} onChange={e => setPrecio(e.target.value)} required min="1" placeholder="150" />
+                  </div>
+                  <div className="field">
+                    <label>¿Para cuántas personas? *</label>
+                    <input type="number" value={capacidad} onChange={e => setCapacidad(e.target.value)} min="1" max="100" required />
+                  </div>
+                </div>
+                <div className="field-row">
+                  <div className="field"><label>Dormitorios</label><input type="number" value={dormitorios} onChange={e => setDormitorios(e.target.value)} min="0" max="50" /></div>
+                  <div className="field"><label>Baños</label><input type="number" value={banos} onChange={e => setBanos(e.target.value)} min="0" max="50" /></div>
+                </div>
+              </>
             ) : (
-              <div className="field" style={{maxWidth:'240px'}}>
-                <label>Capacidad máxima (personas)</label>
-                <input type="number" value={capacidad} onChange={e => setCapacidad(e.target.value)} min="1" />
-              </div>
+              <>
+                <p className="hint" style={{ margin: '-.4rem 0 .9rem' }}>Añade cada tipo de habitación con su propio precio: por ejemplo, las dobles no cuestan lo mismo que las cuádruples. El viajero verá cuántas quedan libres de cada tipo.</p>
+                <div className="th-head"><span>Tipo</span><span>Cuántas</span><span>Personas c/u</span><span>Precio/noche (USD)</span><span /></div>
+                {tiposHab.map((r, i) => (
+                  <div className="th-row" key={i}>
+                    <select aria-label="Tipo de habitación" value={r.tipo} onChange={e => setTipoRow(i, { tipo: e.target.value, cap: String(roomTipo(e.target.value).cap) })}>
+                      {TIPOS_POSADA.map(t => <option key={t.key} value={t.key}>{t.label}</option>)}
+                    </select>
+                    <label className="th-cell"><span className="th-lab">Cuántas</span><input aria-label="Cuántas" type="number" min="1" max="50" value={r.qty} onChange={e => setTipoRow(i, { qty: e.target.value })} /></label>
+                    <label className="th-cell"><span className="th-lab">Personas c/u</span><input aria-label="Personas por habitación" type="number" min="1" max="20" value={r.cap} onChange={e => setTipoRow(i, { cap: e.target.value })} /></label>
+                    <label className="th-cell"><span className="th-lab">Precio/noche (USD)</span><input aria-label="Precio por noche" type="number" min="1" placeholder="Ej: 45" value={r.precio} onChange={e => setTipoRow(i, { precio: e.target.value })} required /></label>
+                    <button type="button" className="th-x" aria-label="Quitar este tipo" onClick={() => setTiposHab(rs => rs.filter((_, j) => j !== i))} disabled={tiposHab.length === 1}>✕</button>
+                  </div>
+                ))}
+                <button type="button" className="th-add" onClick={() => setTiposHab(rs => [...rs, { tipo: 'doble', qty: '1', cap: '2', precio: '' }])}>+ Añadir otro tipo de habitación</button>
+                <div className="hint" style={{ marginTop: '.7rem' }}>
+                  Total: <strong>{tiposHab.reduce((n, r) => n + (Number(r.qty) || 0), 0)} habitaciones</strong> para <strong>{tiposHab.reduce((n, r) => n + (Number(r.qty) || 0) * (Number(r.cap) || 0), 0)} personas</strong>. Después puedes ponerles nombre (“Cabaña Azul”), cobrar por persona o añadir desayunos en «Mis habitaciones y precios».
+                </div>
+              </>
             )}
           </div>
 
@@ -341,10 +393,21 @@ export default function NuevaPosadaPage() {
             )}
           </div>
 
+          {/* Dirección exacta (obligatoria) */}
+          <div className="form-section">
+            <div className="section-head">Dirección y cómo llegar *</div>
+            <div className="field">
+              <label htmlFor="direccion">Dirección exacta y cómo llegar a la posada *</label>
+              <textarea id="direccion" rows={4} value={direccion} onChange={e => setDireccion(e.target.value)} required minLength={10}
+                placeholder="Ej: Calle Principal de Choroní, casa azul frente a la plaza Bolívar. Desde el malecón, sube 200 m por la calle de la iglesia; la entrada tiene un portón de madera." />
+              <div className="hint">Calle, sector, puntos de referencia y cómo llegar. Solo la verá el huésped cuando su reserva esté confirmada.</div>
+            </div>
+          </div>
+
           {/* Coordinates override */}
           <div className="form-section">
-            <div className="section-head">{destinoSlug === OTRO ? 'Coordenadas (obligatorias)' : 'Coordenadas (opcional)'}</div>
-            <div className="hint" style={{marginBottom:'0.8rem'}}>Se pre-rellenan del destino. Ajusta solo si tu posada está en una ubicación exacta diferente.</div>
+            <div className="section-head">Ubicación en el mapa (opcional)</div>
+            <div className="hint" style={{marginBottom:'0.8rem'}}>No es obligatorio. Si las dejas vacías, tu posada aparece en el mapa en la zona del destino. Si sabes las coordenadas exactas (en Google Maps, mantén presionado sobre tu posada y copia los dos números), ponlas aquí.</div>
             <div className="field-row">
               <div className="field">
                 <label>Latitud</label>

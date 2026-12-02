@@ -1,4 +1,5 @@
 import { missingInList } from './policies'
+import { DESTINOS } from './destinos-form'
 // Validación y lista blanca de campos de una posada (alta y edición por el posadero).
 // Nunca incluye status, hostId, rating, reviews ni slug.
 
@@ -46,11 +47,23 @@ export function parsePosadaInput(body: any, partial = false): Result {
     if (!Number.isInteger(v) || v < 1 || v > 10000) return { ok: false, error: 'El precio por noche debe ser un número entre 1 y 10.000 USD' }
     d.precio = v
   }
+  // Dirección exacta y cómo llegar: obligatoria al registrar.
+  if (!partial || has('direccion')) {
+    const v = String(body.direccion ?? '').trim()
+    if (v.length < 10) return { ok: false, error: 'Escribe la dirección exacta de tu posada y cómo llegar (calle, sector, referencias).' }
+    if (hasContactInfo(v)) return { ok: false, error: 'La dirección no puede llevar teléfonos, correos ni enlaces: si el huésped necesita algo, te escribe por el chat de RESER-VE.' }
+    d.direccion = v.slice(0, 1500)
+  }
+  // Coordenadas opcionales: si no se ponen, se usan las del destino (o el centro de Venezuela).
   if (!partial || has('lat') || has('lng')) {
-    const lat = body.lat === null || body.lat === '' ? NaN : Number(body.lat)
-    const lng = body.lng === null || body.lng === '' ? NaN : Number(body.lng)
-    if (!(lat >= -90 && lat <= 90) || !(lng >= -180 && lng <= 180)) return { ok: false, error: 'Revisa la latitud y longitud de tu posada (ej. 10.49 y -67.61)' }
-    d.lat = lat; d.lng = lng
+    const num = (x: unknown) => x === null || x === undefined || x === '' ? NaN : Number(x)
+    const lat = num(body.lat), lng = num(body.lng)
+    if (lat >= -90 && lat <= 90 && lng >= -180 && lng <= 180) { d.lat = lat; d.lng = lng }
+    else {
+      const dest = DESTINOS.find(x => x.slug === body.destinoSlug)
+      if (dest) { d.lat = dest.lat; d.lng = dest.lng }
+      else if (!partial) { d.lat = 8.0; d.lng = -66.0 }
+    }
   }
   for (const k of ['habitaciones', 'capacidad'] as const) {
     if (!partial || has(k)) {

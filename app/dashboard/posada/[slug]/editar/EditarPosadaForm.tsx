@@ -82,6 +82,7 @@ export default function EditarPosadaForm({ posada }: { posada: Posada }) {
   const [servicios, setServicios] = useState<string[]>((posada.servicios as string[]) ?? [])
   const [metodosPago, setMetodosPago] = useState<string[]>((posada.metodoPago as string[]) ?? [])
   const [imgs, setImgs] = useState<string[]>((posada.imgs as string[]) ?? [])
+  const [direccion, setDireccion] = useState<string>((posada as any).direccion ?? '')
   const [latStr, setLatStr] = useState(String(posada.lat ?? ''))
   const [lngStr, setLngStr] = useState(String(posada.lng ?? ''))
 
@@ -155,8 +156,9 @@ export default function EditarPosadaForm({ posada }: { posada: Posada }) {
       politicas: buildPolicies(politicas),
       mensajeConfirmacion,
       imgs,
-      lat,
-      lng,
+      direccion: direccion.trim(),
+      lat: Number.isFinite(lat) ? lat : null,
+      lng: Number.isFinite(lng) ? lng : null,
     }
   }
 
@@ -391,10 +393,21 @@ export default function EditarPosadaForm({ posada }: { posada: Posada }) {
             )}
           </div>
 
+          {/* Dirección exacta (obligatoria) */}
+          <div className="form-section">
+            <div className="section-head">Dirección y cómo llegar *</div>
+            <div className="field">
+              <label htmlFor="direccion">Dirección exacta y cómo llegar a la posada *</label>
+              <textarea id="direccion" rows={4} value={direccion} onChange={e => setDireccion(e.target.value)} required minLength={10}
+                placeholder="Ej: Calle Principal de Choroní, casa azul frente a la plaza Bolívar. Desde el malecón, sube 200 m por la calle de la iglesia; la entrada tiene un portón de madera." />
+              <div className="hint">Calle, sector, puntos de referencia y cómo llegar. Solo la verá el huésped cuando su reserva esté confirmada.</div>
+            </div>
+          </div>
+
           {/* Coordinates */}
           <div className="form-section">
-            <div className="section-head">{destinoSlug === OTRO ? 'Coordenadas (obligatorias)' : 'Coordenadas (opcional)'}</div>
-            <div className="hint" style={{ marginBottom: '0.8rem' }}>Se pre-rellenan del destino. Ajusta solo si tu posada está en una ubicación exacta diferente.</div>
+            <div className="section-head">Ubicación en el mapa (opcional)</div>
+            <div className="hint" style={{ marginBottom: '0.8rem' }}>No es obligatorio. Si las dejas vacías, tu posada aparece en el mapa en la zona del destino. Si sabes las coordenadas exactas (en Google Maps, mantén presionado sobre tu posada y copia los dos números), ponlas aquí.</div>
             <div className="field-row">
               <div className="field">
                 <label>Latitud</label>

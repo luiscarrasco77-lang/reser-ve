@@ -102,4 +102,5 @@ export const viajero: Record<string, string> = {
   "El mensaje quedó guardado, pero no pudimos avisarle por correo. Lo verá al entrar a RESER-VE.": "Your message was saved, but we couldn't email them. They'll see it when they log in to RESER-VE.",
   "Nota interna · solo la ve el equipo": "Internal note · only the team sees it",
   "Abrimos tu caso con el equipo de RESER-VE. Una persona del equipo te responderá aquí mismo muy pronto y te avisaremos por correo. Si quieres, añade abajo más detalles.": "We opened your case with the RESER-VE team. A person from the team will reply right here very soon and we'll let you know by email. If you like, add more details below.",
+  "Cómo llegar:": "How to get there:",
 }

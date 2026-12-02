@@ -8,7 +8,7 @@ import type { Lang } from '@/lib/i18n'
 
 type Booking = {
   id: number; bookingCode: string; posadaId: number
-  posadaNombre: string; posadaSlug: string; posadaImg: string
+  posadaNombre: string; posadaSlug: string; posadaImg: string; posadaDireccion?: string | null
   checkIn: string; checkOut: string; nights: number; totalPrice: number
   status: 'pending' | 'confirmed' | 'cancelled' | 'completed'
   paymentMethod: string | null; guestCount: number; notes: string | null
@@ -252,6 +252,9 @@ function BookingCard({ b, onCancel, cancelling }: { b: Booking; onCancel: (id: n
         )}
         {b.paymentStatus === 'pagado' && b.status !== 'cancelled' && (
           <div className="host-note" style={{ marginTop: '0.6rem' }}>✓ {t('Pagada y asegurada. No tienes que pagar nada más por el alojamiento.')} <a href={`/reserva/${b.id}/pagar`} style={{ color: 'inherit', fontWeight: 700 }}>{t('Ver recibo')}</a></div>
+        )}
+        {b.posadaDireccion && (b.status === 'confirmed' || b.status === 'completed') && (
+          <div className="host-note" style={{ whiteSpace: 'pre-wrap' }}><strong>📍 {t("Cómo llegar:")}</strong> {b.posadaDireccion}</div>
         )}
         {b.hostNotes && b.status === 'confirmed' && (
           <div className="host-note"><strong>{t("Mensaje del posadero:")}</strong> {b.hostNotes}</div>

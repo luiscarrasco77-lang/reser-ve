@@ -455,6 +455,7 @@ export default function AdminDashboard({ adminName, adminEmail }: { adminName: s
                           <div className="rc-imgs">{imgs.map((img, i) => <img key={i} src={img} alt="" className="rc-img-thumb" />)}</div>
                         )}
                         <p className="rc-desc">{(p as any).descripcion ?? 'Sin descripción.'}</p>
+                        <p className="rc-desc" style={{ whiteSpace: 'pre-wrap' }}><strong>📍 Dirección:</strong> {(p as any).direccion || 'Sin dirección (posada anterior a este campo).'}</p>
                         <div className="rc-actions">
                           <label className="rc-notes-label">Notas (obligatorio para rechazar, opcional para aprobar)</label>
                           <textarea className="rc-notes" rows={3} value={reviewNotes[p.id] ?? ''} onChange={e => setReviewNotes(prev => ({ ...prev, [p.id]: e.target.value }))} placeholder="Ej: Faltan fotos del baño, mejora la descripción…" />

@@ -28,6 +28,7 @@ type Booking = {
   notes: string | null
   hostNotes: string | null
   confirmTemplate?: string | null
+  posadaDireccion?: string | null
   paymentStatus?: string
   createdAt: string
 }
@@ -74,7 +75,7 @@ export default function ReservasPage() {
     if (open && b.status === 'pending' && hostNoteInput[b.id] === undefined) {
       const text = renderConfirmMessage(b.confirmTemplate || DEFAULT_CONFIRM_MESSAGE, {
         huesped: b.guestName, posada: b.posadaNombre, checkIn: b.checkIn, checkOut: b.checkOut,
-        nights: b.nights, guests: b.guestCount, total: b.totalPrice, metodo: b.paymentMethod, codigo: b.bookingCode ?? '',
+        nights: b.nights, guests: b.guestCount, total: b.totalPrice, metodo: b.paymentMethod, codigo: b.bookingCode ?? '', direccion: b.posadaDireccion,
       })
       setHostNoteInput(prev => ({ ...prev, [b.id]: text }))
     }

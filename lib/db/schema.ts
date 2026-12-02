@@ -87,6 +87,8 @@ export const posadas = pgTable('posadas', {
   imgs: json('imgs').$type<string[]>().notNull().default([]),
   lat: real('lat').notNull(),
   lng: real('lng').notNull(),
+  // Dirección exacta y cómo llegar (privada: la ven el dueño, los admins y el huésped con reserva confirmada).
+  direccion: text('direccion'),
   metodoPago: json('metodo_pago').$type<string[]>().notNull().default([]),
   status: posadaStatusEnum('status').notNull().default('draft'),
   reviewNotes: text('review_notes'),

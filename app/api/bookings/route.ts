@@ -47,7 +47,7 @@ export async function GET(req: NextRequest) {
   // Enrich with posada name + slug
   const posadaIds = [...new Set(rows.map(b => b.posadaId))]
   const posadaInfo = posadaIds.length > 0
-    ? await db.select({ id: posadas.id, nombre: posadas.nombre, slug: posadas.slug, imgs: posadas.imgs, mensajeConfirmacion: posadas.mensajeConfirmacion, hostId: posadas.hostId })
+    ? await db.select({ id: posadas.id, nombre: posadas.nombre, slug: posadas.slug, imgs: posadas.imgs, mensajeConfirmacion: posadas.mensajeConfirmacion, hostId: posadas.hostId, direccion: posadas.direccion })
         .from(posadas).where(inArray(posadas.id, posadaIds))
     : []
   const posadaMap = Object.fromEntries(posadaInfo.map(p => [p.id, p]))
@@ -67,6 +67,8 @@ export async function GET(req: NextRequest) {
     posadaImg: ((posadaMap[b.posadaId]?.imgs ?? []) as string[])[0] ?? '',
     // Plantilla del mensaje al confirmar: solo para el dueño de la posada (o un admin).
     confirmTemplate: (posadaMap[b.posadaId]?.hostId === userId || role === 'admin') ? posadaMap[b.posadaId]?.mensajeConfirmacion ?? null : undefined,
+    // Dirección exacta: el dueño y los admins siempre; el huésped, cuando su reserva está confirmada.
+    posadaDireccion: (posadaMap[b.posadaId]?.hostId === userId || role === 'admin' || ['confirmed', 'completed'].includes(b.status)) ? posadaMap[b.posadaId]?.direccion ?? null : null,
     guestName: guestMap[b.guestId]?.name ?? `Huésped #${b.guestId}`,
     // El email del huésped solo lo ve el propio huésped o un admin (el posadero usa el chat).
     guestEmail: role === 'admin' || b.guestId === userId ? guestMap[b.guestId]?.email ?? '' : '',
