@@ -11,7 +11,21 @@ const API = 'https://gmail.googleapis.com/gmail/v1/users/me'
 const SCOPE = 'https://www.googleapis.com/auth/gmail.readonly'
 
 export function gmailConfigured() {
-  return !!(process.env.GOOGLE_SA_EMAIL && process.env.GOOGLE_SA_PRIVATE_KEY && process.env.GMAIL_IMPERSONATE)
+  return !!(process.env.GOOGLE_SA_EMAIL && (process.env.GOOGLE_SA_PRIVATE_KEY_B64 || process.env.GOOGLE_SA_PRIVATE_KEY) && process.env.GMAIL_IMPERSONATE)
+}
+
+// Devuelve la clave PEM. Preferible: GOOGLE_SA_PRIVATE_KEY_B64 (base64 en una línea, sin problemas de pegado).
+function privateKey(): string {
+  const b64 = process.env.GOOGLE_SA_PRIVATE_KEY_B64
+  if (b64) return Buffer.from(b64.trim(), 'base64').toString('utf8')
+  let k = (process.env.GOOGLE_SA_PRIVATE_KEY ?? '').trim().replace(/^"|"$/g, '')
+  k = k.replace(/\\\\n|\\n/g, '\n')
+  // Reconstruye el PEM aunque se hayan perdido saltos de línea o haya espacios.
+  const m = k.match(/-----BEGIN PRIVATE KEY-----([\s\S]*?)-----END PRIVATE KEY-----/)
+  if (!m) return k
+  const body = m[1].replace(/\s+/g, '')
+  const lines = body.match(/.{1,64}/g)?.join('\n') ?? body
+  return `-----BEGIN PRIVATE KEY-----\n${lines}\n-----END PRIVATE KEY-----\n`
 }
 
 let cached: { value: string; exp: number } | null = null
@@ -34,8 +48,7 @@ async function accessToken(): Promise<string | null> {
     })).toString('base64url')
     const signer = createSign('RSA-SHA256')
     signer.update(`${header}.${claims}`)
-    const key = (process.env.GOOGLE_SA_PRIVATE_KEY ?? '').replace(/\\n/g, '\n')
-    const sig = signer.sign(key).toString('base64url')
+    const sig = signer.sign(privateKey()).toString('base64url')
 
     const res = await fetch('https://oauth2.googleapis.com/token', {
       method: 'POST',
