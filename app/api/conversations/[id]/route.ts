@@ -61,3 +61,18 @@ export async function GET(_: NextRequest, { params }: { params: Promise<{ id: st
   }
   return NextResponse.json({ ...conv, posadaNombre, context, viewerIsAdmin: role === 'admin', messages: msgs })
 }
+
+// Admin: reactivar una conversación congelada. { action: 'unfreeze' }
+export async function PATCH(req: NextRequest, { params }: { params: Promise<{ id: string }> }) {
+  const session = await auth()
+  if ((session?.user as any)?.role !== 'admin') return NextResponse.json({ error: 'Forbidden' }, { status: 403 })
+  const convId = parseId((await params).id)
+  if (!convId) return NextResponse.json({ error: 'Not found' }, { status: 404 })
+  const body = await req.json().catch(() => ({}))
+  if (body?.action !== 'unfreeze') return NextResponse.json({ error: 'Acción inválida' }, { status: 400 })
+  const db = getDb()
+  const [conv] = await db.update(conversations).set({ frozenAt: null, frozenReason: null }).where(eq(conversations.id, convId)).returning()
+  if (!conv) return NextResponse.json({ error: 'Not found' }, { status: 404 })
+  await db.insert(messages).values({ conversationId: conv.id, senderId: parseInt((session!.user as any).id), senderName: 'RESER-VE', senderRole: 'system', body: 'El equipo de RESER-VE revisó esta conversación y la reactivó. Recuerda: todo se habla y se paga dentro de RESER-VE.' })
+  return NextResponse.json({ ok: true })
+}

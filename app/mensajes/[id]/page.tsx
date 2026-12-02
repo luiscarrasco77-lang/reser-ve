@@ -1,6 +1,7 @@
 'use client'
 
 import { useState, useEffect, useRef } from 'react'
+import { CHAT_RULE } from '@/lib/contact-guard'
 import { useSession } from 'next-auth/react'
 import { useRouter, useParams } from 'next/navigation'
 import NavUser from '@/components/NavUser'
@@ -32,6 +33,8 @@ type Conversation = {
   context?: { user: Person | null; host: Person | null } | null
   messages: Message[]
   lastMessageAt: string
+  frozenAt?: string | null
+  frozenReason?: string | null
 }
 
 export default function ConversationPage() {
@@ -81,6 +84,11 @@ export default function ConversationPage() {
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ body }),
     })
+    if (!res.ok) {
+      const d = await res.json().catch(() => ({}))
+      setNotice(d.error ?? t('No se pudo enviar el mensaje'))
+      if (d.frozen) { setBody(''); loadConversation() }
+    }
     if (res.ok) {
       const msg = await res.json()
       setConv(prev => prev ? { ...prev, messages: [...prev.messages, msg] } : prev)
@@ -147,6 +155,10 @@ export default function ConversationPage() {
         .msg-internal{align-self:stretch;background:#FFF8EF;border:1.5px dashed rgba(230,126,34,.45);border-radius:10px;padding:.75rem .95rem;font-size:.84rem;line-height:1.55;white-space:pre-wrap;word-break:break-word}
         .msg-internal-h{font-size:.72rem;font-weight:800;color:#B85A0D;margin-bottom:.35rem}
         .input-area{position:sticky;bottom:0;background:var(--sand);}
+        .chat-rule{font-size:.76rem;line-height:1.45;color:#5B6478;background:rgba(26,43,76,.05);border-radius:8px;padding:.5rem .75rem;margin:0 0 .5rem}
+        .frozen-box{display:flex;flex-direction:column;gap:.45rem;background:#FEF3F2;border:1.5px solid rgba(180,35,24,.35);color:#912018;border-radius:12px;padding:1rem 1.1rem;margin:.5rem 0 1.5rem;font-size:.86rem;line-height:1.5}
+        .frozen-box .small{font-size:.78rem;opacity:.85}
+        .frozen-box .send-btn{align-self:flex-start}
         .msg-input{min-width:0;}
         @media(max-width:600px){
           .msg{max-width:88%;}
@@ -234,6 +246,17 @@ export default function ConversationPage() {
         </div>
 
         {notice && <div role="status" style={{ fontSize: '.78rem', color: notice.startsWith('✓') ? '#067647' : '#B54708', textAlign: 'right', margin: '0 0 .4rem' }}>{notice}</div>}
+        {conv.type === 'booking' && !conv.frozenAt && (
+          <div className="chat-rule" role="note">🔒 {t(CHAT_RULE)}</div>
+        )}
+        {conv.frozenAt ? (
+          <div className="frozen-box" role="alert">
+            <b>⛔ {t('Conversación bloqueada')}</b>
+            <span>{t('Se intentó compartir un contacto o sacar el pago de RESER-VE. Nuestro equipo la está revisando; mientras tanto no se pueden enviar mensajes.')}</span>
+            {conv.viewerIsAdmin && <><span className="small">Motivo: {conv.frozenReason}</span>
+              <button className="send-btn" onClick={async () => { const r = await fetch(`/api/conversations/${id}`, { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action: 'unfreeze' }) }); if (r.ok) loadConversation() }}>Reactivar conversación</button></>}
+          </div>
+        ) : (
         <div className="input-area">
           <textarea
             className="msg-input"
@@ -247,6 +270,7 @@ export default function ConversationPage() {
             {sending ? '…' : t('Enviar')}
           </button>
         </div>
+        )}
       </div>
     </>
   )

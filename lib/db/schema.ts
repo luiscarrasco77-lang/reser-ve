@@ -187,6 +187,9 @@ export const conversations = pgTable('conversations', {
   // Host side (null for support conversations with admin)
   hostId: integer('host_id').references(() => users.id),
   subject: text('subject').notNull(),
+  // Congelada por intentar sacar el contacto o el pago de RESER-VE (hasta que un admin la reactive).
+  frozenAt: timestamp('frozen_at'),
+  frozenReason: text('frozen_reason'),
   lastMessageAt: timestamp('last_message_at').defaultNow().notNull(),
   createdAt: timestamp('created_at').defaultNow().notNull(),
 })

@@ -9,6 +9,8 @@ import { emailNewMessage } from '@/lib/email'
 import { generateVeraReply } from '@/lib/vera'
 import { moderateMessage } from '@/lib/moderation'
 import { MAX_MESSAGE } from '@/lib/constants'
+import { offPlatformReason } from '@/lib/contact-guard'
+import { freezeConversation } from '@/lib/chat-freeze'
 
 export async function POST(req: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   const limited = rateLimit(req, 'msg', 60, 60 * 60_000)
@@ -37,6 +39,17 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ id:
   }
 
   const senderName = session.user.name ?? 'Usuario'
+
+  // Chats viajero ↔ posadero: no se puede escribir en una conversación congelada, y quien intente
+  // compartir un contacto o pagar por fuera la congela (el mensaje no se entrega).
+  if (conv.type === 'booking' && role !== 'admin') {
+    if (conv.frozenAt) return NextResponse.json({ error: 'Esta conversación está bloqueada mientras nuestro equipo la revisa.', frozen: true }, { status: 423 })
+    const reason = offPlatformReason(body)
+    if (reason) {
+      await freezeConversation({ conversationId: conv.id, userId, who: `${senderName} (${role === 'host' ? 'posadero' : 'viajero'})`, reason, excerpt: body.trim() })
+      return NextResponse.json({ error: `No enviamos tu mensaje: no está permitido ${reason}. La conversación quedó bloqueada y nuestro equipo la revisará.`, frozen: true }, { status: 409 })
+    }
+  }
 
   const [msg] = await db.insert(messages).values({
     conversationId: conv.id,

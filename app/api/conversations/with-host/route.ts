@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse, after } from 'next/server'
+import { offPlatformReason } from '@/lib/contact-guard'
 import { parseId, readJson } from '@/lib/http'
 import { getDb } from '@/lib/db'
 import { conversations, messages, posadas, bookings } from '@/lib/db/schema'
@@ -23,6 +24,7 @@ export async function POST(req: NextRequest) {
   const message = typeof payload.message === 'string' ? payload.message : ''
   if (!posadaId) return NextResponse.json({ error: 'posadaId requerido' }, { status: 400 })
   if (message.length > MAX_MESSAGE) return NextResponse.json({ error: `El mensaje no puede superar ${MAX_MESSAGE} caracteres` }, { status: 400 })
+  { const why = userRole !== 'admin' ? offPlatformReason(message) : null; if (why) return NextResponse.json({ error: `No enviamos tu mensaje: no está permitido ${why}. Todo se habla y se paga dentro de RESER-VE.` }, { status: 400 }) }
 
   const db = getDb()
   const [posada] = await db.select().from(posadas).where(eq(posadas.id, posadaId))

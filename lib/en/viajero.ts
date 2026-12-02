@@ -106,4 +106,10 @@ export const viajero: Record<string, string> = {
   "Para estas fechas ya no hay reembolso si cancelas.": "For these dates there is no longer a refund if you cancel.",
   "Si cancelas hasta el {d}, se te devuelve el {p}%": "If you cancel by {d}, you get {p}% back",
   "hasta el {d}, el {p}%": "by {d}, {p}%",
+  "Por tu seguridad, en RESER-VE no se pueden compartir teléfonos, correos, enlaces ni redes sociales (WhatsApp, Instagram, TikTok…), ni pagar por fuera de la plataforma. Si alguien lo intenta, la conversación se bloquea y nuestro equipo la revisa.": "For your safety, on RESER-VE you cannot share phone numbers, emails, links or social media (WhatsApp, Instagram, TikTok…), or pay outside the platform. If someone tries, the conversation is blocked and our team reviews it.",
+  "Conversación bloqueada": "Conversation blocked",
+  "Se intentó compartir un contacto o sacar el pago de RESER-VE. Nuestro equipo la está revisando; mientras tanto no se pueden enviar mensajes.": "Someone tried to share contact details or take the payment outside RESER-VE. Our team is reviewing it; meanwhile no messages can be sent.",
+  "No se pudo enviar el mensaje": "The message could not be sent",
+  "Conversación bloqueada: se intentó compartir un contacto o sacar el pago de RESER-VE. Nuestro equipo la está revisando. Recuerda: todo se habla y se paga dentro de RESER-VE.": "Conversation blocked: someone tried to share contact details or take the payment outside RESER-VE. Our team is reviewing it. Remember: everything is discussed and paid inside RESER-VE.",
+  "El equipo de RESER-VE revisó esta conversación y la reactivó. Recuerda: todo se habla y se paga dentro de RESER-VE.": "The RESER-VE team reviewed this conversation and reopened it. Remember: everything is discussed and paid inside RESER-VE.",
 }

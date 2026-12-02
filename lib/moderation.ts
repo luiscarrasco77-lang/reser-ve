@@ -6,13 +6,15 @@ import { bookings, conversations, messages, moderationFlags, posadas, users } fr
 import { AI_MODEL } from './constants'
 import { emailAdminModeration } from './email'
 import { adminRecipients } from './admin-recipients'
+import { freezeConversation } from './chat-freeze'
 
 // ─── Agente moderador ─────────────────────────────────────────────────────────
 // Revisa cada mensaje de los chats viajero ↔ posadero y avisa a los admins si detecta:
 //  · intentos de llevar la reserva o el pago fuera de RESER-VE (desintermediación),
 //  · ofertas de precio distintas al publicado (precios desleales / falta de paridad),
 //  · conductas inapropiadas (acoso, insultos, estafa).
-// No bloquea ni borra mensajes: solo crea una alerta para que un humano la revise.
+// Si es un intento claro (severidad alta) de sacar el pago fuera o de estafa, congela la conversación;
+// en los demás casos crea una alerta para que un humano la revise.
 
 const RULES = `Eres el moderador de RESER-VE, una plataforma de reservas de posadas en Venezuela.
 Analizas UN mensaje de un chat entre un viajero y un posadero, con el contexto de la conversación.
@@ -64,6 +66,11 @@ ${msg.body.slice(0, 2000)}`
   try {
     const { output } = await generateText({ model: AI_MODEL, system: RULES, prompt, output: Output.object({ schema: Verdict }) })
     if (!output?.flag || output.kind === 'ninguno') return
+    // Intento claro de pagar/reservar por fuera o de estafa: se congela la conversación al momento.
+    if (output.severity === 'alta' && (output.kind === 'fuera_de_plataforma' || /estaf/i.test(output.reason))) {
+      await freezeConversation({ conversationId: conv.id, userId: msg.senderId, who: `${msg.senderName} (${role(msg.senderRole).toLowerCase()})`, reason: output.reason, excerpt: msg.body, posadaId, messageId: msg.id, kind: output.kind })
+      return
+    }
     await db.insert(moderationFlags).values({
       kind: output.kind, severity: output.severity, reason: output.reason.slice(0, 500),
       excerpt: msg.body.slice(0, 500), conversationId: conv.id, messageId: msg.id, posadaId, userId: msg.senderId,
