@@ -20,45 +20,56 @@ async function accessToken(): Promise<string | null> {
   if (!gmailConfigured()) return null
   if (cached && cached.exp > Date.now() + 60_000) return cached.value
 
-  const now = Math.floor(Date.now() / 1000)
-  const header = Buffer.from(JSON.stringify({ alg: 'RS256', typ: 'JWT' })).toString('base64url')
-  const claims = Buffer.from(JSON.stringify({
-    iss: process.env.GOOGLE_SA_EMAIL,
-    sub: process.env.GMAIL_IMPERSONATE,
-    scope: SCOPE,
-    aud: 'https://oauth2.googleapis.com/token',
-    iat: now,
-    exp: now + 3600,
-  })).toString('base64url')
-  const signer = createSign('RSA-SHA256')
-  signer.update(`${header}.${claims}`)
-  const key = (process.env.GOOGLE_SA_PRIVATE_KEY ?? '').replace(/\\n/g, '\n')
-  const sig = signer.sign(key).toString('base64url')
+  // Nunca debe tumbar la página: si falla, el panel sigue mostrando los correos antiguos.
+  try {
+    const now = Math.floor(Date.now() / 1000)
+    const header = Buffer.from(JSON.stringify({ alg: 'RS256', typ: 'JWT' })).toString('base64url')
+    const claims = Buffer.from(JSON.stringify({
+      iss: process.env.GOOGLE_SA_EMAIL,
+      sub: process.env.GMAIL_IMPERSONATE,
+      scope: SCOPE,
+      aud: 'https://oauth2.googleapis.com/token',
+      iat: now,
+      exp: now + 3600,
+    })).toString('base64url')
+    const signer = createSign('RSA-SHA256')
+    signer.update(`${header}.${claims}`)
+    const key = (process.env.GOOGLE_SA_PRIVATE_KEY ?? '').replace(/\\n/g, '\n')
+    const sig = signer.sign(key).toString('base64url')
 
-  const res = await fetch('https://oauth2.googleapis.com/token', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-    body: new URLSearchParams({ grant_type: 'urn:ietf:params:oauth:grant-type:jwt-bearer', assertion: `${header}.${claims}.${sig}` }),
-    cache: 'no-store',
-  })
-  if (!res.ok) {
-    console.error('[gmail] no se pudo obtener token', res.status)
+    const res = await fetch('https://oauth2.googleapis.com/token', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+      body: new URLSearchParams({ grant_type: 'urn:ietf:params:oauth:grant-type:jwt-bearer', assertion: `${header}.${claims}.${sig}` }),
+      cache: 'no-store',
+    })
+    if (!res.ok) {
+      console.error('[gmail] no se pudo obtener token', res.status)
+      return null
+    }
+    const j = (await res.json()) as { access_token: string; expires_in: number }
+    cached = { value: j.access_token, exp: Date.now() + j.expires_in * 1000 }
+    return cached.value
+  } catch (e) {
+    console.error('[gmail] error al firmar o pedir token', e instanceof Error ? e.message : e)
     return null
   }
-  const j = (await res.json()) as { access_token: string; expires_in: number }
-  cached = { value: j.access_token, exp: Date.now() + j.expires_in * 1000 }
-  return cached.value
 }
 
 async function gget(path: string): Promise<any | null> {
-  const token = await accessToken()
-  if (!token) return null
-  const res = await fetch(`${API}${path}`, { headers: { Authorization: `Bearer ${token}` }, cache: 'no-store' })
-  if (!res.ok) {
-    console.error('[gmail]', path.split('?')[0], res.status)
+  try {
+    const token = await accessToken()
+    if (!token) return null
+    const res = await fetch(`${API}${path}`, { headers: { Authorization: `Bearer ${token}` }, cache: 'no-store' })
+    if (!res.ok) {
+      console.error('[gmail]', path.split('?')[0], res.status)
+      return null
+    }
+    return await res.json()
+  } catch (e) {
+    console.error('[gmail] error de red', e instanceof Error ? e.message : e)
     return null
   }
-  return res.json()
 }
 
 const header = (payload: any, name: string) =>
