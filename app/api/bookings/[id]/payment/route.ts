@@ -1,3 +1,4 @@
+import { adminRecipients } from '@/lib/admin-recipients'
 import { NextRequest, NextResponse, after } from 'next/server'
 import { and, desc, eq } from 'drizzle-orm'
 import { auth } from '@/auth'
@@ -108,7 +109,7 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ id:
       const [g] = await db.select({ email: users.email, name: users.name }).from(users).where(eq(users.id, b.guestId))
       if (host) await emailHostNewBooking({ hostEmail: host.email, hostName: host.name, guestName: g?.name ?? 'Huésped', guestEmail: '', posadaNombre: p.nombre ?? '', bookingCode: b.bookingCode, checkIn: b.checkIn, checkOut: b.checkOut, nights: b.nights, totalPrice: b.totalPrice, paymentMethod: null, guestCount: b.guestCount, notes: b.notes })
     }
-    const admins = (await db.select({ email: users.email }).from(users).where(eq(users.role, 'admin'))).map(a => a.email)
+    const admins = (await adminRecipients()).map(a => a.email)
     await emailAdminPaymentReported({
       to: admins, bookingCode: b.bookingCode, posadaNombre: p?.nombre ?? '', guestName: session.user?.name ?? 'Huésped',
       method: info.label, amountUsd, amountBs: rate ? toBs(amountUsd, rate.usd) : null, reference,

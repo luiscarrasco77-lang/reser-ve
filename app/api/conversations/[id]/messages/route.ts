@@ -1,3 +1,4 @@
+import { adminRecipients } from '@/lib/admin-recipients'
 import { NextRequest, NextResponse, after } from 'next/server'
 import { parseId, readJson, rateLimit } from '@/lib/http'
 import { getDb } from '@/lib/db'
@@ -78,7 +79,7 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ id:
   } else if (role !== 'admin') {
     // Ticket de soporte: avisa a los admins.
     after(async () => {
-      const admins = await db.select({ email: users.email, name: users.name }).from(users).where(eq(users.role, 'admin'))
+      const admins = await adminRecipients()
       await Promise.all(admins.map(a => emailNewMessage({
         recipientEmail: a.email, recipientName: a.name, senderName,
         subject: `[Soporte] ${conv.subject}`, body: body.trim(), conversationId: conv.id,

@@ -1,3 +1,4 @@
+import { adminRecipients } from '@/lib/admin-recipients'
 import { forViewer } from '@/lib/internal-messages'
 import { NextRequest, NextResponse, after } from 'next/server'
 import { readJson, rateLimit } from '@/lib/http'
@@ -110,7 +111,7 @@ export async function POST(req: NextRequest) {
 
   // Avisa a los admins del nuevo ticket.
   after(async () => {
-    const admins = await db.select({ email: users.email, name: users.name }).from(users).where(eq(users.role, 'admin'))
+    const admins = await adminRecipients()
     await Promise.all(admins.map(a => emailNewMessage({
       recipientEmail: a.email, recipientName: a.name, senderName: userName,
       subject: `[Soporte] ${subject}`, body, conversationId: conv.id,

@@ -1,3 +1,4 @@
+import { adminRecipients } from '@/lib/admin-recipients'
 import { NextRequest, NextResponse, after } from 'next/server'
 import { readJson } from '@/lib/http'
 import { getDb } from '@/lib/db'
@@ -95,7 +96,7 @@ async function notifyAdmins(posadaId: number, kind: 'pending' | 'edited', change
   const [p] = await db.select().from(posadas).where(eq(posadas.id, posadaId))
   if (!p) return
   const [host] = p.hostId ? await db.select({ name: users.name, email: users.email }).from(users).where(eq(users.id, p.hostId)) : []
-  const to = (await db.select({ email: users.email }).from(users).where(eq(users.role, 'admin'))).map(a => a.email)
+  const to = (await adminRecipients()).map(a => a.email)
   const base = { to, nombre: p.nombre, destino: p.destino, precio: p.precio, hostName: host?.name ?? 'Posadero', hostEmail: host?.email ?? '' }
   if (kind === 'pending') await emailAdminPosadaPending(base)
   else await emailAdminPosadaEdited({ ...base, slug: p.slug, changed })
