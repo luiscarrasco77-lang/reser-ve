@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse, after } from 'next/server'
 import { payoutFrom } from '@/lib/payout'
+import { cancellationPolicy, refundPctAt } from '@/lib/cancellation'
 import { and, desc, eq, inArray } from 'drizzle-orm'
 import { auth } from '@/auth'
 import { getDb } from '@/lib/db'
@@ -55,7 +56,17 @@ export async function GET() {
   const porLiquidar = bk.filter(b => b.paymentStatus === 'pagado' && b.payoutStatus === 'pendiente' && (b.status === 'confirmed' || b.status === 'completed'))
     .map(b => { const from = payoutFrom(b.checkIn, pMap.get(b.posadaId)?.politicas as string[] | undefined, today); return { ...card(b), payableFrom: from, due: from <= today } })
     .sort((a, b) => a.payableFrom.localeCompare(b.payableFrom))
-  const reembolsos = bk.filter(b => b.status === 'cancelled' && ['pagado', 'parcial'].includes(b.paymentStatus)).map(card)
+  // Reembolso sugerido según la política de la posada y cuándo se canceló; se devuelve por el mismo método con que pagó.
+  const cancelled = bk.filter(b => b.status === 'cancelled' && ['pagado', 'parcial'].includes(b.paymentStatus))
+  const cobros = cancelled.length ? await db.select().from(payments).where(and(inArray(payments.bookingId, cancelled.map(b => b.id)), eq(payments.kind, 'cobro'), eq(payments.status, 'confirmado'))) : []
+  const reembolsos = cancelled.map(b => {
+    const mine = cobros.filter(c => c.bookingId === b.id)
+    const paid = round2(mine.reduce((s, c) => s + c.amountUsd, 0))
+    const policy = cancellationPolicy(pMap.get(b.posadaId)?.politicas as string[] | undefined)
+    const hoursBefore = (Date.parse(b.checkIn + 'T04:00:00Z') - +b.updatedAt) / 3600_000
+    const pct = refundPctAt(policy, hoursBefore)
+    return { ...card(b), paid, paidMethod: mine[0]?.method ?? null, policy, refundPct: pct, suggestedRefund: round2(paid * pct / 100), paidBs: mine.some(c => c.amountBs != null) }
+  })
   const esperandoPago = bk.filter(b => b.status === 'confirmed' && b.paymentStatus === 'pendiente').map(card)
 
   const recent = await db.select({ id: payments.id, kind: payments.kind, method: payments.method, amountUsd: payments.amountUsd, status: payments.status, reference: payments.reference, bookingId: payments.bookingId, createdAt: payments.createdAt })
@@ -139,10 +150,14 @@ export async function PATCH(req: NextRequest) {
       return NextResponse.json({ ok: true })
     }
     const amount = round2(Number(body.amountUsd ?? 0))
-    if (!(amount > 0) || amount > b.totalPrice) return NextResponse.json({ error: 'Monto inválido' }, { status: 400 })
+    if (!(amount > 0)) return NextResponse.json({ error: 'Monto inválido' }, { status: 400 })
     await db.insert(payments).values({ posadaId: b.posadaId, bookingId: b.id, kind: 'reembolso', method: m, amountUsd: amount, reference, status: 'confirmado', createdBy: adminId, confirmedAt: new Date(), note: String(body.note ?? '').slice(0, 300) || null })
     // Si se reembolsa todo, no hay nada que liquidar a la posada; si es parcial, la posada recibe el resto menos la comisión.
-    const kept = round2(b.totalPrice - amount)
+    // Lo que retiene la posada, proporcional a lo no devuelto (si hubo descuento, lo asume RESER-VE).
+    const paidRows = await db.select({ a: payments.amountUsd }).from(payments).where(and(eq(payments.bookingId, b.id), eq(payments.kind, 'cobro'), eq(payments.status, 'confirmado')))
+    const paidTotal = round2(paidRows.reduce((s, r) => s + r.a, 0)) || b.totalPrice
+    if (amount > paidTotal + 0.01) return NextResponse.json({ error: `No puedes devolver más de lo que pagó (${paidTotal} USDT)` }, { status: 400 })
+    const kept = round2(b.totalPrice * (1 - amount / paidTotal))
     await db.update(bookings).set({
       paymentStatus: 'reembolsado', updatedAt: new Date(),
       payoutStatus: kept > 0 && body.payHost ? 'pendiente' : 'no_aplica', payoutUsd: kept > 0 && body.payHost ? round2(kept * (1 - b.commissionRate)) : null,

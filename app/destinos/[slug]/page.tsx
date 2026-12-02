@@ -339,7 +339,7 @@ export default async function DestinoPage({
           </div>
           <div className="stat-card">
             <div className="stat-n">{t("Flexible")}</div>
-            <div className="stat-l">{t("USD, bolívares, Zelle, Binance y más")}</div>
+            <div className="stat-l">{t("USDT, bolívares, Zelle, Binance y más")}</div>
           </div>
           <div className="stat-card">
             <div className="stat-n">{t("Boutique")}</div>
@@ -360,7 +360,7 @@ export default async function DestinoPage({
                 <div className="card-img">
                   {posada.imgs[0] && <img src={posada.imgs[0]} alt={posada.nombre} />}
                   <div className="card-tipo">{t(posada.tipo)}</div>
-                  <div className="card-price-badge">${posada.precio} {t('/ noche')}</div>
+                  <div className="card-price-badge">{posada.precio} USDT {t('/ noche')}</div>
                 </div>
                 <div className="card-body">
                   <h3 className="card-title">{posada.nombre}</h3>
@@ -368,7 +368,7 @@ export default async function DestinoPage({
                   <p className="card-rating">{posada.isDemo ? t('Posada de ejemplo') : posada.reviews ? <>{renderStars(posada.rating)} {posada.rating} · {t('{n} reseñas', { n: posada.reviews })}</> : t('Nueva en RESER-VE')}</p>
                   <p className="card-desc">{posada.descripcion.slice(0, 100)}…</p>
                   <div className="card-bottom">
-                    <div className="price">${posada.precio} {t('/ noche')}</div>
+                    <div className="price">{posada.precio} USDT {t('/ noche')}</div>
                     <span className="card-cta-link">{t("Ver posada →")}</span>
                   </div>
                 </div>

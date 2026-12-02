@@ -50,7 +50,7 @@ export async function moderateMessage(messageId: number) {
     if (b) {
       const [p] = await db.select({ nombre: posadas.nombre, precio: posadas.precio }).from(posadas).where(eq(posadas.id, b.posadaId))
       posadaId = b.posadaId
-      if (p) posadaInfo = `Posada: ${p.nombre}. Precio publicado: $${p.precio}/noche. Reserva en RESER-VE: ${b.nights} noches, total $${b.total}.`
+      if (p) posadaInfo = `Posada: ${p.nombre}. Precio publicado: ${p.precio} USDT/noche. Reserva en RESER-VE: ${b.nights} noches, total ${b.total} USDT.`
     }
   }
   const role = (r: string) => r === 'host' ? 'Posadero' : r === 'admin' ? 'Equipo RESER-VE' : 'Viajero'

@@ -22,7 +22,7 @@ function HuespedesInner() {
   const wa = (p: string) => { const d = p.replace(/\D/g, ''); return `https://wa.me/${d.startsWith('0') ? '58' + d.slice(1) : d}` }
 
   function exportCsv() {
-    const rows = [['Nombre', 'Teléfono', 'Correo', 'Documento', 'Estadías', 'Noches', 'Total USD', 'Primera', 'Última', 'Canales'], ...list.map(g => [g.name, g.phone ?? '', g.email ?? '', g.doc ?? '', String(g.stays), String(g.nights), String(g.totalUsd), g.first, g.last, g.sources.map(s => channel(s).label).join(', ')])]
+    const rows = [['Nombre', 'Teléfono', 'Correo', 'Documento', 'Estadías', 'Noches', 'Total USDT', 'Primera', 'Última', 'Canales'], ...list.map(g => [g.name, g.phone ?? '', g.email ?? '', g.doc ?? '', String(g.stays), String(g.nights), String(g.totalUsd), g.first, g.last, g.sources.map(s => channel(s).label).join(', ')])]
     const csv = '﻿' + rows.map(r => r.map(c => `"${String(c).replace(/"/g, '""')}"`).join(';')).join('\n')
     const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' })); a.download = `huespedes-${data?.posada?.slug}.csv`; a.click()
   }

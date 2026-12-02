@@ -216,7 +216,7 @@ export default function ReservasPage() {
                     <div>
                       <div style={{fontSize:'0.84rem'}}>{b.checkIn}</div>
                       <div style={{fontSize:'0.78rem',color:'var(--muted)'}}>→ {b.checkOut} · {b.nights}n</div>
-                      <div style={{fontWeight:700,marginTop:2}}>${hostNet(b.totalPrice)}</div>
+                      <div style={{fontWeight:700,marginTop:2}}>{hostNet(b.totalPrice)} USDT</div>
                     </div>
                     <span>
                       <span className="badge" style={{background:`${statusColor[b.status]}18`,color:statusColor[b.status]}}>
@@ -282,22 +282,22 @@ export default function ReservasPage() {
                         {b.roomSelection && b.roomSelection.length > 0 && (
                           <div className="expand-field">
                             <label>Habitaciones</label>
-                            <span>{b.roomSelection.map(r => `${r.qty} × ${r.label} ($${r.precio}/noche)`).join(' + ')}</span>
+                            <span>{b.roomSelection.map(r => `${r.qty} × ${r.label} (${r.precio} USDT/noche)`).join(' + ')}</span>
                           </div>
                         )}
                         {b.extrasSelection && b.extrasSelection.length > 0 && (
                           <div className="expand-field">
                             <label>Servicios adicionales</label>
-                            <span>{b.extrasSelection.map(e => `${e.nombre}${e.unidad === 'unidad' ? ` × ${e.qty}` : ''} ($${e.total})`).join(' · ')}</span>
+                            <span>{b.extrasSelection.map(e => `${e.nombre}${e.unidad === 'unidad' ? ` × ${e.qty}` : ''} (${e.total} USDT)`).join(' · ')}</span>
                           </div>
                         )}
                         <div className="expand-field">
                           <label>Tu ingreso</label>
-                          <span style={{fontWeight:700}}>${hostNet(b.totalPrice)}</span>
+                          <span style={{fontWeight:700}}>{hostNet(b.totalPrice)} USDT</span>
                         </div>
                         <div className="expand-field">
                           <label>Precio que paga el huésped</label>
-                          <span>${b.totalPrice}</span>
+                          <span>{b.totalPrice} USDT</span>
                         </div>
                         {b.paymentMethod && (
                           <div className="expand-field">

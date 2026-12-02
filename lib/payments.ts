@@ -18,7 +18,7 @@ export const GUEST_METHODS: MethodKey[] = ['zelle', 'pago_movil', 'binance', 'ta
 
 export const PAY_WINDOW_HOURS = 3   // para pagar tras enviar la solicitud
 export const HOST_WINDOW_HOURS = 24 // para que el posadero acepte desde que el huésped paga
-export const COMMISSION_RATE = 0.1
+export const COMMISSION_RATE = 0.12
 
 export async function getSetting<T>(key: string, fallback: T): Promise<T> {
   const [row] = await getDb().select().from(appSettings).where(eq(appSettings.key, key))

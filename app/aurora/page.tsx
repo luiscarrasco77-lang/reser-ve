@@ -157,7 +157,7 @@ export default function AuroraPage() {
                                   <div className="pcard-n">{c.nombre}</div>
                                   <div className="pcard-m">{ratingText(c.rating, c.reviews, false, tr, (c as any).isDemo)}</div>
                                   <div className="pcard-f">
-                                    <div className="pcard-p">${c.precio}<span>{tr('/noche')}</span></div>
+                                    <div className="pcard-p">{c.precio} USDT<span>{tr('/noche')}</span></div>
                                     <div className="pcard-cta">{tr('Ver posada →')}</div>
                                   </div>
                                 </div>
@@ -199,7 +199,7 @@ export default function AuroraPage() {
         <form className="composer-inner" onSubmit={e => { e.preventDefault(); send(input) }}>
           <textarea
             aria-label={tr('Describe tu viaje')}
-            placeholder={tr('Ej: 4 noches en Los Roques y Canaima, 2 personas, presupuesto $600…')}
+            placeholder={tr('Ej: 4 noches en Los Roques y Canaima, 2 personas, presupuesto 600 USDT…')}
             value={input}
             rows={1}
             onChange={e => setInput(e.target.value)}

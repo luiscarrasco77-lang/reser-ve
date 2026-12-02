@@ -5,7 +5,7 @@ import { DESTINOS, OTRO, slugify } from '@/lib/destinos-form'
 import { uploadPosadaImage } from '@/lib/upload-image'
 import { useRouter } from 'next/navigation'
 import PoliciesPicker from '@/components/PoliciesPicker'
-import { buildPolicies, parsePolicies, type PolicyState, missingPolicies } from '@/lib/policies'
+import { buildPolicies, parsePolicies, type PolicyState, missingPolicies, cancelPolicyError } from '@/lib/policies'
 import ConfirmMessageEditor from '@/components/ConfirmMessageEditor'
 import { DEFAULT_CONFIRM_MESSAGE } from '@/lib/confirm-message'
 
@@ -28,7 +28,7 @@ const serviciosOpciones = [
 ]
 
 const metodosOpciones = [
-  'Efectivo USD', 'Efectivo Bs', 'Pago Móvil', 'Zelle', 'Binance / USDT', 'Punto de venta (tarjeta)',
+  'Efectivo USDT', 'Efectivo Bs', 'Pago Móvil', 'Zelle', 'Binance / USDT', 'Punto de venta (tarjeta)',
 ]
 
 type Posada = {
@@ -168,6 +168,7 @@ export default function EditarPosadaForm({ posada }: { posada: Posada }) {
     if (!destinoLabel) { setError('Escribe el nombre de la localidad de tu posada'); return }
     if (!nombre || !descripcion || !precio) { setError('Completa todos los campos obligatorios'); return }
     { const f = missingPolicies(politicas); if (f.length) { setError(`Elige ${f.join(', ')} en las políticas (son obligatorias).`); return } }
+    { const ce = cancelPolicyError(buildPolicies(politicas)); if (ce) { setError(ce); return } }
     setSaving(true)
     setError('')
     const res = await fetch(`/api/posadas/${posada.slug}`, {
@@ -320,7 +321,7 @@ export default function EditarPosadaForm({ posada }: { posada: Posada }) {
             <p style={{ fontSize: '.8rem', color: '#5E6A7D', margin: '-.4rem 0 .8rem', lineHeight: 1.5 }}>Los <strong>tipos de habitación</strong> (individual, matrimonial, cuádruple…), cuántas tienes de cada una y su precio se editan en <a href={`/dashboard/habitaciones?posada=${posada.slug}`} style={{ color: '#E67E22', fontWeight: 700 }}>Habitaciones</a>. Si todas tus habitaciones cuestan lo mismo, puedes cambiar el precio aquí; si tienen precios distintos, cámbialos en Habitaciones (aquí se muestra el más barato).</p>
             <div className="field-row">
               <div className="field">
-                <label>Precio por noche (USD) *</label>
+                <label>Precio por noche (USDT) *</label>
                 <input type="number" value={precio} onChange={e => setPrecio(e.target.value)} required min="1" placeholder="80" />
               </div>
               <div className="field">

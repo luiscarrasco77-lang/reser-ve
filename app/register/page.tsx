@@ -152,7 +152,7 @@ function RegisterForm() {
               </button>
               <p style={{ fontSize: '0.74rem', color: '#5E6A7D', textAlign: 'center', marginTop: '0.8rem', lineHeight: 1.5 }}>
                 {t('Al crear tu cuenta aceptas los')} <a href="/terminos" target="_blank" style={{ color: '#B85A0D' }}>{t("Términos")}</a> {t('y la')} <a href="/privacidad" target="_blank" style={{ color: '#B85A0D' }}>{t("Política de privacidad")}</a>
-                {role === 'host' && <> {t('y las')} <a href="/posaderos#condiciones" target="_blank" style={{ color: '#B85A0D' }}>{t("condiciones para posaderos")}</a> ({t('10% por reserva confirmada, mismo precio y mismas ofertas que en otros canales, y comunicación dentro de la app')})</>}.
+                {role === 'host' && <> {t('y las')} <a href="/posaderos#condiciones" target="_blank" style={{ color: '#B85A0D' }}>{t("condiciones para posaderos")}</a> ({t('12% por reserva confirmada, mismo precio y mismas ofertas que en otros canales, y comunicación dentro de la app')})</>}.
               </p>
             </form>
 

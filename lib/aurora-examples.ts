@@ -21,13 +21,13 @@ export function auroraExamples(lang: 'es' | 'en', now = new Date()): string[] {
   const temporada = [...TEMPORADAS].sort((a, b) => ((a.m - m + 12) % 12) - ((b.m - m + 12) % 12))[0]
   return lang === 'en'
     ? [
-        `5 days of beach and adventure in ${mes(later)}, $500 budget`,
+        `5 days of beach and adventure in ${mes(later)}, 500 USDT budget`,
         temporada.en,
         `Romantic weekend by the sea in ${mes(next)}`,
         'I want to see Angel Falls and the tepuis, 6 days',
       ]
     : [
-        `5 días entre playa y aventura en ${mes(later)}, presupuesto $500`,
+        `5 días entre playa y aventura en ${mes(later)}, presupuesto 500 USDT`,
         temporada.es,
         `Fin de semana romántico frente al mar en ${mes(next)}`,
         'Quiero ver el Salto Ángel y los tepuyes, 6 días',

@@ -7,7 +7,7 @@ export const AI_MODEL = 'google/gemini-2.5-flash'
 
 // Comisión de RESER-VE sobre reservas confirmadas. La asume la posada; NUNCA se suma
 // al precio del viajero ni se le muestra.
-export const HOST_COMMISSION_RATE = 0.10
+export const HOST_COMMISSION_RATE = 0.12
 
 // Lo que recibe la posada de una reserva (ya descontada la comisión). Es lo que se le muestra al posadero.
 export function hostNet(total: number): number {

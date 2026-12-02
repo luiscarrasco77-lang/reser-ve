@@ -1279,7 +1279,7 @@ export default function Home() {
                     {!p.isDemo && <span className="g-rate">{p.reviews ? `★ ${p.rating}` : t('Nueva')}</span>}
                   </div>
                   <div className="g-meta">{p.destino} · {t(p.tipo)}</div>
-                  <div className="g-price">{t('desde')} <strong>${p.precio}</strong> {t('/noche')}</div>
+                  <div className="g-price">{t('desde')} <strong>{p.precio} USDT</strong> {t('/noche')}</div>
                 </a>
               ))}
           </div>
@@ -1307,7 +1307,7 @@ export default function Home() {
             <h3 className="porque-who">{t('Si tienes una posada')}</h3>
             <ul className="porque-list">
               {[
-                [t('Publicar es gratis'), t('Sin mensualidad ni costo de alta. Solo un 10% cuando recibes una reserva confirmada.')],
+                [t('Publicar es gratis'), t('Sin mensualidad ni costo de alta. Solo un 12% cuando recibes una reserva confirmada.')],
                 [t('Cobramos por ti y te pagamos'), t('El huésped paga como le resulte más fácil y tú recibes tu dinero sin perseguir a nadie.')],
                 [t('Tu sistema de reservas, incluido'), t('Calendario por habitación, recepción, pagos e informes, con tus reservas externas y Google Calendar sincronizados.')],
                 [t('Reservas sin riesgo'), t('El huésped paga antes de que aceptes, y hablas con él por un chat que queda registrado.')],
@@ -1346,7 +1346,7 @@ export default function Home() {
                 },
                 {
                   icon: <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--cacao)" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><rect x="1" y="4" width="22" height="16" rx="2" ry="2"/><line x1="1" y1="10" x2="23" y2="10"/></svg>,
-                  title:t('Pago en USD o Bs'), desc:t('Zelle, Pago Móvil (Bs a tasa Binance), Binance o tarjeta internacional')
+                  title:t('Pago en USDT o Bs'), desc:t('Zelle, Pago Móvil (Bs a tasa Binance), Binance o tarjeta internacional')
                 },
                 {
                   icon: <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--cacao)" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><polyline points="9 12 11 14 15 10"/></svg>,

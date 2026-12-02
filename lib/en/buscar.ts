@@ -50,7 +50,7 @@ export const buscar: Record<string, string> = {
   "SALIDA": "CHECK-OUT",
   "Agregar fecha": "Add date",
   "Selecciona un método": "Choose a method",
-  "Reservar · ${total} USD": "Book · ${total} USD",
+  "Reservar · {total} USDT": "Book · {total} USDT",
   "Reservar ahora": "Book now",
   "Anfitrión: {name}": "Host: {name}",
   "Posadero desde {y}": "Host since {y}",

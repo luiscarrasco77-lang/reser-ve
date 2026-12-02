@@ -322,7 +322,7 @@ export default async function PosaderosPage() {
             <div className="hero-eyebrow">{t("Para posaderos · Fase privada")}</div>
             <h1>{t('Publica tu posada')}<br/><em>{t('en RESER-VE')}</em></h1>
             <p className="hero-sub">
-              {t("Llega a viajeros de Venezuela y del exterior que buscan dónde quedarse. Publicar es gratis: solo pagas un 10% cuando recibes una reserva confirmada.")}
+              {t("Llega a viajeros de Venezuela y del exterior que buscan dónde quedarse. Publicar es gratis: solo pagas un 12% cuando recibes una reserva confirmada.")}
             </p>
             <div className="hero-btns">
               <a href="/register?role=host" className="btn-primary">
@@ -338,7 +338,7 @@ export default async function PosaderosPage() {
       <div className="section">
         <div className="sec-eyebrow">{t("Por qué RESER-VE")}</div>
         <h2 className="sec-title">{t("Un sistema completo para tu posada. Gratis.")}</h2>
-        <p className="sec-sub">{t("Todo lo que necesitas para gestionar tu posada en un solo lugar: calendario, cobros, recepción, estadísticas y más. Sin mensualidad: solo pagas el 10% de las reservas que te llegan por RESER-VE.")}</p>
+        <p className="sec-sub">{t("Todo lo que necesitas para gestionar tu posada en un solo lugar: calendario, cobros, recepción, estadísticas y más. Sin mensualidad: solo pagas el 12% de las reservas que te llegan por RESER-VE.")}</p>
         <div className="benefits-grid">
           {benefits.map(b => (
             <div key={b.title} className="benefit-card">
@@ -386,12 +386,12 @@ export default async function PosaderosPage() {
         <h2 className="sec-title">{t("Reglas simples, sin letra pequeña")}</h2>
         <div className="terms-grid">
           <div className="term"><div className="term-big">0 $</div><div className="term-t">{t('Publicar y mantener tu posada')}</div><p>{t('Sin mensualidad, sin costo de alta, sin permanencia. Puedes pausar tu publicación cuando quieras (al reactivarla pasa por una revisión rápida).')}</p></div>
-          <div className="term"><div className="term-big">10%</div><div className="term-t">{t('Solo por reserva confirmada')}</div><p>{t('Lo asume la posada; el viajero paga exactamente tu precio.')} <strong>{t('Tarifa fundadora:')}</strong> {t('si te unes en la fase privada, 10% garantizado 12 meses desde la apertura.')}</p></div>
+          <div className="term"><div className="term-big">12%</div><div className="term-t">{t('Solo por reserva confirmada')}</div><p>{t('Lo asume la posada; el viajero paga exactamente tu precio.')} <strong>{t('Tarifa fundadora:')}</strong> {t('si te unes en la fase privada, 12% garantizado 12 meses desde la apertura.')}</p></div>
           <div className="term"><div className="term-big">=</div><div className="term-t">{t('Paridad de precio')}</div><p>{t('El precio en RESER-VE debe ser el mismo que en tus otros canales, y si haces una oferta o promoción en otro lado, también debe estar aquí. Incumplirlo puede llevar a la suspensión.')}</p></div>
           <div className="term"><div className="term-big">{t('Chat')}</div><div className="term-t">{t('Todo por la app')}</div><p>{t('La comunicación con huéspedes se hace por el chat de RESER-VE. Así evitamos fraudes y protegemos a ambas partes.')}</p></div>
         </div>
         <div className="mvp-note">
-          <strong>{t('Estamos en fase privada (MVP).')}</strong> {t('Ya puedes crear tu cuenta y publicar tu posada; las reservas del público se abrirán en unas semanas, cuando terminemos de perfeccionar el proceso de pago y reserva. Las posadas fundadoras mantienen el 10% de comisión durante 12 meses tras la apertura y salen primero en el lanzamiento. Más adelante ofreceremos servicios opcionales de fotografía profesional y digitalización.')}
+          <strong>{t('Estamos en fase privada (MVP).')}</strong> {t('Ya puedes crear tu cuenta y publicar tu posada; las reservas del público se abrirán en unas semanas, cuando terminemos de perfeccionar el proceso de pago y reserva. Las posadas fundadoras mantienen el 12% de comisión durante 12 meses tras la apertura y salen primero en el lanzamiento. Más adelante ofreceremos servicios opcionales de fotografía profesional y digitalización.')}
           {' '}<a href="/docs/Guia-Posaderos-RESER-VE.pdf" target="_blank" rel="noopener">{t("Lee la guía completa para posaderos →")}</a>
         </div>
       </section>

@@ -191,7 +191,7 @@ function PlanningInner() {
                               ...(drag?.r.key === r.key && drag.moved ? { transform: `translate(${(r.kind === 'reserve' || r.kind === 'ical') ? 0 : Math.round(drag.dx / colW) * colW}px, ${drag.dy}px)`, zIndex: 20, opacity: .9, boxShadow: '0 10px 24px rgba(15,27,48,.3)', cursor: 'grabbing', pointerEvents: 'none' } : {}),
                             }}>
                             {r.status === 'en_casa' && '● '}{r.guestName}
-                            {r.kind === 'manual' && r.balanceUsd > 0 && span <= 14 && <span style={{ opacity: .85, fontWeight: 600 }}>· debe ${r.balanceUsd}</span>}
+                            {r.kind === 'manual' && r.balanceUsd > 0 && span <= 14 && <span style={{ opacity: .85, fontWeight: 600 }}>· debe {r.balanceUsd} USDT</span>}
                           </div>
                         )
                       })}

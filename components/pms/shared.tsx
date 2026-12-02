@@ -32,7 +32,7 @@ export const DOW = ['dom', 'lun', 'mar', 'mié', 'jue', 'vie', 'sáb']
 export const todayVE = () => new Date(Date.now() - 4 * 3600_000).toISOString().slice(0, 10)
 export function addDays(d: string, n: number) { const x = new Date(d + 'T00:00:00Z'); x.setUTCDate(x.getUTCDate() + n); return x.toISOString().slice(0, 10) }
 export function fmtDay(d: string, withYear = false) { const [y, m, day] = d.split('-').map(Number); return `${day} ${MONTHS[m - 1].slice(0, 3)}${withYear ? ` ${y}` : ''}` }
-export const usd = (n: number | null | undefined) => n == null ? '—' : '$' + n.toLocaleString('en-US', { minimumFractionDigits: Number.isInteger(n) ? 0 : 2, maximumFractionDigits: 2 })
+export const usd = (n: number | null | undefined) => n == null ? '—' : n.toLocaleString('en-US', { minimumFractionDigits: Number.isInteger(n) ? 0 : 2, maximumFractionDigits: 2 }) + ' USDT'
 export const bs = (n: number) => 'Bs ' + n.toLocaleString('es-VE', { minimumFractionDigits: 2, maximumFractionDigits: 2 })
 export const SOURCES = CHANNELS.filter(c => !['reserve', 'google', 'cerrado'].includes(c.key))
 export const STATUS: Record<Res['status'], { l: string; c: string; bg: string }> = {
@@ -208,7 +208,7 @@ export function ReservationForm({ data, initial, editing, onDone, onCancel }: {
           </div>
           <div className="pms-sec">Precio</div>
           <div className="pms-grid2">
-            <label className="pms-field">Total de la estadía (USD)<input type="number" min={0} step="0.01" className="pms-in" value={f.totalUsd} onChange={e => set({ totalUsd: e.target.value })} placeholder={suggested ? String(suggested) : ''} /></label>
+            <label className="pms-field">Total de la estadía (USDT)<input type="number" min={0} step="0.01" className="pms-in" value={f.totalUsd} onChange={e => set({ totalUsd: e.target.value })} placeholder={suggested ? String(suggested) : ''} /></label>
             <div className="pms-field" style={{ alignSelf: 'end' }}>
               {suggested > 0 && !f.totalUsd && <button type="button" className="pms-chip" onClick={() => set({ totalUsd: String(suggested) })}>Usar tarifa: {usd(suggested)}</button>}
               {data.rate && Number(f.totalUsd) > 0 && <div className="pms-muted" style={{ textTransform: 'none', letterSpacing: 0, fontWeight: 500 }}>≈ {bs(Number(f.totalUsd) * data.rate.usd)} (tasa del día)</div>}
@@ -219,7 +219,7 @@ export function ReservationForm({ data, initial, editing, onDone, onCancel }: {
               <div className="pms-sec">¿Ya te pagó algo? (opcional)</div>
               <div className="pms-grid2">
                 <label className="pms-field">Cómo<select className="pms-select" value={f.payMethod} onChange={e => set({ payMethod: e.target.value })}><option value="">— No todavía —</option>{METHODS.map(m => <option key={m.key} value={m.key}>{m.label}</option>)}</select></label>
-                <label className="pms-field">Monto (USD)<input type="number" min={0} step="0.01" className="pms-in" value={f.payAmount} onChange={e => set({ payAmount: e.target.value })} disabled={!f.payMethod} /></label>
+                <label className="pms-field">Monto (USDT)<input type="number" min={0} step="0.01" className="pms-in" value={f.payAmount} onChange={e => set({ payAmount: e.target.value })} disabled={!f.payMethod} /></label>
               </div>
               {f.payMethod && <label className="pms-field">Referencia<input className="pms-in" value={f.payRef} onChange={e => set({ payRef: e.target.value })} /></label>}
             </>
@@ -335,7 +335,7 @@ export function ReservationDrawer({ data, res, onClose, onChanged }: { data: Pms
                   <div className="pms-row"><span>Anticipo (lo paga a RESER-VE)</span><b>{usd(res.depositUsd)}</b></div>
                   <div className="pms-row"><span>Resto (te lo paga a ti al llegar)</span><b>{usd(Math.round((res.totalUsd - res.depositUsd) * 100) / 100)}{data.rate ? <span className="pms-muted" style={{ fontWeight: 500 }}> · {bs((res.totalUsd - res.depositUsd) * data.rate.usd)}</span> : null}</b></div>
                   <div className="pms-row"><span>Te transfiere RESER-VE</span><b>{usd(Math.round((res.depositUsd - (res.totalUsd - (res.incomeUsd ?? 0))) * 100) / 100)}</b></div>
-                </> : <div className="pms-row"><span>Recibes tú (total − 10%)</span><b>{usd(res.incomeUsd)}</b></div>}
+                </> : <div className="pms-row"><span>Recibes tú (total − 12%)</span><b>{usd(res.incomeUsd)}</b></div>}
                 <div className="pms-row"><span>{res.depositUsd != null ? 'Anticipo' : 'Estado del pago'}</span><b style={{ color: res.paymentStatus === 'pagado' ? '#0E9F6E' : '#B54708' }}>{res.paymentStatus === 'pagado' ? 'Pagado ✓' : res.paymentStatus === 'reportado' ? 'Verificando el pago' : res.status === 'solicitud' ? 'Responde la solicitud' : 'Esperando el pago (24 h)'}</b></div>
                 {res.depositUsd != null && res.paymentStatus === 'pagado' && (
                   <div style={{ background: '#FFFCF8', border: '1px dashed rgba(230,126,34,.4)', borderRadius: 12, padding: '.8rem', marginTop: '.7rem' }}>
@@ -369,8 +369,8 @@ export function ReservationDrawer({ data, res, onClose, onChanged }: { data: Pms
                     <div className="pms-grid2">
                       <select className="pms-select" value={pm.method} onChange={e => setPm(x => ({ ...x, method: e.target.value, currency: METHODS.find(m => m.key === e.target.value)?.bs ? 'bs' : 'usd' }))}>{METHODS.map(m => <option key={m.key} value={m.key}>{m.label}</option>)}</select>
                       <div style={{ display: 'flex', gap: '.4rem' }}>
-                        <input className="pms-in" style={{ flex: 1, minWidth: 0 }} type="number" min={0} step="0.01" placeholder={pm.currency === 'bs' ? 'Monto en Bs' : res.balanceUsd ? `Saldo ${res.balanceUsd}` : 'Monto USD'} value={pm.amount} onChange={e => setPm(x => ({ ...x, amount: e.target.value }))} />
-                        {METHODS.find(m => m.key === pm.method)?.bs && <select className="pms-select" value={pm.currency} onChange={e => setPm(x => ({ ...x, currency: e.target.value }))}><option value="bs">Bs</option><option value="usd">USD</option></select>}
+                        <input className="pms-in" style={{ flex: 1, minWidth: 0 }} type="number" min={0} step="0.01" placeholder={pm.currency === 'bs' ? 'Monto en Bs' : res.balanceUsd ? `Saldo ${res.balanceUsd}` : 'Monto USDT'} value={pm.amount} onChange={e => setPm(x => ({ ...x, amount: e.target.value }))} />
+                        {METHODS.find(m => m.key === pm.method)?.bs && <select className="pms-select" value={pm.currency} onChange={e => setPm(x => ({ ...x, currency: e.target.value }))}><option value="bs">Bs</option><option value="usd">USDT</option></select>}
                       </div>
                     </div>
                     {pm.currency === 'bs' && data.rate && Number(pm.amount) > 0 && <div className="pms-muted pms-small" style={{ marginTop: '.3rem' }}>= {usd(Math.round(Number(pm.amount) / data.rate.usd * 100) / 100)} a tasa del día {data.rate.usd.toLocaleString('es-VE')}</div>}

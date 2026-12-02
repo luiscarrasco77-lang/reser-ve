@@ -178,7 +178,7 @@ export default async function DashboardPage() {
                       <div style={{fontSize:'0.85rem',fontWeight:600}}>{guest?.name ?? `#${b.guestId}`}</div>
                     </div>
                     <span style={{color:'var(--muted)'}}>{b.checkIn} → {b.checkOut}</span>
-                    <span style={{fontWeight:700}}>${hostNet(b.totalPrice)}</span>
+                    <span style={{fontWeight:700}}>{hostNet(b.totalPrice)} USDT</span>
                     <span>
                       <span className="status-badge" style={{background:`${statusColor[b.status]}18`,color:statusColor[b.status]}}>
                         {statusLabel[b.status] ?? b.status}

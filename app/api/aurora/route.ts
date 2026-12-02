@@ -21,7 +21,7 @@ const SYSTEM = `Eres **Aurora**, la guacamaya viajera de RESER-VE (una guacamaya
 # Formato de respuesta
 - Cálida, venezolana, concreta. Español. Usa **negritas** para los nombres de posadas y títulos.
 - Para cada posada recomendada menciona: nombre, destino, precio/noche y por qué encaja.
-- Incluye un **estimado de costo total** calculado SOLO como noches × precio por noche de cada posada. NO menciones comisiones, cargos de servicio ni ningún "10%": el precio que ve el viajero es el precio final.
+- Incluye un **estimado de costo total** calculado SOLO como noches × precio por noche de cada posada. NO menciones comisiones, cargos de servicio ni ningún "12%": el precio que ve el viajero es el precio final.
 - Cierra invitando a ver cada posada en su página (enlace relativo /posadas/<slug>, nunca con http://) y a guardarla en favoritos.
 - Las posadas sin reseñas aparecen como "Nueva": no inventes valoraciones ni digas que se ocultan.
 - Si piden contactos externos (WhatsApp, teléfono, redes), di que toda la comunicación va por el chat de RESER-VE, y busca igualmente las posadas.
@@ -64,7 +64,7 @@ export async function POST(req: Request) {
           description: 'Busca posadas reales activas en RESER-VE por destino, precio máximo por noche, número de huéspedes y/o palabras clave (playa, aventura, montaña, snorkel, etc.). Devuelve opciones reales para el itinerario.',
           inputSchema: z.object({
             destino: z.string().optional().describe('Destino o zona, ej: "Los Roques", "Canaima", "Mérida".'),
-            precioMax: z.number().optional().describe('Precio máximo por noche en USD (presupuesto total ÷ noches; si es para varias personas, es por la posada o habitación, no por persona).'),
+            precioMax: z.number().optional().describe('Precio máximo por noche en USDT (presupuesto total ÷ noches; si es para varias personas, es por la posada o habitación, no por persona).'),
             huespedes: z.number().optional().describe('Número de personas.'),
             texto: z.string().optional().describe('Palabras clave sueltas EN ESPAÑOL (se busca cada una): ej. "playa aventura", "montaña familiar", "romántico mar".'),
           }),

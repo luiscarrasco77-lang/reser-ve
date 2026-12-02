@@ -44,7 +44,7 @@ export const auth: Record<string, string> = {
   "Al crear tu cuenta aceptas los": "By creating an account you accept the",
   "y la": "and the",
   "y las": "and the",
-  "10% por reserva confirmada, mismo precio y mismas ofertas que en otros canales, y comunicación dentro de la app": "10% per confirmed booking, same prices and offers as on other channels, and communication inside the app",
+  "12% por reserva confirmada, mismo precio y mismas ofertas que en otros canales, y comunicación dentro de la app": "12% per confirmed booking, same prices and offers as on other channels, and communication inside the app",
   "¿Ya tienes cuenta?": "Already have an account?",
   "No pudimos procesar la solicitud.": "We couldn't process the request.",
   "Error de conexión. Intenta de nuevo.": "Connection error. Please try again.",

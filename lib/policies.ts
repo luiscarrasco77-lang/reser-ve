@@ -1,4 +1,4 @@
-import { CANCEL_AFTER, CANCEL_PHRASES, CANCEL_WINDOWS } from './cancellation'
+import { CANCEL_AFTER, CANCEL_PHRASES, CANCEL_WINDOWS, isCancelPolicy, parseTiers, tiersError } from './cancellation'
 
 // Políticas predeterminadas para el formulario de posadas (al estilo de Airbnb y Booking).
 // Se guardan como frases normales en `politicas` (string[]), así la ficha no cambia y
@@ -115,6 +115,7 @@ export function parsePolicies(list: string[]): PolicyState {
   for (const raw of list) {
     const p = raw.trim()
     if (!p) continue
+    if (!values.cancelacion && isCancelPolicy(p)) { values.cancelacion = p; continue }
     const f = POLICY_FIELDS.find(f => !values[f.key] && f.options.includes(p))
     if (f) values[f.key] = p
     else if (EXTRA_SET.has(p)) extras.push(p)
@@ -128,7 +129,17 @@ export const REQUIRED_POLICIES: { key: string; prefix: RegExp; label: string }[]
   { key: 'checkin', prefix: /^check-in/i, label: 'Check-in' },
   { key: 'checkout', prefix: /^check-out/i, label: 'Check-out' },
   { key: 'pago', prefix: /^se paga/i, label: 'Pago' },
+  { key: 'cancelacion', prefix: /^(Cancelación|Reembolso|No reembolsable)/i, label: 'Cancelación' },
 ]
+// Error de la política de cancelación (plazos mal ordenados, etc.), o null si está bien.
+export function cancelPolicyError(list: string[]): string | null {
+  const p = list.find(isCancelPolicy)
+  if (!p) return null
+  const t = parseTiers(p)
+  if (t === 'none') return null
+  if (!t) return 'Revisa la política de cancelación: elige los plazos y porcentajes en el formulario.'
+  return tiersError(t)
+}
 export const missingPolicies = (s: PolicyState) => REQUIRED_POLICIES.filter(r => !s.values[r.key]).map(r => r.label)
 export const missingInList = (list: string[]) => REQUIRED_POLICIES.filter(r => !list.some(p => r.prefix.test(p))).map(r => r.label)
 

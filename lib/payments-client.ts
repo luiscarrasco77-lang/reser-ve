@@ -8,7 +8,7 @@ export const METHODS: { key: MethodKey; label: string; bs: boolean; fields: { ke
   { key: 'transferencia', label: 'Transferencia en bolívares', bs: true, fields: [{ key: 'banco', label: 'Banco' }, { key: 'cuenta', label: 'Número de cuenta' }, { key: 'titular', label: 'Titular' }, { key: 'documento', label: 'Cédula o RIF' }] },
   { key: 'binance', label: 'Binance (USDT)', bs: false, fields: [{ key: 'pay_id', label: 'Binance Pay ID' }, { key: 'correo', label: 'Correo de Binance' }] },
   { key: 'tarjeta', label: 'Tarjeta internacional', bs: false, fields: [{ key: 'enlace', label: 'Enlace de pago' }] },
-  { key: 'efectivo_usd', label: 'Efectivo (USD)', bs: false, fields: [] },
+  { key: 'efectivo_usd', label: 'Efectivo (USDT)', bs: false, fields: [] },
   { key: 'efectivo_bs', label: 'Efectivo (Bs)', bs: true, fields: [] },
   { key: 'otro', label: 'Otro', bs: false, fields: [{ key: 'detalle', label: 'Detalle' }] },
 ]

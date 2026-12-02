@@ -27,7 +27,7 @@ async function load(id: string) {
   return { b, p, userId, role, isGuest, session }
 }
 
-// Datos para pagar una reserva: montos (USD y Bs a la tasa Binance del día), cuentas de RESER-VE y pagos hechos.
+// Datos para pagar una reserva: montos (USDT y Bs a la tasa Binance del día), cuentas de RESER-VE y pagos hechos.
 export async function GET(_: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   const r = await load((await params).id)
   if ('error' in r) return r.error
@@ -79,7 +79,7 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ id:
   const committed = prev.filter(x => x.status !== 'rechazado').reduce((s, x) => s + x.amountUsd, 0)
   const remaining = round2(dueOnline(b) - committed)
   const amountUsd = round2(Number(body.amountUsd ?? remaining))
-  if (!(amountUsd > 0) || amountUsd > remaining + 0.01) return NextResponse.json({ error: `El monto debe ser mayor que 0 y como máximo ${remaining} USD` }, { status: 400 })
+  if (!(amountUsd > 0) || amountUsd > remaining + 0.01) return NextResponse.json({ error: `El monto debe ser mayor que 0 y como máximo ${remaining} USDT` }, { status: 400 })
 
   let proofMime: string | null = null, proofData: string | null = null
   if (typeof body.proof === 'string' && body.proof) {

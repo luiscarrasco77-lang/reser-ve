@@ -96,7 +96,7 @@ export default async function MisPosadasPage() {
                   }
                   <div className="posada-info">
                     <div className="posada-name">{p.nombre}</div>
-                    <div className="posada-meta">{p.destino} · {p.tipo} · ${p.precio}/noche</div>
+                    <div className="posada-meta">{p.destino} · {p.tipo} · {p.precio} USDT/noche</div>
                     <span className="status-badge" style={{ background: st.bg, color: st.color }}>
                       {st.icon} {st.label}
                     </span>

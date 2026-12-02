@@ -12,7 +12,7 @@ type BookingCard = {
 type Data = {
   porVerificar: { id: number; method: string; amountUsd: number; amountBs: number | null; rate: number | null; reference: string | null; hasProof: boolean; createdAt: string; booking: BookingCard | null }[]
   porLiquidar: (BookingCard & { payableFrom: string; due: boolean })[]
-  reembolsos: BookingCard[]
+  reembolsos: (BookingCard & { paid: number; paidMethod: string | null; policy: string | null; refundPct: number; suggestedRefund: number; paidBs: boolean })[]
   esperandoPago: BookingCard[]
   historial: { id: number; kind: string; method: string; amountUsd: number; status: string; reference: string | null; code: string; createdAt: string }[]
   cuentas: { metodo: string; datos: Record<string, string>; activo: boolean }[]
@@ -20,7 +20,7 @@ type Data = {
   ganadoMes: number
 }
 type Tab = 'verificar' | 'liquidar' | 'esperando' | 'reembolsos' | 'historial' | 'cuentas'
-const money = (n: number) => '$' + n.toLocaleString('en-US', { maximumFractionDigits: 2 })
+const money = (n: number) => n.toLocaleString('en-US', { maximumFractionDigits: 2 }) + ' USDT'
 const label = (k: string) => METHODS.find(m => m.key === k)?.label ?? k
 
 export default function AdminPagos() {
@@ -109,13 +109,17 @@ export default function AdminPagos() {
       {tab === 'reembolsos' && (data.reembolsos.length === 0 ? <Empty>No hay reembolsos pendientes.</Empty> : data.reembolsos.map(b => (
         <div className="card" key={b.id}>
           <div><b>{b.code}</b> · {b.posada} · {b.guest} ({b.guestEmail}) · pagó {money(b.deposit ?? b.total)}{b.deposit != null && ' (anticipo)'}</div>
-          <div className="note small">Reserva cancelada con pago recibido. Calcula el reembolso según la política de cancelación de la posada.</div>
+          <div className="note small">
+            Política: <b>{b.policy ?? 'sin política'}</b>. Según cuándo se canceló, corresponde devolver el <b>{b.refundPct}%</b> de lo pagado ({money(b.paid)}): <b>{money(b.suggestedRefund)}</b>.
+            {' '}Se devuelve por el <b>mismo método con que pagó</b>{b.paidMethod ? <> ({label(b.paidMethod)}{b.paidBs ? ', en bolívares por el mismo monto en Bs' : ''})</> : ''}. Si canceló la posada, se devuelve el 100%.
+            {' '}Si fue con tarjeta, la comisión del procesador no se recupera y se le descuenta a la posada.
+          </div>
           <div className="actions">
-            <input type="number" placeholder="Monto a devolver (USD)" value={f(`r${b.id}`).amount ?? ''} onChange={e => setF(`r${b.id}`, { amount: e.target.value })} />
-            <select value={f(`r${b.id}`).method} onChange={e => setF(`r${b.id}`, { method: e.target.value })}><option value="">Método…</option>{['zelle', 'pago_movil', 'transferencia', 'binance', 'tarjeta'].map(k => <option key={k} value={k}>{label(k)}</option>)}</select>
+            <input type="number" placeholder="Monto a devolver (USDT)" value={f(`r${b.id}`).amount ?? String(b.suggestedRefund)} onChange={e => setF(`r${b.id}`, { amount: e.target.value })} />
+            <select value={f(`r${b.id}`).method || b.paidMethod || ''} onChange={e => setF(`r${b.id}`, { method: e.target.value })}><option value="">Método…</option>{['zelle', 'pago_movil', 'transferencia', 'binance', 'tarjeta', 'sepa'].map(k => <option key={k} value={k}>{label(k)}</option>)}</select>
             <input placeholder="Referencia" value={f(`r${b.id}`).reference} onChange={e => setF(`r${b.id}`, { reference: e.target.value })} />
             <label className="small"><input type="checkbox" checked={!!f(`r${b.id}`).payHost} onChange={e => setF(`r${b.id}`, { payHost: e.target.checked })} /> La posada cobra la penalidad (lo no devuelto, menos comisión)</label>
-            <button className="ok" disabled={!!busy || !f(`r${b.id}`).method || !f(`r${b.id}`).amount} onClick={() => act({ action: 'refund', bookingId: b.id, amountUsd: Number(f(`r${b.id}`).amount), method: f(`r${b.id}`).method, reference: f(`r${b.id}`).reference, payHost: !!f(`r${b.id}`).payHost }, `rf${b.id}`)}>Registrar reembolso</button>
+            <button className="ok" disabled={!!busy || !(f(`r${b.id}`).method || b.paidMethod) || !(f(`r${b.id}`).amount ?? b.suggestedRefund)} onClick={() => act({ action: 'refund', bookingId: b.id, amountUsd: Number(f(`r${b.id}`).amount ?? b.suggestedRefund), method: f(`r${b.id}`).method || b.paidMethod, reference: f(`r${b.id}`).reference, payHost: !!f(`r${b.id}`).payHost }, `rf${b.id}`)}>Registrar reembolso</button>
           </div>
         </div>
       )))}
@@ -133,7 +137,7 @@ export default function AdminPagos() {
             const m = data.methods.find(x => x.key === c.metodo)!
             return (
               <div key={c.metodo} className="acct">
-                <label className="tog"><input type="checkbox" checked={c.activo} onChange={e => setCuentas(cs => cs.map((x, j) => j === i ? { ...x, activo: e.target.checked } : x))} /> <b>{m.label}</b> {m.bs ? <span className="muted small">(cobro en bolívares a tasa Binance del día)</span> : <span className="muted small">(cobro en USD)</span>}</label>
+                <label className="tog"><input type="checkbox" checked={c.activo} onChange={e => setCuentas(cs => cs.map((x, j) => j === i ? { ...x, activo: e.target.checked } : x))} /> <b>{m.label}</b> {m.bs ? <span className="muted small">(cobro en bolívares a tasa Binance del día)</span> : <span className="muted small">(cobro en USDT)</span>}</label>
                 <div className="fields">{m.fields.map(fl => <input key={fl.key} placeholder={fl.label} value={c.datos[fl.key] ?? ''} onChange={e => setCuentas(cs => cs.map((x, j) => j === i ? { ...x, datos: { ...x.datos, [fl.key]: e.target.value } } : x))} />)}</div>
               </div>
             )

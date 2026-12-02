@@ -66,7 +66,7 @@ export const viajero: Record<string, string> = {
   "Reservas activas ({n})": "Active bookings ({n})",
   "{n} estrellas": "{n} stars",
   "¿Cómo fue tu experiencia?": "How was your experience?",
-  "El posadero te enviará sus datos de pago{method} por el chat de RESER-VE. Monto: ${total} USD · referencia {code}. Paga solo a datos recibidos dentro de la app.": "The host will send you their payment details{method} through the RESER-VE chat. Amount: ${total} USD · reference {code}. Only pay to details received inside the app.",
+  "El posadero te enviará sus datos de pago{method} por el chat de RESER-VE. Monto: {total} USDT · referencia {code}. Paga solo a datos recibidos dentro de la app.": "The host will send you their payment details{method} through the RESER-VE chat. Amount: {total} USDT · reference {code}. Only pay to details received inside the app.",
   "{n} noches": "{n} nights",
   "{n} noche": "{n} night",
   "{n} huéspedes": "{n} guests",
@@ -103,4 +103,7 @@ export const viajero: Record<string, string> = {
   "Nota interna · solo la ve el equipo": "Internal note · only the team sees it",
   "Abrimos tu caso con el equipo de RESER-VE. Una persona del equipo te responderá aquí mismo muy pronto y te avisaremos por correo. Si quieres, añade abajo más detalles.": "We opened your case with the RESER-VE team. A person from the team will reply right here very soon and we'll let you know by email. If you like, add more details below.",
   "Cómo llegar:": "How to get there:",
+  "Para estas fechas ya no hay reembolso si cancelas.": "For these dates there is no longer a refund if you cancel.",
+  "Si cancelas hasta el {d}, se te devuelve el {p}%": "If you cancel by {d}, you get {p}% back",
+  "hasta el {d}, el {p}%": "by {d}, {p}%",
 }

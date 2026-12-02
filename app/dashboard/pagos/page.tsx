@@ -13,7 +13,7 @@ type Row = {
 type Data = { posadas: { id: number; slug: string; nombre: string; datosPago: Acc[]; pagoModalidad: string; anticipoPct: number }[]; rows: Row[]; porRecibir: number; recibido: number }
 
 const PAYOUT = METHODS.filter(m => ['zelle', 'binance', 'pago_movil'].includes(m.key)) // cómo le pagamos a las posadas
-const money = (n: number) => '$' + n.toLocaleString('en-US', { maximumFractionDigits: 2 })
+const money = (n: number) => n.toLocaleString('en-US', { maximumFractionDigits: 2 }) + ' USDT'
 
 function estado(r: Row): { l: string; c: string } {
   if (r.status === 'cancelled' && r.paymentStatus !== 'reembolsado') return { l: 'Cancelada', c: 'gray' }
@@ -86,7 +86,7 @@ export default function PagosPosadero() {
           <div><b>1 · Confirmas</b>Aceptas la solicitud desde Reservas.</div>
           <div><b>2 · El huésped paga</b>A RESER-VE, en 24 h. Si no paga, la reserva se libera sola.</div>
           <div><b>3 · Llega tu huésped</b>La reserva ya está pagada y asegurada.</div>
-          <div><b>4 · Te pagamos</b>Al recibir el dinero (o al vencer el plazo de cancelación): lo cobrado − 10% del total.</div>
+          <div><b>4 · Te pagamos</b>Al recibir el dinero (o al vencer el plazo de cancelación): lo cobrado − 12% del total.</div>
         </div>
         {!data ? <p className="muted">Cargando…</p> : (
           <>

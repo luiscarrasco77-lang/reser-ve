@@ -52,7 +52,7 @@ export const catalog: Record<string, string> = {
   'Pago Móvil': 'Pago Móvil',
   'Transferencia': 'Bank transfer',
   'Transferencia bancaria': 'Bank transfer',
-  'Efectivo USD': 'Cash (USD)',
+  'Efectivo USDT': 'Cash (USDT)',
   'Efectivo Bs': 'Cash (Bs)',
   'Binance / USDT': 'Binance / USDT',
   'Zinli': 'Zinli',

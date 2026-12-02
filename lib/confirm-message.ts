@@ -8,7 +8,7 @@ export const CONFIRM_VARS: { key: string; label: string }[] = [
   { key: 'salida', label: 'Fecha de salida' },
   { key: 'noches', label: 'Noches' },
   { key: 'huespedes', label: 'Número de huéspedes' },
-  { key: 'total', label: 'Total en USD' },
+  { key: 'total', label: 'Total en USDT' },
   { key: 'metodo', label: 'Método de pago' },
   { key: 'codigo', label: 'Código de reserva' },
   { key: 'direccion', label: 'Dirección y cómo llegar' },

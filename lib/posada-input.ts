@@ -1,4 +1,4 @@
-import { missingInList } from './policies'
+import { cancelPolicyError, missingInList } from './policies'
 import { DESTINOS } from './destinos-form'
 // Validación y lista blanca de campos de una posada (alta y edición por el posadero).
 // Nunca incluye status, hostId, rating, reviews ni slug.
@@ -44,7 +44,7 @@ export function parsePosadaInput(body: any, partial = false): Result {
   }
   if (!partial || has('precio')) {
     const v = Number(body.precio)
-    if (!Number.isInteger(v) || v < 1 || v > 10000) return { ok: false, error: 'El precio por noche debe ser un número entre 1 y 10.000 USD' }
+    if (!Number.isInteger(v) || v < 1 || v > 10000) return { ok: false, error: 'El precio por noche debe ser un número entre 1 y 10.000 USDT' }
     d.precio = v
   }
   // Dirección exacta y cómo llegar: obligatoria al registrar.
@@ -109,7 +109,7 @@ export function parsePosadaInput(body: any, partial = false): Result {
     if (raw === null || raw === '' || raw === undefined || Number(raw) === 0) d.enteraPrecio = null
     else {
       const v = Number(raw)
-      if (!Number.isInteger(v) || v < 1 || v > 50000) return { ok: false, error: 'El precio de la posada entera debe ser un número entre 1 y 50.000 USD' }
+      if (!Number.isInteger(v) || v < 1 || v > 50000) return { ok: false, error: 'El precio de la posada entera debe ser un número entre 1 y 50.000 USDT' }
       d.enteraPrecio = v
     }
   }
@@ -119,6 +119,8 @@ export function parsePosadaInput(body: any, partial = false): Result {
   if (Array.isArray(d.politicas)) {
     const faltan = missingInList(d.politicas as string[])
     if (faltan.length) return { ok: false, error: `Elige ${faltan.join(', ')} en las políticas de la posada (son obligatorias).` }
+    const ce = cancelPolicyError(d.politicas as string[])
+    if (ce) return { ok: false, error: ce }
   }
   const texts = [d.nombre, d.descripcion, ...((d.politicas as string[]) ?? [])].filter(Boolean).map(String)
   if (texts.some(hasContactInfo)) {

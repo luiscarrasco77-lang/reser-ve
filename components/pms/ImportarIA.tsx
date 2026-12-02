@@ -161,7 +161,7 @@ export default function ImportarIA({ posada, onSaved }: { posada: string; onSave
                   </select>
                 </label>
                 <label>Personas<input type="number" min={1} max={50} value={r.guests ?? ''} onChange={e => upd(r.id, { guests: e.target.value ? Number(e.target.value) : null })} /></label>
-                <label>Total USD<input type="number" min={0} step="0.01" value={r.totalUsd ?? ''} onChange={e => upd(r.id, { totalUsd: e.target.value ? Number(e.target.value) : null })} /></label>
+                <label>Total USDT<input type="number" min={0} step="0.01" value={r.totalUsd ?? ''} onChange={e => upd(r.id, { totalUsd: e.target.value ? Number(e.target.value) : null })} /></label>
                 <label className="ia-wide">Nota<input value={r.note} onChange={e => upd(r.id, { note: e.target.value })} /></label>
               </div>
               {r.start && r.end && <div className="ia-sum">{fmt(r.start)} → {fmt(r.end)}</div>}

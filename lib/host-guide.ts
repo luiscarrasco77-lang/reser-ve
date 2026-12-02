@@ -17,7 +17,7 @@ export const HOST_GUIDE: GuideSection[] = [
     id: 'empezar', icon: '🏁', t: 'Primeros pasos (una sola vez, unos 10 minutos)',
     intro: 'Antes de anotar reservas, deja tu posada lista.',
     pasos: [
-      'Entra a **Mi posada** y toca **Mis habitaciones y precios**. Carga lo que tienes, por ejemplo “**3 Matrimonial**, 2 personas, $40” y “**1 Cuádruple**, 4 personas, $70”. Si quieres, ponle nombre a cada una (“Cabaña Azul”).',
+      'Entra a **Mi posada** y toca **Mis habitaciones y precios**. Carga lo que tienes, por ejemplo “**3 Matrimonial**, 2 personas, 40 USDT” y “**1 Cuádruple**, 4 personas, 70 USDT”. Si quieres, ponle nombre a cada una (“Cabaña Azul”).',
       'Elige si cobras **por habitación** o **por persona**. Si alquilas también la casa completa, marca **Permitir alquilar la posada entera** y pon su precio por noche.',
       'Abajo, en **Servicios adicionales**, añade lo que el huésped puede sumar al reservar: desayuno, traslado, tours…',
       'Entra a **Cobros** y escribe dónde quieres recibir tu dinero: Zelle, Binance (USDT) o Pago Móvil.',
@@ -124,7 +124,7 @@ export const HOST_GUIDE: GuideSection[] = [
     pasos: [
       '**Reservas que anotas tú:** abre la reserva y, en **Anotar un pago**, elige cómo te pagó (Zelle, Pago Móvil, efectivo…) y el monto. El saldo pendiente se calcula solo.',
       'Si te pagaron en **bolívares**, escribe el monto en Bs: el sistema lo pasa a dólares con la tasa Binance del día.',
-      '**Reservas de RESER-VE:** el huésped nos paga el 100% al reservar y te transferimos lo cobrado menos el 10% en cuanto lo recibimos (si aceptas cancelaciones, al vencer el plazo para cancelar).',
+      '**Reservas de RESER-VE:** el huésped nos paga el 100% al reservar y te transferimos lo cobrado menos el 12% en cuanto lo recibimos (si aceptas cancelaciones, al vencer el plazo para cancelar).',
       'En **Cobros** eliges dónde recibes ese dinero: **Zelle o Binance (USDT) en dólares, o Pago Móvil en bolívares a la tasa del día**. Ahí ves también cada pago que te hicimos.',
     ],
     link: { href: '/dashboard/pagos', l: 'Ir a Cobros' },
