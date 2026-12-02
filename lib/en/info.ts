@@ -132,7 +132,7 @@ export const info: Record<string, string> = {
   "Destinos": "Destinations",
   "posadas disponibles": "posadas available",
   "Flexible": "Flexible",
-  "USDT, bolívares, Zelle, Binance y más": "USDT, bolívars, Zelle, Binance and more",
+  "USD, bolívares, Zelle, Binance y más": "USD, bolívars, Zelle, Binance and more",
   "Boutique": "Boutique",
   "estancias locales y auténticas": "local, authentic stays",
   "Alojamientos": "Stays",
@@ -179,6 +179,6 @@ export const info: Record<string, string> = {
   "Hablas con cada huésped desde RESER-VE, todo queda registrado. Solo opina quien se alojó de verdad.": "You talk to each guest through RESER-VE and everything is recorded. Only people who actually stayed can review.",
   "Ayuda siempre a mano": "Help always at hand",
   "Chigüi, nuestro asistente, te explica cualquier pantalla con palabras sencillas. Un manual paso a paso y, si lo necesitas, una persona del equipo.": "Chigüi, our assistant, explains any screen in plain words. A step-by-step manual and, if you need it, a person from the team.",
-  "¿Qué es USDT? ¿Por qué los precios están en USDT?": "What is USDT? Why are prices in USDT?",
-  "USDT es un dólar digital (una «stablecoin»): 1 USDT vale siempre 1 dólar estadounidense. Mostramos los precios en USDT porque así los ves igual estés en Venezuela o fuera. No necesitas tener USDT: puedes pagar con Zelle, tarjeta internacional, transferencia en Europa (en euros), Pago Móvil en bolívares o, si quieres, con USDT por Binance.": "USDT is a digital dollar (a “stablecoin”): 1 USDT is always worth 1 US dollar. We show prices in USDT so you see the same price whether you are in Venezuela or abroad. You don't need to own USDT: you can pay by Zelle, international card, bank transfer in Europe (in euros), Pago Móvil in bolívars or, if you like, with USDT via Binance.",
+  "¿Qué es USDT? ¿Por qué los precios están en USDT?": "What is USD? Why are prices in USD?",
+  "USDT es un dólar digital (una «stablecoin»): 1 USDT vale siempre 1 dólar estadounidense. Mostramos los precios en USDT porque así los ves igual estés en Venezuela o fuera. No necesitas tener USDT: puedes pagar con Zelle, tarjeta internacional, transferencia en Europa (en euros), Pago Móvil en bolívares o, si quieres, con USDT por Binance.": "USD is a digital dollar (a “stablecoin”): 1 USDT is always worth 1 US dollar. We show prices in USD so you see the same price whether you are in Venezuela or abroad. You don't need to own USD: you can pay by Zelle, international card, bank transfer in Europe (in euros), Pago Móvil in bolívars or, if you like, with USD via Binance.",
 }

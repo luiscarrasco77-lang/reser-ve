@@ -142,8 +142,8 @@ export async function emailHostNewBooking(opts: {
       <div class="row"><span>Noches</span><strong>${opts.nights}</strong></div>
       <div class="row"><span>Huéspedes</span><strong>${opts.guestCount}</strong></div>
       <div class="divider"></div>
-      <div class="row"><span>Precio que paga el huésped</span><strong>${opts.totalPrice} USDT</strong></div>
-      <div class="total"><span>Tu ingreso</span><span>${hostNet(opts.totalPrice)} USDT</span></div>
+      <div class="row"><span>Precio que paga el huésped</span><strong>$${opts.totalPrice}</strong></div>
+      <div class="total"><span>Tu ingreso</span><span>$${hostNet(opts.totalPrice)}</span></div>
       ${opts.notes ? `<div class="info-box"><strong>Nota del viajero:</strong> ${esc(opts.notes)}</div>` : ''}
       <div class="info-box"><strong>Próximos pasos:</strong> revisa que tengas la habitación libre esas fechas y acéptala o recházala desde tu panel. El huésped no te paga nada a ti: el dinero lo tiene RESER-VE y te lo pasamos cuando aceptes (o al vencer tu plazo de cancelación).</div>
       <a href="${SITE_URL}/dashboard/solicitudes" class="btn">Responder la solicitud →</a>
@@ -182,8 +182,8 @@ export async function emailGuestBookingReceived(opts: {
       <div class="row"><span>Check-out</span><strong>${esc(opts.checkOut)}</strong></div>
       <div class="row"><span>Noches</span><strong>${opts.nights}</strong></div>
       <div class="divider"></div>
-      <div class="total"><span>Total</span><span>${opts.totalPrice} USDT</span></div>
-      ${opts.dueUsd != null && opts.dueUsd < opts.totalPrice ? `<div class="row"><span>A pagar ahora (anticipo)</span><strong>${opts.dueUsd} USDT</strong></div>` : ''}
+      <div class="total"><span>Total</span><span>$${opts.totalPrice}</span></div>
+      ${opts.dueUsd != null && opts.dueUsd < opts.totalPrice ? `<div class="row"><span>A pagar ahora (anticipo)</span><strong>$${opts.dueUsd}</strong></div>` : ''}
       <div class="info-box">Pagas con Zelle, Pago Móvil (en bolívares a la tasa Binance del día), Binance o tarjeta internacional. El dinero queda retenido en RESER-VE hasta que el posadero acepte. Nunca le pagues a nadie por fuera de RESER-VE.</div>
       <a href="${payUrl}" class="btn">Pagar mi reserva →</a>
     </div>
@@ -210,7 +210,7 @@ export async function emailGuestBookingConfirmed(opts: {
   const dep = opts.depositUsd != null && opts.depositUsd < opts.totalPrice ? opts.depositUsd : null
 
   const payUrl = opts.bookingId ? `${SITE_URL}/reserva/${opts.bookingId}/pagar` : `${SITE_URL}/mis-reservas`
-  const instruccion = `Paga tu reserva <strong>a RESER-VE</strong> en las próximas ${opts.payHours ?? 24} horas: Zelle, Pago Móvil, Binance o tarjeta internacional (según disponibilidad), con el monto en dólares o en bolívares a la tasa Binance del día. ${dep != null ? `Ahora solo pagas el <strong>anticipo de ${dep} USDT</strong>; el resto (${Math.round((opts.totalPrice - dep) * 100) / 100} USDT) lo pagas en la posada al llegar, en dólares o en bolívares. ` : ''}Si cancelas dentro del plazo que fija la posada, te devolvemos tu dinero según su política. Nunca le pagues a nadie por fuera de RESER-VE.`
+  const instruccion = `Paga tu reserva <strong>a RESER-VE</strong> en las próximas ${opts.payHours ?? 24} horas: Zelle, Pago Móvil, Binance o tarjeta internacional (según disponibilidad), con el monto en dólares o en bolívares a la tasa Binance del día. ${dep != null ? `Ahora solo pagas el <strong>anticipo de $${dep}</strong>; el resto ($${Math.round((opts.totalPrice - dep) * 100) / 100}) lo pagas en la posada al llegar, en dólares o en bolívares. ` : ''}Si cancelas dentro del plazo que fija la posada, te devolvemos tu dinero según su política. Nunca le pagues a nadie por fuera de RESER-VE.`
 
   const html = baseHtml(`
     <div class="card">
@@ -225,9 +225,9 @@ export async function emailGuestBookingConfirmed(opts: {
       <div class="row"><span>Check-out</span><strong>${esc(opts.checkOut)}</strong></div>
       <div class="row"><span>Noches</span><strong>${opts.nights}</strong></div>
       <div class="divider"></div>
-      <div class="total"><span>${dep != null ? (opts.payHours ? 'Anticipo a pagar ahora' : 'Anticipo') : (opts.payHours ? 'Total a pagar' : 'Total')}</span><span>${dep ?? opts.totalPrice} USDT</span></div>${dep != null ? `<div class="row"><span>Total de la estadía</span><strong>${opts.totalPrice} USDT</strong></div>` : ''}
+      <div class="total"><span>${dep != null ? (opts.payHours ? 'Anticipo a pagar ahora' : 'Anticipo') : (opts.payHours ? 'Total a pagar' : 'Total')}</span><span>$${dep ?? opts.totalPrice}</span></div>${dep != null ? `<div class="row"><span>Total de la estadía</span><strong>$${opts.totalPrice}</strong></div>` : ''}
       ${opts.payHours ? `<div class="info-box"><strong>Cómo pagar:</strong><br/>${instruccion}</div>
-      <a class="btn" href="${payUrl}">Pagar mi reserva</a>` : `${dep != null ? `<div class="info-box">El resto (${Math.round((opts.totalPrice - dep) * 100) / 100} USDT) lo pagas en la posada al llegar.</div>` : ''}<a class="btn" href="${SITE_URL}/mis-reservas">Ver mi reserva</a>`}
+      <a class="btn" href="${payUrl}">Pagar mi reserva</a>` : `${dep != null ? `<div class="info-box">El resto ($${Math.round((opts.totalPrice - dep) * 100) / 100}) lo pagas en la posada al llegar.</div>` : ''}<a class="btn" href="${SITE_URL}/mis-reservas">Ver mi reserva</a>`}
       ${opts.hostNotes ? `<div class="info-box" style="margin-top:0.75rem"><strong>Mensaje del posadero:</strong><br/>${esc(opts.hostNotes).replace(/\n/g, '<br/>')}</div>` : ''}
     </div>
   `)
@@ -374,7 +374,7 @@ export async function emailPosadaLead(opts: {
       <div class="row"><span>Destino</span><strong>${esc(opts.destino)}</strong></div>
       <div class="row"><span>Tipo</span><strong>${esc(opts.tipo)}</strong></div>
       <div class="row"><span>Habitaciones</span><strong>${esc(opts.habitaciones)} · ${esc(opts.capacidad)} personas</strong></div>
-      <div class="row"><span>Precio base</span><strong>${esc(opts.precio)} USDT/noche</strong></div>
+      <div class="row"><span>Precio base</span><strong>$${esc(opts.precio)}/noche</strong></div>
       <div class="row"><span>Servicios</span><strong>${esc(opts.servicios.join(', ')) || '—'}</strong></div>
       <div class="divider"></div>
       <div class="row"><span>Posadero/a</span><strong>${esc(opts.nombrePosadero)}</strong></div>
@@ -408,7 +408,7 @@ export async function emailAdminPosadaPending(opts: {
       <div class="sub">Un posadero acaba de enviar su posada. Revísala y apruébala para que aparezca en el buscador.</div>
       <div class="row"><span>Posada</span><strong>${esc(opts.nombre)}</strong></div>
       <div class="row"><span>Destino</span><strong>${esc(opts.destino)}</strong></div>
-      <div class="row"><span>Precio</span><strong>${esc(opts.precio)} USDT/noche</strong></div>
+      <div class="row"><span>Precio</span><strong>$${esc(opts.precio)}/noche</strong></div>
       <div class="row"><span>Posadero/a</span><strong>${esc(opts.hostName)} · ${esc(opts.hostEmail)}</strong></div>
       <a href="${SITE_URL}/admin" class="btn">Revisar en el panel →</a>
     </div>
@@ -437,7 +437,7 @@ export async function emailAdminPosadaEdited(opts: {
       <div class="title">Posada publicada editada</div>
       <div class="sub">${esc(opts.hostName)} modificó <strong>${esc(opts.nombre)}</strong> (${esc(opts.destino)}). Los cambios ya están visibles: revísalos.</div>
       <div class="row"><span>Cambios</span><strong>${esc(campos)}</strong></div>
-      <div class="row"><span>Precio actual</span><strong>${opts.precio} USDT/noche</strong></div>
+      <div class="row"><span>Precio actual</span><strong>$${opts.precio}/noche</strong></div>
       <a href="${SITE_URL}/posadas/${opts.slug}" class="btn">Ver la posada →</a>
     </div>
   `)
@@ -541,7 +541,7 @@ export async function emailHostPosadaRejected(opts: {
 }
 
 // ─── Cobro centralizado ───────────────────────────────────────────────────────
-const usd = (n: number) => `${n.toLocaleString('en-US', { minimumFractionDigits: 0, maximumFractionDigits: 2 })} USDT`
+const usd = (n: number) => `$${n.toLocaleString('en-US', { minimumFractionDigits: 0, maximumFractionDigits: 2 })}`
 
 export async function emailAdminPaymentReported(opts: { to: string[]; bookingCode: string; posadaNombre: string; guestName: string; method: string; amountUsd: number; amountBs?: number | null; reference?: string | null }) {
   const resend = getResend()

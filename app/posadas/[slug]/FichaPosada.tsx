@@ -14,7 +14,6 @@ import { ratingText } from '@/lib/rating'
 import { PAGO_PUBLICO } from '@/lib/payments-client'
 import { isEntera, extraUnidad, nightlyPrice, suggest, type Extra, type PrecioModo, type RoomOffer } from '@/lib/room-types'
 import { useLang } from '@/components/LangProvider'
-import UsdtHint from '@/components/UsdtHint'
 
 // Convierte la respuesta de /api/posadas/[slug] (campos planos de la BD) a la forma Posada.
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -157,7 +156,7 @@ export default function FichaPosada({ initial = null }: { initial?: Record<strin
           image: posada.imgs?.map(i => i.startsWith('http') ? i : `${SITE_URL}${i}`),
           address: { '@type': 'PostalAddress', addressLocality: posada.destino, addressCountry: 'VE' },
           geo: { '@type': 'GeoCoordinates', latitude: posada.lat, longitude: posada.lng },
-          priceRange: `${posada.precio} USDT`,
+          priceRange: `$${posada.precio}`,
           ...(posada.reviews > 0 ? { aggregateRating: { '@type': 'AggregateRating', ratingValue: posada.rating, reviewCount: posada.reviews } } : {}),
         }) }}
       />
@@ -348,7 +347,7 @@ export default function FichaPosada({ initial = null }: { initial?: Record<strin
 
         <div className="m-book">
           <div className="m-book-price">
-            <strong>{noches > 0 && porNoche ? porNoche * noches : (desde ?? posada.precio)} USDT</strong>
+            <strong>${noches > 0 && porNoche ? porNoche * noches : (desde ?? posada.precio)}</strong>
             <span>{noches > 0 && porNoche ? t(noches > 1 ? '{n} noches' : '{n} noche', { n: noches }) : t('noche')}{desde != null && offers!.length > 1 && !(noches > 0) ? ` · ${t('desde')}` : ''}</span>
             {fechaEntrada && fechaSalida ? <em>{fechaEntrada.slice(8)}/{fechaEntrada.slice(5, 7)} – {fechaSalida.slice(8)}/{fechaSalida.slice(5, 7)}</em> : <em>{t('Elige tus fechas')}</em>}
           </div>
@@ -416,7 +415,7 @@ export default function FichaPosada({ initial = null }: { initial?: Record<strin
                       <div className="hab-d">{t('Todas las habitaciones, solo para tu grupo · hasta {n} personas', { n: o.capacity })}</div>
                       {fechaEntrada && fechaSalida && <div className={`hab-l${o.libres ? '' : ' no'}`}>{o.libres ? t('Disponible entera en tus fechas') : t('No disponible entera en tus fechas')}</div>}
                     </div>
-                    <div className="hab-p">{o.precio} USDT<span>{t('por noche')}</span></div>
+                    <div className="hab-p">${o.precio}<span>{t('por noche')}</span></div>
                   </div>
                 ) : (
                   <div className="hab-fila" key={o.key}>
@@ -425,7 +424,7 @@ export default function FichaPosada({ initial = null }: { initial?: Record<strin
                       <div className="hab-d">{t(o.capacity === 1 ? 'Para {n} persona' : 'Para {n} personas', { n: o.capacity })}{o.camas ? ` · ${t(o.camas)}` : ''}</div>
                       {fechaEntrada && fechaSalida && <div className={`hab-l${o.libres ? '' : ' no'}`}>{o.libres ? t('{n} disponibles', { n: o.libres }) : t('No disponible en tus fechas')}</div>}
                     </div>
-                    <div className="hab-p">{o.precio} USDT<span>{unidadPrecio}</span></div>
+                    <div className="hab-p">${o.precio}<span>{unidadPrecio}</span></div>
                   </div>
                 ))}
               </div>
@@ -436,7 +435,7 @@ export default function FichaPosada({ initial = null }: { initial?: Record<strin
                 {extras.map(x => (
                   <div className="hab-fila" key={x.id}>
                     <div><div className="hab-n">{x.nombre}</div>{x.desc && <div className="hab-d">{x.desc}</div>}</div>
-                    <div className="hab-p">{x.precio} USDT<span>{t(extraUnidad(x.unidad).label)}</span></div>
+                    <div className="hab-p">${x.precio}<span>{t(extraUnidad(x.unidad).label)}</span></div>
                   </div>
                 ))}
               </div>
@@ -500,8 +499,7 @@ export default function FichaPosada({ initial = null }: { initial?: Record<strin
 
           <div>
             <div className="booking-card" id="reservar">
-              <div className="booking-precio">{desde != null && offers!.length > 1 && <span style={{ marginRight: '.3rem' }}>{t('desde')}</span>}{desde ?? posada.precio} <span>{modo === 'persona' ? t('USDT / persona / noche') : t('USDT / noche')}</span></div>
-              <UsdtHint style={{ marginBottom: '.4rem' }} />
+              <div className="booking-precio">{desde != null && offers!.length > 1 && <span style={{ marginRight: '.3rem' }}>{t('desde')}</span>}${desde ?? posada.precio} <span>{modo === 'persona' ? t('USD / persona / noche') : t('USD / noche')}</span></div>
               <div className="booking-rating"><strong>{ratingText(posada.rating, posada.reviews, false, t, isDemo)}</strong></div>
               <div className="booking-fields">
                 <div className="booking-row">
@@ -565,13 +563,13 @@ export default function FichaPosada({ initial = null }: { initial?: Record<strin
                 <div className="booking-desglose ui-appear">
                   {comboLines.map(c => (
                     <div className="booking-linea" key={c.o.key}>
-                      <span>{c.qty} × {t(c.o.label)}{modo === 'persona' ? '' : ` · ${c.o.precio} USDT`} × {t(noches > 1 ? '{n} noches' : '{n} noche', { n: noches })}</span>
-                      <span>{modo === 'persona' ? '' : `${c.qty * c.o.precio * noches} USDT`}</span>
+                      <span>{c.qty} × {t(c.o.label)}{modo === 'persona' ? '' : ` · $${c.o.precio}`} × {t(noches > 1 ? '{n} noches' : '{n} noche', { n: noches })}</span>
+                      <span>{modo === 'persona' ? '' : `$${c.qty * c.o.precio * noches}`}</span>
                     </div>
                   ))}
                   <div className="booking-total">
                     <span>{t("Total")}</span>
-                    <span>{porNoche * noches} USDT</span>
+                    <span>${porNoche * noches}</span>
                   </div>
                   <p style={{ fontSize: '.7rem', color: 'var(--muted)', marginTop: '.4rem' }}>{t('La opción más económica para {n} huéspedes. Puedes cambiar las habitaciones en el siguiente paso.', { n: huespedes })}</p>
                 </div>

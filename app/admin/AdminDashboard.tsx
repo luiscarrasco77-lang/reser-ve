@@ -374,7 +374,7 @@ export default function AdminDashboard({ adminName, adminEmail }: { adminName: s
                   <div className="stat"><div className="stat-label">Reservas</div><div className="stat-val">{stats.totalBookings}</div></div>
                   <div className="stat"><div className="stat-label">En revisión</div><div className={`stat-val ${stats.pendingReview > 0 ? 'red' : 'green'}`}>{stats.pendingReview}</div></div>
                   <div className="stat"><div className="stat-label">Reservas pendientes</div><div className="stat-val cacao">{stats.pendingBookings}</div></div>
-                  <div className="stat"><div className="stat-label">Comisión RESER-VE (12%)</div><div className="stat-val green">{Number(stats.commission ?? 0).toLocaleString()} USDT</div><div style={{fontSize:'0.72rem',color:'var(--muted)'}}>sobre {Number(stats.revenue).toLocaleString()} USDT en reservas confirmadas</div></div>
+                  <div className="stat"><div className="stat-label">Comisión RESER-VE (12%)</div><div className="stat-val green">${Number(stats.commission ?? 0).toLocaleString()}</div><div style={{fontSize:'0.72rem',color:'var(--muted)'}}>sobre ${Number(stats.revenue).toLocaleString()} en reservas confirmadas</div></div>
                 </div>
               ) : (
                 <div style={{color:'var(--muted)',fontSize:'0.9rem'}}>Cargando estadísticas…</div>
@@ -441,7 +441,7 @@ export default function AdminDashboard({ adminName, adminEmail }: { adminName: s
                         <div className="rc-meta">
                           <span className="rc-tag">{p.destino}</span>
                           <span className="rc-tag">{p.tipo}</span>
-                          <span className="rc-tag">{p.precio} USDT/noche</span>
+                          <span className="rc-tag">${p.precio}/noche</span>
                           {p.hostName && <span style={{color:'var(--muted)'}}>Posadero: {p.hostId ? <Link href={`/admin/usuarios/${p.hostId}`} style={{color:'var(--indigo)',fontWeight:700}}>{p.hostName}</Link> : <strong style={{color:'var(--indigo)'}}>{p.hostName}</strong>}</span>}
                           <span style={{color:'var(--muted)'}}>Enviada: {fmtDate(p.createdAt)}</span>
                         </div>
@@ -517,7 +517,7 @@ export default function AdminDashboard({ adminName, adminEmail }: { adminName: s
                           <Link href={`/dashboard/calendario?posada=${p.slug}`} className="tbl-link" style={{ marginLeft: 10 }}>Calendario →</Link>
                         </td>
                         <td>{p.destino}</td>
-                        <td>{p.precio} USDT</td>
+                        <td>${p.precio}</td>
                         <td>
                           <div className="tbl-name" style={{fontWeight:500}}>{p.hostId ? <Link href={`/admin/usuarios/${p.hostId}`} style={{color:'var(--indigo)'}}>{p.hostName || '—'}</Link> : (p.hostName || '—')}</div>
                           <div className="tbl-sub">{p.hostEmail}</div>
@@ -569,7 +569,7 @@ export default function AdminDashboard({ adminName, adminEmail }: { adminName: s
                           <div className="tbl-sub">{b.guestEmail}</div>
                         </td>
                         <td style={{fontSize:'0.8rem',color:'var(--muted)'}}>{b.checkIn} → {b.checkOut}<br/><span style={{color:'var(--indigo)',fontWeight:600}}>{b.nights}n</span></td>
-                        <td style={{fontWeight:700}}>{b.totalPrice} USDT</td>
+                        <td style={{fontWeight:700}}>${b.totalPrice}</td>
                         <td style={{fontSize:'0.78rem',color:'var(--muted)'}}>{b.paymentMethod ?? '—'}</td>
                         <td><Badge status={b.status} map={BOOKING_STATUS} /></td>
                       </tr>

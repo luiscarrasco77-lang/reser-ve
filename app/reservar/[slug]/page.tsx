@@ -14,7 +14,6 @@ import { extraTotal, extraUnidad, isEntera, nightlyPrice, suggest, type Extra, t
 import { PAGO_PUBLICO } from '@/lib/payments-client'
 import { cancelSummary } from '@/lib/cancellation'
 import { welcomeDiscount } from '@/lib/promo'
-import UsdtHint from '@/components/UsdtHint'
 
 const MONTHS: Record<Lang, string[]> = {
   es: ['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'],
@@ -376,7 +375,7 @@ function ReservarContent() {
                             <div className="hab-meta">{t('Todas las habitaciones, solo para tu grupo · hasta {n} personas', { n: o.capacity })}</div>
                             <div className="hab-left">{o.libres === 0 ? t('No disponible entera en tus fechas') : t('Disponible entera en tus fechas')}</div>
                           </div>
-                          <div className="hab-price"><strong>{o.precio} USDT</strong><span>{t('por noche')}</span></div>
+                          <div className="hab-price"><strong>${o.precio}</strong><span>{t('por noche')}</span></div>
                           <label className="hab-entera-pick">
                             <input type="checkbox" checked={q > 0} disabled={o.libres === 0} onChange={e => setQty(o.key, e.target.checked ? 1 : 0)} />
                             {t('Elegir')}
@@ -392,9 +391,9 @@ function ReservarContent() {
                               {o.libres === 0 ? t('No disponible en tus fechas') : o.libres === 1 ? t('¡Solo queda 1!') : t('{n} disponibles', { n: o.libres })}
                             </div>
                           </div>
-                          <div className="hab-price"><strong>{o.precio} USDT</strong><span>{unidadPrecio}</span></div>
+                          <div className="hab-price"><strong>${o.precio}</strong><span>{unidadPrecio}</span></div>
                           <select className="hab-qty" value={q} disabled={o.libres === 0} onChange={e => setQty(o.key, Number(e.target.value))} aria-label={t('Cantidad')}>
-                            {Array.from({ length: o.libres + 1 }, (_, n) => <option key={n} value={n}>{n === 0 ? '0' : `${n} · ${n * o.precio} USDT`}</option>)}
+                            {Array.from({ length: o.libres + 1 }, (_, n) => <option key={n} value={n}>{n === 0 ? '0' : `${n} · $${n * o.precio}`}</option>)}
                           </select>
                         </div>
                       )
@@ -424,7 +423,7 @@ function ReservarContent() {
                         <div className="hab-info">
                           <div className="hab-name">{x.nombre}</div>
                           <div className="hab-meta">${x.precio} {t(extraUnidad(x.unidad).label)}{x.desc ? ` · ${x.desc}` : ''}</div>
-                          {q > 0 && noches > 0 && <div className="hab-left">+ {extraTotal(x, huespedes, noches, q)} USDT {t('en total')}</div>}
+                          {q > 0 && noches > 0 && <div className="hab-left">+ ${extraTotal(x, huespedes, noches, q)} {t('en total')}</div>}
                         </div>
                         <span />
                         {x.unidad === 'unidad' ? (
@@ -502,14 +501,13 @@ function ReservarContent() {
                       <div className="resumen-hr" />
                       <div className="resumen-linea"><span>{fmt(llegada, lang)} → {fmt(salida, lang)}</span><span>{t(noches>1?'{n} noches':'{n} noche', { n: noches })}</span></div>
                       {chosen.map(c => (
-                        <div className="resumen-linea" key={c.o.key}><span>{c.qty} × {t(c.o.label)}{modo === 'persona' ? '' : ` · ${c.o.precio} USDT × ${t(noches>1?'{n} noches':'{n} noche', { n: noches })}`}</span><span>{modo === 'persona' ? '' : `${c.qty * c.o.precio * noches} USDT`}</span></div>
+                        <div className="resumen-linea" key={c.o.key}><span>{c.qty} × {t(c.o.label)}{modo === 'persona' ? '' : ` · $${c.o.precio} × ${t(noches>1?'{n} noches':'{n} noche', { n: noches })}`}</span><span>{modo === 'persona' ? '' : `$${c.qty * c.o.precio * noches}`}</span></div>
                       ))}
-                      {modo === 'persona' && chosen.length > 0 && <div className="resumen-linea"><span>{t('Alojamiento')} · {porNoche} USDT × {t(noches>1?'{n} noches':'{n} noche', { n: noches })}</span><span>{porNoche * noches} USDT</span></div>}
-                      {exChosen.map(e => <div className="resumen-linea" key={e.x.id}><span>{e.x.nombre}{e.x.unidad === 'unidad' ? ` × ${e.qty}` : ''}</span><span>{e.total} USDT</span></div>)}
+                      {modo === 'persona' && chosen.length > 0 && <div className="resumen-linea"><span>{t('Alojamiento')} · ${porNoche} × {t(noches>1?'{n} noches':'{n} noche', { n: noches })}</span><span>${porNoche * noches}</span></div>}
+                      {exChosen.map(e => <div className="resumen-linea" key={e.x.id}><span>{e.x.nombre}{e.x.unidad === 'unidad' ? ` × ${e.qty}` : ''}</span><span>${e.total}</span></div>)}
                       <div className="resumen-linea"><span>{t('{n} huéspedes', { n: huespedes })}</span><span /></div>
-                      {promo && total > 0 && <div className="resumen-linea" style={{ color: '#067647', fontWeight: 700 }}><span>{t('Descuento de bienvenida ({p}%)', { p: 5 })}</span><span>−{welcomeDiscount(total)} USDT</span></div>}
-                      <div className="resumen-total"><span>{t("Total")}</span><span>{promo ? Math.round((total - welcomeDiscount(total)) * 100) / 100 : total} USDT</span></div>
-                      <UsdtHint style={{ marginTop: '.4rem' }} />
+                      {promo && total > 0 && <div className="resumen-linea" style={{ color: '#067647', fontWeight: 700 }}><span>{t('Descuento de bienvenida ({p}%)', { p: 5 })}</span><span>−${welcomeDiscount(total)}</span></div>}
+                      <div className="resumen-total"><span>{t("Total")}</span><span>${promo ? Math.round((total - welcomeDiscount(total)) * 100) / 100 : total}</span></div>
                     </>
                   ) : (
                     <>

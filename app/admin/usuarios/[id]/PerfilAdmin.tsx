@@ -31,7 +31,7 @@ const BK_STATUS: Record<string, string> = { pending: 'Pendiente', confirmed: 'Co
 const KIND: Record<string, string> = { cobro: 'Cobro al huésped', liquidacion: 'Pago a la posada', reembolso: 'Reembolso', directo: 'Cobro directo' }
 const fd = (s: string | null) => s ? new Date(s).toLocaleDateString('es-VE', { day: '2-digit', month: '2-digit', year: 'numeric' }) : '—'
 const fdt = (s: string) => new Date(s).toLocaleString('es-VE', { dateStyle: 'short', timeStyle: 'short' })
-const money = (n: number) => n.toLocaleString('en-US', { maximumFractionDigits: 2 }) + ' USDT'
+const money = (n: number) => '$' + n.toLocaleString('en-US', { maximumFractionDigits: 2 })
 const wa = (p: string) => `https://wa.me/${p.replace(/\D/g, '').replace(/^0/, '58')}`
 
 export default function PerfilAdmin({ id }: { id: number }) {

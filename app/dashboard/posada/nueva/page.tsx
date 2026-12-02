@@ -33,7 +33,7 @@ const serviciosOpciones = [
 ]
 
 const metodosOpciones = [
-  'Efectivo USDT', 'Efectivo Bs', 'Pago Móvil', 'Zelle', 'Binance / USDT', 'Punto de venta (tarjeta)',
+  'Efectivo USD', 'Efectivo Bs', 'Pago Móvil', 'Zelle', 'Binance / USDT', 'Punto de venta (tarjeta)',
 ]
 
 export default function NuevaPosadaPage() {
@@ -306,7 +306,7 @@ export default function NuevaPosadaPage() {
               <>
                 <div className="field-row">
                   <div className="field">
-                    <label>Precio por noche de la casa (USDT) *</label>
+                    <label>Precio por noche de la casa (USD) *</label>
                     <input type="number" value={precio} onChange={e => setPrecio(e.target.value)} required min="1" placeholder="150" />
                   </div>
                   <div className="field">
@@ -322,7 +322,7 @@ export default function NuevaPosadaPage() {
             ) : (
               <>
                 <p className="hint" style={{ margin: '-.4rem 0 .9rem' }}>Añade cada tipo de habitación con su propio precio: por ejemplo, las dobles no cuestan lo mismo que las cuádruples. El viajero verá cuántas quedan libres de cada tipo.</p>
-                <div className="th-head"><span>Tipo</span><span>Cuántas</span><span>Personas c/u</span><span>Precio/noche (USDT)</span><span /></div>
+                <div className="th-head"><span>Tipo</span><span>Cuántas</span><span>Personas c/u</span><span>Precio/noche (USD)</span><span /></div>
                 {tiposHab.map((r, i) => (
                   <div className="th-row" key={i}>
                     <select aria-label="Tipo de habitación" value={r.tipo} onChange={e => setTipoRow(i, { tipo: e.target.value, cap: String(roomTipo(e.target.value).cap) })}>
@@ -330,7 +330,7 @@ export default function NuevaPosadaPage() {
                     </select>
                     <label className="th-cell"><span className="th-lab">Cuántas</span><input aria-label="Cuántas" type="number" min="1" max="50" value={r.qty} onChange={e => setTipoRow(i, { qty: e.target.value })} /></label>
                     <label className="th-cell"><span className="th-lab">Personas c/u</span><input aria-label="Personas por habitación" type="number" min="1" max="20" value={r.cap} onChange={e => setTipoRow(i, { cap: e.target.value })} /></label>
-                    <label className="th-cell"><span className="th-lab">Precio/noche (USDT)</span><input aria-label="Precio por noche" type="number" min="1" placeholder="Ej: 45" value={r.precio} onChange={e => setTipoRow(i, { precio: e.target.value })} required /></label>
+                    <label className="th-cell"><span className="th-lab">Precio/noche (USD)</span><input aria-label="Precio por noche" type="number" min="1" placeholder="Ej: 45" value={r.precio} onChange={e => setTipoRow(i, { precio: e.target.value })} required /></label>
                     <button type="button" className="th-x" aria-label="Quitar este tipo" onClick={() => setTiposHab(rs => rs.filter((_, j) => j !== i))} disabled={tiposHab.length === 1}>✕</button>
                   </div>
                 ))}

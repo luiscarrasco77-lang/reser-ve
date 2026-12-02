@@ -94,7 +94,7 @@ export default function FavoritosPage() {
                     <div className="card-nombre">{p.nombre}</div>
                     <div className="card-meta">
                       <span>{ratingText(p.rating, p.reviews, false, t, (p as any).isDemo)}</span>
-                      <span className="card-precio">{p.precio} USDT<span style={{ fontWeight: 400, color: 'var(--muted)', fontSize: '0.72rem' }}>{t('/noche')}</span></span>
+                      <span className="card-precio">${p.precio}<span style={{ fontWeight: 400, color: 'var(--muted)', fontSize: '0.72rem' }}>{t('/noche')}</span></span>
                     </div>
                   </div>
                 </Link>

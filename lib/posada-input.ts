@@ -44,7 +44,7 @@ export function parsePosadaInput(body: any, partial = false): Result {
   }
   if (!partial || has('precio')) {
     const v = Number(body.precio)
-    if (!Number.isInteger(v) || v < 1 || v > 10000) return { ok: false, error: 'El precio por noche debe ser un número entre 1 y 10.000 USDT' }
+    if (!Number.isInteger(v) || v < 1 || v > 10000) return { ok: false, error: 'El precio por noche debe ser un número entre 1 y 10.000 USD' }
     d.precio = v
   }
   // Dirección exacta y cómo llegar: obligatoria al registrar.
@@ -109,7 +109,7 @@ export function parsePosadaInput(body: any, partial = false): Result {
     if (raw === null || raw === '' || raw === undefined || Number(raw) === 0) d.enteraPrecio = null
     else {
       const v = Number(raw)
-      if (!Number.isInteger(v) || v < 1 || v > 50000) return { ok: false, error: 'El precio de la posada entera debe ser un número entre 1 y 50.000 USDT' }
+      if (!Number.isInteger(v) || v < 1 || v > 50000) return { ok: false, error: 'El precio de la posada entera debe ser un número entre 1 y 50.000 USD' }
       d.enteraPrecio = v
     }
   }

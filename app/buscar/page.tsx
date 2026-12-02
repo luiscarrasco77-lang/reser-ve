@@ -271,7 +271,7 @@ function PosadaDrawer({ posada, onClose }: { posada: Posada; onClose: ()=>void }
             </div>
           </div>
           <div className="drw-price-block">
-            <span className="drw-price">{posada.precio} USDT</span>
+            <span className="drw-price">${posada.precio}</span>
             <span className="drw-unit">{t('/noche')}</span>
           </div>
         </div>
@@ -321,14 +321,14 @@ function PosadaDrawer({ posada, onClose }: { posada: Posada; onClose: ()=>void }
         <div className="drw-div"/>
         {nights>0 && (
           <div className="drw-price-summary">
-            <div className="dps-row"><span>{posada.precio} USDT × {t(nights>1?'{n} noches':'{n} noche',{n:nights})}</span><span>{total} USDT</span></div>
-            <div className="dps-total"><span>{t("Total estimado")}</span><span>{total} USDT</span></div>
+            <div className="dps-row"><span>${posada.precio} × {t(nights>1?'{n} noches':'{n} noche',{n:nights})}</span><span>${total}</span></div>
+            <div className="dps-total"><span>{t("Total estimado")}</span><span>${total}</span></div>
           </div>
         )}
         <div className="drw-ctas">
           {bookingsOpen ? (
             <button className="drw-btn-res" onClick={handleReserve}>
-              {nights>0 ? t('Reservar · {total} USDT',{total}) : t('Reservar ahora')}
+              {nights>0 ? t('Reservar · ${total}',{total}) : t('Reservar ahora')}
             </button>
           ) : <PrivatePhaseNotice compact />}
           <Link href={`/posadas/${posada.slug}`} className="drw-btn-det">
@@ -715,7 +715,7 @@ function BuscarContent() {
         .price-val{font-size:0.92rem;font-weight:800;color:var(--indigo);}
         .price-val small{font-size:0.68rem;font-weight:400;color:var(--muted);}
         .sl-wrap{position:relative;}
-        .sl-track{position:absolute;top:50%;transform:translateY(-50%);left:0;height:3px;border-radius:3px;pointer-events:none;background:linear-gradient(to right,var(--cacao) {sliderPct} USDT%,rgba(26,43,76,0.12) {sliderPct} USDT%);width:100%;}
+        .sl-track{position:absolute;top:50%;transform:translateY(-50%);left:0;height:3px;border-radius:3px;pointer-events:none;background:linear-gradient(to right,var(--cacao) ${sliderPct}%,rgba(26,43,76,0.12) ${sliderPct}%);width:100%;}
         .slider{width:100%;appearance:none;-webkit-appearance:none;background:transparent;height:20px;cursor:pointer;position:relative;z-index:1;}
         .slider::-webkit-slider-thumb{-webkit-appearance:none;width:17px;height:17px;border-radius:50%;background:var(--cacao);border:3px solid white;box-shadow:0 2px 7px rgba(230,126,34,0.35);cursor:pointer;}
         .slider::-moz-range-thumb{width:17px;height:17px;border-radius:50%;background:var(--cacao);border:3px solid white;box-shadow:0 2px 7px rgba(230,126,34,0.35);}
@@ -973,13 +973,13 @@ function BuscarContent() {
           <div className="price-box">
             <div className="price-row">
               <span className="price-lbl">{t("Precio máximo / noche")}</span>
-              <span className="price-val">{precioMax} <small>USDT</small></span>
+              <span className="price-val">${precioMax} <small>USD</small></span>
             </div>
             <div className="sl-wrap">
               <div className="sl-track"/>
               <input type="range" className="slider" aria-label={t('Precio máximo / noche')} min={40} max={200} step={5} value={precioMax} onChange={e=>setPrecioMax(Number(e.target.value))}/>
             </div>
-            <div className="price-ends"><span>40</span><span>200+ USDT</span></div>
+            <div className="price-ends"><span>$40</span><span>$200+</span></div>
           </div>
 
           <div className="res-hdr">
@@ -1023,7 +1023,7 @@ function BuscarContent() {
                   <div className="c-body">
                     <div className="c-top">
                       <div className="c-name">{p.nombre}</div>
-                      <div className="c-price">{p.precio} USDT<span style={{fontWeight:400,fontSize:'0.66rem'}}>{t('/noche')}</span></div>
+                      <div className="c-price">${p.precio}<span style={{fontWeight:400,fontSize:'0.66rem'}}>{t('/noche')}</span></div>
                     </div>
                     <div style={{display:'flex',alignItems:'center',gap:'0.38rem'}}>
                       <span className="c-rnum">{ratingText(p.rating, p.reviews, true, t, p.isDemo)}</span>

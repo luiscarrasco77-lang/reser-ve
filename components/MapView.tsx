@@ -204,7 +204,7 @@ export default function MapView({
     const safe = (s: string) => s.replace(/[<>&]/g, c => ({ '<': '&lt;', '>': '&gt;', '&': '&amp;' }[c]!))
     popupRef.current = new lib.Popup({ closeButton: false, closeOnClick: false, offset: 18, className: 'mkr-tip' })
       .setLngLat([p.lng, p.lat])
-      .setHTML(`<div class="mkr-tip-name">${safe(p.nombre)}</div><div class="mkr-tip-meta">${safe(p.destino)} · ${p.precio} USDT${tRef.current('/noche')}</div>`)
+      .setHTML(`<div class="mkr-tip-name">${safe(p.nombre)}</div><div class="mkr-tip-meta">${safe(p.destino)} · $${p.precio}${tRef.current('/noche')}</div>`)
       .addTo(map)
   }
 
@@ -224,7 +224,7 @@ export default function MapView({
       root.style.zIndex = variant === 'ghost' ? '1' : '5'
       const pill = document.createElement('div')
       pill.className = variant === 'ghost' ? 'mkr ghost' : variant === 'proximity' ? 'mkr proximity' : 'mkr'
-      pill.textContent = `${posada.precio} USDT`
+      pill.textContent = `$${posada.precio}`
       root.appendChild(pill)
 
       root.addEventListener('mouseenter', () => { onHoverRef.current(posada.slug); showPopup(posada) })

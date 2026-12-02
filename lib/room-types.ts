@@ -23,7 +23,7 @@ export type RoomOffer = {
   label: string
   camas: string
   capacity: number   // personas por habitación
-  precio: number     // USDT por noche
+  precio: number     // USD por noche
   total: number      // habitaciones de este tipo
   libres: number     // libres en las fechas pedidas
 }

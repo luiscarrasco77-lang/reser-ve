@@ -66,7 +66,7 @@ export const viajero: Record<string, string> = {
   "Reservas activas ({n})": "Active bookings ({n})",
   "{n} estrellas": "{n} stars",
   "¿Cómo fue tu experiencia?": "How was your experience?",
-  "El posadero te enviará sus datos de pago{method} por el chat de RESER-VE. Monto: {total} USDT · referencia {code}. Paga solo a datos recibidos dentro de la app.": "The host will send you their payment details{method} through the RESER-VE chat. Amount: {total} USDT · reference {code}. Only pay to details received inside the app.",
+  "El posadero te enviará sus datos de pago{method} por el chat de RESER-VE. Monto: ${total} · referencia {code}. Paga solo a datos recibidos dentro de la app.": "The host will send you their payment details{method} through the RESER-VE chat. Amount: ${total} · reference {code}. Only pay to details received inside the app.",
   "{n} noches": "{n} nights",
   "{n} noche": "{n} night",
   "{n} huéspedes": "{n} guests",

@@ -34,12 +34,12 @@ export async function POST(req: NextRequest) {
   if (!r) return NextResponse.json({ error: 'No encontrada' }, { status: 404 })
   const info = METHODS.find(m => m.key === body.method)
   if (!info) return NextResponse.json({ error: 'Elige cómo te pagó' }, { status: 400 })
-  // En bolívares se puede anotar el monto en Bs: se convierte a USDT con la tasa Binance del día.
+  // En bolívares se puede anotar el monto en Bs: se convierte a USD con la tasa Binance del día.
   const rate = info.bs ? await currentRate() : null
   let usd = Number(body.amountUsd)
   let bsAmount: number | null = null
   if (info.bs && Number(body.amountBs) > 0) {
-    if (!rate) return NextResponse.json({ error: 'No pudimos obtener la tasa del día. Anota el monto en USDT.' }, { status: 503 })
+    if (!rate) return NextResponse.json({ error: 'No pudimos obtener la tasa del día. Anota el monto en USD.' }, { status: 503 })
     bsAmount = round2(Number(body.amountBs)); usd = round2(bsAmount / rate.usd)
   } else if (rate && usd > 0) bsAmount = toBs(usd, rate.usd)
   if (!(usd > 0) || usd > 1_000_000) return NextResponse.json({ error: 'Monto inválido' }, { status: 400 })

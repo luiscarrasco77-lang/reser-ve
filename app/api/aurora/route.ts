@@ -64,7 +64,7 @@ export async function POST(req: Request) {
           description: 'Busca posadas reales activas en RESER-VE por destino, precio máximo por noche, número de huéspedes y/o palabras clave (playa, aventura, montaña, snorkel, etc.). Devuelve opciones reales para el itinerario.',
           inputSchema: z.object({
             destino: z.string().optional().describe('Destino o zona, ej: "Los Roques", "Canaima", "Mérida".'),
-            precioMax: z.number().optional().describe('Precio máximo por noche en USDT (presupuesto total ÷ noches; si es para varias personas, es por la posada o habitación, no por persona).'),
+            precioMax: z.number().optional().describe('Precio máximo por noche en USD (presupuesto total ÷ noches; si es para varias personas, es por la posada o habitación, no por persona).'),
             huespedes: z.number().optional().describe('Número de personas.'),
             texto: z.string().optional().describe('Palabras clave sueltas EN ESPAÑOL (se busca cada una): ej. "playa aventura", "montaña familiar", "romántico mar".'),
           }),

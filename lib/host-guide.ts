@@ -17,7 +17,7 @@ export const HOST_GUIDE: GuideSection[] = [
     id: 'empezar', icon: '🏁', t: 'Primeros pasos (una sola vez, unos 10 minutos)',
     intro: 'Antes de anotar reservas, deja tu posada lista.',
     pasos: [
-      'Entra a **Mi posada** y toca **Mis habitaciones y precios**. Carga lo que tienes, por ejemplo “**3 Matrimonial**, 2 personas, 40 USDT” y “**1 Cuádruple**, 4 personas, 70 USDT”. Si quieres, ponle nombre a cada una (“Cabaña Azul”).',
+      'Entra a **Mi posada** y toca **Mis habitaciones y precios**. Carga lo que tienes, por ejemplo “**3 Matrimonial**, 2 personas, 40 USD” y “**1 Cuádruple**, 4 personas, 70 USD”. Si quieres, ponle nombre a cada una (“Cabaña Azul”).',
       'Elige si cobras **por habitación** o **por persona**. Si alquilas también la casa completa, marca **Permitir alquilar la posada entera** y pon su precio por noche.',
       'Abajo, en **Servicios adicionales**, añade lo que el huésped puede sumar al reservar: desayuno, traslado, tours…',
       'Entra a **Cobros** y escribe dónde quieres recibir tu dinero: Zelle, Binance (USDT) o Pago Móvil.',

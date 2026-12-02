@@ -36,7 +36,7 @@ function InformesInner() {
 
   function exportCsv() {
     if (!rep) return
-    const rows: string[][] = [['Informe', `${MONTHS[m - 1]} ${y}`], [], ['Ocupación %', String(rep.occupancy)], ['Noches vendidas', String(rep.sold)], ['Noches disponibles', String(rep.available)], ['Ingresos USDT', String(rep.revenue)], ['Tarifa promedio USDT', String(rep.adr)], ['RevPAR USDT', String(rep.revpar)], ['Llegadas', String(rep.stays)], ['Cobrado USDT', String(rep.received)], [], ['Canal', 'Noches', 'Llegadas', 'Ingresos USDT'], ...rep.byChannel.map(c => [channel(c.source).label, String(c.nights), String(c.stays), String(c.revenue)]), [], ['Habitación', 'Noches', 'Ocupación %'], ...rep.byRoom.map(r => [r.name, String(r.nights), String(r.occupancy)])]
+    const rows: string[][] = [['Informe', `${MONTHS[m - 1]} ${y}`], [], ['Ocupación %', String(rep.occupancy)], ['Noches vendidas', String(rep.sold)], ['Noches disponibles', String(rep.available)], ['Ingresos USD', String(rep.revenue)], ['Tarifa promedio USDT', String(rep.adr)], ['RevPAR USD', String(rep.revpar)], ['Llegadas', String(rep.stays)], ['Cobrado USDT', String(rep.received)], [], ['Canal', 'Noches', 'Llegadas', 'Ingresos USD'], ...rep.byChannel.map(c => [channel(c.source).label, String(c.nights), String(c.stays), String(c.revenue)]), [], ['Habitación', 'Noches', 'Ocupación %'], ...rep.byRoom.map(r => [r.name, String(r.nights), String(r.occupancy)])]
     const csv = '﻿' + rows.map(r => r.map(c => `"${c}"`).join(';')).join('\n')
     const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' })); a.download = `informe-${data?.posada?.slug}-${month}.csv`; a.click()
   }

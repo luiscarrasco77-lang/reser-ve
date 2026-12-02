@@ -20,10 +20,6 @@ const faqs = [
         a: 'Una plataforma para encontrar y reservar posadas en Venezuela: Los Roques, Mérida, Mochima, Canaima, Margarita y más destinos. Cada posada tiene su página con fotos, precio, servicios y ubicación, y la coordinación con el posadero se hace por un chat dentro de la plataforma.',
       },
       {
-        q: '¿Qué es USDT? ¿Por qué los precios están en USDT?',
-        a: 'USDT es un dólar digital (una «stablecoin»): 1 USDT vale siempre 1 dólar estadounidense. Mostramos los precios en USDT porque así los ves igual estés en Venezuela o fuera. No necesitas tener USDT: puedes pagar con Zelle, tarjeta internacional, transferencia en Europa (en euros), Pago Móvil en bolívares o, si quieres, con USDT por Binance.',
-      },
-      {
         q: '¿El viajero paga alguna comisión?',
         a: 'No. RESER-VE no cobra nada extra al viajero. El precio que ves es el precio final que pagas. Sin sorpresas, sin cargos ocultos.',
       },

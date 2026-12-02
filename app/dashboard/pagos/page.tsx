@@ -13,7 +13,7 @@ type Row = {
 type Data = { posadas: { id: number; slug: string; nombre: string; datosPago: Acc[]; pagoModalidad: string; anticipoPct: number }[]; rows: Row[]; porRecibir: number; recibido: number }
 
 const PAYOUT = METHODS.filter(m => ['zelle', 'binance', 'pago_movil'].includes(m.key)) // cómo le pagamos a las posadas
-const money = (n: number) => n.toLocaleString('en-US', { maximumFractionDigits: 2 }) + ' USDT'
+const money = (n: number) => '$' + n.toLocaleString('en-US', { maximumFractionDigits: 2 })
 
 function estado(r: Row): { l: string; c: string } {
   if (r.status === 'cancelled' && r.paymentStatus !== 'reembolsado') return { l: 'Cancelada', c: 'gray' }

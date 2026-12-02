@@ -75,7 +75,7 @@ export const posadas = pgTable('posadas', {
   destino: text('destino').notNull(),
   destinoSlug: text('destino_slug').notNull(),
   tipo: text('tipo').notNull(),
-  precio: integer('precio').notNull(), // USDT per night
+  precio: integer('precio').notNull(), // USD per night
   habitaciones: integer('habitaciones').notNull(),
   capacidad: integer('capacidad').notNull().default(2),
   rating: real('rating').notNull().default(0),
@@ -106,7 +106,7 @@ export const posadas = pgTable('posadas', {
   anticipoPct: integer('anticipo_pct').notNull().default(50), // 30 | 50
   // Cómo se cobra: por habitación y noche, o por persona y noche (el precio de cada habitación es por persona).
   precioModo: text('precio_modo').notNull().default('habitacion'), // habitacion | persona
-  // Alquiler de la posada entera: precio por noche (USDT) de todas las habitaciones juntas.
+  // Alquiler de la posada entera: precio por noche (USD) de todas las habitaciones juntas.
   // null = el posadero no la ofrece entera.
   enteraPrecio: integer('entera_precio'),
   // Qué se publica: una posada (habitaciones) o una casa completa (se alquila entera, para N personas).
@@ -131,7 +131,7 @@ export const bookings = pgTable('bookings', {
   checkIn: text('check_in').notNull(),   // ISO date string YYYY-MM-DD
   checkOut: text('check_out').notNull(),
   nights: integer('nights').notNull(),
-  totalPrice: integer('total_price').notNull(), // USDT
+  totalPrice: integer('total_price').notNull(), // USD
   status: bookingStatusEnum('status').notNull().default('pending'),
   paymentMethod: text('payment_method'),
   guestCount: integer('guest_count').notNull().default(1),
@@ -321,7 +321,7 @@ export const posadaRooms = pgTable('posada_rooms', {
   icalToken: text('ical_token').unique(),
   housekeeping: text('housekeeping').notNull().default('limpia'), // limpia | sucia | revisar | fuera_servicio
   tipo: text('tipo'), // individual | doble | matrimonial | triple | cuadruple | familiar | suite | cabana | null (estándar)
-  precio: integer('precio'), // USDT por noche; null = precio base de la posada
+  precio: integer('precio'), // USD por noche; null = precio base de la posada
 })
 
 // Pagos de una reserva (de RESER-VE o manual). Los reporta el huésped o los anota el posadero.
@@ -336,7 +336,7 @@ export const payments = pgTable('payments', {
   method: text('method').notNull(), // zelle | pago_movil | transferencia | binance | efectivo_usd | efectivo_bs | tarjeta | otro
   amountUsd: real('amount_usd').notNull(),
   amountBs: real('amount_bs'),
-  rate: real('rate'), // tasa usada (Bs por USDT; Binance del día)
+  rate: real('rate'), // tasa usada (Bs por USD; Binance del día)
   reference: text('reference'),
   proofMime: text('proof_mime'),
   proofData: text('proof_data'), // comprobante (base64), solo lo ven las partes

@@ -15,7 +15,7 @@ export const chat: Record<string, string> = {
   "Escribe tu mensaje…": "Write your message…",
   "IA de RESER-VE · puede cometer errores": "RESER-VE AI · can make mistakes",
   "¡Hola! Soy Chigüi, el chigüire de RESER-VE. Puedo contarte sobre las posadas, cómo funcionarán las reservas y los pagos, ayudarte a publicar tu posada o conectarte con una persona del equipo. ¿En qué te ayudo?": "Hi! I'm Chigüi, RESER-VE's capybara. I can tell you about the posadas and how bookings and payments will work, help you list your posada, or connect you with someone from the team. How can I help?",
-  "5 días entre playa y aventura en agosto, presupuesto 500 USDT": "5 days of beach and adventure in August, 500 USDT budget",
+  "5 días entre playa y aventura en agosto, presupuesto 500 USD": "5 days of beach and adventure in August, 500 USD budget",
   "Luna de miel romántica frente al mar, 4 noches": "Romantic beachfront honeymoon, 4 nights",
   "Escapada familiar a la montaña con 2 niños": "Family mountain getaway with 2 kids",
   "Quiero ver el Salto Ángel y los tepuyes, 6 días": "I want to see Angel Falls and the tepuis, 6 days",
@@ -28,7 +28,7 @@ export const chat: Record<string, string> = {
   "Buscando posadas…": "Searching posadas…",
   "Verificando disponibilidad…": "Checking availability…",
   "Tuve un problema para responder. Intenta de nuevo en un momento. 🙏": "I had trouble replying. Please try again in a moment. 🙏",
-  "Ej: 4 noches en Los Roques y Canaima, 2 personas, presupuesto 600 USDT…": "e.g. 4 nights in Los Roques and Canaima, 2 people, 600 USDT budget…",
+  "Ej: 4 noches en Los Roques y Canaima, 2 personas, presupuesto 600 USD…": "e.g. 4 nights in Los Roques and Canaima, 2 people, 600 USD budget…",
   "Enviar": "Send",
   "Aurora usa IA y datos reales de RESER-VE · puede cometer errores": "Aurora uses AI and real RESER-VE data · can make mistakes",
 }

@@ -9,7 +9,7 @@ export const METHODS: { key: MethodKey; label: string; bs: boolean; fields: { ke
   { key: 'binance', label: 'Binance (USDT)', bs: false, fields: [{ key: 'pay_id', label: 'Binance Pay ID' }, { key: 'correo', label: 'Correo de Binance' }] },
   { key: 'sepa', label: 'Transferencia en Europa (SEPA, EUR)', bs: false, fields: [{ key: 'titular', label: 'Titular' }, { key: 'iban', label: 'IBAN' }, { key: 'bic', label: 'BIC / SWIFT' }, { key: 'banco', label: 'Banco' }] },
   { key: 'tarjeta', label: 'Tarjeta internacional', bs: false, fields: [{ key: 'enlace', label: 'Enlace de pago' }] },
-  { key: 'efectivo_usd', label: 'Efectivo (USDT)', bs: false, fields: [] },
+  { key: 'efectivo_usd', label: 'Efectivo (USD)', bs: false, fields: [] },
   { key: 'efectivo_bs', label: 'Efectivo (Bs)', bs: true, fields: [] },
   { key: 'otro', label: 'Otro', bs: false, fields: [{ key: 'detalle', label: 'Detalle' }] },
 ]

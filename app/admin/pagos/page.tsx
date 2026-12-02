@@ -21,7 +21,7 @@ type Data = {
   ganadoMes: number
 }
 type Tab = 'verificar' | 'liquidar' | 'esperando' | 'reembolsos' | 'historial' | 'cuentas'
-const money = (n: number) => n.toLocaleString('en-US', { maximumFractionDigits: 2 }) + ' USDT'
+const money = (n: number) => '$' + n.toLocaleString('en-US', { maximumFractionDigits: 2 })
 const label = (k: string) => METHODS.find(m => m.key === k)?.label ?? k
 
 export default function AdminPagos() {
@@ -116,7 +116,7 @@ export default function AdminPagos() {
             {' '}Si fue con tarjeta, la comisión del procesador no se recupera y se le descuenta a la posada.
           </div>
           <div className="actions">
-            <input type="number" placeholder="Monto a devolver (USDT)" value={f(`r${b.id}`).amount ?? String(b.suggestedRefund)} onChange={e => setF(`r${b.id}`, { amount: e.target.value })} />
+            <input type="number" placeholder="Monto a devolver (USD)" value={f(`r${b.id}`).amount ?? String(b.suggestedRefund)} onChange={e => setF(`r${b.id}`, { amount: e.target.value })} />
             <select value={f(`r${b.id}`).method || b.paidMethod || ''} onChange={e => setF(`r${b.id}`, { method: e.target.value })}><option value="">Método…</option>{['zelle', 'pago_movil', 'transferencia', 'binance', 'tarjeta', 'sepa'].map(k => <option key={k} value={k}>{label(k)}</option>)}</select>
             <input placeholder="Referencia" value={f(`r${b.id}`).reference} onChange={e => setF(`r${b.id}`, { reference: e.target.value })} />
             <label className="small"><input type="checkbox" checked={!!f(`r${b.id}`).payHost} onChange={e => setF(`r${b.id}`, { payHost: e.target.checked })} /> La posada cobra la penalidad (lo no devuelto, menos comisión)</label>
@@ -135,7 +135,7 @@ export default function AdminPagos() {
         <div className="card">
           <p className="muted small" style={{ marginTop: 0 }}>Estas son las cuentas donde los huéspedes le pagan a RESER-VE. Solo se muestran las activas. Usa cuentas a nombre de la empresa en cuanto existan.</p>
           <div className="note small" style={{ marginBottom: '1rem' }}>
-            <b>Transferencia en Europa (SEPA):</b> el viajero paga en euros al cambio EUR/USDT de Binance del momento más este recargo, que cubre las comisiones del banco y de la conversión a USDT (RESER-VE no asume ninguna).
+            <b>Transferencia en Europa (SEPA):</b> el viajero paga en euros al cambio EUR/USDT de Binance del momento más este recargo, que cubre las comisiones del banco y de la conversión a USD (RESER-VE no asume ninguna).
             <div style={{ display: 'flex', gap: '.5rem', alignItems: 'center', marginTop: '.5rem' }}>
               <input type="number" step="0.1" min="0" max="15" defaultValue={data.sepaRecargo ?? 3} id="sepa-recargo" style={{ width: 90 }} /> %
               <button className="ok" disabled={!!busy} onClick={() => act({ action: 'sepa_recargo', value: Number((document.getElementById('sepa-recargo') as HTMLInputElement).value) }, 'sepa')}>Guardar recargo</button>
@@ -145,7 +145,7 @@ export default function AdminPagos() {
             const m = data.methods.find(x => x.key === c.metodo)!
             return (
               <div key={c.metodo} className="acct">
-                <label className="tog"><input type="checkbox" checked={c.activo} onChange={e => setCuentas(cs => cs.map((x, j) => j === i ? { ...x, activo: e.target.checked } : x))} /> <b>{m.label}</b> {m.bs ? <span className="muted small">(cobro en bolívares a tasa Binance del día)</span> : <span className="muted small">(cobro en USDT)</span>}</label>
+                <label className="tog"><input type="checkbox" checked={c.activo} onChange={e => setCuentas(cs => cs.map((x, j) => j === i ? { ...x, activo: e.target.checked } : x))} /> <b>{m.label}</b> {m.bs ? <span className="muted small">(cobro en bolívares a tasa Binance del día)</span> : <span className="muted small">(cobro en USD)</span>}</label>
                 <div className="fields">{m.fields.map(fl => <input key={fl.key} placeholder={fl.label} value={c.datos[fl.key] ?? ''} onChange={e => setCuentas(cs => cs.map((x, j) => j === i ? { ...x, datos: { ...x.datos, [fl.key]: e.target.value } } : x))} />)}</div>
               </div>
             )

@@ -45,11 +45,11 @@ function HabitacionesInner() {
     const r = await fetch('/api/host/rooms', { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ posada: data!.posada!.slug, rooms: rows, precioModo: modo, extras, enteraPrecio: entera && enteraPrecio > 0 ? enteraPrecio : null }) })
     const d = await r.json().catch(() => ({}))
     setBusy(false)
-    setMsg(r.ok ? `✓ Guardado: ${d.habitaciones} habitaciones para ${d.capacidad} personas, desde ${d.precio} USDT ${modo === 'persona' ? 'por persona y noche' : 'la noche'}.` : d.error ?? 'No se pudo guardar')
+    setMsg(r.ok ? `✓ Guardado: ${d.habitaciones} habitaciones para ${d.capacidad} personas, desde $${d.precio} ${modo === 'persona' ? 'por persona y noche' : 'la noche'}.` : d.error ?? 'No se pudo guardar')
     if (r.ok) reload()
   }
   const setEx = (i: number, v: Partial<Extra>) => setExtras(xs => xs.map((x, j) => j === i ? { ...x, ...v } : x))
-  const unit = modo === 'persona' ? 'USDT/persona' : 'USDT/noche'
+  const unit = modo === 'persona' ? 'USD/persona' : 'USD/noche'
   const set = (i: number, v: Partial<Row>) => setRows(rs => rs.map((x, j) => j === i ? { ...x, ...v } : x))
   const move = (i: number, d: number) => setRows(rs => { const c = [...rs]; const [x] = c.splice(i, 1); c.splice(i + d, 0, x); return c })
   function addRooms() {
@@ -71,7 +71,7 @@ function HabitacionesInner() {
       const r = await fetch('/api/host/rooms', { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ posada: data.posada!.slug, rooms: [{ ...casa, tipo: 'casa', name: 'Casa completa' }], precioModo: 'habitacion', extras, enteraPrecio: null }) })
       const d = await r.json().catch(() => ({}))
       setBusy(false)
-      setMsg(r.ok ? `✓ Guardado: casa completa para ${d.capacidad} personas, ${d.precio} USDT la noche.` : d.error ?? 'No se pudo guardar')
+      setMsg(r.ok ? `✓ Guardado: casa completa para ${d.capacidad} personas, $${d.precio} la noche.` : d.error ?? 'No se pudo guardar')
       if (r.ok) reload()
     }
     return (
@@ -86,7 +86,7 @@ function HabitacionesInner() {
           <div className="pms-card">
             <div className="pms-grid2">
               <label className="pms-field">¿Para cuántas personas?<input className="pms-in" type="number" min={1} max={100} value={casa.capacity || ''} onChange={e => setCasa({ capacity: Math.max(1, parseInt(e.target.value) || 1) })} /></label>
-              <label className="pms-field">Precio por noche (USDT)<input className="pms-in" type="number" min={1} max={10000} value={casa.precio || ''} onChange={e => setCasa({ precio: Math.max(0, parseInt(e.target.value) || 0) })} /></label>
+              <label className="pms-field">Precio por noche (USD)<input className="pms-in" type="number" min={1} max={10000} value={casa.precio || ''} onChange={e => setCasa({ precio: Math.max(0, parseInt(e.target.value) || 0) })} /></label>
             </div>
             <p className="pms-muted pms-small">El huésped verá «Casa completa · hasta {casa.capacity} personas · ${casa.precio} la noche». Los dormitorios y baños se cambian en <a href={`/dashboard/posada/${data.posada.slug}/editar`} style={{ color: '#C96510', fontWeight: 700 }}>Editar casa</a>.</p>
             <div className="pms-actions"><button className="pms-btn" disabled={busy || casa.precio < 1} onClick={saveCasa}>{busy ? 'Guardando…' : 'Guardar'}</button></div>
@@ -151,9 +151,9 @@ function HabitacionesInner() {
                 <span><strong>Permitir alquilar la posada entera</strong><small>El huésped puede reservar todas las habitaciones para su grupo, a un precio por noche que tú fijas. Solo se ofrece en fechas en que todas estén libres.</small></span>
               </label>
               {entera && (
-                <label className="hb-entera-price">Precio por noche de la posada entera (USDT)
+                <label className="hb-entera-price">Precio por noche de la posada entera (USD)
                   <input className="pms-in" style={{ width: 120 }} type="number" min={1} max={50000} value={enteraPrecio || ''} onChange={e => setEnteraPrecio(parseInt(e.target.value) || 0)} />
-                  <small>Para {rows.reduce((s, r) => s + r.capacity, 0)} personas · por separado sumarían {rows.reduce((s, r) => s + r.precio, 0)} USDT por noche</small>
+                  <small>Para {rows.reduce((s, r) => s + r.capacity, 0)} personas · por separado sumarían ${rows.reduce((s, r) => s + r.precio, 0)} por noche</small>
                 </label>
               )}
             </div>
@@ -169,7 +169,7 @@ function HabitacionesInner() {
               <label>Personas c/u
                 <input className="pms-in" style={{ width: 70 }} type="number" min={1} max={50} value={add.capacity} onChange={e => setAdd(a => ({ ...a, capacity: parseInt(e.target.value) || 1 }))} />
               </label>
-              <label>{modo === 'persona' ? 'Precio/persona/noche' : 'Precio/noche (USDT)'}
+              <label>{modo === 'persona' ? 'Precio/persona/noche' : 'Precio/noche (USD)'}
                 <input className="pms-in" style={{ width: 90 }} type="number" min={1} value={add.precio} onChange={e => setAdd(a => ({ ...a, precio: parseInt(e.target.value) || 0 }))} />
               </label>
               <button className="pms-btn ghost" onClick={addRooms}>+ Agregar</button>
@@ -177,7 +177,7 @@ function HabitacionesInner() {
 
             {resumen.length > 0 && (
               <div className="hb-sum">
-                {resumen.map((x, i) => <span key={i} className="hb-pill"><b>{x.n} × {x.label}</b> · {x.capacity} pers. · {x.precio} USDT/{modo === 'persona' ? 'persona/noche' : 'noche'}</span>)}
+                {resumen.map((x, i) => <span key={i} className="hb-pill"><b>{x.n} × {x.label}</b> · {x.capacity} pers. · ${x.precio}/{modo === 'persona' ? 'persona/noche' : 'noche'}</span>)}
               </div>
             )}
 
@@ -190,7 +190,7 @@ function HabitacionesInner() {
                   {ROOM_TIPOS.map(t => <option key={t.key} value={t.key}>{t.label}</option>)}
                 </select>
                 <input className="pms-in" style={{ minWidth: 0 }} type="number" min={1} max={50} value={r.capacity} onChange={e => set(i, { capacity: parseInt(e.target.value) || 1 })} title="Personas" />
-                <input className="pms-in" style={{ minWidth: 0 }} type="number" min={1} value={r.precio} onChange={e => set(i, { precio: parseInt(e.target.value) || 0 })} title="Precio por noche (USDT)" />
+                <input className="pms-in" style={{ minWidth: 0 }} type="number" min={1} value={r.precio} onChange={e => set(i, { precio: parseInt(e.target.value) || 0 })} title="Precio por noche (USD)" />
                 <span className="hb-btns">
                   <button className="pms-chip" disabled={i === 0} onClick={() => move(i, -1)} title="Subir">↑</button>
                   <button className="pms-chip" disabled={i === rows.length - 1} onClick={() => move(i, 1)} title="Bajar">↓</button>
@@ -208,7 +208,7 @@ function HabitacionesInner() {
               {extras.map((x, i) => (
                 <div key={x.id || i} className="hb-ex-row">
                   <input className="pms-in" value={x.nombre} maxLength={60} placeholder="Ej: Desayuno criollo" onChange={e => setEx(i, { nombre: e.target.value })} />
-                  <input className="pms-in" type="number" min={0} step="0.5" value={x.precio || ''} placeholder="USDT" onChange={e => setEx(i, { precio: Number(e.target.value) })} />
+                  <input className="pms-in" type="number" min={0} step="0.5" value={x.precio || ''} placeholder="USD" onChange={e => setEx(i, { precio: Number(e.target.value) })} />
                   <select className="pms-select" value={x.unidad} onChange={e => setEx(i, { unidad: e.target.value })}>
                     {EXTRA_UNIDADES.map(u => <option key={u.key} value={u.key}>{u.label}</option>)}
                   </select>
@@ -219,7 +219,7 @@ function HabitacionesInner() {
               <div className="hb-ex-quick">
                 <button className="pms-btn ghost" onClick={() => setExtras(xs => [...xs, { id: '', nombre: '', precio: 0, unidad: 'persona_noche' }])}>+ Agregar servicio</button>
                 {[['Desayuno', 10, 'persona_noche'], ['Cena', 15, 'persona_noche'], ['Traslado desde el aeropuerto', 30, 'unidad'], ['Tour en lancha', 25, 'persona']].filter(([n]) => !extras.some(x => x.nombre === n)).map(([n, pr, u]) => (
-                  <button key={n as string} className="pms-chip" onClick={() => setExtras(xs => [...xs, { id: '', nombre: n as string, precio: pr as number, unidad: u as string }])}>+ {n} ({pr} USDT {extraUnidad(u as string).short})</button>
+                  <button key={n as string} className="pms-chip" onClick={() => setExtras(xs => [...xs, { id: '', nombre: n as string, precio: pr as number, unidad: u as string }])}>+ {n} (${pr} {extraUnidad(u as string).short})</button>
                 ))}
               </div>
               <div className="pms-actions"><button className="pms-btn" disabled={busy || rows.some(r => r.precio < 1) || (entera && enteraPrecio < 1)} onClick={save}>{busy ? 'Guardando…' : 'Guardar todo'}</button></div>

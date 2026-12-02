@@ -45,7 +45,7 @@ function ReservasInner() {
   const roomName = (r: Res) => r.roomIds.map(id => data?.rooms.find(x => x.id === id)?.name).filter(Boolean).join(', ') || `${r.rooms} sin asignar`
 
   function exportCsv() {
-    const rows = [['Huésped', 'Teléfono', 'Correo', 'Documento', 'Llegada', 'Salida', 'Noches', 'Habitaciones', 'Personas', 'Canal', 'Estado', 'Total USDT', 'Cobrado USDT', 'Saldo USDT', 'Código', 'Notas']]
+    const rows = [['Huésped', 'Teléfono', 'Correo', 'Documento', 'Llegada', 'Salida', 'Noches', 'Habitaciones', 'Personas', 'Canal', 'Estado', 'Total USD', 'Cobrado USDT', 'Saldo USDT', 'Código', 'Notas']]
     for (const r of list) rows.push([r.guestName, r.guestPhone ?? '', r.guestEmail ?? '', r.guestDoc ?? '', r.start, r.end, String(r.nights), roomName(r), String(r.guests ?? ''), channel(r.source).label, STATUS[r.status].l, String(r.totalUsd ?? ''), String(r.paidUsd), String(r.balanceUsd), r.code ?? '', (r.notes ?? '').replace(/\n/g, ' ')])
     const csv = '﻿' + rows.map(r => r.map(c => `"${String(c).replace(/"/g, '""')}"`).join(';')).join('\n')
     const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' })); a.download = `reservas-${data?.posada?.slug}-${today}.csv`; a.click()

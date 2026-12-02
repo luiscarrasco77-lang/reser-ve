@@ -37,7 +37,7 @@ export type Destino = {
 }
 
 // ─── Métodos de pago estándar de la plataforma ───────────────────────────────
-export const METODOS_PAGO = ['Zelle', 'Pago Móvil', 'Transferencia bancaria', 'Efectivo USDT', 'Efectivo Bs', 'Tarjeta'] as const
+export const METODOS_PAGO = ['Zelle', 'Pago Móvil', 'Transferencia bancaria', 'Efectivo USD', 'Efectivo Bs', 'Tarjeta'] as const
 
 // Las imágenes son fotografías reales de destinos de Venezuela incluidas en el repo
 // (public/images). Algunas contienen espacios en el nombre y van URL-encoded.
@@ -130,7 +130,7 @@ export const posadas: Posada[] = [
     ],
     lat: 11.9492,
     lng: -66.6717,
-    metodoPago: ['Zelle', 'Transferencia bancaria', 'Efectivo USDT'],
+    metodoPago: ['Zelle', 'Transferencia bancaria', 'Efectivo USD'],
   },
   {
     slug: 'posada-cayo-agua',
@@ -156,7 +156,7 @@ export const posadas: Posada[] = [
     ],
     lat: 11.9478,
     lng: -66.6750,
-    metodoPago: ['Zelle', 'Efectivo USDT', 'Transferencia bancaria', 'Tarjeta'],
+    metodoPago: ['Zelle', 'Efectivo USD', 'Transferencia bancaria', 'Tarjeta'],
   },
   {
     slug: 'posada-los-andes',
@@ -182,7 +182,7 @@ export const posadas: Posada[] = [
     ],
     lat: 8.5897,
     lng: -71.1561,
-    metodoPago: ['Transferencia bancaria', 'Pago Móvil', 'Efectivo USDT', 'Efectivo Bs'],
+    metodoPago: ['Transferencia bancaria', 'Pago Móvil', 'Efectivo USD', 'Efectivo Bs'],
   },
   {
     slug: 'posada-mochima-azul',
@@ -208,7 +208,7 @@ export const posadas: Posada[] = [
     ],
     lat: 10.3656,
     lng: -64.3650,
-    metodoPago: ['Zelle', 'Transferencia bancaria', 'Efectivo USDT'],
+    metodoPago: ['Zelle', 'Transferencia bancaria', 'Efectivo USD'],
   },
   {
     slug: 'posada-playa-medina',
@@ -234,7 +234,7 @@ export const posadas: Posada[] = [
     ],
     lat: 10.5500,
     lng: -63.1000,
-    metodoPago: ['Zelle', 'Efectivo USDT', 'Transferencia bancaria'],
+    metodoPago: ['Zelle', 'Efectivo USD', 'Transferencia bancaria'],
   },
   {
     slug: 'posada-morrocoy',
@@ -260,7 +260,7 @@ export const posadas: Posada[] = [
     ],
     lat: 10.8782,
     lng: -68.2531,
-    metodoPago: ['Efectivo USDT', 'Zelle', 'Transferencia bancaria'],
+    metodoPago: ['Efectivo USD', 'Zelle', 'Transferencia bancaria'],
   },
   {
     slug: 'posada-canaima',
@@ -286,7 +286,7 @@ export const posadas: Posada[] = [
     ],
     lat: 6.2419,
     lng: -62.8567,
-    metodoPago: ['Transferencia bancaria', 'Efectivo USDT', 'Zelle'],
+    metodoPago: ['Transferencia bancaria', 'Efectivo USD', 'Zelle'],
   },
   {
     slug: 'posada-uruyen',
@@ -312,7 +312,7 @@ export const posadas: Posada[] = [
     ],
     lat: 5.7000,
     lng: -62.5000,
-    metodoPago: ['Efectivo USDT', 'Transferencia bancaria', 'Zelle'],
+    metodoPago: ['Efectivo USD', 'Transferencia bancaria', 'Zelle'],
   },
   {
     slug: 'posada-gran-sabana',
@@ -338,7 +338,7 @@ export const posadas: Posada[] = [
     ],
     lat: 4.6500,
     lng: -61.0833,
-    metodoPago: ['Efectivo USDT', 'Transferencia bancaria', 'Zelle'],
+    metodoPago: ['Efectivo USD', 'Transferencia bancaria', 'Zelle'],
   },
   {
     slug: 'posada-margarita',
@@ -365,7 +365,7 @@ export const posadas: Posada[] = [
     ],
     lat: 11.1667,
     lng: -63.8500,
-    metodoPago: ['Zelle', 'Efectivo USDT', 'Transferencia bancaria', 'Tarjeta'],
+    metodoPago: ['Zelle', 'Efectivo USD', 'Transferencia bancaria', 'Tarjeta'],
   },
   {
     slug: 'posada-medanos-coro',
@@ -391,7 +391,7 @@ export const posadas: Posada[] = [
     ],
     lat: 11.4045,
     lng: -69.6733,
-    metodoPago: ['Efectivo USDT', 'Efectivo Bs', 'Pago Móvil', 'Transferencia bancaria'],
+    metodoPago: ['Efectivo USD', 'Efectivo Bs', 'Pago Móvil', 'Transferencia bancaria'],
   },
   {
     slug: 'posada-luna-de-coral', nombre: 'Posada Luna de Coral', destino: 'Los Roques', destinoSlug: 'los-roques',
@@ -402,7 +402,7 @@ export const posadas: Posada[] = [
     politicas: ['Check-in: 1:00 PM', 'Check-out: 11:00 AM', 'Solo adultos', 'Cancelación gratuita 7 días antes'],
     imgs: [STAY.G6, STAY.B6, IMG.palafitos, IMG.cayoAgua], host: { nombre: 'Isabella Mora', desde: '2018', idiomas: ['Español', 'Inglés', 'Italiano'] },
     reseñas: [{ autor: 'Lucía & Daniel', pais: 'Madrid, España', rating: 5, texto: 'La luna de miel perfecta. La cena en la playa fue de otro mundo.' }],
-    lat: 11.9490, lng: -66.6690, metodoPago: ['Zelle', 'Tarjeta', 'Efectivo USDT'],
+    lat: 11.9490, lng: -66.6690, metodoPago: ['Zelle', 'Tarjeta', 'Efectivo USD'],
   },
   {
     slug: 'posada-brisa-margarita', nombre: 'Posada Brisa Marina', destino: 'Isla Margarita', destinoSlug: 'isla-margarita',
@@ -413,7 +413,7 @@ export const posadas: Posada[] = [
     politicas: ['Check-in: 2:00 PM', 'Check-out: 11:00 AM', 'Familias bienvenidas', 'Cancelación gratuita 48h antes'],
     imgs: [STAY.J5, STAY.B0, IMG.playaAgua, IMG.playaIndio], host: { nombre: 'Gustavo Ríos', desde: '2020', idiomas: ['Español'] },
     reseñas: [{ autor: 'Familia Pérez', pais: 'Caracas, Venezuela', rating: 4, texto: 'A los niños les encantó la piscina. Excelente precio para ir en familia.' }],
-    lat: 11.1600, lng: -63.8600, metodoPago: ['Efectivo USDT', 'Efectivo Bs', 'Pago Móvil', 'Zelle'],
+    lat: 11.1600, lng: -63.8600, metodoPago: ['Efectivo USD', 'Efectivo Bs', 'Pago Móvil', 'Zelle'],
   },
   {
     slug: 'posada-mirador-andino', nombre: 'Posada Mirador Andino', destino: 'Mérida', destinoSlug: 'merida',
@@ -424,7 +424,7 @@ export const posadas: Posada[] = [
     politicas: ['Check-in: 2:00 PM', 'Check-out: 11:00 AM', 'Se admiten mascotas', 'Cancelación gratuita 48h antes'],
     imgs: [STAY.J0, STAY.H0, IMG.guacamaya, IMG.kukenan], host: { nombre: 'Teresa Rangel', desde: '2019', idiomas: ['Español'] },
     reseñas: [{ autor: 'Andrés M.', pais: 'Bogotá, Colombia', rating: 5, texto: 'Despertar con los Andes en la ventana no tiene precio. Muy acogedora.' }],
-    lat: 8.6100, lng: -71.1400, metodoPago: ['Efectivo USDT', 'Efectivo Bs', 'Pago Móvil', 'Transferencia bancaria'],
+    lat: 8.6100, lng: -71.1400, metodoPago: ['Efectivo USD', 'Efectivo Bs', 'Pago Móvil', 'Transferencia bancaria'],
   },
   {
     slug: 'posada-selva-canaima', nombre: 'Posada Selva & Río', destino: 'Canaima', destinoSlug: 'canaima',
@@ -435,7 +435,7 @@ export const posadas: Posada[] = [
     politicas: ['Check-in: 12:00 PM', 'Check-out: 10:00 AM', 'No mascotas', 'Cancelación gratuita 10 días antes'],
     imgs: [STAY.J9, STAY.H4, IMG.kerepa2, IMG.mayupa], host: { nombre: 'Jesús Kaicuse', desde: '2014', idiomas: ['Español', 'Pemón', 'Inglés'] },
     reseñas: [{ autor: 'Nina H.', pais: 'Noruega', rating: 5, texto: 'Two unforgettable days reaching Angel Falls. Our Pemón guide was amazing.' }],
-    lat: 6.2300, lng: -62.8700, metodoPago: ['Transferencia bancaria', 'Zelle', 'Efectivo USDT'],
+    lat: 6.2300, lng: -62.8700, metodoPago: ['Transferencia bancaria', 'Zelle', 'Efectivo USD'],
   },
   {
     slug: 'posada-coral-mochima', nombre: 'Posada Coral de Mochima', destino: 'Mochima', destinoSlug: 'mochima',
@@ -446,7 +446,7 @@ export const posadas: Posada[] = [
     politicas: ['Check-in: 2:00 PM', 'Check-out: 11:00 AM', 'No mascotas', 'Cancelación gratuita 48h antes'],
     imgs: [STAY.A5, STAY.N2, IMG.mochima, IMG.medina], host: { nombre: 'Rafael Ortiz', desde: '2017', idiomas: ['Español', 'Inglés'] },
     reseñas: [{ autor: 'Marco V.', pais: 'Italia', rating: 5, texto: 'Best diving in Venezuela. The reefs are pristine.' }],
-    lat: 10.3700, lng: -64.3700, metodoPago: ['Zelle', 'Efectivo USDT', 'Transferencia bancaria'],
+    lat: 10.3700, lng: -64.3700, metodoPago: ['Zelle', 'Efectivo USD', 'Transferencia bancaria'],
   },
   {
     slug: 'posada-cayo-sombrero', nombre: 'Posada Cayo Sombrero', destino: 'Morrocoy', destinoSlug: 'morrocoy',
@@ -457,7 +457,7 @@ export const posadas: Posada[] = [
     politicas: ['Check-in: 1:00 PM', 'Check-out: 11:00 AM', 'Familias bienvenidas', 'Cancelación gratuita 48h antes'],
     imgs: [STAY.A2, STAY.B8, IMG.cayoSombrero, IMG.cayoAgua], host: { nombre: 'Yolanda Pérez', desde: '2018', idiomas: ['Español'] },
     reseñas: [{ autor: 'Grupo Los Amigos', pais: 'Valencia, Venezuela', rating: 5, texto: 'Playa todos los días y parrilla al volver. Inmejorable.' }],
-    lat: 10.8800, lng: -68.2600, metodoPago: ['Efectivo USDT', 'Zelle', 'Pago Móvil'],
+    lat: 10.8800, lng: -68.2600, metodoPago: ['Efectivo USD', 'Zelle', 'Pago Móvil'],
   },
   {
     slug: 'posada-roraima-base', nombre: 'Campamento Base Roraima', destino: 'Gran Sabana', destinoSlug: 'gran-sabana',
@@ -468,7 +468,7 @@ export const posadas: Posada[] = [
     politicas: ['Check-in: flexible', 'Salidas programadas', 'No mascotas', 'Cancelación gratuita 15 días antes'],
     imgs: [STAY.E7, STAY.B2, IMG.kukenan, IMG.jape], host: { nombre: 'Manuel Ayuso', desde: '2013', idiomas: ['Español', 'Inglés', 'Pemón'] },
     reseñas: [{ autor: 'Erik S.', pais: 'Alemania', rating: 5, texto: 'The Roraima trek changed my life. Flawless logistics.' }],
-    lat: 4.6200, lng: -60.7600, metodoPago: ['Transferencia bancaria', 'Zelle', 'Efectivo USDT'],
+    lat: 4.6200, lng: -60.7600, metodoPago: ['Transferencia bancaria', 'Zelle', 'Efectivo USD'],
   },
   {
     slug: 'posada-caracol-choroni', nombre: 'Posada El Caracol', destino: 'Choroní', destinoSlug: 'choroni',
@@ -479,7 +479,7 @@ export const posadas: Posada[] = [
     politicas: ['Check-in: 2:00 PM', 'Check-out: 11:00 AM', 'Se admiten mascotas', 'Cancelación gratuita 48h antes'],
     imgs: [STAY.K4, STAY.B3, IMG.guacamaya, IMG.medina], host: { nombre: 'Carmen Blanco', desde: '2019', idiomas: ['Español', 'Inglés'] },
     reseñas: [{ autor: 'Paola R.', pais: 'Caracas, Venezuela', rating: 5, texto: 'Los tambores y las playas de Choroní son mágicos. La posada, un encanto.' }],
-    lat: 10.4970, lng: -67.6140, metodoPago: ['Efectivo USDT', 'Pago Móvil', 'Transferencia bancaria'],
+    lat: 10.4970, lng: -67.6140, metodoPago: ['Efectivo USD', 'Pago Móvil', 'Transferencia bancaria'],
   },
   {
     slug: 'posada-tortuga-margarita', nombre: 'Posada Tortuga Azul', destino: 'Isla Margarita', destinoSlug: 'isla-margarita',
@@ -490,7 +490,7 @@ export const posadas: Posada[] = [
     politicas: ['Check-in: 3:00 PM', 'Check-out: 12:00 PM', 'Ambiente tranquilo', 'Cancelación gratuita 72h antes'],
     imgs: [STAY.G1, STAY.B6, IMG.playaIndio, IMG.playaAgua], host: { nombre: 'Daniela Sánchez', desde: '2021', idiomas: ['Español', 'Inglés'] },
     reseñas: [{ autor: 'Sophie L.', pais: 'Francia', rating: 5, texto: 'A peaceful wellness retreat. The morning yoga by the pool was perfect.' }],
-    lat: 11.0800, lng: -63.8200, metodoPago: ['Zelle', 'Tarjeta', 'Efectivo USDT', 'Transferencia bancaria'],
+    lat: 11.0800, lng: -63.8200, metodoPago: ['Zelle', 'Tarjeta', 'Efectivo USD', 'Transferencia bancaria'],
   },
   {
     slug: 'posada-faro-roques', nombre: 'Posada El Faro', destino: 'Los Roques', destinoSlug: 'los-roques',
@@ -501,7 +501,7 @@ export const posadas: Posada[] = [
     politicas: ['Check-in: 2:00 PM', 'Check-out: 11:00 AM', 'No mascotas', 'Cancelación gratuita 48h antes'],
     imgs: [STAY.G5, STAY.B0, IMG.roquesPenero, IMG.archipielago], host: { nombre: 'Pedro Salas', desde: '2016', idiomas: ['Español', 'Inglés'] },
     reseñas: [{ autor: 'Tom B.', pais: 'EE.UU.', rating: 5, texto: 'Great bonefishing and the friendliest hosts on the island.' }],
-    lat: 11.9500, lng: -66.6730, metodoPago: ['Zelle', 'Transferencia bancaria', 'Efectivo USDT'],
+    lat: 11.9500, lng: -66.6730, metodoPago: ['Zelle', 'Transferencia bancaria', 'Efectivo USD'],
   },
   {
     slug: 'posada-hacienda-cacao', nombre: 'Hacienda del Cacao', destino: 'Choroní', destinoSlug: 'choroni',
@@ -512,7 +512,7 @@ export const posadas: Posada[] = [
     politicas: ['Check-in: 2:00 PM', 'Check-out: 11:00 AM', 'No mascotas', 'Cancelación gratuita 72h antes'],
     imgs: [STAY.J5, STAY.H0, IMG.jape, IMG.guacamaya], host: { nombre: 'Fernando Larez', desde: '2018', idiomas: ['Español', 'Inglés'] },
     reseñas: [{ autor: 'Chef Ramírez', pais: 'Caracas, Venezuela', rating: 5, texto: 'El cacao de Chuao en su origen. Las cenas fueron espectaculares.' }],
-    lat: 10.5100, lng: -67.6800, metodoPago: ['Zelle', 'Efectivo USDT', 'Transferencia bancaria'],
+    lat: 10.5100, lng: -67.6800, metodoPago: ['Zelle', 'Efectivo USD', 'Transferencia bancaria'],
   },
   {
     slug: 'posada-duna-dorada', nombre: 'Posada Duna Dorada', destino: 'Coro', destinoSlug: 'coro',
@@ -523,7 +523,7 @@ export const posadas: Posada[] = [
     politicas: ['Check-in: 2:00 PM', 'Check-out: 11:00 AM', 'Se admiten mascotas', 'Cancelación gratuita 48h antes'],
     imgs: [STAY.N7, STAY.H4, IMG.medanos, IMG.guacamaya], host: { nombre: 'Simón Colina', desde: '2020', idiomas: ['Español'] },
     reseñas: [{ autor: 'Karla D.', pais: 'Maracaibo, Venezuela', rating: 5, texto: 'El sandboard al atardecer en los médanos fue lo máximo.' }],
-    lat: 11.4200, lng: -69.6500, metodoPago: ['Efectivo USDT', 'Efectivo Bs', 'Pago Móvil', 'Transferencia bancaria'],
+    lat: 11.4200, lng: -69.6500, metodoPago: ['Efectivo USD', 'Efectivo Bs', 'Pago Móvil', 'Transferencia bancaria'],
   },
   // ─── Presupuesto económico ($25–$50) ───
   {
@@ -535,7 +535,7 @@ export const posadas: Posada[] = [
     politicas: ['Check-in: 1:00 PM', 'Check-out: 10:00 AM', 'Ambiente juvenil', 'Cancelación gratuita 24h antes'],
     imgs: [STAY.L5, STAY.N2, IMG.mochima, IMG.playaIndio], host: { nombre: 'Beto Guzmán', desde: '2021', idiomas: ['Español', 'Inglés'] },
     reseñas: [{ autor: 'Lena K.', pais: 'Alemania', rating: 4, texto: 'Great backpacker vibe and the cheapest boat trips around. Loved it.' }],
-    lat: 10.3660, lng: -64.3630, metodoPago: ['Efectivo USDT', 'Efectivo Bs', 'Pago Móvil'],
+    lat: 10.3660, lng: -64.3630, metodoPago: ['Efectivo USD', 'Efectivo Bs', 'Pago Móvil'],
   },
   {
     slug: 'cabana-mochilero-merida', nombre: 'Cabañas El Morral', destino: 'Mérida', destinoSlug: 'merida',
@@ -546,7 +546,7 @@ export const posadas: Posada[] = [
     politicas: ['Check-in: 2:00 PM', 'Check-out: 11:00 AM', 'Se admiten mascotas', 'Cancelación gratuita 48h antes'],
     imgs: [STAY.E9, STAY.B8, IMG.jape, IMG.guacamaya], host: { nombre: 'Ramón Dávila', desde: '2020', idiomas: ['Español'] },
     reseñas: [{ autor: 'Jose L.', pais: 'Caracas, Venezuela', rating: 5, texto: 'Barato, tranquilo y en plena naturaleza. La fogata fue lo mejor.' }],
-    lat: 8.5800, lng: -71.1700, metodoPago: ['Efectivo USDT', 'Efectivo Bs', 'Pago Móvil', 'Transferencia bancaria'],
+    lat: 8.5800, lng: -71.1700, metodoPago: ['Efectivo USD', 'Efectivo Bs', 'Pago Móvil', 'Transferencia bancaria'],
   },
   {
     slug: 'posada-economica-coro', nombre: 'Posada Casa Antigua', destino: 'Coro', destinoSlug: 'coro',
@@ -557,7 +557,7 @@ export const posadas: Posada[] = [
     politicas: ['Check-in: 2:00 PM', 'Check-out: 11:00 AM', 'Cancelación gratuita 48h antes'],
     imgs: [STAY.C6, STAY.B2, IMG.medanos, IMG.playaIndio], host: { nombre: 'Nancy Colina', desde: '2019', idiomas: ['Español'] },
     reseñas: [{ autor: 'Pedro G.', pais: 'Barquisimeto, Venezuela', rating: 4, texto: 'Muy bien ubicada y económica. El casco colonial es hermoso.' }],
-    lat: 11.4100, lng: -69.6800, metodoPago: ['Efectivo USDT', 'Efectivo Bs', 'Pago Móvil'],
+    lat: 11.4100, lng: -69.6800, metodoPago: ['Efectivo USD', 'Efectivo Bs', 'Pago Móvil'],
   },
   {
     slug: 'hostal-playa-margarita', nombre: 'Hostal Sal y Sol', destino: 'Isla Margarita', destinoSlug: 'isla-margarita',
@@ -568,7 +568,7 @@ export const posadas: Posada[] = [
     politicas: ['Check-in: 2:00 PM', 'Check-out: 10:00 AM', 'Ambiente juvenil', 'Cancelación gratuita 24h antes'],
     imgs: [STAY.L2, STAY.B3, IMG.playaAgua, IMG.playaIndio], host: { nombre: 'Willy Marcano', desde: '2021', idiomas: ['Español', 'Inglés'] },
     reseñas: [{ autor: 'Marta S.', pais: 'Argentina', rating: 4, texto: 'El Yaque es perfecto para aprender kite y el hostal es súper económico.' }],
-    lat: 10.9800, lng: -63.9700, metodoPago: ['Efectivo USDT', 'Efectivo Bs', 'Pago Móvil', 'Zelle'],
+    lat: 10.9800, lng: -63.9700, metodoPago: ['Efectivo USD', 'Efectivo Bs', 'Pago Móvil', 'Zelle'],
   },
   // ─── Presupuesto medio ($55–$120) ───
   {
@@ -580,7 +580,7 @@ export const posadas: Posada[] = [
     politicas: ['Check-in: 3:00 PM', 'Check-out: 12:00 PM', 'Familias bienvenidas', 'Cancelación gratuita 72h antes'],
     imgs: [STAY.I8, STAY.B6, IMG.playaIndio, IMG.playaAgua], host: { nombre: 'Alicia Ferrer', desde: '2018', idiomas: ['Español', 'Inglés'] },
     reseñas: [{ autor: 'Familia Ruiz', pais: 'Valencia, Venezuela', rating: 5, texto: 'Tener cocina y lavadora hizo la diferencia con los niños. Muy cómodo.' }],
-    lat: 10.9900, lng: -63.8100, metodoPago: ['Zelle', 'Efectivo USDT', 'Transferencia bancaria', 'Pago Móvil'],
+    lat: 10.9900, lng: -63.8100, metodoPago: ['Zelle', 'Efectivo USD', 'Transferencia bancaria', 'Pago Móvil'],
   },
   {
     slug: 'glamping-gran-sabana', nombre: 'Glamping Tepuy', destino: 'Gran Sabana', destinoSlug: 'gran-sabana',
@@ -591,7 +591,7 @@ export const posadas: Posada[] = [
     politicas: ['Check-in: 1:00 PM', 'Check-out: 11:00 AM', 'Solo adultos', 'Cancelación gratuita 7 días antes'],
     imgs: [STAY.F1, STAY.B0, IMG.kukenan, IMG.jape], host: { nombre: 'Luisa Fernández', desde: '2022', idiomas: ['Español', 'Inglés'] },
     reseñas: [{ autor: ' Emma T.', pais: 'Reino Unido', rating: 5, texto: 'Sleeping under the stars in a glass dome facing the tepuis was unreal.' }],
-    lat: 4.6400, lng: -61.0500, metodoPago: ['Zelle', 'Transferencia bancaria', 'Efectivo USDT'],
+    lat: 4.6400, lng: -61.0500, metodoPago: ['Zelle', 'Transferencia bancaria', 'Efectivo USD'],
   },
   {
     slug: 'eco-lodge-choroni', nombre: 'Eco Lodge Río Chuao', destino: 'Choroní', destinoSlug: 'choroni',
@@ -602,7 +602,7 @@ export const posadas: Posada[] = [
     politicas: ['Check-in: 2:00 PM', 'Check-out: 11:00 AM', 'No mascotas', 'Cancelación gratuita 72h antes'],
     imgs: [STAY.J0, STAY.H0, IMG.jape, IMG.guacamaya], host: { nombre: 'Andrés Pittier', desde: '2020', idiomas: ['Español', 'Inglés'] },
     reseñas: [{ autor: 'Clara V.', pais: 'España', rating: 5, texto: 'Un paraíso ecológico. Las piscinas naturales del río son espectaculares.' }],
-    lat: 10.5000, lng: -67.6500, metodoPago: ['Zelle', 'Efectivo USDT', 'Transferencia bancaria'],
+    lat: 10.5000, lng: -67.6500, metodoPago: ['Zelle', 'Efectivo USD', 'Transferencia bancaria'],
   },
   {
     slug: 'posada-vela-morrocoy', nombre: 'Posada Vela Blanca', destino: 'Morrocoy', destinoSlug: 'morrocoy',
@@ -613,7 +613,7 @@ export const posadas: Posada[] = [
     politicas: ['Check-in: 2:00 PM', 'Check-out: 11:00 AM', 'Cancelación gratuita 48h antes'],
     imgs: [STAY.I3, STAY.H4, IMG.cayoSombrero, IMG.cayoAgua], host: { nombre: 'Capitán Rojas', desde: '2017', idiomas: ['Español', 'Inglés'] },
     reseñas: [{ autor: 'Nico P.', pais: 'Chile', rating: 5, texto: 'Navegar a los cayos al atardecer fue mágico. Excelente relación precio-calidad.' }],
-    lat: 10.7980, lng: -68.3200, metodoPago: ['Efectivo USDT', 'Zelle', 'Transferencia bancaria'],
+    lat: 10.7980, lng: -68.3200, metodoPago: ['Efectivo USD', 'Zelle', 'Transferencia bancaria'],
   },
   {
     slug: 'posada-teleferico-merida', nombre: 'Posada Cumbre Blanca', destino: 'Mérida', destinoSlug: 'merida',
@@ -624,7 +624,7 @@ export const posadas: Posada[] = [
     politicas: ['Check-in: 3:00 PM', 'Check-out: 12:00 PM', 'Se admiten mascotas pequeñas', 'Cancelación gratuita 48h antes'],
     imgs: [STAY.N2, STAY.N2, IMG.guacamaya, IMG.kukenan], host: { nombre: 'Gabriela Uzcátegui', desde: '2018', idiomas: ['Español', 'Inglés'] },
     reseñas: [{ autor: 'Sergio M.', pais: 'México', rating: 5, texto: 'Perfecta para el teleférico. Subir a Pico Espejo fue inolvidable.' }],
-    lat: 8.5930, lng: -71.1500, metodoPago: ['Zelle', 'Efectivo USDT', 'Pago Móvil', 'Transferencia bancaria'],
+    lat: 8.5930, lng: -71.1500, metodoPago: ['Zelle', 'Efectivo USD', 'Pago Móvil', 'Transferencia bancaria'],
   },
   {
     slug: 'posada-catamaran-roques', nombre: 'Posada Barlovento', destino: 'Los Roques', destinoSlug: 'los-roques',
@@ -635,7 +635,7 @@ export const posadas: Posada[] = [
     politicas: ['Check-in: 2:00 PM', 'Check-out: 11:00 AM', 'No mascotas', 'Cancelación gratuita 48h antes'],
     imgs: [STAY.O9, STAY.B8, IMG.archipielago, IMG.cayoAgua], host: { nombre: 'Rosa Bello', desde: '2017', idiomas: ['Español', 'Inglés'] },
     reseñas: [{ autor: 'Andrea F.', pais: 'Colombia', rating: 5, texto: 'Los cayos son un sueño y la posada muy acogedora. Volvería mil veces.' }],
-    lat: 11.9480, lng: -66.6700, metodoPago: ['Zelle', 'Efectivo USDT', 'Transferencia bancaria'],
+    lat: 11.9480, lng: -66.6700, metodoPago: ['Zelle', 'Efectivo USD', 'Transferencia bancaria'],
   },
   // ─── Lujo / premium ($170–$320) ───
   {
@@ -680,7 +680,7 @@ export const posadas: Posada[] = [
     politicas: ['Check-in: 2:00 PM', 'Check-out: 11:00 AM', 'Solo adultos', 'Cancelación gratuita 10 días antes'],
     imgs: [STAY.G6, STAY.B0, IMG.medina, IMG.mochima], host: { nombre: 'Andrea Salazar', desde: '2018', idiomas: ['Español', 'Inglés'] },
     reseñas: [{ autor: 'Camila & Andrés', pais: 'Bogotá, Colombia', rating: 5, texto: 'El lugar más romántico de Venezuela. El jacuzzi frente al mar es un sueño.' }],
-    lat: 10.5480, lng: -63.1020, metodoPago: ['Zelle', 'Tarjeta', 'Efectivo USDT', 'Transferencia bancaria'],
+    lat: 10.5480, lng: -63.1020, metodoPago: ['Zelle', 'Tarjeta', 'Efectivo USD', 'Transferencia bancaria'],
   },
   {
     slug: 'posada-premium-merida', nombre: 'Hacienda Los Frailes', destino: 'Mérida', destinoSlug: 'merida',
@@ -702,7 +702,7 @@ export const posadas: Posada[] = [
     politicas: ['Check-in: 2:00 PM', 'Check-out: 11:00 AM', 'Familias bienvenidas', 'Cancelación gratuita 48h antes'],
     imgs: [STAY.J5, STAY.H4, IMG.cayoAgua, IMG.cayoSombrero], host: { nombre: 'Migdalia Sánchez', desde: '2019', idiomas: ['Español'] },
     reseñas: [{ autor: 'Familia Torres', pais: 'Caracas, Venezuela', rating: 4, texto: 'Los flamencos y los cayos encantaron a los niños. Amplia y familiar.' }],
-    lat: 10.9280, lng: -68.2700, metodoPago: ['Efectivo USDT', 'Efectivo Bs', 'Pago Móvil', 'Zelle'],
+    lat: 10.9280, lng: -68.2700, metodoPago: ['Efectivo USD', 'Efectivo Bs', 'Pago Móvil', 'Zelle'],
   },
 ]
 

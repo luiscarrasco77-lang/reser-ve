@@ -17,7 +17,7 @@ type Note = { id: number; body: string; authorName: string | null; createdAt: st
 
 const ROLE: Record<U['role'], string> = { traveler: 'Viajero', host: 'Posadero', admin: 'Admin' }
 const fmtDate = (s: string | null) => s ? new Date(s).toLocaleDateString('es-VE', { day: '2-digit', month: '2-digit', year: 'numeric' }) : '—'
-const money = (n: number) => n.toLocaleString('en-US', { maximumFractionDigits: 0 }) + ' USDT'
+const money = (n: number) => '$' + n.toLocaleString('en-US', { maximumFractionDigits: 0 })
 const daysAgo = (s: string | null) => s ? Math.floor((Date.now() - Date.parse(s)) / 86400000) : null
 const residencia = (u: U) => [u.region, u.country].filter(Boolean).join(', ') || '—'
 const waLink = (p: string) => `https://wa.me/${p.replace(/\D/g, '').replace(/^0/, '58')}`
@@ -86,7 +86,7 @@ export default function CrmClient() {
   }
 
   function exportCsv() {
-    const head = ['Nombre', 'Correo', 'Teléfono', 'Tipo', 'Edad', 'País', 'Estado', 'Género', 'Rol en posada', 'Alojamientos', 'Plataformas', 'Viaja con', 'Le gusta', 'Cómo nos conoció', 'Acepta correos', 'Etapa', 'Etiquetas', 'Reservas', 'Gasto USDT', 'Posadas', 'Reservas recibidas', 'Ventas USDT', 'Registro', 'Último acceso']
+    const head = ['Nombre', 'Correo', 'Teléfono', 'Tipo', 'Edad', 'País', 'Estado', 'Género', 'Rol en posada', 'Alojamientos', 'Plataformas', 'Viaja con', 'Le gusta', 'Cómo nos conoció', 'Acepta correos', 'Etapa', 'Etiquetas', 'Reservas', 'Gasto USDT', 'Posadas', 'Reservas recibidas', 'Ventas USD', 'Registro', 'Último acceso']
     const rows = list.map(u => [u.name, u.email, u.phone ?? '', ROLE[u.role], String(edad(u.birthDate) ?? ''), u.country ?? '', u.region ?? '', u.perfil?.genero ?? '', rolLabel(u.perfil?.rolPosada), u.perfil?.numAlojamientos ?? '', (u.perfil?.plataformas ?? []).join(' / '), (u.perfil?.viajaCon ?? []).join(' / '), (u.perfil?.motivos ?? []).join(' / '), u.howHeard ?? '', u.marketingOptIn ? 'Sí' : 'No', stageOf(u.crmStage).label, u.crmTags.join(' / '), String(u.reservas), String(u.gastoUsd), u.posadas.map(p => p.nombre).join(' / '), String(u.reservasRecibidas), String(u.ventasUsd), fmtDate(u.createdAt), fmtDate(u.lastLoginAt)])
     const csv = '﻿' + [head, ...rows].map(r => r.map(c => `"${String(c).replace(/"/g, '""')}"`).join(',')).join('\n')
     const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' })); a.download = `crm-reserve-${new Date().toISOString().slice(0, 10)}.csv`; a.click()

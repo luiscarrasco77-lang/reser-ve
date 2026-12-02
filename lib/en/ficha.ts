@@ -22,7 +22,7 @@ export const ficha: Record<string, string> = {
   "Posadero desde {y}": "Host since {y}",
   "Idiomas: {list}": "Languages: {list}",
   "Reseñas · ★ {r} · {n} opiniones": "Reviews · ★ {r} · {n} reviews",
-  "USDT / noche": "USDT / night",
+  "USD / noche": "USD / night",
   "{n} huésped": "{n} guest",
   "{n} huéspedes": "{n} guests",
   "Reservar · {n} noches": "Book · {n} nights",

@@ -1277,7 +1277,7 @@ export default function Home() {
                     {!p.isDemo && <span className="g-rate">{p.reviews ? `★ ${p.rating}` : t('Nueva')}</span>}
                   </div>
                   <div className="g-meta">{p.destino} · {t(p.tipo)}</div>
-                  <div className="g-price">{t('desde')} <strong>{p.precio} USDT</strong> {t('/noche')}</div>
+                  <div className="g-price">{t('desde')} <strong>${p.precio}</strong> {t('/noche')}</div>
                 </a>
               ))}
           </div>
@@ -1344,7 +1344,7 @@ export default function Home() {
                 },
                 {
                   icon: <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--cacao)" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><rect x="1" y="4" width="22" height="16" rx="2" ry="2"/><line x1="1" y1="10" x2="23" y2="10"/></svg>,
-                  title:t('Pago en USDT o Bs'), desc:t('Zelle, Binance, Pago Móvil, transferencia en Europa o tarjeta internacional')
+                  title:t('Pago en USD o Bs'), desc:t('Zelle, Binance, Pago Móvil, transferencia en Europa o tarjeta internacional')
                 },
                 {
                   icon: <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--cacao)" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><polyline points="9 12 11 14 15 10"/></svg>,

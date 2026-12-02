@@ -164,7 +164,7 @@ export async function PATCH(req: NextRequest) {
     // Lo que retiene la posada, proporcional a lo no devuelto (si hubo descuento, lo asume RESER-VE).
     const paidRows = await db.select({ a: payments.amountUsd }).from(payments).where(and(eq(payments.bookingId, b.id), eq(payments.kind, 'cobro'), eq(payments.status, 'confirmado')))
     const paidTotal = round2(paidRows.reduce((s, r) => s + r.a, 0)) || b.totalPrice
-    if (amount > paidTotal + 0.01) return NextResponse.json({ error: `No puedes devolver más de lo que pagó (${paidTotal} USDT)` }, { status: 400 })
+    if (amount > paidTotal + 0.01) return NextResponse.json({ error: `No puedes devolver más de lo que pagó ($${paidTotal})` }, { status: 400 })
     const kept = round2(b.totalPrice * (1 - amount / paidTotal))
     await db.update(bookings).set({
       paymentStatus: 'reembolsado', updatedAt: new Date(),

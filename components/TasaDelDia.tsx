@@ -26,7 +26,7 @@ export default function TasaDelDia({ dark = false, style }: { dark?: boolean; st
         ...style,
       }}>
       <span aria-hidden style={{ width: 7, height: 7, borderRadius: 99, background: '#22C55E', flexShrink: 0 }} />
-      <span>{t('Tasa del día')} · <strong>Bs {n}</strong> / USDT</span>
+      <span>{t('Tasa del día')} · <strong>Bs {n}</strong> / USD</span>
       <span className="tasa-extra" style={{ opacity: .7, fontWeight: 500 }}>{t('Binance')} · {fecha}</span>
     </div>
   )

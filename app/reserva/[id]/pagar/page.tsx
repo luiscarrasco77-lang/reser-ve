@@ -124,7 +124,7 @@ export default function PagarPage() {
               <div className="warn">{t('Esta solicitud no se concretó. Te devolvemos el 100% de lo que pagaste, por el mismo medio.')}</div>
             ) : b.paymentStatus === 'pagado' ? (
               <div className="ok">✓ {b.deposit != null && b.balanceAtPosada > 0
-                ? t('Tu anticipo está pagado y tu reserva asegurada. El resto ({n} USDT) lo pagas en la posada al llegar, en dólares o en bolívares.', { n: money(b.balanceAtPosada) })
+                ? t('Tu anticipo está pagado y tu reserva asegurada. El resto (${n}) lo pagas en la posada al llegar, en dólares o en bolívares.', { n: money(b.balanceAtPosada) })
                 : t('Tu reserva está pagada y asegurada. No tienes que pagar nada más por el alojamiento.')}</div>
             ) : b.status === 'pending' && b.paymentStatus === 'no_aplica' ? (
               <div className="note">{t('El posadero todavía no confirma tu solicitud. Cuando la confirme, podrás pagar aquí.')}</div>
@@ -143,9 +143,9 @@ export default function PagarPage() {
                 {reported.length > 0 && (
                   <div className="note">🔎 {t('Recibimos tu reporte de pago. Lo verificamos en pocas horas y te avisamos por correo.')}</div>
                 )}
-                {b.discount > 0 && <div className="note">🎁 {t('Incluye tu descuento de bienvenida de {d} USDT.', { d: money(b.discount) })}</div>}
+                {b.discount > 0 && <div className="note">🎁 {t('Incluye tu descuento de bienvenida de ${d}.', { d: money(b.discount) })}</div>}
                 {b.deposit != null && b.balanceAtPosada > 0 && (
-                  <div className="note">💡 {t('Esta posada pide un anticipo: ahora pagas {d} USDT a RESER-VE y el resto ({r} USDT) en la posada al llegar.', { d: money(b.deposit), r: money(b.balanceAtPosada) })}</div>
+                  <div className="note">💡 {t('Esta posada pide un anticipo: ahora pagas ${d} a RESER-VE y el resto (${r}) en la posada al llegar.', { d: money(b.deposit), r: money(b.balanceAtPosada) })}</div>
                 )}
                 {data.pending > 0 && (
                   <>
@@ -153,7 +153,7 @@ export default function PagarPage() {
                     <div className="methods">
                       {data.accounts.map(a => {
                         const mi = METHODS.find(m => m.key === a.metodo)
-                        return <button type="button" key={a.metodo} className={`method${metodo === a.metodo ? ' on' : ''}`} onClick={() => setMetodo(a.metodo)}>{t(mi?.label ?? a.metodo)}{mi?.bs ? <small>Bs</small> : a.metodo === 'sepa' ? <small>EUR</small> : <small>USDT</small>}</button>
+                        return <button type="button" key={a.metodo} className={`method${metodo === a.metodo ? ' on' : ''}`} onClick={() => setMetodo(a.metodo)}>{t(mi?.label ?? a.metodo)}{mi?.bs ? <small>Bs</small> : a.metodo === 'sepa' ? <small>EUR</small> : <small>USD</small>}</button>
                       })}
                     </div>
 
@@ -165,7 +165,7 @@ export default function PagarPage() {
                             {info.bs && amountBs != null ? (
                               <>
                                 <div className="big">Bs {bs(amountBs)}</div>
-                                <div className="muted small">= {money(amountNum)} USDT × {t('tasa USDT/Bs')} {bs(data.rate!.usd)}</div>
+                                <div className="muted small">= ${money(amountNum)} × {t('tasa USDT/Bs')} {bs(data.rate!.usd)}</div>
                                 <div className="muted small">{t('Tasa actualizada el {h} (hora de Venezuela).', { h: hora(data.rate!.at, data.rate!.fechaValor) })}</div>
                                 <button type="button" className="copy" onClick={() => copy(bs(amountBs), 'monto')}>{copied === 'monto' ? t('¡Copiado!') : t('Copiar monto')}</button>
                               </>
@@ -174,11 +174,11 @@ export default function PagarPage() {
                                 {metodo === 'sepa' && data.eur ? (
                                   <>
                                     <div className="big">€ {eur(Math.ceil(amountNum * data.eur.eurPerUsdt * 100) / 100)}</div>
-                                    <div className="muted small">= {money(amountNum)} USDT × {eur(data.eur.marketEurPerUsdt)} € {t('(cambio EUR/USDT de este momento)')} + {data.eur.feePct}% {t('de comisiones de transferencia y conversión')}</div>
+                                    <div className="muted small">= ${money(amountNum)} × {eur(data.eur.marketEurPerUsdt)} € {t('(cambio EUR/USDT de este momento)')} + {data.eur.feePct}% {t('de comisiones de transferencia y conversión')}</div>
                                     <div className="muted small">{t('Además, las comisiones de tu banco corren por tu cuenta: tiene que llegarnos este monto completo.')}</div>
                                     <div className="muted small">{t('Cambio calculado a las {h} (hora de Venezuela).', { h: hora(data.eur.at, '') })}</div>
                                   </>
-                                ) : <div className="big">{money(amountNum)} USDT</div>}
+                                ) : <div className="big">${money(amountNum)}</div>}
                                 {metodo === 'sepa' && !data.eur && <div className="muted small">{t('Transfiere el equivalente en euros; las comisiones de tu banco corren por tu cuenta.')}</div>}
                                 {metodo === 'binance' && <div className="muted small">{t('Envía USDT por la red de Binance Pay (sin comisión).')}</div>}
                               </>
@@ -197,7 +197,7 @@ export default function PagarPage() {
                         <h2>{t('3. Avísanos que pagaste')}</h2>
                         <form onSubmit={submit}>
                           <div className="two">
-                            <label>{t('Monto en USDT')}<input type="number" step="0.01" min="1" max={data.pending} value={amount} onChange={e => setAmount(e.target.value)} required /></label>
+                            <label>{t('Monto en USD')}<input type="number" step="0.01" min="1" max={data.pending} value={amount} onChange={e => setAmount(e.target.value)} required /></label>
                             <label>{t('Número de referencia')}<input value={reference} onChange={e => setReference(e.target.value)} placeholder={t('Ej: 004512 o ID de la orden')} required minLength={3} maxLength={80} /></label>
                           </div>
                           <label>{t('Comprobante (captura de pantalla)')}
@@ -221,7 +221,7 @@ export default function PagarPage() {
               <h2 style={{ marginTop: 0 }}>{t('Tus pagos')}</h2>
               {data.payments.map(p => (
                 <div className="pay" key={p.id}>
-                  <div><b>{money(p.amountUsd)} USDT</b>{p.amountBs ? <span className="muted"> · Bs {bs(p.amountBs)}</span> : null}<div className="muted small">{t(METHODS.find(m => m.key === p.method)?.label ?? p.method)} · {t('Ref.')} {p.reference}</div>
+                  <div><b>${money(p.amountUsd)}</b>{p.amountBs ? <span className="muted"> · Bs {bs(p.amountBs)}</span> : null}<div className="muted small">{t(METHODS.find(m => m.key === p.method)?.label ?? p.method)} · {t('Ref.')} {p.reference}</div>
                     {p.status === 'rechazado' && p.note && <div className="small" style={{ color: '#B42318' }}>{t('Motivo:')} {p.note}</div>}</div>
                   <span className={`badge ${p.status}`}>{p.status === 'confirmado' ? t('Verificado') : p.status === 'reportado' ? t('En verificación') : t('No verificado')}</span>
                 </div>
@@ -232,14 +232,14 @@ export default function PagarPage() {
 
         <aside className="card side">
           {b.img && <img src={b.img} alt="" />}
-          <div className="sum"><span>{t('Total de la reserva')}</span><b>{money(b.total)} USDT</b></div>
+          <div className="sum"><span>{t('Total de la reserva')}</span><b>${money(b.total)}</b></div>
           {data.rate && <div className="sum muted small"><span>{t('En bolívares (tasa Binance)')}</span><span>Bs {bs(b.total * data.rate.usd)}</span></div>}
           {b.deposit != null && b.balanceAtPosada > 0 && <>
-            <div className="sum"><span>{t('Anticipo (a RESER-VE)')}</span><b>{money(b.deposit)} USDT</b></div>
-            <div className="sum muted small"><span>{t('Resto en la posada')}</span><span>{money(b.balanceAtPosada)} USDT</span></div>
+            <div className="sum"><span>{t('Anticipo (a RESER-VE)')}</span><b>${money(b.deposit)}</b></div>
+            <div className="sum muted small"><span>{t('Resto en la posada')}</span><span>${money(b.balanceAtPosada)}</span></div>
           </>}
-          <div className="sum"><span>{t('Pagado')}</span><b style={{ color: '#0E9F6E' }}>{money(data.paid)} USDT</b></div>
-          <div className="sum total"><span>{t(b.deposit != null ? 'Por pagar ahora' : 'Por pagar')}</span><b>{money(data.pending)} USDT</b></div>
+          <div className="sum"><span>{t('Pagado')}</span><b style={{ color: '#0E9F6E' }}>${money(data.paid)}</b></div>
+          <div className="sum total"><span>{t(b.deposit != null ? 'Por pagar ahora' : 'Por pagar')}</span><b>${money(data.pending)}</b></div>
           <div className="shield">🛡️ {t('Pagas a RESER-VE, no a la posada. Si cancelas dentro del plazo que fija la posada, te devolvemos tu dinero según su política.')}</div>
           <Link href="/mis-reservas" className="link small">{t('← Volver a mis reservas')}</Link>
         </aside>

@@ -33,8 +33,8 @@ export default function BecomeHost({ name }: { name: string }) {
         <p style={{ fontSize: '.9rem', color: '#5E6A7D', lineHeight: 1.55, margin: '0 0 .8rem' }}>
           {t('Usas la misma cuenta para viajar y para recibir huéspedes. Tus reservas como viajero siguen en')} <b>{t('Mis reservas')}</b>.
         </p>
-        {item('0 USDT', 'Publicar es gratis', 'Sin mensualidad, sin costo de alta, sin permanencia.')}
-        {item('12%', 'Solo por reserva confirmada', 'Lo asume la posada; el viajero paga exactamente tu precio. Tarifa fundadora garantizada 12 meses.')}
+        {item('$0', 'Publicar es gratis', 'Sin mensualidad, sin costo de alta, sin permanencia.')}
+        {item('12%', 'Solo por reserva confirmada', 'Lo asume la posada; el viajero paga exactamente tu precio.')}
         {item('=', 'Mismo precio y ofertas', 'Igual que en tus otros canales; si haces una promoción fuera, también va aquí.')}
         {item('💬', 'Todo por la app', 'Hablas con los huéspedes por el chat de RESER-VE.')}
         <label style={{ display: 'flex', gap: '.6rem', alignItems: 'flex-start', margin: '1.1rem 0 .4rem', fontSize: '.84rem', lineHeight: 1.5, cursor: 'pointer' }}>

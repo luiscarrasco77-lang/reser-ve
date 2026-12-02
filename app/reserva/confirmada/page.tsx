@@ -10,7 +10,7 @@ import type { Lang, T } from '@/lib/i18n'
 // pago por el chat de la app una vez confirmada la reserva (nunca por fuera).
 function instrucciones(metodoLabel: string, total: number, codigo: string, t: T) {
   const via = metodoLabel ? t(' por {method}', { method: t(metodoLabel) }) : ''
-  return t('Paga tu reserva a RESER-VE{via} desde Mis reservas para enviarle la solicitud al posadero; si no la acepta en 24 h, te devolvemos el 100%. Monto: {total} USDT · referencia {code}. Nunca le pagues a nadie por fuera de RESER-VE.', { via, total, code: codigo })
+  return t('Paga tu reserva a RESER-VE{via} desde Mis reservas para enviarle la solicitud al posadero; si no la acepta en 24 h, te devolvemos el 100%. Monto: ${total} · referencia {code}. Nunca le pagues a nadie por fuera de RESER-VE.', { via, total, code: codigo })
 }
 
 const MONTHS: Record<Lang, string[]> = {
@@ -183,10 +183,10 @@ function ConfirmadaContent() {
             </div>
             <div className="card-body">
               {Array.isArray(b.roomSelection) && b.roomSelection.length > 0
-                ? b.roomSelection.map((r: any, i: number) => <div className="linea" key={i}><span>{r.qty} × {t(r.label)} · {r.precio} USDT × {t(noches>1?'{n} noches':'{n} noche', { n: noches })}</span><span>{r.qty * r.precio * noches} USDT</span></div>)
-                : <div className="linea"><span>{precio} USDT × {t(noches>1?'{n} noches':'{n} noche', { n: noches })}</span><span>{subtotal} USDT</span></div>}
+                ? b.roomSelection.map((r: any, i: number) => <div className="linea" key={i}><span>{r.qty} × {t(r.label)} · ${r.precio} × {t(noches>1?'{n} noches':'{n} noche', { n: noches })}</span><span>${r.qty * r.precio * noches}</span></div>)
+                : <div className="linea"><span>${precio} × {t(noches>1?'{n} noches':'{n} noche', { n: noches })}</span><span>${subtotal}</span></div>}
               {Array.isArray(b.extrasSelection) && b.extrasSelection.map((e: any, i: number) => <div className="linea" key={`x${i}`}><span>{e.nombre}{e.unidad === 'unidad' ? ` × ${e.qty}` : ''}</span><span>${e.total}</span></div>)}
-              <div className="linea-total"><span>{t("Total")}</span><span>{total} USDT</span></div>
+              <div className="linea-total"><span>{t("Total")}</span><span>${total}</span></div>
               <div className="instrucciones-box">
                 <div className="instrucciones-label">{t('Instrucciones')}{metodoLabel ? ` · ${t(metodoLabel)}` : ''}</div>
                 <p className="instrucciones-text">{instrucciones(metodo, total, code, t)}</p>
