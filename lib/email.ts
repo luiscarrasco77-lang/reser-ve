@@ -685,3 +685,28 @@ export async function emailVerifyAccount(opts: { email: string; name: string; ve
   `)
   return deliver(resend, { from: FROM, to: opts.email, subject: 'Confirma tu correo · RESER-VE', html })
 }
+
+// ─── Email: confirmación del 5% de bienvenida (a viajeros ya registrados en diciembre) ──
+export function promoConfirmHtml(name: string) {
+  const first = (name || '').split(' ')[0]
+  return baseHtml(`
+    <div class="card">
+      <div class="title">${first ? `${esc(first)}, tu` : 'Tu'} ${WELCOME_PCT}% de descuento está confirmado</div>
+      <div class="sub">Gracias por sumarte a RESER-VE en diciembre. Como regalo de bienvenida, tu <strong>primera reserva tiene un ${WELCOME_PCT}% de descuento</strong>.</div>
+      <div class="info-box" style="margin-top:1rem;background:#ECFDF3;border-color:#ABEFC6;color:#067647"><strong>🎁 ${WELCOME_PCT}% menos en tu primera reserva.</strong><br/>No necesitas código: el descuento se aplica solo al reservar, y en el buscador ya verás los precios con el descuento.</div>
+      <div class="sub" style="margin-top:1rem">Las reservas todavía no están abiertas, pero muy pronto lo estarán. Cuando abran, podrás usar tu descuento en tu primera reserva.</div>
+      <div class="info-box" style="margin-top:1.25rem">¿Dudas? Escríbenos a hola@reser-ve.com o usa el asistente de ayuda (botón naranja) en la web.</div>
+    </div>
+  `)
+}
+
+export async function emailPromoConfirm(opts: { email: string; name: string }) {
+  const resend = getResend()
+  if (!resend && !process.env.BREVO_API_KEY) return false
+  return deliver(resend, {
+    from: FROM,
+    to: opts.email,
+    subject: `Tu ${WELCOME_PCT}% de descuento en tu primera reserva · RESER-VE`,
+    html: promoConfirmHtml(opts.name),
+  })
+}

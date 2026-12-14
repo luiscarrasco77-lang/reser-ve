@@ -42,6 +42,8 @@ export default function UbicacionPicker({ lat, lng, zoom = 13, onChange, touched
   const [busy, setBusy] = useState(false)
   const [msg, setMsg] = useState('')
   const [elegido, setElegido] = useState('')
+  const [lugar, setLugar] = useState('') // nombre del sitio donde está el pin (para confirmar)
+  const lugarTimer = useRef<ReturnType<typeof setTimeout> | null>(null)
 
   // Crear el mapa una vez.
   useEffect(() => {
@@ -49,7 +51,16 @@ export default function UbicacionPicker({ lat, lng, zoom = 13, onChange, touched
     import('maplibre-gl').then(lib => {
       if (cancelled || !box.current) return
       lib.setWorkerUrl('/maplibre/maplibre-gl-worker.mjs')
-      const map = new lib.Map({ container: box.current, style: STREETS, center: [lng, lat], zoom, maxZoom: 19, attributionControl: { compact: true } })
+      const map = new lib.Map({
+        container: box.current, style: STREETS, center: [lng, lat], zoom, maxZoom: 19, attributionControl: { compact: true },
+        // En la página, el mapa no se mueve al bajar con el dedo o la rueda (se movía sin querer).
+        cooperativeGestures: true,
+        locale: {
+          'CooperativeGesturesHandler.WindowsHelpText': 'Usa Ctrl + rueda para acercar, o toca «Ampliar mapa»',
+          'CooperativeGesturesHandler.MacHelpText': 'Usa ⌘ + rueda para acercar, o toca «Ampliar mapa»',
+          'CooperativeGesturesHandler.MobileHelpText': 'Toca «Ampliar mapa» para moverlo con un dedo',
+        },
+      })
       map.addControl(new lib.NavigationControl({ showCompass: false }), 'top-right')
       map.dragRotate.disable(); map.touchZoomRotate.disableRotation()
       map.on('moveend', (e: any) => {
@@ -58,6 +69,12 @@ export default function UbicacionPicker({ lat, lng, zoom = 13, onChange, touched
         emitted.current = v
         cb.current.onChange(v[0], v[1])
         if (e.originalEvent) cb.current.onTouched()
+        // Qué sitio queda bajo el pin, para que el posadero confirme que es el suyo.
+        if (lugarTimer.current) clearTimeout(lugarTimer.current)
+        lugarTimer.current = setTimeout(() => {
+          fetch(`/api/geocode?reverse=1&lat=${v[0]}&lon=${v[1]}`).then(r => r.ok ? r.json() : null)
+            .then(d => setLugar(typeof d?.lugar === 'string' ? d.lugar : '')).catch(() => {})
+        }, 700)
       })
       // Tocar el mapa lleva el pin a ese punto.
       map.on('click', (e: any) => { map.easeTo({ center: e.lngLat, zoom: Math.max(map.getZoom(), 16) }); cb.current.onTouched() })
@@ -78,6 +95,8 @@ export default function UbicacionPicker({ lat, lng, zoom = 13, onChange, touched
   useEffect(() => { mapRef.current?.setStyle(sat ? SATELLITE : STREETS) }, [sat])
   // Al entrar o salir de pantalla completa, el mapa se ajusta al nuevo tamaño.
   useEffect(() => {
+    const m = mapRef.current
+    if (m) { if (full) m.cooperativeGestures.disable(); else m.cooperativeGestures.enable() }
     const t = setTimeout(() => mapRef.current?.resize(), 60)
     document.body.style.overflow = full ? 'hidden' : ''
     return () => { clearTimeout(t); document.body.style.overflow = '' }
@@ -170,21 +189,21 @@ export default function UbicacionPicker({ lat, lng, zoom = 13, onChange, touched
 
       <div className="up-step"><span className={`up-n${touched && !fuera ? ' ok' : ''}`}>{touched && !fuera ? '✓' : '2'}</span>Pon el pin justo sobre tu posada</div>
       <div className={`up-wrap${full ? ' full' : ''}`}>
-        {full && <div className="up-full-top"><span>Mueve el mapa o toca tu posada</span><button type="button" className="up-b main" onClick={() => { setFull(false); onTouched() }}>✓ Listo, está aquí</button></div>}
+        {full && <div className="up-full-top"><span>Mueve el mapa o toca tu posada{lugar && <small style={{ display: 'block', fontWeight: 600, color: '#5E6A7D', fontSize: '.78rem', marginTop: '.15rem' }}>📍 {lugar}</small>}</span><button type="button" className="up-b main" onClick={() => { setFull(false); onTouched() }}>✓ Listo, está aquí</button></div>}
         <div className="up-map">
           <div ref={box} />
           <svg className="up-pin" width="38" height="48" viewBox="0 0 38 48" aria-hidden><path d="M19 0C8.5 0 0 8.4 0 18.8 0 32.9 19 48 19 48s19-15.1 19-29.2C38 8.4 29.5 0 19 0z" fill="#E67E22" /><circle cx="19" cy="18.5" r="7" fill="white" /></svg>
-          {!touched && <div className="up-hint">Arrastra el mapa o toca donde está tu posada</div>}
+          {!touched && <div className="up-hint">{full ? 'Mueve el mapa o toca donde está tu posada' : 'Toca donde está tu posada'}</div>}
         </div>
         <div className="up-tools">
           <button type="button" className={`up-b${sat ? ' on' : ''}`} onClick={() => setSat(s => !s)}>{sat ? '🗺️ Ver mapa' : '🛰️ Ver satélite (techos)'}</button>
-          {!full && <button type="button" className="up-b" onClick={() => setFull(true)}>⤢ Pantalla completa</button>}
+          {!full && <button type="button" className="up-b main" onClick={() => setFull(true)}>⤢ Ampliar mapa</button>}
           <button type="button" className="up-b" onClick={myLocation}>📍 Estoy en la posada</button>
         </div>
       </div>
       {fuera ? <div className="up-msg" style={{ color: '#B42318', fontWeight: 700 }}>El pin está fuera de Venezuela. Busca tu dirección o mueve el mapa hasta tu posada.</div>
-        : touched ? <div className="up-ok">✓ Listo, tu posada quedó marcada en el mapa. Si hace falta, sigue moviéndolo para afinar.</div>
-        : <div className="up-msg" style={{ color: '#B85A0D', fontWeight: 600 }}>Busca tu dirección arriba, o mueve el mapa hasta que el pin quede sobre tu posada.</div>}
+        : touched ? <div className="up-ok">✓ Listo, tu posada quedó marcada{lugar ? <> en: <span style={{ fontWeight: 600 }}>{lugar}</span></> : ' en el mapa'}. Si no es el sitio correcto, amplía el mapa y muévelo.</div>
+        : <div className="up-msg" style={{ color: '#B85A0D', fontWeight: 600 }}>Busca tu dirección arriba o toca tu posada en el mapa. Para moverlo con el dedo, toca «Ampliar mapa».</div>}
       {msg && <div className="up-msg" style={{ color: '#5E6A7D' }}>{msg}</div>}
     </div>
   )

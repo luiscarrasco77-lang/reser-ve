@@ -68,6 +68,9 @@ export default function NuevaPosadaPage() {
   const [lngStr, setLngStr] = useState(String(DESTINOS[0].lng))
   const [ubicTocada, setUbicTocada] = useState(false)
   const [precioModo, setPrecioModo] = useState<'habitacion' | 'persona'>('habitacion')
+  const [sinCobrosAparte, setSinCobrosAparte] = useState(false)
+  // Parece una casa o apartamento completo pero está marcada como posada por habitaciones.
+  const pareceCasa = alojamiento === 'posada' && /apartamento|\bcasa\b|caba[ñn]a|\bvilla\b/i.test(`${nombre} ${tipo} ${descripcion}`)
   const fileRef = useRef<HTMLInputElement>(null)
   const [dragOver, setDragOver] = useState(false)
 
@@ -124,6 +127,7 @@ export default function NuevaPosadaPage() {
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault()
     if (!destinoLabel) { setError('Escribe el nombre de la localidad de tu posada'); return }
+    if (!sinCobrosAparte) { setError('Confirma en «Cobros» que el precio incluye todo lo que paga el huésped (súmalo al precio si hay cargos obligatorios).'); document.getElementById('cobros')?.scrollIntoView({ behavior: 'smooth', block: 'center' }); return }
     { const f = missingPolicies(politicas); if (f.length) { setError(`Elige ${f.join(', ')} en las políticas (son obligatorias).`); return } }
     { const ce = cancelPolicyError(buildPolicies(politicas)); if (ce) { setError(ce); return } }
     if (!ubicTocada) { setError('Marca en el mapa dónde está tu posada (busca la dirección o mueve el mapa)'); document.getElementById('ubicacion')?.scrollIntoView({ behavior: 'smooth', block: 'center' }); return }
@@ -267,10 +271,10 @@ export default function NuevaPosadaPage() {
             <div className="section-head">¿Qué vas a publicar?</div>
             <div className="aloj-grid">
               <button type="button" className={`aloj${alojamiento === 'posada' ? ' on' : ''}`} aria-pressed={alojamiento === 'posada'} onClick={() => { setAlojamiento('posada'); setTipo(tiposOpciones[0]); setCapacidad('8') }}>
-                <b>Una posada</b><span>Tiene varias habitaciones y cada una se reserva por separado.</span>
+                <b>Una posada con habitaciones</b><span>Hotel, hostal o posada con varias habitaciones. Cada habitación se reserva por separado (ej.: 3 dobles y 1 cuádruple).</span>
               </button>
               <button type="button" className={`aloj${alojamiento === 'casa' ? ' on' : ''}`} aria-pressed={alojamiento === 'casa'} onClick={() => { setAlojamiento('casa'); setTipo(tiposCasa[0]); setCapacidad('6') }}>
-                <b>Una casa o apartamento completo</b><span>Se alquila entero a un solo grupo, para el número de personas que tú digas.</span>
+                <b>Una casa, apartamento o cabaña completa</b><span>Se alquila entera a un solo grupo. Elige esta opción aunque esté dentro de un complejo o edificio.</span>
               </button>
             </div>
             <div className="field">
@@ -295,6 +299,13 @@ export default function NuevaPosadaPage() {
                 </select>
               </div>
             </div>
+            {pareceCasa && (
+              <div className="form-error" style={{ textAlign: 'left' }}>
+                Parece que es una casa, apartamento o cabaña completa, no una posada con habitaciones. Si se alquila entera a un solo grupo, cámbialo aquí:{' '}
+                <button type="button" style={{ marginLeft: '.4rem', background: 'var(--cacao)', color: '#fff', border: 'none', borderRadius: 8, padding: '.35rem .7rem', fontWeight: 700, cursor: 'pointer', font: 'inherit' }}
+                  onClick={() => { setAlojamiento('casa'); setTipo(tiposCasa[0]); setCapacidad('6') }}>Cambiar a casa completa</button>
+              </div>
+            )}
             <div className="field">
               <label>Descripción *</label>
               <textarea value={descripcion} onChange={e => setDescripcion(e.target.value)} required placeholder="Describe tu posada: qué la hace especial, qué pueden esperar los huéspedes…" rows={4} />
@@ -352,6 +363,14 @@ export default function NuevaPosadaPage() {
                 </div>
               </>
             )}
+          </div>
+
+          <div className="form-section" id="cobros">
+            <div className="section-head">Cobros</div>
+            <label className="cb-item checked" style={{ display: 'flex', alignItems: 'flex-start', gap: '.6rem', cursor: 'pointer', lineHeight: 1.5 }}>
+              <input type="checkbox" checked={sinCobrosAparte} onChange={e => setSinCobrosAparte(e.target.checked)} style={{ marginTop: '.2rem' }} />
+              <span>Confirmo que el precio por noche incluye todo lo que el huésped paga (por ejemplo: brazaletes, limpieza, cuota de piscina o de condominio, mascotas). Si algo es obligatorio, súmalo al precio: el huésped paga todo al reservar y no tiene que pagar nada más en el lugar.</span>
+            </label>
           </div>
 
           {/* Tags */}

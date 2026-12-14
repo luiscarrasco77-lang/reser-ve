@@ -44,6 +44,25 @@ async function photon(q: string, lat?: number, lon?: number): Promise<Hit[] | nu
 // OpenStreetMap es estricto con direcciones largas: si no encuentra nada, prueba por partes.
 export async function GET(req: NextRequest) {
   const sp = req.nextUrl.searchParams
+  // ?reverse=1&lat=…&lon=… → nombre del sitio (para confirmar dónde quedó el pin).
+  if (sp.get('reverse') === '1') {
+    const limited = rateLimit(req, 'geocode-r', 40, 60_000)
+    if (limited) return limited
+    const lat = parseFloat(sp.get('lat') ?? ''), lon = parseFloat(sp.get('lon') ?? '')
+    if (!Number.isFinite(lat) || !Number.isFinite(lon)) return NextResponse.json({ lugar: '' }, { status: 400 })
+    try {
+      const r = await fetch(`https://nominatim.openstreetmap.org/reverse?lat=${lat.toFixed(5)}&lon=${lon.toFixed(5)}&format=json&zoom=17&accept-language=es`, {
+        headers: { 'User-Agent': 'RESER-VE/1.0 (https://reser-ve.com; hola@reser-ve.com)', Accept: 'application/json', Referer: 'https://reser-ve.com' },
+        next: { revalidate: 86400 },
+      })
+      const d = r.ok ? await r.json().catch(() => null) : null
+      // Solo las primeras partes (calle, sector, pueblo): el país y el código postal sobran.
+      const parts = String(d?.display_name ?? '').split(',').map((x: string) => x.trim()).filter((x: string) => x && !/^\d+$/.test(x) && x !== 'Venezuela')
+      return NextResponse.json({ lugar: parts.slice(0, 4).join(', ') })
+    } catch {
+      return NextResponse.json({ lugar: '' })
+    }
+  }
   const sugerir = sp.get('sugerir') === '1'
   const limited = rateLimit(req, sugerir ? 'geocode-s' : 'geocode', sugerir ? 120 : 60, 60_000)
   if (limited) return limited

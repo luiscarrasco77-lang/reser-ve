@@ -2,6 +2,7 @@
 
 import React, { useEffect, useState, useRef, useCallback } from 'react'
 import BetaNotice from '@/components/BetaNotice'
+import PromoPopup from '@/components/PromoPopup'
 import { useRouter } from 'next/navigation'
 import { venezuelaLocations } from '@/lib/locations-ve'
 import { normalizeStr } from '@/lib/search'
@@ -1216,6 +1217,7 @@ export default function Home() {
 
       {/* ── PHOTO MOSAIC ─────────────────────────────────── */}
       <BetaNotice />
+      <PromoPopup />
 
       <section className="mosaic-section">
         <div className="mosaic-grid">
