@@ -67,6 +67,18 @@ export const crmNotes = pgTable('crm_notes', {
   createdAt: timestamp('created_at').defaultNow().notNull(),
 })
 
+export type AiReview = {
+  at: string
+  veredicto: 'aprobar' | 'rechazar' | 'revisar'
+  puntuacion: number
+  resumen: string
+  fuertes: string[]
+  problemas: { gravedad: 'alta' | 'media' | 'baja'; texto: string }[]
+  faltantes: string[]
+  notaPosadero: string
+  avisadoAt?: string | null
+}
+
 export const posadas = pgTable('posadas', {
   id: serial('id').primaryKey(),
   slug: text('slug').notNull().unique(),
@@ -119,6 +131,8 @@ export const posadas = pgTable('posadas', {
   hostNombre: text('host_nombre'),
   hostDesde: text('host_desde'),
   hostIdiomas: json('host_idiomas').$type<string[]>().notNull().default([]),
+  // Análisis de la IA para la revisión del admin (recomendación, problemas y nota sugerida).
+  aiReview: json('ai_review').$type<AiReview | null>(),
   createdAt: timestamp('created_at').defaultNow().notNull(),
   updatedAt: timestamp('updated_at').defaultNow().notNull(),
 })
@@ -263,6 +277,19 @@ export const moderationFlags = pgTable('moderation_flags', {
   posadaId: integer('posada_id'),
   userId: integer('user_id'),              // quién escribió o reportó
   status: text('status').notNull().default('abierta'), // abierta | revisada | descartada
+  createdAt: timestamp('created_at').defaultNow().notNull(),
+})
+
+// Opiniones de los usuarios (p. ej. del posadero al terminar de registrar su posada, en la beta).
+export const feedback = pgTable('feedback', {
+  id: serial('id').primaryKey(),
+  userId: integer('user_id').references(() => users.id).notNull(),
+  posadaId: integer('posada_id'),
+  kind: text('kind').notNull().default('registro_posada'),
+  rating: integer('rating'),           // 1 a 5
+  facilidad: text('facilidad'),        // facil | normal | dificil
+  data: json('data').$type<Record<string, unknown>>().notNull().default({}),
+  comentario: text('comentario'),
   createdAt: timestamp('created_at').defaultNow().notNull(),
 })
 

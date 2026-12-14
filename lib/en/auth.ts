@@ -156,6 +156,7 @@ export const auth: Record<string, string> = {
   "Año": "Year",
   "Prefijo del país": "Country code",
   "Tu número": "Your number",
+  "Elige el país de tu número. Si tienes, mejor uno de Venezuela. Sin el 0 inicial.": "Pick your number's country. A Venezuelan number is best if you have one. Without the leading 0.",
   "Para avisarte de tus reservas por WhatsApp. Sin el 0 inicial.": "So we can message you about your bookings on WhatsApp. Without the leading 0.",
   "Revisa el número: debe tener entre 6 y 14 dígitos.": "Check the number: it must have 6 to 14 digits.",
   "Escribe tu teléfono o WhatsApp": "Enter your phone or WhatsApp",

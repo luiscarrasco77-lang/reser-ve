@@ -203,7 +203,7 @@ export default function EditarPosadaForm({ posada }: { posada: Posada }) {
     })
     setSubmitting(false)
     if (!r2.ok) { setError((await r2.json()).error ?? 'Error al enviar a revisión'); return }
-    router.push('/dashboard/posadas')
+    router.push(`/dashboard/opinion?posada=${encodeURIComponent(posada.slug)}&enviada=1`)
   }
 
   return (

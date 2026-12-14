@@ -1,4 +1,5 @@
 import { adminRecipients } from '@/lib/admin-recipients'
+import { reviewOnSubmit } from '@/lib/posada-ai-review'
 import { NextRequest, NextResponse, after } from 'next/server'
 import { readJson } from '@/lib/http'
 import { getDb } from '@/lib/db'
@@ -51,7 +52,7 @@ async function update(req: NextRequest, slug: string) {
     }
     const [updated] = await db.update(posadas).set({ status: 'suspended', reviewNotes: 'Pausada por el posadero.', updatedAt: new Date() }).where(eq(posadas.id, posada.id)).returning()
     after(() => restoreDemoOf(posada.id))
-    return NextResponse.json(updated)
+    return NextResponse.json({ ...updated, aiReview: undefined })
   }
   if (body.action === 'resubmit') {
     if (!['rejected', 'draft', 'suspended'].includes(posada.status)) {
@@ -61,7 +62,8 @@ async function update(req: NextRequest, slug: string) {
       .set({ status: 'pending_review', reviewNotes: null, updatedAt: new Date() })
       .where(eq(posadas.id, posada.id)).returning()
     after(() => notifyAdmins(posada.id, 'pending'))
-    return NextResponse.json(updated)
+    after(() => reviewOnSubmit(posada.id, 0).catch(e => console.error('[revision-ia]', e)))
+    return NextResponse.json({ ...updated, aiReview: undefined })
   }
   if (body.action !== undefined) return NextResponse.json({ error: 'Acción inválida' }, { status: 400 })
 
@@ -88,7 +90,7 @@ async function update(req: NextRequest, slug: string) {
     const changed = Object.keys(parsed.data).filter(k => !['mensajeConfirmacion', 'datosPago', 'pagoModalidad', 'anticipoPct'].includes(k)).filter(k => JSON.stringify((posada as any)[k]) !== JSON.stringify(parsed.data[k]))
     if (changed.length) after(() => notifyAdmins(posada.id, 'edited', changed))
   }
-  return NextResponse.json(updated)
+  return NextResponse.json({ ...updated, aiReview: undefined })
 }
 
 async function notifyAdmins(posadaId: number, kind: 'pending' | 'edited', changed: string[] = []) {

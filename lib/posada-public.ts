@@ -36,6 +36,6 @@ export const loadPosadaPublic = cache(async (slug: string) => {
 
   // El token iCal, el mensaje de confirmación, los datos de pago y la dirección exacta nunca salen al público.
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
-  const { reviewNotes, hostId, icalToken, mensajeConfirmacion, datosPago, replacedDemoId, direccion, ...pub } = posada
+  const { reviewNotes, hostId, icalToken, mensajeConfirmacion, datosPago, replacedDemoId, direccion, aiReview: _ai, ...pub } = posada
   return { status: posada.status as string, hostId, reviewNotes, pub: { ...pub, reseñas } as Record<string, unknown> }
 })

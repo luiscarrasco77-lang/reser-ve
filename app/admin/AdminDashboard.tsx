@@ -4,11 +4,14 @@ import { useState, useEffect, useCallback } from 'react'
 import Link from 'next/link'
 import { channel } from '@/lib/channels'
 import Equipo from './Equipo'
+import Opiniones from './Opiniones'
+import AiReviewPanel, { AiChip } from './AiReviewPanel'
+import type { AiReview } from '@/lib/db/schema'
 import { adminDeleteUser } from '@/lib/admin-delete-client'
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 type Stats = { totalUsers: number; totalPosadas: number; totalBookings: number; pendingReview: number; pendingBookings: number; revenue: number; commission?: number; channels?: { source: string; reservas: number; noches: number }[] }
-type Posada = { id: number; slug: string; nombre: string; destino: string; tipo: string; precio: number; status: string; hostName: string; hostEmail: string; hostId?: number | null; createdAt: string; reviewNotes: string | null; imgs: string[]; isDemo?: boolean }
+type Posada = { id: number; slug: string; nombre: string; destino: string; tipo: string; precio: number; status: string; hostName: string; hostEmail: string; hostId?: number | null; createdAt: string; reviewNotes: string | null; imgs: string[]; isDemo?: boolean; aiReview?: AiReview | null }
 type Booking = { id: number; bookingCode: string; posadaNombre: string; posadaSlug: string; guestName: string; guestEmail: string; checkIn: string; checkOut: string; nights: number; totalPrice: number; status: string; paymentMethod: string | null; createdAt: string }
 type User = { id: number; name: string; email: string; role: string; country: string | null; createdAt: string }
 
@@ -39,7 +42,7 @@ function Badge({ status, map }: { status: string; map: Record<string, { label: s
   return <span style={{ display:'inline-block', padding:'0.2rem 0.6rem', borderRadius:'99px', fontSize:'0.7rem', fontWeight:700, background:s.bg, color:s.color }}>{s.label}</span>
 }
 
-type Tab = 'overview' | 'review' | 'posadas' | 'bookings' | 'users' | 'alertas' | 'equipo'
+type Tab = 'overview' | 'review' | 'posadas' | 'bookings' | 'users' | 'alertas' | 'opiniones' | 'equipo'
 type Flag = { id: number; kind: string; severity: string; reason: string; excerpt: string | null; conversationId: number | null; status: string; createdAt: string; userName: string | null; userRole: string | null; posada: { nombre: string; slug: string } | null }
 const FLAG_LABEL: Record<string, string> = { fuera_de_plataforma: 'Fuera de la plataforma', precio: 'Precio distinto', conducta: 'Conducta', reporte_precio: 'Reporte de precio' }
 
@@ -53,7 +56,7 @@ export default function AdminDashboard({ adminName, adminEmail }: { adminName: s
   useEffect(() => {
     const read = () => {
       const t = new URLSearchParams(window.location.search).get('tab') ?? 'overview'
-      setTab(['overview', 'review', 'posadas', 'bookings', 'users', 'alertas', 'equipo'].includes(t) ? t as Tab : 'overview')
+      setTab(['overview', 'review', 'posadas', 'bookings', 'users', 'alertas', 'opiniones', 'equipo'].includes(t) ? t as Tab : 'overview')
     }
     read()
     window.addEventListener('popstate', read)
@@ -168,6 +171,18 @@ export default function AdminDashboard({ adminName, adminEmail }: { adminName: s
   }
 
   const pending = posadas.filter(p => p.status === 'pending_review')
+  const others = posadas.filter(p => !p.isDemo && ['active', 'suspended', 'rejected'].includes(p.status) && p.reviewNotes !== 'Pausada por el posadero.')
+  const [scanAll, setScanAll] = useState(false)
+  async function analyzeAll() {
+    if (!confirm('¿Analizar con la IA todas las posadas reales? Tarda unos minutos y no avisa a nadie.')) return
+    setScanAll(true)
+    const res = await fetch('/api/admin/posadas/ia', { method: 'POST' })
+    const out = await res.json().catch(() => ({}))
+    setScanAll(false)
+    if (!res.ok) { alert(out.error ?? 'No se pudo completar'); return }
+    alert(`Listo: ${out.ok} de ${out.total} analizadas${out.fail ? ` (${out.fail} fallaron, vuelve a intentarlo)` : ''}.`)
+    fetchData('review')
+  }
   const filteredPosadas = posadas.filter(p => (posadaFilter === 'all' || p.status === posadaFilter) && (!search || p.nombre.toLowerCase().includes(search.toLowerCase()) || p.destino.toLowerCase().includes(search.toLowerCase())))
   const filteredBookings = bookings.filter(b => (bookingFilter === 'all' || b.status === bookingFilter) && (!search || b.bookingCode.includes(search.toUpperCase()) || b.guestName.toLowerCase().includes(search.toLowerCase()) || b.posadaNombre.toLowerCase().includes(search.toLowerCase())))
   const filteredUsers = users.filter(u => (userFilter === 'all' || u.role === userFilter) && (!search || u.name.toLowerCase().includes(search.toLowerCase()) || u.email.toLowerCase().includes(search.toLowerCase())))
@@ -179,6 +194,7 @@ export default function AdminDashboard({ adminName, adminEmail }: { adminName: s
     { id: 'bookings',  label: 'Reservas', badge: stats?.pendingBookings || undefined },
     { id: 'users',     label: 'Usuarios' },
     { id: 'alertas',   label: 'Alertas', badge: flags.filter(f => f.status === 'abierta').length || undefined },
+    { id: 'opiniones', label: 'Opiniones (beta)' },
     { id: 'equipo',    label: 'Equipo · mensajes y tareas', badge: teamUnread || undefined },
   ]
 
@@ -354,6 +370,13 @@ export default function AdminDashboard({ adminName, adminEmail }: { adminName: s
           </div>
 
           {/* ── OVERVIEW ── */}
+          {tab === 'opiniones' && (
+            <>
+              <div className="page-title">Opiniones de los posaderos</div>
+              <div className="page-sub">Lo que nos cuentan al terminar de registrar su posada. Estamos en beta: aquí está lo que más hay que mejorar.</div>
+              <Opiniones />
+            </>
+          )}
           {tab === 'equipo' && (
             <div>
               <h1 style={{ fontFamily: "'Playfair Display',Georgia,serif", fontSize: '1.7rem', margin: '0 0 .3rem' }}>Equipo</h1>
@@ -419,7 +442,10 @@ export default function AdminDashboard({ adminName, adminEmail }: { adminName: s
           {tab === 'review' && (
             <>
               <div className="page-title">Cola de revisión</div>
-              <div className="page-sub">Aprueba o rechaza posadas antes de que sean públicas. Las rechazadas reciben una nota explicativa.</div>
+              <div className="page-sub">Aprueba o rechaza posadas antes de que sean públicas. Las rechazadas reciben una nota explicativa. La IA analiza cada posada al enviarse y te da su recomendación.</div>
+              <div style={{ margin: '-.4rem 0 1.2rem' }}>
+                <button className="action-btn btn-act" disabled={scanAll} onClick={analyzeAll}>{scanAll ? 'Analizando todas… (puede tardar unos minutos)' : '✨ Analizar todas las posadas con IA'}</button>
+              </div>
 
               {loading && <div style={{color:'var(--muted)',fontSize:'0.88rem'}}>Cargando…</div>}
 
@@ -444,6 +470,7 @@ export default function AdminDashboard({ adminName, adminEmail }: { adminName: s
                           <span className="rc-tag">${p.precio}/noche</span>
                           {p.hostName && <span style={{color:'var(--muted)'}}>Posadero: {p.hostId ? <Link href={`/admin/usuarios/${p.hostId}`} style={{color:'var(--indigo)',fontWeight:700}}>{p.hostName}</Link> : <strong style={{color:'var(--indigo)'}}>{p.hostName}</strong>}</span>}
                           <span style={{color:'var(--muted)'}}>Enviada: {fmtDate(p.createdAt)}</span>
+                          <AiChip review={p.aiReview} />
                         </div>
                       </div>
                       <svg className="rc-chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" style={{transform:isOpen?'rotate(180deg)':undefined}}><polyline points="6 9 12 15 18 9"/></svg>
@@ -456,6 +483,7 @@ export default function AdminDashboard({ adminName, adminEmail }: { adminName: s
                         )}
                         <p className="rc-desc">{(p as any).descripcion ?? 'Sin descripción.'}</p>
                         <p className="rc-desc" style={{ whiteSpace: 'pre-wrap' }}><strong>📍 Dirección:</strong> {(p as any).direccion || 'Sin dirección (posada anterior a este campo).'}</p>
+                        <AiReviewPanel posadaId={p.id} review={p.aiReview} onChange={r => setPosadas(prev => prev.map(x => x.id === p.id ? { ...x, aiReview: r } : x))} onUseNote={n => setReviewNotes(prev => ({ ...prev, [p.id]: n }))} />
                         <div className="rc-actions">
                           <label className="rc-notes-label">Notas (obligatorio para rechazar, opcional para aprobar)</label>
                           <textarea className="rc-notes" rows={3} value={reviewNotes[p.id] ?? ''} onChange={e => setReviewNotes(prev => ({ ...prev, [p.id]: e.target.value }))} placeholder="Ej: Faltan fotos del baño, mejora la descripción…" />
@@ -477,6 +505,39 @@ export default function AdminDashboard({ adminName, adminEmail }: { adminName: s
                   </div>
                 )
               })}
+
+              {!loading && others.length > 0 && (
+                <>
+                  <div className="page-title" style={{ fontSize: '1.05rem', marginTop: '2rem' }}>Otras posadas</div>
+                  <div className="page-sub">Publicadas, pausadas o rechazadas. El análisis de la IA te dice si conviene pedirles mejoras.</div>
+                  {others.map(p => {
+                    const isOpen = expanded === p.id
+                    return (
+                      <div key={p.id} className="review-card">
+                        <div className="rc-header" onClick={() => setExpanded(isOpen ? null : p.id)}>
+                          {p.imgs?.[0] ? <img src={p.imgs[0]} alt={p.nombre} className="rc-img" /> : <div className="rc-img" style={{display:'flex',alignItems:'center',justifyContent:'center',fontSize:'1.4rem'}}>🏡</div>}
+                          <div className="rc-info">
+                            <div className="rc-name">{p.nombre}</div>
+                            <div className="rc-meta">
+                              <Badge status={p.status} map={POSADA_STATUS} />
+                              <span className="rc-tag">{p.destino}</span>
+                              {p.hostName && <span style={{color:'var(--muted)'}}>Posadero: {p.hostName}</span>}
+                              <AiChip review={p.aiReview} />
+                            </div>
+                          </div>
+                          <svg className="rc-chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" style={{transform:isOpen?'rotate(180deg)':undefined}}><polyline points="6 9 12 15 18 9"/></svg>
+                        </div>
+                        {isOpen && (
+                          <div className="rc-body">
+                            <AiReviewPanel posadaId={p.id} review={p.aiReview} onChange={r => setPosadas(prev => prev.map(x => x.id === p.id ? { ...x, aiReview: r } : x))} />
+                            <Link href={`/posadas/${p.slug}`} target="_blank" className="btn-preview" style={{ marginLeft: 0 }}>Ver página</Link>
+                          </div>
+                        )}
+                      </div>
+                    )
+                  })}
+                </>
+              )}
             </>
           )}
 

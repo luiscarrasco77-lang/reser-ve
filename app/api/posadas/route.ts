@@ -1,4 +1,5 @@
 import { isEmailVerified } from '@/lib/email-verify'
+import { reviewOnSubmit } from '@/lib/posada-ai-review'
 import { NextRequest, NextResponse, after } from 'next/server'
 import { readJson } from '@/lib/http'
 import { getDb } from '@/lib/db'
@@ -101,6 +102,8 @@ export async function POST(req: NextRequest) {
     status: 'pending_review',
   }).returning()
 
+  // La IA la analiza para el admin y, si falta algo comprobable, se lo dice al posadero.
+  after(() => reviewOnSubmit(created.id).catch(e => console.error('[revision-ia]', e)))
   // Avisa a los admins para que la revisen.
   after(async () => {
     if (session.user?.email) await emailHostPosadaReceived({ hostEmail: session.user.email, hostName: session.user.name ?? 'Posadero', posadaNombre: nombre })
@@ -111,5 +114,5 @@ export async function POST(req: NextRequest) {
     })
   })
 
-  return NextResponse.json(created, { status: 201 })
+  return NextResponse.json({ ...created, aiReview: undefined }, { status: 201 })
 }

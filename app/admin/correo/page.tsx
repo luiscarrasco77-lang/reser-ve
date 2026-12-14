@@ -6,6 +6,7 @@ import { eq } from 'drizzle-orm'
 import { getDb } from '@/lib/db'
 import { users } from '@/lib/db/schema'
 import { gmailConfigured, listHolaMail, getHolaMail } from '@/lib/gmail-inbox'
+import SugerirRespuesta from './SugerirRespuesta'
 
 // Bandeja de correo del equipo:
 //  · Recibidos: lo que llega a hola@reser-ve.com (Gmail de reservas@; también los antiguos de Resend).
@@ -98,7 +99,7 @@ export default async function CorreoPage({ searchParams }: { searchParams: Promi
                 <div style={{ fontWeight: 800, fontSize: '1.1rem' }}>{open.subject || '(sin asunto)'}</div>
                 <div style={{ fontSize: '.82rem', color: '#5E6A7D', margin: '.3rem 0 1rem' }}>De <b>{open.from}</b> · para {open.to.join(', ')} · {fmt(open.created_at)}</div>
                 {tab === 'recibidos' && open.replyTo && (
-                  <a href={`mailto:${open.replyTo}?subject=${encodeURIComponent('Re: ' + (open.subject ?? ''))}`} style={{ display: 'inline-block', marginBottom: '1rem', padding: '.5rem 1rem', borderRadius: 999, background: '#E67E22', color: 'white', fontWeight: 700, fontSize: '.82rem', textDecoration: 'none' }}>Responder</a>
+                  <SugerirRespuesta to={open.replyTo} subject={open.subject ?? ''} from={open.from} text={(open.text || (open.html ?? '').replace(/<style[\s\S]*?<\/style>/gi, ' ').replace(/<[^>]+>/g, ' ').replace(/&nbsp;/g, ' ').replace(/\s+/g, ' ')).slice(0, 6000)} />
                 )}
                 {open.html
                   ? <iframe sandbox="" srcDoc={CSP + open.html} style={{ width: '100%', minHeight: 520, border: '1px solid rgba(26,43,76,.08)', borderRadius: 10 }} />

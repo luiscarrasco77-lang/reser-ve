@@ -172,9 +172,9 @@ export default function NuevaPosadaPage() {
       return
     }
 
+    const created = await res.clone().json().catch(() => null)
     // Posada: guardar cada habitación con su tipo, personas y precio (luego se edita en «Mis habitaciones y precios»).
     if (alojamiento === 'posada') {
-      const created = await res.json().catch(() => null)
       if (created?.slug) {
         const rooms = validTipos.flatMap(r => Array.from({ length: Math.min(50, Number(r.qty)) }, (_, k) => ({
           name: `${roomTipo(r.tipo).label} ${k + 1}`, tipo: r.tipo, capacity: Number(r.cap), precio: Math.round(Number(r.precio)),
@@ -182,7 +182,8 @@ export default function NuevaPosadaPage() {
         await fetch('/api/host/rooms', { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ posada: created.slug, rooms, precioModo: 'habitacion', extras: [], enteraPrecio: null }) }).catch(() => null)
       }
     }
-    router.push('/dashboard')
+    // Al terminar: qué pasa ahora y le pedimos su opinión (beta).
+    router.push(created?.slug ? `/dashboard/opinion?posada=${encodeURIComponent(created.slug)}&enviada=1` : '/dashboard')
   }
 
   return (

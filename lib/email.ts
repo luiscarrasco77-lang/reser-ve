@@ -540,6 +540,37 @@ export async function emailHostPosadaRejected(opts: {
   })
 }
 
+// ─── Opiniones de posaderos (beta) ───────────────────────────────────────────
+export async function emailAdminFeedback(opts: { to: string[]; hostName: string; posadaNombre: string; summary: string }) {
+  const resend = getResend()
+  if ((!resend && !process.env.BREVO_API_KEY) || !opts.to.length) return false
+  const html = baseHtml(`
+    <div class="card">
+      <div class="title">Nueva opinión de un posadero</div>
+      <div class="sub"><strong>${esc(opts.hostName)}</strong>${opts.posadaNombre ? ` (${esc(opts.posadaNombre)})` : ''} nos contó cómo le fue al registrar su posada.</div>
+      <div class="info-box">${esc(opts.summary).replace(/\n/g, '<br/>')}</div>
+      <a href="${SITE_URL}/admin?tab=opiniones" class="btn">Ver todas las opiniones →</a>
+    </div>
+  `)
+  return deliver(resend, { from: FROM, to: opts.to, subject: `Opinión de ${opts.hostName}${opts.posadaNombre ? ` · ${opts.posadaNombre}` : ''}`, html })
+}
+
+// Pedimos su opinión a los posaderos que ya enviaron su posada antes de existir la encuesta.
+export async function emailHostFeedbackRequest(opts: { hostEmail: string; hostName: string; posadaNombre: string; slug: string }) {
+  const resend = getResend()
+  if (!resend && !process.env.BREVO_API_KEY) return false
+  const html = baseHtml(`
+    <div class="card">
+      <div class="title">¿Nos ayudas a mejorar? (2 minutos)</div>
+      <div class="sub">Hola ${esc(opts.hostName.split(' ')[0])}, gracias por sumar <strong>${esc(opts.posadaNombre)}</strong> a RESER-VE. 🙌</div>
+      <div style="font-size:0.9rem;color:#1A2B4C;line-height:1.7;">Todavía estamos en fase beta y queremos que RESER-VE sea la herramienta que de verdad te hace la vida más fácil. Nadie nos puede decir mejor que tú qué fue fácil, qué te costó y qué te gustaría que tuviéramos.<br/><br/>Son 5 preguntas cortas, casi todas de tocar una opción.</div>
+      <a href="${SITE_URL}/dashboard/opinion?posada=${encodeURIComponent(opts.slug)}" class="btn">Dar mi opinión →</a>
+      <div style="margin-top:.9rem;font-size:0.82rem;color:#7A8699;">Lo leemos todo, una por una. ¡Gracias por confiar en nosotros desde el principio!</div>
+    </div>
+  `)
+  return deliver(resend, { from: FROM, to: opts.hostEmail, subject: '¿Cómo te fue registrando tu posada? Cuéntanos (2 min)', html })
+}
+
 // ─── Cobro centralizado ───────────────────────────────────────────────────────
 const usd = (n: number) => `$${n.toLocaleString('en-US', { minimumFractionDigits: 0, maximumFractionDigits: 2 })}`
 

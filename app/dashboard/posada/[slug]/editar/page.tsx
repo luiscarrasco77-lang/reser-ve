@@ -17,5 +17,6 @@ export default async function EditarPosadaPage({ params }: { params: Promise<{ s
   const userId = parseInt((session.user as any).id)
   if (posada.hostId !== userId) redirect('/dashboard/posadas')
 
-  return <EditarPosadaForm posada={posada} />
+  const { aiReview: _ai, ...own } = posada
+  return <EditarPosadaForm posada={own as typeof posada} />
 }
