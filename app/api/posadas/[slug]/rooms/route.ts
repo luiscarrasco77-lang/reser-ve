@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { eq } from 'drizzle-orm'
 import { getDb } from '@/lib/db'
+import { auth } from '@/auth'
 import { posadas } from '@/lib/db/schema'
 import { roomOffers } from '@/lib/canales'
 import { isEntera, type Extra } from '@/lib/room-types'
@@ -14,7 +15,13 @@ export async function GET(req: NextRequest, { params }: { params: Promise<{ slug
   const { slug } = await params
   if (!process.env.DATABASE_URL) return NextResponse.json({ types: [] })
   const [p] = await getDb().select().from(posadas).where(eq(posadas.slug, slug))
-  if (!p || p.status !== 'active') return NextResponse.json({ error: 'Not found' }, { status: 404 })
+  if (!p) return NextResponse.json({ error: 'Not found' }, { status: 404 })
+  // Las no publicadas solo las ven su dueño y los admins (para revisar la ficha completa, con precios).
+  if (p.status !== 'active') {
+    const session = await auth()
+    const u = session?.user as { id?: string; role?: string } | undefined
+    if (!u || (u.role !== 'admin' && Number(u.id) !== p.hostId)) return NextResponse.json({ error: 'Not found' }, { status: 404 })
+  }
   const sp = req.nextUrl.searchParams
   const ci = sp.get('checkIn') ?? '', co = sp.get('checkOut') ?? ''
   const dated = DATE_RE.test(ci) && DATE_RE.test(co) && co > ci
