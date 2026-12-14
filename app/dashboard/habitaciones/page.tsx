@@ -1,6 +1,8 @@
 'use client'
 
 import { Suspense, useEffect, useMemo, useState } from 'react'
+import OfertasEditor from '@/components/pms/OfertasEditor'
+import type { Ofertas } from '@/lib/ofertas'
 import DashboardNav from '@/components/DashboardNav'
 import { PmsStyles, PosadaPicker, usePms } from '@/components/pms/shared'
 import { EXTRA_UNIDADES, ROOM_TIPOS, extraUnidad, roomTipo, type Extra } from '@/lib/room-types'
@@ -18,6 +20,7 @@ function HabitacionesInner() {
   // Alquilar la posada entera: activado + precio por noche de toda la posada.
   const [entera, setEntera] = useState(false)
   const [enteraPrecio, setEnteraPrecio] = useState(0)
+  const [ofertas, setOfertas] = useState<Ofertas>({})
   const base = data?.posada?.precio ?? 0
   useEffect(() => {
     if (!data) return
@@ -27,6 +30,7 @@ function HabitacionesInner() {
     setExtras((data.posada?.extras ?? []) as Extra[])
     const ep = (data.posada as { enteraPrecio?: number | null } | undefined)?.enteraPrecio ?? null
     setEntera(!!ep); setEnteraPrecio(ep ?? 0)
+    setOfertas(((data.posada as { ofertas?: Ofertas | null } | undefined)?.ofertas ?? {}) as Ofertas)
   }, [data])
 
   // Resumen por tipo, como lo verá el huésped.
@@ -42,7 +46,7 @@ function HabitacionesInner() {
 
   async function save() {
     setBusy(true); setMsg('')
-    const r = await fetch('/api/host/rooms', { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ posada: data!.posada!.slug, rooms: rows, precioModo: modo, extras, enteraPrecio: entera && enteraPrecio > 0 ? enteraPrecio : null }) })
+    const r = await fetch('/api/host/rooms', { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ posada: data!.posada!.slug, rooms: rows, precioModo: modo, extras, enteraPrecio: entera && enteraPrecio > 0 ? enteraPrecio : null, ofertas }) })
     const d = await r.json().catch(() => ({}))
     setBusy(false)
     setMsg(r.ok ? `✓ Guardado: ${d.habitaciones} habitaciones para ${d.capacidad} personas, desde $${d.precio} ${modo === 'persona' ? 'por persona y noche' : 'la noche'}.` : d.error ?? 'No se pudo guardar')
@@ -68,7 +72,7 @@ function HabitacionesInner() {
     const setCasa = (v: Partial<Row>) => setRows([{ ...casa, ...v, tipo: 'casa', name: 'Casa completa' }])
     const saveCasa = async () => {
       setBusy(true); setMsg('')
-      const r = await fetch('/api/host/rooms', { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ posada: data.posada!.slug, rooms: [{ ...casa, tipo: 'casa', name: 'Casa completa' }], precioModo: 'habitacion', extras, enteraPrecio: null }) })
+      const r = await fetch('/api/host/rooms', { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ posada: data.posada!.slug, rooms: [{ ...casa, tipo: 'casa', name: 'Casa completa' }], precioModo: 'habitacion', extras, enteraPrecio: null, ofertas }) })
       const d = await r.json().catch(() => ({}))
       setBusy(false)
       setMsg(r.ok ? `✓ Guardado: casa completa para ${d.capacidad} personas, $${d.precio} la noche.` : d.error ?? 'No se pudo guardar')
@@ -89,6 +93,8 @@ function HabitacionesInner() {
               <label className="pms-field">Precio por noche (USD)<input className="pms-in" type="number" min={1} max={10000} value={casa.precio || ''} onChange={e => setCasa({ precio: Math.max(0, parseInt(e.target.value) || 0) })} /></label>
             </div>
             <p className="pms-muted pms-small">El huésped verá «Casa completa · hasta {casa.capacity} personas · ${casa.precio} la noche». Los dormitorios y baños se cambian en <a href={`/dashboard/posada/${data.posada.slug}/editar`} style={{ color: '#C96510', fontWeight: 700 }}>Editar casa</a>.</p>
+            <h3 style={{ margin: '1.2rem 0 .2rem', fontSize: '1rem' }}>Ofertas <span className="pms-muted" style={{ fontWeight: 500, fontSize: '.8rem' }}>(opcional)</span></h3>
+            <OfertasEditor value={ofertas} onChange={setOfertas} casa precioNoche={casa.precio} />
             <div className="pms-actions"><button className="pms-btn" disabled={busy || casa.precio < 1} onClick={saveCasa}>{busy ? 'Guardando…' : 'Guardar'}</button></div>
             {msg && <div className="pms-muted" role="status" style={{ marginTop: '.6rem' }}>{msg}</div>}
           </div>
@@ -222,6 +228,8 @@ function HabitacionesInner() {
                   <button key={n as string} className="pms-chip" onClick={() => setExtras(xs => [...xs, { id: '', nombre: n as string, precio: pr as number, unidad: u as string }])}>+ {n} (${pr} {extraUnidad(u as string).short})</button>
                 ))}
               </div>
+              <h3 style={{ margin: '1.2rem 0 .2rem', fontSize: '1rem' }}>Ofertas <span className="pms-muted" style={{ fontWeight: 500, fontSize: '.8rem' }}>(opcional)</span></h3>
+              <OfertasEditor value={ofertas} onChange={setOfertas} casa={false} precioNoche={base} />
               <div className="pms-actions"><button className="pms-btn" disabled={busy || rows.some(r => r.precio < 1) || (entera && enteraPrecio < 1)} onClick={save}>{busy ? 'Guardando…' : 'Guardar todo'}</button></div>
             </div>
             <p className="pms-muted pms-small" style={{ marginTop: '1rem' }}>Las habitaciones del mismo tipo, capacidad y precio se muestran juntas al huésped (“3 Matrimoniales disponibles”). El número de habitaciones, la capacidad total y el precio “desde” de tu posada se ajustan solos. Si quitas una habitación, sus reservas quedan en “Sin asignar” en el plano.</p>

@@ -71,6 +71,7 @@ Descripción: ${p.descripcion}
 Servicios: ${(p.servicios ?? []).join(', ') || 'ninguno'}
 Etiquetas: ${(p.tags ?? []).join(', ') || 'ninguna'}
 Políticas: ${(p.politicas ?? []).join(' | ') || 'ninguna'}
+Ofertas: ${p.ofertas ? JSON.stringify(p.ofertas) : 'ninguna'}
 Extras: ${(p.extras ?? []).map(e => `${e.nombre} $${e.precio}/${e.unidad}`).join('; ') || 'ninguno'}
 Dirección para el huésped: ${p.direccion ? 'sí la tiene' : 'NO tiene'}
 Fotos: ${(p.imgs ?? []).length} (te muestro hasta 6)

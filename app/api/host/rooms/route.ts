@@ -1,3 +1,4 @@
+import { parseOfertas } from '@/lib/ofertas'
 import { NextRequest, NextResponse } from 'next/server'
 import { and, eq, inArray, notInArray } from 'drizzle-orm'
 import { getDb } from '@/lib/db'
@@ -39,7 +40,8 @@ export async function PUT(req: NextRequest) {
   // Posada entera (opcional): precio por noche de toda la posada; vacío o 0 = no se ofrece.
   const ep = Number(body.enteraPrecio)
   const enteraPrecio = body.enteraPrecio == null || body.enteraPrecio === '' || !ep ? null : Math.min(50000, Math.max(1, Math.round(ep)))
-  await db.update(posadas).set({ habitaciones: list.length, capacidad, precio, precioModo, extras, enteraPrecio, updatedAt: new Date() }).where(eq(posadas.id, p.id))
+  const ofertas = 'ofertas' in body ? parseOfertas(body.ofertas, p.alojamiento === 'casa') : p.ofertas
+  await db.update(posadas).set({ habitaciones: list.length, capacidad, precio, precioModo, extras, enteraPrecio, ofertas, updatedAt: new Date() }).where(eq(posadas.id, p.id))
   return NextResponse.json({ ok: true, habitaciones: list.length, capacidad, precio })
 }
 

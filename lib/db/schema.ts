@@ -131,6 +131,8 @@ export const posadas = pgTable('posadas', {
   hostNombre: text('host_nombre'),
   hostDesde: text('host_desde'),
   hostIdiomas: json('host_idiomas').$type<string[]>().notNull().default([]),
+  // Ofertas: fin de semana, entre semana y estadía larga (ver lib/ofertas.ts).
+  ofertas: json('ofertas').$type<import('../ofertas').Ofertas | null>(),
   // Análisis de la IA para la revisión del admin (recomendación, problemas y nota sugerida).
   aiReview: json('ai_review').$type<AiReview | null>(),
   createdAt: timestamp('created_at').defaultNow().notNull(),

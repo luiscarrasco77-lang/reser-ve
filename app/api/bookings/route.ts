@@ -1,3 +1,4 @@
+import { precioEstadia } from '@/lib/ofertas'
 import { isEmailVerified } from '@/lib/email-verify'
 import { NextRequest, NextResponse, after } from 'next/server'
 import { isRangeAvailable, syncStaleFeeds } from '@/lib/availability'
@@ -179,7 +180,9 @@ export async function POST(req: NextRequest) {
     const qty = e.unidad === 'unidad' ? Math.max(1, Math.min(50, parseInt(x?.qty) || 1)) : 1
     return [{ nombre: e.nombre, precio: e.precio, unidad: e.unidad, qty, total: extraTotal(e, guests, nights, qty) }]
   })
-  const totalPrice = Math.round(nights * perNight + extrasSelection.reduce((n: number, e: { total: number }) => n + e.total, 0))
+  // Ofertas de la posada (fin de semana, entre semana, estadía larga) sobre el precio de las noches.
+  const estadia = precioEstadia(perNight, checkIn, nights, posada.ofertas)
+  const totalPrice = Math.round(estadia.total + extrasSelection.reduce((n: number, e: { total: number }) => n + e.total, 0))
 
   const year = new Date().getFullYear()
   // Código legible y con margen amplio para evitar colisiones (6 caracteres alfanuméricos).

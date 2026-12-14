@@ -65,4 +65,12 @@ export const ficha: Record<string, string> = {
   "USD en total": "USD total",
   "con tu −{pct}%": "with your −{pct}%",
   "elige tus fechas para ver el total": "pick your dates to see the total",
+  "Oferta de fin de semana (×{n})": "Weekend deal (×{n})",
+  "Oferta de fin de semana": "Weekend deal",
+  "Entre semana −{pct}%": "Weekday −{pct}%",
+  "Estadía de {n}+ noches −{pct}%": "{n}+ night stay −{pct}%",
+  "Fin de semana (llegada viernes, salida domingo): ${p} en total": "Weekend (arrive Friday, leave Sunday): ${p} total",
+  "Fin de semana (noches de viernes y sábado): −{pct}%": "Weekend (Friday and Saturday nights): −{pct}%",
+  "Entre semana (noches de domingo a jueves): −{pct}%": "Weekdays (Sunday to Thursday nights): −{pct}%",
+  "Desde {n} noches: −{pct}%": "From {n} nights: −{pct}%",
 }

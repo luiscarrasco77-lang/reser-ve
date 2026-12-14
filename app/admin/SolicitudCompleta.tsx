@@ -2,6 +2,7 @@
 
 import { useState } from 'react'
 import Link from 'next/link'
+import { ofertasTexto } from '@/lib/ofertas'
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
 type Data = {
@@ -76,6 +77,7 @@ export default function SolicitudCompleta({ posadaId }: { posadaId: number }) {
             <table className="sc-tbl"><thead><tr><th>Habitación</th><th>Tipo</th><th>Personas</th><th>Precio</th></tr></thead>
               <tbody>{d.rooms.map(r => <tr key={r.id}><td>{r.name}</td><td>{r.tipo ?? 'estándar'}</td><td>{r.capacity}</td><td>${r.precio ?? p.precio}</td></tr>)}</tbody></table>
           ) : <Row k="Habitaciones cargadas" v={null} />}
+          <Row k="Ofertas" v={ofertasTexto(p.ofertas, (x, v) => x.replace(/\{(\w+)\}/g, (_, k) => String(v?.[k] ?? ''))).join('\n') || null} />
           <Row k="Extras" v={(p.extras ?? []).length ? p.extras.map((e: any) => `${e.nombre}: $${e.precio}/${e.unidad}${e.desc ? ` (${e.desc})` : ''}`).join('\n') : null} />
 
           <div className="sc-h">POLÍTICAS Y PAGOS</div>

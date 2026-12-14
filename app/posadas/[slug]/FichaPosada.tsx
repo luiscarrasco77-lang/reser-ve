@@ -16,6 +16,7 @@ import { isEntera, extraUnidad, nightlyPrice, suggest, type Extra, type PrecioMo
 import { useLang } from '@/components/LangProvider'
 import { useWelcomePromo } from '@/components/useWelcomePromo'
 import PoliticasFicha from '@/components/PoliticasFicha'
+import { descuentoLabel, hasOfertas, ofertasTexto, precioEstadia, type Ofertas } from '@/lib/ofertas'
 
 // Convierte la respuesta de /api/posadas/[slug] (campos planos de la BD) a la forma Posada.
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -54,13 +55,14 @@ export default function FichaPosada({ initial = null }: { initial?: Record<strin
   const [offers, setOffers] = useState<RoomOffer[] | null>(null)
   const [modo, setModo] = useState<PrecioModo>('habitacion')
   const [extras, setExtras] = useState<Extra[]>([])
+  const [ofertas, setOfertas] = useState<Ofertas | null>(null)
 
   // Tipos de habitación (con disponibilidad si hay fechas).
   useEffect(() => {
     if (!slug) return
     const q = fechaEntrada && fechaSalida && fechaSalida > fechaEntrada ? `?checkIn=${fechaEntrada}&checkOut=${fechaSalida}` : ''
     let off = false
-    fetch(`/api/posadas/${slug}/rooms${q}`).then(r => r.ok ? r.json() : null).then(d => { if (!off && Array.isArray(d?.types)) { setOffers(d.types); setModo(d.modo === 'persona' ? 'persona' : 'habitacion'); setExtras(d.extras ?? []) } }).catch(() => {})
+    fetch(`/api/posadas/${slug}/rooms${q}`).then(r => r.ok ? r.json() : null).then(d => { if (!off && Array.isArray(d?.types)) { setOffers(d.types); setModo(d.modo === 'persona' ? 'persona' : 'habitacion'); setExtras(d.extras ?? []); setOfertas(d.ofertas ?? null) } }).catch(() => {})
     return () => { off = true }
   }, [slug, fechaEntrada, fechaSalida])
 
@@ -116,7 +118,8 @@ export default function FichaPosada({ initial = null }: { initial?: Record<strin
   const desde = roomOnly.length ? Math.min(...roomOnly.map(o => o.precio)) : null
   // Con fechas y huéspedes: precio total de la estadía (como Airbnb/Booking), con el 5% si le toca.
   const conTotal = noches > 0 && porNoche > 0
-  const subtotal = conTotal ? porNoche * noches : 0
+  const estadia = conTotal ? precioEstadia(porNoche, fechaEntrada, noches, ofertas) : null
+  const subtotal = estadia ? estadia.total : 0
   const dtoBienvenida = conTotal && promo?.eligible ? Math.round(subtotal * promo.pct) / 100 : 0
   const total = Math.round((subtotal - dtoBienvenida) * 100) / 100
   const usd = (n: number) => `$${Number.isInteger(n) ? n : n.toFixed(2)}`
@@ -281,6 +284,7 @@ export default function FichaPosada({ initial = null }: { initial?: Record<strin
         .demo-notice-compact{margin:.8rem 0;text-align:center;align-items:center;}
         .booking-card{position:sticky;top:calc(var(--pp-h,0px) + 5.5rem);background:linear-gradient(180deg,white 0%,rgba(253,251,247,0.5) 100%);border:1px solid var(--line);border-radius:12px;padding:1.75rem;box-shadow:0 8px 32px rgba(26,43,76,0.10);}
         .booking-precio{font-family:'Playfair Display',serif;font-size:2.4rem;font-weight:700;letter-spacing:-0.03em;color:var(--indigo);margin-bottom:0.2rem;line-height:1;}
+        .booking-ofertas{margin-top:.4rem;font-size:.78rem;font-weight:700;color:#067647;line-height:1.45}
         .booking-precio-sub{font-family:var(--font-jakarta),'Plus Jakarta Sans',sans-serif;font-size:.82rem;font-weight:600;color:var(--muted);letter-spacing:0;margin-top:.35rem}
         .booking-precio span{font-family:var(--font-jakarta),'Plus Jakarta Sans',sans-serif;font-size:0.82rem;font-weight:400;color:var(--muted);}
         .booking-rating{font-size:0.8rem;color:var(--muted);margin-bottom:1.25rem;}
@@ -538,6 +542,7 @@ export default function FichaPosada({ initial = null }: { initial?: Record<strin
                 <div className="booking-rooms">
                   <div className="booking-rooms-h">{posada.alojamiento === 'casa' ? t('Reservas la casa completa') : t(nRooms === 1 ? 'Reservas 1 habitación' : 'Reservas {n} habitaciones', { n: nRooms })}</div>
                   {comboLines.map(c => <div key={c.o.key}>{c.qty} × {t(c.o.label)} <span>· {t(c.o.capacity === 1 ? 'para {n} persona' : 'para {n} personas', { n: c.o.capacity })}</span></div>)}
+                  {hasOfertas(ofertas) && <div className="booking-ofertas">🏷️ {ofertasTexto(ofertas, t).join(' · ')}</div>}
                   <div className="booking-rooms-p">{conTotal ? `$${porNoche} ${t('por noche')}${modo === 'persona' ? ` (${t('{n} huéspedes', { n: huespedes })})` : ''} × ${t(noches > 1 ? '{n} noches' : '{n} noche', { n: noches })}` : <>${porNoche} {t('por noche')} · <span style={{ fontWeight: 500 }}>{t('elige tus fechas para ver el total')}</span></>}</div>
                 </div>
               )}
@@ -551,6 +556,9 @@ export default function FichaPosada({ initial = null }: { initial?: Record<strin
                       <span>{c.qty} × {t(c.o.label)}{modo === 'persona' ? '' : ` · $${c.o.precio}`} × {t(noches > 1 ? '{n} noches' : '{n} noche', { n: noches })}</span>
                       <span>{modo === 'persona' ? '' : `$${c.qty * c.o.precio * noches}`}</span>
                     </div>
+                  ))}
+                  {estadia?.descuentos.map(d => (
+                    <div className="booking-linea" key={d.tipo} style={{ color: '#067647' }}><span>{descuentoLabel(d, t)}</span><span>−{usd(d.monto)}</span></div>
                   ))}
                   {dtoBienvenida > 0 && (
                     <div className="booking-linea" style={{ color: '#067647' }}><span>{t('Bienvenida −{pct}% (primera reserva)', { pct: promo!.pct })}</span><span>−{usd(dtoBienvenida)}</span></div>
