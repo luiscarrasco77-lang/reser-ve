@@ -22,7 +22,7 @@ const POSADA_STATUS: Record<string, { label: string; color: string; bg: string }
   pending_review: { label: 'En revisión', color: '#92400e', bg: 'rgba(245,158,11,0.12)' },
   active:         { label: 'Activa',      color: '#047857', bg: 'rgba(16,185,129,0.1)'  },
   suspended:      { label: 'Suspendida',  color: '#b91c1c', bg: 'rgba(239,68,68,0.08)'  },
-  rejected:       { label: 'Rechazada',   color: '#b91c1c', bg: 'rgba(239,68,68,0.08)'  },
+  rejected:       { label: 'Necesita cambios',   color: '#b91c1c', bg: 'rgba(239,68,68,0.08)'  },
 }
 const BOOKING_STATUS: Record<string, { label: string; color: string; bg: string }> = {
   pending:   { label: 'Pendiente',  color: '#92400e', bg: 'rgba(245,158,11,0.12)' },
@@ -133,8 +133,8 @@ export default function AdminDashboard({ adminName, adminEmail }: { adminName: s
 
   async function reviewPosada(id: number, action: 'approve' | 'reject') {
     const notes = reviewNotes[id] ?? ''
-    if (action === 'reject' && !notes.trim()) { alert('Escribe una nota para rechazar.'); return }
-    if (!confirm(action === 'approve' ? '¿Aprobar y publicar esta posada? El posadero recibirá un correo.' : '¿Rechazar esta posada? El posadero recibirá tus notas por correo.')) return
+    if (action === 'reject' && !notes.trim()) { alert('Escribe qué cambios necesita la posada.'); return }
+    if (!confirm(action === 'approve' ? '¿Aprobar y publicar esta posada? El posadero recibirá un correo.' : '¿Pedir cambios antes de publicar? El posadero recibirá tus notas por correo y en Mensajes.')) return
     setReviewLoading(id)
     const res = await fetch(`/api/admin/posadas/${id}/review`, {
       method: 'POST', headers: { 'Content-Type': 'application/json' },
@@ -143,8 +143,8 @@ export default function AdminDashboard({ adminName, adminEmail }: { adminName: s
     const out = await res.json().catch(() => ({}))
     if (!res.ok) { alert(out.error ?? 'No se pudo actualizar'); setReviewLoading(null); return }
     if (action === 'reject') alert(out.emailed
-      ? '✓ Rechazada. Le enviamos al posadero el motivo por correo y por Mensajes.'
-      : out.messaged ? '⚠ Rechazada. El correo no se pudo enviar, pero el posadero tiene el motivo en su bandeja de Mensajes.' : '⚠ Rechazada, pero no se pudo avisar al posadero. Escríbele desde su perfil.')
+      ? '✓ Listo. Le pedimos al posadero los cambios por correo y por Mensajes.'
+      : out.messaged ? '⚠ Cambios pedidos. El correo no se pudo enviar, pero el posadero tiene la nota en su bandeja de Mensajes.' : '⚠ Cambios pedidos, pero no se pudo avisar al posadero. Escríbele desde su perfil.')
     setPosadas(prev => prev.map(p => p.id === id ? { ...p, status: action === 'approve' ? 'active' : 'rejected' } : p))
     setExpanded(null)
     fetchStats()
@@ -443,7 +443,7 @@ export default function AdminDashboard({ adminName, adminEmail }: { adminName: s
           {tab === 'review' && (
             <>
               <div className="page-title">Cola de revisión</div>
-              <div className="page-sub">Aprueba o rechaza posadas antes de que sean públicas. Las rechazadas reciben una nota explicativa. La IA analiza cada posada al enviarse y te da su recomendación.</div>
+              <div className="page-sub">Aprueba las posadas o pide cambios antes de publicarlas. El posadero recibe tu nota con lo que debe cambiar. La IA analiza cada posada al enviarse y te da su recomendación.</div>
               <div style={{ margin: '-.4rem 0 1.2rem' }}>
                 <button className="action-btn btn-act" disabled={scanAll} onClick={analyzeAll}>{scanAll ? 'Analizando todas… (puede tardar unos minutos)' : '✨ Analizar todas las posadas con IA'}</button>
               </div>
@@ -487,14 +487,14 @@ export default function AdminDashboard({ adminName, adminEmail }: { adminName: s
                         <SolicitudCompleta posadaId={p.id} />
                         <AiReviewPanel posadaId={p.id} review={p.aiReview} onChange={r => setPosadas(prev => prev.map(x => x.id === p.id ? { ...x, aiReview: r } : x))} onUseNote={n => setReviewNotes(prev => ({ ...prev, [p.id]: n }))} />
                         <div className="rc-actions">
-                          <label className="rc-notes-label">Notas (obligatorio para rechazar, opcional para aprobar)</label>
+                          <label className="rc-notes-label">Notas para el posadero (obligatorio para pedir cambios, opcional para aprobar)</label>
                           <textarea className="rc-notes" rows={3} value={reviewNotes[p.id] ?? ''} onChange={e => setReviewNotes(prev => ({ ...prev, [p.id]: e.target.value }))} placeholder="Ej: Faltan fotos del baño, mejora la descripción…" />
                           <div className="rc-btns">
                             <button className="btn-approve" disabled={reviewLoading === p.id} onClick={() => reviewPosada(p.id, 'approve')}>
                               {reviewLoading === p.id ? '…' : '✓ Aprobar y publicar'}
                             </button>
                             <button className="btn-reject" disabled={reviewLoading === p.id} onClick={() => reviewPosada(p.id, 'reject')}>
-                              {reviewLoading === p.id ? '…' : 'Rechazar'}
+                              {reviewLoading === p.id ? '…' : 'Solicitar cambios antes de publicar'}
                             </button>
                             <Link href={`/posadas/${p.slug}`} target="_blank" className="btn-preview">
                               <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M18 13v6a2 2 0 01-2 2H5a2 2 0 01-2-2V8a2 2 0 012-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
@@ -511,7 +511,7 @@ export default function AdminDashboard({ adminName, adminEmail }: { adminName: s
               {!loading && others.length > 0 && (
                 <>
                   <div className="page-title" style={{ fontSize: '1.05rem', marginTop: '2rem' }}>Otras posadas</div>
-                  <div className="page-sub">Publicadas, pausadas o rechazadas. El análisis de la IA te dice si conviene pedirles mejoras.</div>
+                  <div className="page-sub">Publicadas, pausadas o con cambios pedidos. El análisis de la IA te dice si conviene pedirles mejoras.</div>
                   {others.map(p => {
                     const isOpen = expanded === p.id
                     return (

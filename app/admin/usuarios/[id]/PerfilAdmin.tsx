@@ -24,7 +24,7 @@ type Data = {
 
 const ROLE: Record<string, string> = { traveler: 'Viajero', host: 'Posadero', admin: 'Admin' }
 const POSADA_STATUS: Record<string, { l: string; c: string }> = {
-  active: { l: 'Publicada', c: '#067647' }, pending_review: { l: 'En revisión', c: '#B54708' }, rejected: { l: 'Rechazada', c: '#B42318' },
+  active: { l: 'Publicada', c: '#067647' }, pending_review: { l: 'En revisión', c: '#B54708' }, rejected: { l: 'Necesita cambios', c: '#B42318' },
   suspended: { l: 'Suspendida', c: '#5E6A7D' }, draft: { l: 'Borrador', c: '#5B6B82' },
 }
 const BK_STATUS: Record<string, string> = { pending: 'Pendiente', confirmed: 'Confirmada', cancelled: 'Cancelada', completed: 'Completada', rejected: 'Rechazada' }
@@ -131,11 +131,11 @@ export default function PerfilAdmin({ id }: { id: number }) {
                       <span className="pa-pill" style={{ color: s.c, background: s.c + '18' }}>{s.l}</span>
                     </div>
                     <div className="pa-m">Creada {fd(ps.createdAt)} · última edición {fd(ps.updatedAt)} · <a href={`/posadas/${ps.slug}`} target="_blank" rel="noopener noreferrer" style={{ color: '#C96510' }}>Ver ficha</a> · <a href={`/dashboard/posada/${ps.slug}/editar`} style={{ color: '#C96510' }}>Editar</a></div>
-                    {ps.reviewNotes && <div className="pa-rej"><b>{ps.status === 'rejected' ? 'Motivo del rechazo' : 'Nota de revisión'}:</b> {ps.reviewNotes}</div>}
+                    {ps.reviewNotes && <div className="pa-rej"><b>{ps.status === 'rejected' ? 'Cambios pedidos' : 'Nota de revisión'}:</b> {ps.reviewNotes}</div>}
                   </div>
                 )
               })}
-              <div className="pa-m" style={{ marginTop: '.5rem' }}>Los rechazos anteriores y lo que respondió el posadero están en Conversaciones.</div>
+              <div className="pa-m" style={{ marginTop: '.5rem' }}>Los cambios pedidos antes y lo que respondió el posadero están en Conversaciones.</div>
             </div>
           )}
 

@@ -34,7 +34,7 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ id:
   const [current] = await db.select({ status: posadas.status }).from(posadas).where(eq(posadas.id, posadaId))
   if (!current) return NextResponse.json({ error: 'Not found' }, { status: 404 })
   if (!FROM[action].includes(current.status)) {
-    return NextResponse.json({ error: `No se puede ${({ approve: 'aprobar', reject: 'rechazar', suspend: 'suspender' } as Record<string, string>)[action]} una posada en estado "${current.status}"` }, { status: 400 })
+    return NextResponse.json({ error: `No se puede ${({ approve: 'aprobar', reject: 'pedir cambios a', suspend: 'suspender' } as Record<string, string>)[action]} una posada en estado "${current.status}"` }, { status: 400 })
   }
   const newStatus = action === 'approve' ? 'active' : action === 'reject' ? 'rejected' : 'suspended'
 
@@ -59,9 +59,9 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ id:
   if (action === 'reject' && updated.hostId) {
     const adminId = parseInt((session.user as any).id)
     const [host] = await db.select({ email: users.email, name: users.name }).from(users).where(eq(users.id, updated.hostId))
-    const body = `Hola ${host?.name?.split(' ')[0] ?? ''}, revisamos «${updated.nombre}» y todavía no la podemos publicar.\n\nQué tienes que cambiar:\n${notes}\n\nCómo seguir:\n1. Entra a Mi posada.\n2. Toca «Editar» en ${updated.nombre} y haz los cambios.\n3. Toca «Guardar y enviar a revisión». La revisamos de nuevo en 24 a 72 horas.\n\nSi tienes dudas, respóndenos aquí mismo.`
+    const body = `Hola ${host?.name?.split(' ')[0] ?? ''}, revisamos «${updated.nombre}» y nos encanta que estés en RESER-VE. Antes de publicarla, necesita algunos cambios:\n${notes}\n\nCómo seguir:\n1. Entra a Mi posada.\n2. Toca «Editar» en ${updated.nombre} y haz los cambios.\n3. Toca «Guardar y enviar a revisión». La revisamos de nuevo en 24 a 72 horas.\n\nSi tienes dudas, respóndenos aquí mismo.`
     const [msg, mail] = await Promise.all([
-      sendAdminMessage({ adminId, userId: updated.hostId, subject: `Tu posada ${updated.nombre} necesita ajustes`, body, email: false }).catch(() => null),
+      sendAdminMessage({ adminId, userId: updated.hostId, subject: `Tu posada ${updated.nombre} necesita cambios antes de ser publicada`, body, email: false }).catch(() => null),
       host ? emailHostPosadaRejected({ hostEmail: host.email, hostName: host.name, posadaNombre: updated.nombre, notes: notes ?? '' }).catch(() => false) : Promise.resolve(false),
     ])
     return NextResponse.json({ ok: true, status: newStatus, posada: updated, emailed: !!mail, messaged: !!msg })

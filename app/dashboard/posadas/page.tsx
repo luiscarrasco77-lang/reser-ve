@@ -11,7 +11,7 @@ const statusConfig: Record<string, { label: string; color: string; bg: string; i
   pending_review: { label: 'Pendiente de revisión', color: '#f59e0b', bg: 'rgba(245,158,11,0.1)',  icon: '⏳' },
   active:         { label: 'Publicada',             color: '#10b981', bg: 'rgba(16,185,129,0.1)',  icon: '✓' },
   suspended:      { label: 'Pausada',               color: '#5E6A7D', bg: 'rgba(122,134,153,0.12)', icon: '⏸' },
-  rejected:       { label: 'Rechazada',             color: '#ef4444', bg: 'rgba(239,68,68,0.08)',  icon: '✕' },
+  rejected:       { label: 'Necesita cambios',      color: '#B85A0D', bg: 'rgba(230,126,34,0.1)',  icon: '✎' },
 }
 
 export default async function MisPosadasPage() {
@@ -122,7 +122,7 @@ export default async function MisPosadasPage() {
                 {/* Rejection panel */}
                 {p.status === 'rejected' && (
                   <div className="rejection-panel">
-                    <div className="rejection-title">✕ Motivo del rechazo — del equipo RESER-VE</div>
+                    <div className="rejection-title">✎ Cambios que necesita antes de publicarse — del equipo RESER-VE</div>
                     <div className="rejection-notes">
                       {p.reviewNotes ?? 'No se especificó un motivo. Contacta al equipo para más detalles.'}
                     </div>

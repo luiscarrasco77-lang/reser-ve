@@ -262,7 +262,7 @@ export default function EditarPosadaForm({ posada }: { posada: Posada }) {
 
         {posada.status === 'rejected' && posada.reviewNotes && (
           <div className="rejection-banner">
-            <div className="rejection-banner-title">✕ Motivo del rechazo</div>
+            <div className="rejection-banner-title">✎ Cambios que necesita antes de publicarse</div>
             <div className="rejection-banner-notes">{posada.reviewNotes}</div>
           </div>
         )}

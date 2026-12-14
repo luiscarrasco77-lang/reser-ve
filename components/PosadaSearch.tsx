@@ -5,7 +5,7 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 type Opt = { slug: string; nombre: string; isDemo?: boolean; status?: string; destino?: string }
 
 const norm = (s: string) => s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '')
-const STATUS: Record<string, string> = { pending_review: 'en revisión', rejected: 'rechazada', suspended: 'pausada', draft: 'borrador' }
+const STATUS: Record<string, string> = { pending_review: 'en revisión', rejected: 'necesita cambios', suspended: 'pausada', draft: 'borrador' }
 
 // Selector de posada con buscador (lupa): útil para el admin, que ve todas las posadas.
 // Escribe parte del nombre o del destino; flechas ↑↓ y Enter para elegir, Esc para cerrar.

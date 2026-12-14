@@ -123,7 +123,7 @@ export default async function DashboardPage() {
                 <span style={{fontSize:'1.1rem'}}>✕</span>
                 <div>
                   <div style={{fontWeight:700,fontSize:'0.88rem',color:'#ef4444'}}>
-                    Posada rechazada: {p.nombre}
+                    Tu posada necesita cambios antes de publicarse: {p.nombre}
                   </div>
                   <div style={{fontSize:'0.78rem',color:'var(--muted)',marginTop:2}}>
                     {p.reviewNotes ? `Motivo: ${p.reviewNotes.slice(0, 80)}${p.reviewNotes.length > 80 ? '…' : ''}` : 'Ver detalles en Mis posadas'}

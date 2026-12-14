@@ -56,7 +56,7 @@ async function update(req: NextRequest, slug: string) {
   }
   if (body.action === 'resubmit') {
     if (!['rejected', 'draft', 'suspended'].includes(posada.status)) {
-      return NextResponse.json({ error: 'Solo puedes reenviar posadas rechazadas, en borrador o pausadas' }, { status: 400 })
+      return NextResponse.json({ error: 'Solo puedes reenviar posadas con cambios pedidos, en borrador o pausadas' }, { status: 400 })
     }
     const [updated] = await db.update(posadas)
       .set({ status: 'pending_review', reviewNotes: null, updatedAt: new Date() })
