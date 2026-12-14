@@ -201,4 +201,5 @@ export const auth: Record<string, string> = {
   "Inicia sesión para reenviar el correo": "Log in to resend the email",
   "Confirma tu correo para continuar. Te enviamos un enlace al registrarte.": "Confirm your email to continue. We sent you a link when you signed up.",
   "Regístrate antes del 31 de diciembre y tu primera reserva tiene un 5% de descuento.": "Sign up before December 31 and get 5% off your first booking.",
+  "Elige tu país": "Choose your country",
 }

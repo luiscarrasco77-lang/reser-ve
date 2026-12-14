@@ -6,7 +6,7 @@ import { signIn } from 'next-auth/react'
 import { useRouter, useSearchParams } from 'next/navigation'
 import { useT } from '@/components/LangProvider'
 import LangCorner from '@/components/LangCorner'
-import ProfileFields, { EMPTY_PROFILE, profileError, type ProfileForm } from '@/components/ProfileFields'
+import ProfileFields, { EMPTY_PROFILE, profileError, profileErrorField, type ProfileForm } from '@/components/ProfileFields'
 
 function RegisterForm() {
   const router = useRouter()
@@ -23,7 +23,13 @@ function RegisterForm() {
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault()
     const pe = profileError(profile, role)
-    if (pe) { setError(t(pe)); return }
+    if (pe) {
+      setError(t(pe))
+      const id = profileErrorField(pe)
+      const el = id ? document.getElementById(id) : null
+      if (el) { el.scrollIntoView({ behavior: 'smooth', block: 'center' }); (el.querySelector('select') ?? el as HTMLElement).focus?.({ preventScroll: true }) }
+      return
+    }
     setLoading(true)
     setError('')
 

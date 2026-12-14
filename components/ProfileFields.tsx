@@ -37,7 +37,7 @@ function BirthDate({ value, onChange }: { value: string; onChange: (v: string) =
   const now = new Date().getFullYear()
   const years = Array.from({ length: 83 }, (_, i) => String(now - 18 - i))
   return (
-    <div className="pf-bd" role="group" aria-label={t('Fecha de nacimiento')}>
+    <div className="pf-bd" id="pf-bd" role="group" aria-label={t('Fecha de nacimiento')}>
       <select aria-label={t('Día')} value={d} onChange={e => upd(e.target.value, m, y)} required>
         <option value="">{t('Día')}</option>{Array.from({ length: 31 }, (_, i) => <option key={i} value={String(i + 1)}>{i + 1}</option>)}
       </select>
@@ -136,7 +136,10 @@ export default function ProfileFields({ value: v, onChange, role }: { value: Pro
       <div className="pf-row">
         <div className="field">
           <label htmlFor="pf-pais">{t('País donde vives')}</label>
-          <select id="pf-pais" value={v.country} onChange={e => set({ country: e.target.value, region: '', ...(splitPhone(v.phone).num || role === 'host' ? {} : { phone: prefijoDe(e.target.value) }) })} required>
+          {/* Con una opción vacía visible: si el autocompletado deja un valor raro, se ve «Elige tu país» y no un
+              «Venezuela» falso que no se puede volver a elegir. Valores fuera de la lista se ignoran. */}
+          <select id="pf-pais" value={PAISES.includes(v.country) ? v.country : ''} onChange={e => { const c = e.target.value; if (!PAISES.includes(c)) return; set({ country: c, region: '', ...(splitPhone(v.phone).num || role === 'host' ? {} : { phone: prefijoDe(c) }) }) }} required>
+            <option value="" disabled>{t('Elige tu país')}</option>
             {PAISES.map(p => <option key={p} value={p}>{t(p)}</option>)}
           </select>
         </div>
@@ -198,10 +201,19 @@ export default function ProfileFields({ value: v, onChange, role }: { value: Pro
 }
 
 // Valida lo mínimo antes de enviar. Devuelve el texto del error o null.
+// Campo al que llevar al usuario según el error (para no dejarlo buscando).
+export function profileErrorField(err: string): string | null {
+  if (err.includes('país')) return 'pf-pais'
+  if (err.includes('estado de residencia')) return 'pf-est'
+  if (err.includes('teléfono')) return 'pf-tel'
+  if (err.includes('fecha de nacimiento')) return 'pf-bd'
+  return null
+}
+
 export function profileError(v: ProfileForm, role: 'traveler' | 'host'): string | null {
   if (!v.birthDate) return 'Indica tu fecha de nacimiento (debes ser mayor de edad)'
   { const p = splitPhone(v.phone); if (!joinPhone(p.code, p.num)) return 'Escribe tu teléfono o WhatsApp' }
-  if (!v.country) return 'Indica tu país de residencia'
+  if (!v.country || !PAISES.includes(v.country)) return 'Indica tu país de residencia'
   if (v.country === 'Venezuela' && !v.region) return 'Indica tu estado de residencia'
   if (role === 'host' && !v.rolPosada) return 'Cuéntanos cuál es tu rol en la posada'
   return null
