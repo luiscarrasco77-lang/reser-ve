@@ -185,4 +185,6 @@ export const home: Record<string, string> = {
   "Estamos en fase beta": "We're in beta",
   "Todavía hay muchas funciones que no han salido. Estamos mejorándolo todo para activar las reservas lo antes posible y que empieces a viajar por Venezuela. ¡Gracias por acompañarnos desde el principio!": "Many features haven't launched yet. We're improving everything so we can open bookings as soon as possible and you can start traveling around Venezuela. Thanks for being with us from the start!",
   "Cerrar aviso": "Close notice",
+  "Cualquier idea para mejorar tu experiencia es bienvenida: escríbenos a": "Any idea to improve your experience is welcome: write to us at",
+  "o en Instagram": "or on Instagram",
 }

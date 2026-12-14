@@ -23,6 +23,7 @@ export default function BetaNotice() {
         .beta-note .bn-ic{font-size:1.4rem;line-height:1}
         .beta-note .bn-t{font-size:.9rem;font-weight:800;margin-bottom:.2rem}
         .beta-note .bn-p{font-size:.86rem;line-height:1.55;color:#4A5568;margin:0}
+        .beta-note .bn-p a{color:#B85A0D;font-weight:700;text-decoration:none}
         .beta-note .bn-x{position:absolute;top:.55rem;right:.6rem;width:32px;height:32px;border:none;background:transparent;border-radius:50%;cursor:pointer;color:#5E6A7D;font-size:1.1rem}
         .beta-note .bn-x:hover{background:rgba(26,43,76,.06)}
       `}</style>
@@ -30,6 +31,7 @@ export default function BetaNotice() {
       <div>
         <div className="bn-t">{t('Estamos en fase beta')}</div>
         <p className="bn-p">{t('Todavía hay muchas funciones que no han salido. Estamos mejorándolo todo para activar las reservas lo antes posible y que empieces a viajar por Venezuela. ¡Gracias por acompañarnos desde el principio!')}</p>
+        <p className="bn-p" style={{ marginTop: '.4rem' }}>{t('Cualquier idea para mejorar tu experiencia es bienvenida: escríbenos a')} <a href="mailto:hola@reser-ve.com">hola@reser-ve.com</a> {t('o en Instagram')} <a href="https://instagram.com/reserve.venezuela" target="_blank" rel="noopener noreferrer">@reserve.venezuela</a>.</p>
       </div>
       <button type="button" className="bn-x" aria-label={t('Cerrar aviso')} onClick={close}>×</button>
     </div>
