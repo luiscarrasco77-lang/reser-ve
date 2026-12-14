@@ -114,6 +114,12 @@ export default function FichaPosada({ initial = null }: { initial?: Record<strin
   // "Desde": el precio más bajo de una habitación (la posada entera no cuenta).
   const roomOnly = (offers ?? []).filter(o => !isEntera(o))
   const desde = roomOnly.length ? Math.min(...roomOnly.map(o => o.precio)) : null
+  // Con fechas y huéspedes: precio total de la estadía (como Airbnb/Booking), con el 5% si le toca.
+  const conTotal = noches > 0 && porNoche > 0
+  const subtotal = conTotal ? porNoche * noches : 0
+  const dtoBienvenida = conTotal && promo?.eligible ? Math.round(subtotal * promo.pct) / 100 : 0
+  const total = Math.round((subtotal - dtoBienvenida) * 100) / 100
+  const usd = (n: number) => `$${Number.isInteger(n) ? n : n.toFixed(2)}`
 
   const handleReservar = () => {
     const qs = new URLSearchParams()
@@ -275,6 +281,7 @@ export default function FichaPosada({ initial = null }: { initial?: Record<strin
         .demo-notice-compact{margin:.8rem 0;text-align:center;align-items:center;}
         .booking-card{position:sticky;top:calc(var(--pp-h,0px) + 5.5rem);background:linear-gradient(180deg,white 0%,rgba(253,251,247,0.5) 100%);border:1px solid var(--line);border-radius:12px;padding:1.75rem;box-shadow:0 8px 32px rgba(26,43,76,0.10);}
         .booking-precio{font-family:'Playfair Display',serif;font-size:2.4rem;font-weight:700;letter-spacing:-0.03em;color:var(--indigo);margin-bottom:0.2rem;line-height:1;}
+        .booking-precio-sub{font-family:var(--font-jakarta),'Plus Jakarta Sans',sans-serif;font-size:.82rem;font-weight:600;color:var(--muted);letter-spacing:0;margin-top:.35rem}
         .booking-precio span{font-family:var(--font-jakarta),'Plus Jakarta Sans',sans-serif;font-size:0.82rem;font-weight:400;color:var(--muted);}
         .booking-rating{font-size:0.8rem;color:var(--muted);margin-bottom:1.25rem;}
         .booking-rating strong{color:#B85A0D;}
@@ -307,7 +314,7 @@ export default function FichaPosada({ initial = null }: { initial?: Record<strin
         .btn-protegida{display:flex;align-items:center;justify-content:center;gap:0.4rem;font-size:0.72rem;color:var(--muted);margin-bottom:0.75rem;line-height:1.5;}
         .btn-whatsapp{width:100%;padding:0.85rem;background:transparent;border:1px solid var(--line);color:var(--indigo);font-size:0.82rem;font-weight:600;border-radius:8px;cursor:pointer;font-family:var(--font-jakarta),'Plus Jakarta Sans',sans-serif;transition:transform 0.22s var(--ease-out),background-color 0.22s ease,color 0.22s ease,border-color 0.22s ease,box-shadow 0.22s ease,opacity 0.22s ease;}
         .btn-whatsapp:hover{border-color:var(--indigo);background:rgba(26,43,76,0.03);}
-        .booking-desglose{border-top:1px solid var(--line);padding-top:1rem;margin-top:1rem;}
+        .booking-desglose{border-top:1px solid var(--line);padding-top:1rem;margin:0 0 1.1rem;}
         .booking-linea{display:flex;justify-content:space-between;font-size:0.82rem;color:var(--muted);margin-bottom:0.45rem;}
         .booking-total{display:flex;justify-content:space-between;font-size:0.95rem;font-weight:800;color:var(--indigo);border-top:1px solid var(--line);padding-top:0.75rem;margin-top:0.5rem;}
         .booking-cancel{font-size:0.78rem;color:#067647;background:rgba(14,159,110,.07);border-radius:8px;padding:.55rem .7rem;margin-top:.8rem;line-height:1.5;}
@@ -350,8 +357,8 @@ export default function FichaPosada({ initial = null }: { initial?: Record<strin
 
         <div className="m-book">
           <div className="m-book-price">
-            <strong>${noches > 0 && porNoche ? porNoche * noches : (desde ?? posada.precio)}</strong>
-            <span>{noches > 0 && porNoche ? t(noches > 1 ? '{n} noches' : '{n} noche', { n: noches }) : t('noche')}{desde != null && offers!.length > 1 && !(noches > 0) ? ` · ${t('desde')}` : ''}</span>
+            <strong>{conTotal ? usd(total) : `$${desde ?? posada.precio}`}</strong>
+            <span>{conTotal ? `${t('total')} · ${t(noches > 1 ? '{n} noches' : '{n} noche', { n: noches })}` : t('noche')}{desde != null && offers!.length > 1 && !(noches > 0) ? ` · ${t('desde')}` : ''}</span>
             {fechaEntrada && fechaSalida ? <em>{fechaEntrada.slice(8)}/{fechaEntrada.slice(5, 7)} – {fechaSalida.slice(8)}/{fechaSalida.slice(5, 7)}</em> : <em>{t('Elige tus fechas')}</em>}
           </div>
           <button type="button" className="m-book-btn" onClick={() => {
@@ -500,8 +507,14 @@ export default function FichaPosada({ initial = null }: { initial?: Record<strin
 
           <div>
             <div className="booking-card" id="reservar">
-              <div className="booking-precio">{desde != null && offers!.length > 1 && <span style={{ marginRight: '.3rem' }}>{t('desde')}</span>}${desde ?? posada.precio} <span>{modo === 'persona' ? t('USD / persona / noche') : t('USD / noche')}</span></div>
-              {promo?.eligible && <div role="note" style={{ margin: '.35rem 0 .2rem', fontSize: '.8rem', fontWeight: 700, color: '#067647', background: 'rgba(6,118,71,.07)', borderRadius: 8, padding: '.4rem .6rem' }}>🎁 {t('Tu primera reserva tiene −{pct}%: se descuenta del total al reservar.', { pct: promo.pct })}</div>}
+              {conTotal ? (
+                <div className="booking-precio">{usd(total)} <span>{t('USD en total')}</span>
+                  <div className="booking-precio-sub">{t(noches > 1 ? '{n} noches' : '{n} noche', { n: noches })} · {t(huespedes === 1 ? '{n} huésped' : '{n} huéspedes', { n: huespedes })}{dtoBienvenida > 0 ? ` · ${t('con tu −{pct}%', { pct: promo!.pct })}` : ''}</div>
+                </div>
+              ) : (
+                <div className="booking-precio">{desde != null && offers!.length > 1 && <span style={{ marginRight: '.3rem' }}>{t('desde')}</span>}${desde ?? posada.precio} <span>{modo === 'persona' ? t('USD / persona / noche') : t('USD / noche')}</span></div>
+              )}
+              {promo?.eligible && !conTotal && <div role="note" style={{ margin: '.35rem 0 .2rem', fontSize: '.8rem', fontWeight: 700, color: '#067647', background: 'rgba(6,118,71,.07)', borderRadius: 8, padding: '.4rem .6rem' }}>🎁 {t('Tu primera reserva tiene −{pct}%: se descuenta del total al reservar.', { pct: promo.pct })}</div>}
               <div className="booking-rating"><strong>{ratingText(posada.rating, posada.reviews, false, t, isDemo)}</strong></div>
               <div className="booking-fields">
                 <div className="booking-row">
@@ -525,11 +538,29 @@ export default function FichaPosada({ initial = null }: { initial?: Record<strin
                 <div className="booking-rooms">
                   <div className="booking-rooms-h">{posada.alojamiento === 'casa' ? t('Reservas la casa completa') : t(nRooms === 1 ? 'Reservas 1 habitación' : 'Reservas {n} habitaciones', { n: nRooms })}</div>
                   {comboLines.map(c => <div key={c.o.key}>{c.qty} × {t(c.o.label)} <span>· {t(c.o.capacity === 1 ? 'para {n} persona' : 'para {n} personas', { n: c.o.capacity })}</span></div>)}
-                  <div className="booking-rooms-p">${porNoche} {t('por noche')}{modo === 'persona' ? ` · ${t('{n} huéspedes', { n: huespedes })}` : ''}</div>
+                  <div className="booking-rooms-p">{conTotal ? `$${porNoche} ${t('por noche')} × ${t(noches > 1 ? '{n} noches' : '{n} noche', { n: noches })}` : <>${porNoche} {t('por noche')} · <span style={{ fontWeight: 500 }}>{t('elige tus fechas para ver el total')}</span></>}</div>
                 </div>
               )}
               {offers && offers.length > 0 && !combo && (
                 <div className="booking-rooms" style={{ color: '#B42318' }}>{t('No quedan habitaciones para {n} huéspedes en esas fechas.', { n: huespedes })}</div>
+              )}
+              {noches > 0 && comboLines.length > 0 && (
+                <div className="booking-desglose ui-appear">
+                  {comboLines.map(c => (
+                    <div className="booking-linea" key={c.o.key}>
+                      <span>{c.qty} × {t(c.o.label)}{modo === 'persona' ? '' : ` · $${c.o.precio}`} × {t(noches > 1 ? '{n} noches' : '{n} noche', { n: noches })}</span>
+                      <span>{modo === 'persona' ? '' : `$${c.qty * c.o.precio * noches}`}</span>
+                    </div>
+                  ))}
+                  {dtoBienvenida > 0 && (
+                    <div className="booking-linea" style={{ color: '#067647' }}><span>{t('Bienvenida −{pct}% (primera reserva)', { pct: promo!.pct })}</span><span>−{usd(dtoBienvenida)}</span></div>
+                  )}
+                  <div className="booking-total">
+                    <span>{t("Total")}</span>
+                    <span>{usd(total)}</span>
+                  </div>
+                  <p style={{ fontSize: '.7rem', color: 'var(--muted)', marginTop: '.4rem' }}>{t('La opción más económica para {n} huéspedes. Puedes cambiar las habitaciones en el siguiente paso.', { n: huespedes })}</p>
+                </div>
               )}
               {isDemo ? (
                 <div className="demo-notice demo-notice-compact" role="note">
@@ -559,21 +590,6 @@ export default function FichaPosada({ initial = null }: { initial?: Record<strin
               {!isDemo && (posada as any).id && (
                 <div style={{ marginTop: '0.6rem', display: 'flex', justifyContent: 'center' }}>
                   <FavoriteButton posadaId={(posada as any).id} variant="full" />
-                </div>
-              )}
-              {noches > 0 && comboLines.length > 0 && (
-                <div className="booking-desglose ui-appear">
-                  {comboLines.map(c => (
-                    <div className="booking-linea" key={c.o.key}>
-                      <span>{c.qty} × {t(c.o.label)}{modo === 'persona' ? '' : ` · $${c.o.precio}`} × {t(noches > 1 ? '{n} noches' : '{n} noche', { n: noches })}</span>
-                      <span>{modo === 'persona' ? '' : `$${c.qty * c.o.precio * noches}`}</span>
-                    </div>
-                  ))}
-                  <div className="booking-total">
-                    <span>{t("Total")}</span>
-                    <span>${porNoche * noches}</span>
-                  </div>
-                  <p style={{ fontSize: '.7rem', color: 'var(--muted)', marginTop: '.4rem' }}>{t('La opción más económica para {n} huéspedes. Puedes cambiar las habitaciones en el siguiente paso.', { n: huespedes })}</p>
                 </div>
               )}
               {fechaEntrada && noches > 0 && cancelSummary(posada.politicas, fechaEntrada, t, lang) && <p className="booking-cancel ui-appear">{cancelSummary(posada.politicas, fechaEntrada, t, lang)}</p>}

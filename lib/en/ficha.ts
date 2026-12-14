@@ -61,4 +61,8 @@ export const ficha: Record<string, string> = {
   "Servicios y energía": "Amenities and utilities",
   "Llegada y salida": "Arrival and departure",
   "Otras políticas": "Other policies",
+  "total": "total",
+  "USD en total": "USD total",
+  "con tu −{pct}%": "with your −{pct}%",
+  "elige tus fechas para ver el total": "pick your dates to see the total",
 }
