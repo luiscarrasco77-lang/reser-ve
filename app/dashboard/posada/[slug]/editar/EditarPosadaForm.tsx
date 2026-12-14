@@ -1,6 +1,7 @@
 'use client'
 
 import { useState, useRef, useEffect } from 'react'
+import UbicacionPicker, { enVenezuela } from '@/components/UbicacionPicker'
 import { DESTINOS, OTRO, slugify } from '@/lib/destinos-form'
 import { uploadPosadaImage } from '@/lib/upload-image'
 import { useRouter } from 'next/navigation'
@@ -165,7 +166,7 @@ export default function EditarPosadaForm({ posada }: { posada: Posada }) {
   async function handleSave(e: React.FormEvent) {
     e.preventDefault()
     if (!destinoLabel) { setError('Escribe el nombre de la localidad de tu posada'); return }
-    if (!destinoLabel) { setError('Escribe el nombre de la localidad de tu posada'); return }
+    if (!(Number.isFinite(lat) && Number.isFinite(lng) && enVenezuela(lat, lng))) { setError('La ubicación en el mapa está fuera de Venezuela. Mueve el mapa hasta tu posada.'); document.getElementById('ubicacion')?.scrollIntoView({ behavior: 'smooth', block: 'center' }); return }
     if (!nombre || !descripcion || !precio) { setError('Completa todos los campos obligatorios'); return }
     { const f = missingPolicies(politicas); if (f.length) { setError(`Elige ${f.join(', ')} en las políticas (son obligatorias).`); return } }
     { const ce = cancelPolicyError(buildPolicies(politicas)); if (ce) { setError(ce); return } }
@@ -184,7 +185,7 @@ export default function EditarPosadaForm({ posada }: { posada: Posada }) {
   async function handleSaveAndSubmit(e: React.FormEvent) {
     e.preventDefault()
     if (!destinoLabel) { setError('Escribe el nombre de la localidad de tu posada'); return }
-    if (!destinoLabel) { setError('Escribe el nombre de la localidad de tu posada'); return }
+    if (!(Number.isFinite(lat) && Number.isFinite(lng) && enVenezuela(lat, lng))) { setError('La ubicación en el mapa está fuera de Venezuela. Mueve el mapa hasta tu posada.'); document.getElementById('ubicacion')?.scrollIntoView({ behavior: 'smooth', block: 'center' }); return }
     if (!nombre || !descripcion || !precio) { setError('Completa todos los campos obligatorios'); return }
     setSubmitting(true)
     setError('')
@@ -394,30 +395,19 @@ export default function EditarPosadaForm({ posada }: { posada: Posada }) {
             )}
           </div>
 
-          {/* Dirección exacta (obligatoria) */}
-          <div className="form-section">
-            <div className="section-head">Dirección y cómo llegar *</div>
-            <div className="field">
-              <label htmlFor="direccion">Dirección exacta y cómo llegar a la posada *</label>
+          {/* Ubicación: mapa + dirección escrita */}
+          <div className="form-section" id="ubicacion">
+            <div className="section-head">Ubicación de tu posada *</div>
+            <div className="hint" style={{ marginBottom: '0.8rem' }}>Busca tu dirección o mueve el mapa hasta que el pin quede sobre tu posada.</div>
+            <UbicacionPicker
+              lat={Number.isFinite(lat) ? lat : 8} lng={Number.isFinite(lng) ? lng : -66.5} zoom={Number.isFinite(lat) ? 15 : 5}
+              onChange={(a, b) => { setLatStr(String(a)); setLngStr(String(b)) }}
+              touched onTouched={() => {}} />
+            <div className="field" style={{ marginTop: '1.1rem' }}>
+              <label htmlFor="direccion">Dirección exacta y cómo llegar *</label>
               <textarea id="direccion" rows={4} value={direccion} onChange={e => setDireccion(e.target.value)} required minLength={10}
                 placeholder="Ej: Calle Principal de Choroní, casa azul frente a la plaza Bolívar. Desde el malecón, sube 200 m por la calle de la iglesia; la entrada tiene un portón de madera." />
               <div className="hint">Calle, sector, puntos de referencia y cómo llegar. Solo la verá el huésped cuando su reserva esté confirmada.</div>
-            </div>
-          </div>
-
-          {/* Coordinates */}
-          <div className="form-section">
-            <div className="section-head">Ubicación en el mapa (opcional)</div>
-            <div className="hint" style={{ marginBottom: '0.8rem' }}>No es obligatorio. Si las dejas vacías, tu posada aparece en el mapa en la zona del destino. Si sabes las coordenadas exactas (en Google Maps, mantén presionado sobre tu posada y copia los dos números), ponlas aquí.</div>
-            <div className="field-row">
-              <div className="field">
-                <label>Latitud</label>
-                <input type="text" inputMode="decimal" value={latStr} onChange={e => setLatStr(e.target.value)} placeholder="Ej: 10.4923" />
-              </div>
-              <div className="field">
-                <label>Longitud</label>
-                <input type="text" inputMode="decimal" value={lngStr} onChange={e => setLngStr(e.target.value)} placeholder="Ej: -67.6123" />
-              </div>
             </div>
           </div>
 
