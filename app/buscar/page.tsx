@@ -15,6 +15,7 @@ import { PAGO_PUBLICO } from '@/lib/payments-client'
 import { useBookingsOpen, PrivatePhaseNotice } from '@/components/PrivatePhase'
 import { useLang, useT } from '@/components/LangProvider'
 import { LOCALE, type Lang } from '@/lib/i18n'
+import { useWelcomePromo, conDescuento, fmtUsd } from '@/components/useWelcomePromo'
 
 const MapView = dynamic(() => import('@/components/MapView'), {
   ssr: false,
@@ -232,7 +233,10 @@ function PosadaDrawer({ posada, onClose }: { posada: Posada; onClose: ()=>void }
   const [showPago,  setShowPago]  = useState(false)
 
   const nights = checkIn&&checkOut ? Math.round((checkOut.getTime()-checkIn.getTime())/86400000) : 0
+  const promo  = useWelcomePromo()
+  const dto    = !!promo?.eligible
   const total  = nights * posada.precio
+  const totalDto = dto ? conDescuento(total, promo!.pct) : total
 
   const PAGO_OPTS = PAGO_PUBLICO
 
@@ -271,8 +275,10 @@ function PosadaDrawer({ posada, onClose }: { posada: Posada; onClose: ()=>void }
             </div>
           </div>
           <div className="drw-price-block">
-            <span className="drw-price">${posada.precio}</span>
+            {dto && <span className="drw-old">${posada.precio}</span>}
+            <span className="drw-price">{fmtUsd(dto ? conDescuento(posada.precio, promo!.pct) : posada.precio)}</span>
             <span className="drw-unit">{t('/noche')}</span>
+            {dto && <span className="promo-pill">−{promo!.pct}%</span>}
           </div>
         </div>
         <div className="drw-tags">
@@ -322,7 +328,8 @@ function PosadaDrawer({ posada, onClose }: { posada: Posada; onClose: ()=>void }
         {nights>0 && (
           <div className="drw-price-summary">
             <div className="dps-row"><span>${posada.precio} × {t(nights>1?'{n} noches':'{n} noche',{n:nights})}</span><span>${total}</span></div>
-            <div className="dps-total"><span>{t("Total estimado")}</span><span>${total}</span></div>
+            {dto && <div className="dps-row" style={{color:'#067647'}}><span>{t('Bienvenida −{pct}% (primera reserva)',{pct:promo!.pct})}</span><span>−{fmtUsd(Math.round((total-totalDto)*100)/100)}</span></div>}
+            <div className="dps-total"><span>{t("Total estimado")}</span><span>{fmtUsd(totalDto)}</span></div>
           </div>
         )}
         <div className="drw-ctas">
@@ -368,6 +375,7 @@ const PAY_OPTS = [
 
 // ─── Main ─────────────────────────────────────────────────────────────────────
 function BuscarContent() {
+  const promo = useWelcomePromo()
   const searchParams = useSearchParams()
   const { t, lang } = useLang()
 
@@ -788,6 +796,11 @@ function BuscarContent() {
         .drw-rrev,.drw-rooms{font-size:0.75rem;color:var(--muted);}
         .drw-price-block{text-align:right;flex-shrink:0;}
         .drw-price{font-size:1.45rem;font-weight:800;color:var(--indigo);display:block;}
+        .drw-old{font-size:.85rem;color:var(--muted);text-decoration:line-through;display:block}
+        .promo-pill{display:inline-block;margin-top:.2rem;font-size:.7rem;font-weight:800;color:#067647;background:rgba(6,118,71,.1);padding:.12rem .45rem;border-radius:99px}
+        .c-old{font-weight:500;opacity:.7;text-decoration:line-through;margin-right:.3rem;font-size:.7rem}
+        .promo-bar{background:rgba(6,118,71,.07);border:1px solid rgba(6,118,71,.22);color:#067647;border-radius:10px;padding:.6rem .8rem;font-size:.82rem;font-weight:600;line-height:1.45;margin:0 0 .8rem}
+        .promo-bar a{color:#067647;text-decoration:underline;font-weight:800;margin-left:.2rem}
         .drw-unit{font-size:0.74rem;color:var(--muted);}
         .drw-tags{display:flex;gap:0.28rem;flex-wrap:wrap;margin-bottom:0.7rem;}
         .drw-tag{font-size:0.67rem;padding:0.18rem 0.5rem;border-radius:999px;border:1px solid var(--line);color:var(--muted);}
@@ -982,6 +995,11 @@ function BuscarContent() {
             <div className="price-ends"><span>$40</span><span>$200+</span></div>
           </div>
 
+          {promo?.eligible ? (
+            <div className="promo-bar" role="note">🎁 {t('Tienes {pct}% de descuento en tu primera reserva. Los precios ya lo incluyen.',{pct:promo.pct})}</div>
+          ) : promo?.active && !promo.loggedIn ? (
+            <div className="promo-bar" role="note">🎁 {t('Regístrate antes del 31 de diciembre y tu primera reserva tiene un {pct}% de descuento.',{pct:promo.pct})} <Link href="/register">{t('Crear cuenta')}</Link></div>
+          ) : null}
           <div className="res-hdr">
             <p className="res-count">
               <strong>{results.length}</strong> {t(results.length!==1?'posadas encontradas':'posada encontrada')}
@@ -1023,7 +1041,7 @@ function BuscarContent() {
                   <div className="c-body">
                     <div className="c-top">
                       <div className="c-name">{p.nombre}</div>
-                      <div className="c-price">${p.precio}<span style={{fontWeight:400,fontSize:'0.66rem'}}>{t('/noche')}</span></div>
+                      <div className="c-price">{promo?.eligible && <span className="c-old">${p.precio}</span>}{fmtUsd(promo?.eligible ? conDescuento(p.precio, promo.pct) : p.precio)}<span style={{fontWeight:400,fontSize:'0.66rem'}}>{t('/noche')}</span></div>
                     </div>
                     <div style={{display:'flex',alignItems:'center',gap:'0.38rem'}}>
                       <span className="c-rnum">{ratingText(p.rating, p.reviews, true, t, p.isDemo)}</span>

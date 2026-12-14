@@ -16,10 +16,10 @@ export function paisNombre(iso: string, lang: string): string {
 
 // Opciones del menú: frecuentes primero y luego todos los países por orden alfabético.
 export function opcionesPrefijo(lang: string): { iso: string; code: string; label: string; frecuente: boolean }[] {
-  const all = PREFIJOS_MUNDO.map(p => ({ ...p, label: `${flag(p.iso)} ${paisNombre(p.iso, lang)} (${p.code})`, frecuente: PREFIJOS_FRECUENTES.includes(p.iso), nombre: paisNombre(p.iso, lang) }))
+  const all = PREFIJOS_MUNDO.map(p => ({ ...p, label: `${flag(p.iso)} ${p.code} · ${paisNombre(p.iso, lang)}`, frecuente: PREFIJOS_FRECUENTES.includes(p.iso), nombre: paisNombre(p.iso, lang) }))
   const top = PREFIJOS_FRECUENTES.map(i => all.find(p => p.iso === i)!).filter(Boolean)
   const rest = all.filter(p => !p.frecuente).sort((a, b) => a.nombre.localeCompare(b.nombre, lang === 'en' ? 'en' : 'es'))
-  return [...top, ...rest].map(({ nombre: _n, ...p }) => p)
+  return [...top, ...rest].map(p => ({ iso: p.iso, code: p.code, label: p.label, frecuente: p.frecuente }))
 }
 
 // Prefijos compartidos por varios países: cuál mostrar si no sabemos el país.

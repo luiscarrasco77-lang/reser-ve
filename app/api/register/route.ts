@@ -1,3 +1,4 @@
+import { sendWelcomePromoMessage } from '@/lib/welcome'
 import { NextRequest, NextResponse, after } from 'next/server'
 import { rateLimit, readJson } from '@/lib/http'
 import { getDb } from '@/lib/db'
@@ -43,7 +44,11 @@ export async function POST(req: NextRequest) {
 
   // Correo de bienvenida tras responder (after mantiene viva la función hasta enviarlo).
   // Primero confirmar el correo (como las plataformas grandes); luego la bienvenida.
-  after(async () => { await sendVerification(user.id); await emailWelcome({ email: user.email, name: user.name, role: user.role }) })
+  after(async () => {
+    await sendVerification(user.id)
+    await emailWelcome({ email: user.email, name: user.name, role: user.role })
+    await sendWelcomePromoMessage(user).catch(e => console.error('[bienvenida]', e))
+  })
 
   return NextResponse.json({ id: user.id, name: user.name, email: user.email, role: user.role }, { status: 201 })
 }

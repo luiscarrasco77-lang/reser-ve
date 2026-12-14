@@ -50,8 +50,8 @@ export default function OpinionForm({ posada, justSent, already, firstName }: {
         .op-beta{display:inline-block;font-size:.7rem;font-weight:800;letter-spacing:.06em;color:#B85A0D;background:rgba(230,126,34,.1);padding:.25rem .6rem;border-radius:99px;margin-bottom:.7rem}
         .op-q{font-size:.86rem;font-weight:800;margin:1.4rem 0 .6rem}
         .op-opt{font-weight:500;color:#6B7689}
-        .op-faces{display:flex;gap:.45rem;flex-wrap:wrap}
-        .op-face{font-size:1.7rem;width:54px;height:54px;border-radius:14px;border:1.5px solid rgba(26,43,76,.1);background:white;cursor:pointer;transition:transform .15s ease,border-color .15s ease,background-color .15s ease}
+        .op-faces{display:grid;grid-template-columns:repeat(5,minmax(0,58px));gap:.45rem}
+        .op-face{font-size:1.6rem;width:100%;aspect-ratio:1;padding:0;border-radius:14px;border:1.5px solid rgba(26,43,76,.1);background:white;cursor:pointer;transition:transform .15s ease,border-color .15s ease,background-color .15s ease}
         .op-face:active{transform:scale(.94)}
         .op-face.on{border-color:#E67E22;background:rgba(230,126,34,.08)}
         .op-chips{display:flex;flex-wrap:wrap;gap:.4rem}

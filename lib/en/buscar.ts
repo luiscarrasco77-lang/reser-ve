@@ -69,4 +69,7 @@ export const buscar: Record<string, string> = {
   "Mostrando las más cercanas": "Showing the closest ones",
   "zona cercana": "nearby area",
   "Cargando…": "Loading…",
+  "Bienvenida −{pct}% (primera reserva)": "Welcome −{pct}% (first booking)",
+  "Tienes {pct}% de descuento en tu primera reserva. Los precios ya lo incluyen.": "You have {pct}% off your first booking. Prices already include it.",
+  "Regístrate antes del 31 de diciembre y tu primera reserva tiene un {pct}% de descuento.": "Sign up before December 31 and get {pct}% off your first booking.",
 }

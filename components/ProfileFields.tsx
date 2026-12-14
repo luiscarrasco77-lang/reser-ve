@@ -1,6 +1,8 @@
 'use client'
 
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useState, useSyncExternalStore } from 'react'
+
+const noop = () => () => {}
 import { useLang, useT } from '@/components/LangProvider'
 import { isoDeCodigo, isoDePais, opcionesPrefijo } from '@/lib/phone-codes'
 import { COMO_NOS_CONOCISTE, GENEROS, MOTIVO_VIAJE, NUM_ALOJAMIENTOS, OTRAS_PLATAFORMAS, PAISES, ROL_POSADA, VE_ESTADOS, VIAJA_CON, joinPhone, prefijoDe, splitPhone } from '@/lib/profile'
@@ -57,14 +59,18 @@ export function PhoneField({ value, country, onChange, host = false, id = 'pf-te
   const code = sp.code || (host ? '+58' : prefijoDe(country))
   const num = sp.num
   const ok = !num || !!joinPhone(code, num)
-  const opts = useMemo(() => opcionesPrefijo(lang), [lang])
-  const [iso, setIso] = useState(() => isoDeCodigo(code, isoDePais(country)))
-  // Si el número cambia desde fuera (otro prefijo), el menú lo sigue.
-  useEffect(() => { if (!opts.some(o => o.iso === iso && o.code === code)) setIso(isoDeCodigo(code, isoDePais(country))) }, [code, country, iso, opts])
+  // Los nombres de país salen de Intl, que cambia un poco entre el servidor y el navegador:
+  // la lista completa se pinta solo en el navegador (antes, solo la opción elegida).
+  const isClient = useSyncExternalStore(noop, () => true, () => false)
+  const all = useMemo(() => opcionesPrefijo(lang), [lang])
+  // País elegido en el menú; si el prefijo cambia por otro lado, se deduce del prefijo.
+  const [picked, setPicked] = useState('')
+  const iso = picked && all.some(o => o.iso === picked && o.code === code) ? picked : isoDeCodigo(code, isoDePais(country))
+  const opts = isClient ? all : all.filter(o => o.iso === iso)
   return (
     <>
       <div className="pf-tel">
-        <select aria-label={t('Prefijo del país')} value={iso} onChange={e => { const o = opts.find(x => x.iso === e.target.value); if (!o) return; setIso(o.iso); onChange(`${o.code} ${num}`.trim()) }}>
+        <select aria-label={t('Prefijo del país')} value={iso} onChange={e => { const o = all.find(x => x.iso === e.target.value); if (!o) return; setPicked(o.iso); onChange(`${o.code} ${num}`.trim()) }}>
           {opts.map(o => <option key={o.iso} value={o.iso}>{o.label}</option>)}
         </select>
         <input id={id} type="tel" inputMode="tel" autoComplete="tel-national" value={num} maxLength={16} required={required}

@@ -43,4 +43,5 @@ export const ficha: Record<string, string> = {
   "Sobre esta casa": "About this house",
   "La casa": "The house",
   "Reservas la casa completa": "You're booking the entire house",
+  "Tu primera reserva tiene −{pct}%: se descuenta del total al reservar.": "Your first booking gets −{pct}%: it comes off the total when you book.",
 }

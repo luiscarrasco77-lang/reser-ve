@@ -14,6 +14,7 @@ import { ratingText } from '@/lib/rating'
 import { PAGO_PUBLICO } from '@/lib/payments-client'
 import { isEntera, extraUnidad, nightlyPrice, suggest, type Extra, type PrecioModo, type RoomOffer } from '@/lib/room-types'
 import { useLang } from '@/components/LangProvider'
+import { useWelcomePromo } from '@/components/useWelcomePromo'
 
 // Convierte la respuesta de /api/posadas/[slug] (campos planos de la BD) a la forma Posada.
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -33,6 +34,7 @@ function toPosada(data: any): Posada {
 // `initial` llega renderizado desde el servidor para posadas activas: la ficha se ve al instante.
 // Sin él (posada no activa que previsualiza su dueño o un admin) se pide a la API como antes.
 export default function FichaPosada({ initial = null }: { initial?: Record<string, unknown> | null }) {
+  const promo = useWelcomePromo()
   const rawParams = useParams<{ slug: string }>()
   const slug = rawParams?.slug ?? ''
   const router = useRouter()
@@ -500,6 +502,7 @@ export default function FichaPosada({ initial = null }: { initial?: Record<strin
           <div>
             <div className="booking-card" id="reservar">
               <div className="booking-precio">{desde != null && offers!.length > 1 && <span style={{ marginRight: '.3rem' }}>{t('desde')}</span>}${desde ?? posada.precio} <span>{modo === 'persona' ? t('USD / persona / noche') : t('USD / noche')}</span></div>
+              {promo?.eligible && <div role="note" style={{ margin: '.35rem 0 .2rem', fontSize: '.8rem', fontWeight: 700, color: '#067647', background: 'rgba(6,118,71,.07)', borderRadius: 8, padding: '.4rem .6rem' }}>🎁 {t('Tu primera reserva tiene −{pct}%: se descuenta del total al reservar.', { pct: promo.pct })}</div>}
               <div className="booking-rating"><strong>{ratingText(posada.rating, posada.reviews, false, t, isDemo)}</strong></div>
               <div className="booking-fields">
                 <div className="booking-row">

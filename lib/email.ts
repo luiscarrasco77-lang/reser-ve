@@ -1,5 +1,6 @@
 import { Resend } from 'resend'
-import { SITE_URL, hostNet } from './constants'
+import { WELCOME_PCT, promoActive } from './promo'
+import { BOOKINGS_OPEN, SITE_URL, hostNet } from './constants'
 
 // Only initialize if API key is present — avoids build-time crash
 function getResend() {
@@ -336,7 +337,8 @@ export async function emailWelcome(opts: {
       <div class="title">Bienvenido/a a RESER-VE</div>
       <div class="sub">Hola ${esc(opts.name)}, tu cuenta ha sido creada. ${isHost
         ? 'Ya puedes publicar tu posada desde tu panel: fotos, habitaciones, precio y métodos de pago. Nuestro equipo la revisa en 24–72 horas y te avisamos por correo cuando esté publicada.'
-        : 'Ya puedes explorar las posadas más auténticas de Venezuela y guardar tus favoritas. Estamos en fase privada: te avisaremos por correo cuando se abran las reservas.'}</div>
+        : `Ya puedes explorar las posadas más auténticas de Venezuela y guardar tus favoritas.${BOOKINGS_OPEN ? '' : ' Estamos en fase privada: te avisaremos por correo cuando se abran las reservas.'}`}</div>
+      ${!isHost && promoActive() ? `<div class="info-box" style="margin-top:1rem;background:#ECFDF3;border-color:#ABEFC6;color:#067647"><strong>🎁 Regalo de bienvenida: ${WELCOME_PCT}% de descuento en tu primera reserva.</strong><br/>Por sumarte en diciembre, tu primera reserva en RESER-VE tiene un ${WELCOME_PCT}% menos. No necesitas código: se descuenta solo al reservar, y en el buscador ya verás los precios con el descuento.</div>` : ''}
       ${isHost
         ? `<a href="${SITE_URL}/dashboard/posada/nueva" class="btn">Publicar mi posada →</a>`
         : `<a href="${SITE_URL}/buscar" class="btn">Explorar posadas →</a>`
@@ -349,7 +351,7 @@ export async function emailWelcome(opts: {
   return deliver(resend, {
     from: FROM,
     to: opts.email,
-    subject: `Bienvenido/a a RESER-VE, ${opts.name}`,
+    subject: !isHost && promoActive() ? `Bienvenido/a a RESER-VE, ${opts.name}: tu primera reserva con ${WELCOME_PCT}% menos 🎁` : `Bienvenido/a a RESER-VE, ${opts.name}`,
     html,
   })
 }
