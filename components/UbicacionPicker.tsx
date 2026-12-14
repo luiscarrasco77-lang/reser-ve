@@ -57,10 +57,10 @@ export default function UbicacionPicker({ lat, lng, zoom = 13, onChange, touched
         const v: [number, number] = [Math.round(c.lat * 1e6) / 1e6, Math.round(c.lng * 1e6) / 1e6]
         emitted.current = v
         cb.current.onChange(v[0], v[1])
-        if (e.originalEvent || e.porUsuario) cb.current.onTouched()
+        if (e.originalEvent) cb.current.onTouched()
       })
       // Tocar el mapa lleva el pin a ese punto.
-      map.on('click', (e: any) => { map.easeTo({ center: e.lngLat, zoom: Math.max(map.getZoom(), 16) }, { porUsuario: true }) })
+      map.on('click', (e: any) => { map.easeTo({ center: e.lngLat, zoom: Math.max(map.getZoom(), 16) }); cb.current.onTouched() })
       mapRef.current = map
     })
     return () => { cancelled = true; mapRef.current?.remove(); mapRef.current = null }
@@ -96,7 +96,7 @@ export default function UbicacionPicker({ lat, lng, zoom = 13, onChange, touched
     return () => { clearTimeout(t); ctl.abort() }
   }, [q, elegido])
 
-  const goTo = (la: number, lo: number, z = 17) => mapRef.current?.flyTo({ center: [lo, la], zoom: z, speed: 1.6 }, { porUsuario: true })
+  const goTo = (la: number, lo: number, z = 17) => { mapRef.current?.flyTo({ center: [lo, la], zoom: z, speed: 1.6 }); cb.current.onTouched() }
   const pick = (h: Hit) => { setElegido(h.display_name); setQ(h.display_name); setHits([]); setOpen(false); setMsg(''); goTo(Number(h.lat), Number(h.lon)) }
 
   // Enter o «Buscar» sin elegir sugerencia: búsqueda completa (con la zona si no encuentra nada).

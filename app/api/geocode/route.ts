@@ -53,7 +53,25 @@ export async function GET(req: NextRequest) {
   try {
     if (sugerir) {
       const lat = parseFloat(sp.get('lat') ?? ''), lon = parseFloat(sp.get('lon') ?? '')
-      return NextResponse.json((await photon(q, lat, lon)) ?? [])
+      const first = (await photon(q, lat, lon)) ?? []
+      if (first.length) return NextResponse.json(first)
+      // Calle + lugar juntos ("camino real playa el agua") no da resultados: prueba por partes
+      // (lo de después y lo de antes de la coma, o el final y el principio de lo escrito).
+      const words = q.split(/\s+/).filter(Boolean)
+      const parts = q.includes(',') ? q.split(',').map(x => x.trim()).filter(Boolean) : []
+      const cands = new Set<string>(parts.length > 1 ? parts : [])
+      for (let k = words.length - 1; k >= 2 && cands.size < 6; k--) { cands.add(words.slice(-k).join(' ')); cands.add(words.slice(0, k).join(' ')) }
+      const res = await Promise.all([...cands].slice(0, 6).map(c => photon(c, lat, lon).catch(() => null)))
+      // Orden: las que contienen más palabras de lo escrito (la última puede estar a medias: "ag" → "Agua").
+      const norm = (x: string) => x.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+      const qw = norm(q).split(/[\s,]+/).filter(w => w.length >= 2)
+      const score = (h: Hit) => {
+        const dw = norm(h.display_name).split(/[\s,]+/)
+        return qw.reduce((n, w, i) => { const last = i === qw.length - 1; return n + (dw.some(d => (last ? d.startsWith(w) : d === w)) ? (last ? 3 : w.length >= 4 ? 2 : 1) : 0) }, 0)
+      }
+      const out: Hit[] = []
+      for (const d of res) for (const h of d ?? []) if (!out.some(o => o.display_name === h.display_name)) out.push(h)
+      return NextResponse.json(out.map(h => ({ h, s: score(h) })).sort((a, b) => b.s - a.s).slice(0, 6).map(x => x.h))
     }
     const parts = q.split(',').map(s => s.trim()).filter(Boolean)
     const first = await nominatim(q)
