@@ -30,7 +30,7 @@ export default function UbicacionPicker({ lat, lng, zoom = 13, onChange, touched
   const mapRef = useRef<any>(null)
   const emitted = useRef<[number, number]>([lat, lng])
   const cb = useRef({ onChange, onTouched })
-  cb.current = { onChange, onTouched }
+  useEffect(() => { cb.current = { onChange, onTouched } })
   const [sat, setSat] = useState(false)
   const [q, setQ] = useState('')
   const [hits, setHits] = useState<Hit[] | null>(null)
