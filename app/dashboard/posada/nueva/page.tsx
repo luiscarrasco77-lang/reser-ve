@@ -413,7 +413,7 @@ export default function NuevaPosadaPage() {
             <UbicacionPicker
               lat={Number.isFinite(lat) ? lat : 8} lng={Number.isFinite(lng) ? lng : -66.5} zoom={Number.isFinite(lat) ? 13 : 5}
               onChange={(a, b) => { setLatStr(String(a)); setLngStr(String(b)) }}
-              touched={ubicTocada} onTouched={() => setUbicTocada(true)} />
+              touched={ubicTocada} onTouched={() => setUbicTocada(true)} zona={destinoLabel || undefined} />
             <div className="field" style={{ marginTop: '1.1rem' }}>
               <label htmlFor="direccion">Dirección exacta y cómo llegar *</label>
               <textarea id="direccion" rows={4} value={direccion} onChange={e => setDireccion(e.target.value)} required minLength={10}

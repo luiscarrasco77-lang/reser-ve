@@ -1,7 +1,9 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { rateLimit } from '@/lib/http'
 
-async function nominatim(q: string): Promise<unknown[] | null> {
+type Hit = { display_name: string; lat: string; lon: string }
+
+async function nominatim(q: string): Promise<Hit[] | null> {
   const url =
     `https://nominatim.openstreetmap.org/search?` +
     `q=${encodeURIComponent(q)}` +
@@ -19,21 +21,49 @@ async function nominatim(q: string): Promise<unknown[] | null> {
   return Array.isArray(data) ? data : []
 }
 
-// Busca una dirección en Venezuela. OpenStreetMap es estricto con direcciones largas
-// ("Calle X, sector Y, pueblo Z"): si no encuentra nada, prueba con versiones más cortas.
+// Sugerencias mientras se escribe (Photon, de Komoot: permite autocompletar; Nominatim no).
+// Limitado a Venezuela y con preferencia por la zona que se está mirando en el mapa.
+async function photon(q: string, lat?: number, lon?: number): Promise<Hit[] | null> {
+  const bias = Number.isFinite(lat) && Number.isFinite(lon) ? `&lat=${lat}&lon=${lon}` : ''
+  const res = await fetch(`https://photon.komoot.io/api/?q=${encodeURIComponent(q)}&limit=6&bbox=-73.5,0.5,-59.5,12.5${bias}`, {
+    headers: { 'User-Agent': 'RESER-VE/1.0 (https://reser-ve.com)' },
+    next: { revalidate: 3600 },
+  })
+  if (!res.ok) return null
+  const data = await res.json().catch(() => null)
+  const feats: any[] = Array.isArray(data?.features) ? data.features : [] // eslint-disable-line @typescript-eslint/no-explicit-any
+  const seen = new Set<string>()
+  return feats.map(f => {
+    const p = f.properties ?? {}
+    const parts = [p.name, p.street && p.street !== p.name ? `${p.street}${p.housenumber ? ' ' + p.housenumber : ''}` : null, p.district, p.city ?? p.county, p.state].filter(Boolean)
+    return { display_name: [...new Set(parts)].join(', '), lat: String(f.geometry?.coordinates?.[1]), lon: String(f.geometry?.coordinates?.[0]) }
+  }).filter(h => h.display_name && !seen.has(h.display_name) && seen.add(h.display_name))
+}
+
+// Busca una dirección en Venezuela. ?sugerir=1 → sugerencias al escribir.
+// OpenStreetMap es estricto con direcciones largas: si no encuentra nada, prueba por partes.
 export async function GET(req: NextRequest) {
-  const limited = rateLimit(req, 'geocode', 60, 60_000)
+  const sp = req.nextUrl.searchParams
+  const sugerir = sp.get('sugerir') === '1'
+  const limited = rateLimit(req, sugerir ? 'geocode-s' : 'geocode', sugerir ? 120 : 60, 60_000)
   if (limited) return limited
-  const q = req.nextUrl.searchParams.get('q')?.slice(0, 120).trim()
+  const q = sp.get('q')?.slice(0, 120).trim()
   if (!q) return NextResponse.json([], { status: 400 })
 
-  const parts = q.split(',').map(s => s.trim()).filter(Boolean)
   try {
+    if (sugerir) {
+      const lat = parseFloat(sp.get('lat') ?? ''), lon = parseFloat(sp.get('lon') ?? '')
+      return NextResponse.json((await photon(q, lat, lon)) ?? [])
+    }
+    const parts = q.split(',').map(s => s.trim()).filter(Boolean)
     const first = await nominatim(q)
     if (first === null) return NextResponse.json([], { status: 502 })
-    if (first.length || parts.length < 2) return NextResponse.json(first)
-    // Sin resultados: lo más concreto (antes de la primera coma) y la zona (después), y se ofrecen ambos.
-    const out: unknown[] = []
+    if (first.length) return NextResponse.json(first)
+    // Sin resultados: Photon (más flexible) y luego por partes.
+    const ph = await photon(q).catch(() => null)
+    if (ph?.length) return NextResponse.json(ph)
+    if (parts.length < 2) return NextResponse.json([])
+    const out: Hit[] = []
     for (const t of [parts[0], parts.slice(1).join(', ')]) {
       const d = await nominatim(t)
       if (d?.length) out.push(...d.slice(0, 4))
