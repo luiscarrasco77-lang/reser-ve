@@ -14,7 +14,7 @@ import { DEFAULT_CONFIRM_MESSAGE } from '@/lib/confirm-message'
 const tiposOpciones = [
   'Posada de playa', 'Posada de montaña', 'Posada rural', 'Posada urbana', 'Posada de aventura', 'Eco-posada',
 ]
-const tiposCasa = ['Casa de playa', 'Casa de montaña', 'Casa de campo', 'Casa en la ciudad', 'Cabaña']
+const tiposCasa = ['Casa de playa', 'Casa de montaña', 'Casa de campo', 'Casa en la ciudad', 'Apartamento', 'Apartamento de playa', 'Cabaña']
 
 const tagsOpciones = [
   'Frente al mar', 'Vista a la montaña', 'Desayuno incluido', 'Pet friendly',

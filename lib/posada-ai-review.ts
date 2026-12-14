@@ -66,7 +66,7 @@ Tipo: ${p.tipo} · Se publica como: ${p.alojamiento === 'casa' ? 'casa completa'
 Destino: ${p.destino} · Coordenadas: ${p.lat}, ${p.lng}
 Precio base: $${p.precio}/noche · Cobro: ${p.precioModo === 'persona' ? 'por persona' : 'por habitación'}${p.enteraPrecio ? ` · Entera: $${p.enteraPrecio}/noche` : ''}
 Habitaciones declaradas: ${p.habitaciones} · Capacidad total: ${p.capacidad}${p.alojamiento === 'casa' ? ` · Dormitorios: ${p.dormitorios ?? '?'} · Baños: ${p.banos ?? '?'}` : ''}
-Habitaciones cargadas (${rooms.length}): ${rooms.map(r => `${r.name} (${r.tipo ?? 'estándar'}, ${r.capacity} pers., $${r.precio ?? p.precio})`).join('; ') || 'ninguna'}
+Habitaciones cargadas (${rooms.length}): ${rooms.map(r => `${r.name} (${r.tipo ?? 'estándar'}, ${r.capacity} pers., $${r.precio ?? p.precio})`).join('; ') || (p.alojamiento === 'casa' ? 'no hace falta: se alquila entera' : 'ninguna')}
 Descripción: ${p.descripcion}
 Servicios: ${(p.servicios ?? []).join(', ') || 'ninguno'}
 Etiquetas: ${(p.tags ?? []).join(', ') || 'ninguna'}

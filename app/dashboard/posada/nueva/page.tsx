@@ -19,7 +19,7 @@ const TIPOS_POSADA = ROOM_TIPOS.filter(t => t.key !== 'casa' && t.key !== 'estan
 const tiposOpciones = [
   'Posada de playa', 'Posada de montaña', 'Posada rural', 'Posada urbana', 'Posada de aventura', 'Eco-posada',
 ]
-const tiposCasa = ['Casa de playa', 'Casa de montaña', 'Casa de campo', 'Casa en la ciudad', 'Cabaña']
+const tiposCasa = ['Casa de playa', 'Casa de montaña', 'Casa de campo', 'Casa en la ciudad', 'Apartamento', 'Apartamento de playa', 'Cabaña']
 
 const tagsOpciones = [
   'Frente al mar', 'Vista a la montaña', 'Desayuno incluido', 'Pet friendly',
@@ -270,7 +270,7 @@ export default function NuevaPosadaPage() {
                 <b>Una posada</b><span>Tiene varias habitaciones y cada una se reserva por separado.</span>
               </button>
               <button type="button" className={`aloj${alojamiento === 'casa' ? ' on' : ''}`} aria-pressed={alojamiento === 'casa'} onClick={() => { setAlojamiento('casa'); setTipo(tiposCasa[0]); setCapacidad('6') }}>
-                <b>Una casa completa</b><span>Se alquila entera a un solo grupo, para el número de personas que tú digas.</span>
+                <b>Una casa o apartamento completo</b><span>Se alquila entero a un solo grupo, para el número de personas que tú digas.</span>
               </button>
             </div>
             <div className="field">
