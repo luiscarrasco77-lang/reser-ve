@@ -6,7 +6,7 @@ import Link from 'next/link'
 import { useRouter, useParams } from 'next/navigation'
 import { type Posada } from '@/lib/data'
 import NavUser from '@/components/NavUser'
-import { cancelSummary, translateCancel } from '@/lib/cancellation'
+import { cancelSummary } from '@/lib/cancellation'
 import { useBookingsOpen, PrivatePhaseNotice } from '@/components/PrivatePhase'
 import FavoriteButton from '@/components/FavoriteButton'
 import { SITE_URL } from '@/lib/constants'
@@ -15,6 +15,7 @@ import { PAGO_PUBLICO } from '@/lib/payments-client'
 import { isEntera, extraUnidad, nightlyPrice, suggest, type Extra, type PrecioModo, type RoomOffer } from '@/lib/room-types'
 import { useLang } from '@/components/LangProvider'
 import { useWelcomePromo } from '@/components/useWelcomePromo'
+import PoliticasFicha from '@/components/PoliticasFicha'
 
 // Convierte la respuesta de /api/posadas/[slug] (campos planos de la BD) a la forma Posada.
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -471,9 +472,7 @@ export default function FichaPosada({ initial = null }: { initial?: Record<strin
             </div>
             </>)}
             {posada.politicas.length > 0 && <div className="section-label">{t("Políticas de la posada")}</div>}
-            <div className="politicas">
-              {posada.politicas.map(p => <div className="politica" key={p}>{lang === 'en' ? (translateCancel(p) ?? t(p)) : t(p)}</div>)}
-            </div>
+            <PoliticasFicha politicas={posada.politicas} />
             {!isDemo && posada.reseñas.length > 0 && (
               <>
                 <hr />

@@ -1,6 +1,7 @@
 'use client'
 
 import React, { useEffect, useState, useRef, useCallback } from 'react'
+import BetaNotice from '@/components/BetaNotice'
 import { useRouter } from 'next/navigation'
 import { venezuelaLocations } from '@/lib/locations-ve'
 import { normalizeStr } from '@/lib/search'
@@ -1214,6 +1215,8 @@ export default function Home() {
       </section>
 
       {/* ── PHOTO MOSAIC ─────────────────────────────────── */}
+      <BetaNotice />
+
       <section className="mosaic-section">
         <div className="mosaic-grid">
           <a href="/destinos/los-roques" className="mosaic-item" style={{textDecoration:'none'}}>

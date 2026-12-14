@@ -6,6 +6,7 @@ import { channel } from '@/lib/channels'
 import Equipo from './Equipo'
 import Opiniones from './Opiniones'
 import AiReviewPanel, { AiChip } from './AiReviewPanel'
+import SolicitudCompleta from './SolicitudCompleta'
 import type { AiReview } from '@/lib/db/schema'
 import { adminDeleteUser } from '@/lib/admin-delete-client'
 
@@ -483,6 +484,7 @@ export default function AdminDashboard({ adminName, adminEmail }: { adminName: s
                         )}
                         <p className="rc-desc">{(p as any).descripcion ?? 'Sin descripción.'}</p>
                         <p className="rc-desc" style={{ whiteSpace: 'pre-wrap' }}><strong>📍 Dirección:</strong> {(p as any).direccion || 'Sin dirección (posada anterior a este campo).'}</p>
+                        <SolicitudCompleta posadaId={p.id} />
                         <AiReviewPanel posadaId={p.id} review={p.aiReview} onChange={r => setPosadas(prev => prev.map(x => x.id === p.id ? { ...x, aiReview: r } : x))} onUseNote={n => setReviewNotes(prev => ({ ...prev, [p.id]: n }))} />
                         <div className="rc-actions">
                           <label className="rc-notes-label">Notas (obligatorio para rechazar, opcional para aprobar)</label>
@@ -529,6 +531,7 @@ export default function AdminDashboard({ adminName, adminEmail }: { adminName: s
                         </div>
                         {isOpen && (
                           <div className="rc-body">
+                            <SolicitudCompleta posadaId={p.id} />
                             <AiReviewPanel posadaId={p.id} review={p.aiReview} onChange={r => setPosadas(prev => prev.map(x => x.id === p.id ? { ...x, aiReview: r } : x))} />
                             <Link href={`/posadas/${p.slug}`} target="_blank" className="btn-preview" style={{ marginLeft: 0 }}>Ver página</Link>
                           </div>

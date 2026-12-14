@@ -182,4 +182,7 @@ export const home: Record<string, string> = {
   "posada o casa": "posada or home",
   "Zelle, Binance (USDT), Pago Móvil en bolívares, transferencia en Europa o tarjeta internacional.": "Zelle, Binance (USDT), Pago Móvil in bolívars, bank transfer in Europe or international card.",
   "Zelle, Binance, Pago Móvil, transferencia en Europa o tarjeta internacional": "Zelle, Binance, Pago Móvil, bank transfer in Europe or international card",
+  "Estamos en fase beta": "We're in beta",
+  "Todavía hay muchas funciones que no han salido. Estamos mejorándolo todo para activar las reservas lo antes posible y que empieces a viajar por Venezuela. ¡Gracias por acompañarnos desde el principio!": "Many features haven't launched yet. We're improving everything so we can open bookings as soon as possible and you can start traveling around Venezuela. Thanks for being with us from the start!",
+  "Cerrar aviso": "Close notice",
 }
