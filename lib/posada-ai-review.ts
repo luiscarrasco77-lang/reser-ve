@@ -85,7 +85,7 @@ ${faltantes.map(f => `- ${f}`).join('\n') || '- ninguna'}`
       role: 'user',
       content: [{ type: 'text', text: ficha }, ...(withImages ? imgs.map(u => ({ type: 'image' as const, image: new URL(u) })) : [])],
     }]
-    const { output } = await generateText({ model: AI_MODEL, system: SYSTEM, messages, output: Output.object({ schema: Schema }), maxOutputTokens: 2000 })
+    const { output } = await generateText({ model: AI_MODEL, system: SYSTEM, messages, output: Output.object({ schema: Schema }), maxOutputTokens: 8000 })
     return output
   }
   let out: z.infer<typeof Schema> | null = null
