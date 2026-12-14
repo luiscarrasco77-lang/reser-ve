@@ -425,7 +425,7 @@ export default function FichaPosada({ initial = null }: { initial?: Record<strin
                       <div className="hab-d">{t('Todas las habitaciones, solo para tu grupo · hasta {n} personas', { n: o.capacity })}</div>
                       {fechaEntrada && fechaSalida && <div className={`hab-l${o.libres ? '' : ' no'}`}>{o.libres ? t('Disponible entera en tus fechas') : t('No disponible entera en tus fechas')}</div>}
                     </div>
-                    <div className="hab-p">${o.precio}<span>{t('por noche')}</span></div>
+                    <div className="hab-p">${o.precio}<span>{unidadPrecio}</span></div>
                   </div>
                 ) : (
                   <div className="hab-fila" key={o.key}>
@@ -538,7 +538,7 @@ export default function FichaPosada({ initial = null }: { initial?: Record<strin
                 <div className="booking-rooms">
                   <div className="booking-rooms-h">{posada.alojamiento === 'casa' ? t('Reservas la casa completa') : t(nRooms === 1 ? 'Reservas 1 habitación' : 'Reservas {n} habitaciones', { n: nRooms })}</div>
                   {comboLines.map(c => <div key={c.o.key}>{c.qty} × {t(c.o.label)} <span>· {t(c.o.capacity === 1 ? 'para {n} persona' : 'para {n} personas', { n: c.o.capacity })}</span></div>)}
-                  <div className="booking-rooms-p">{conTotal ? `$${porNoche} ${t('por noche')} × ${t(noches > 1 ? '{n} noches' : '{n} noche', { n: noches })}` : <>${porNoche} {t('por noche')} · <span style={{ fontWeight: 500 }}>{t('elige tus fechas para ver el total')}</span></>}</div>
+                  <div className="booking-rooms-p">{conTotal ? `$${porNoche} ${t('por noche')}${modo === 'persona' ? ` (${t('{n} huéspedes', { n: huespedes })})` : ''} × ${t(noches > 1 ? '{n} noches' : '{n} noche', { n: noches })}` : <>${porNoche} {t('por noche')} · <span style={{ fontWeight: 500 }}>{t('elige tus fechas para ver el total')}</span></>}</div>
                 </div>
               )}
               {offers && offers.length > 0 && !combo && (

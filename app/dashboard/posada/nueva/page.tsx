@@ -67,6 +67,7 @@ export default function NuevaPosadaPage() {
   const [latStr, setLatStr] = useState(String(DESTINOS[0].lat))
   const [lngStr, setLngStr] = useState(String(DESTINOS[0].lng))
   const [ubicTocada, setUbicTocada] = useState(false)
+  const [precioModo, setPrecioModo] = useState<'habitacion' | 'persona'>('habitacion')
   const fileRef = useRef<HTMLInputElement>(null)
   const [dragOver, setDragOver] = useState(false)
 
@@ -183,7 +184,7 @@ export default function NuevaPosadaPage() {
         const rooms = validTipos.flatMap(r => Array.from({ length: Math.min(50, Number(r.qty)) }, (_, k) => ({
           name: `${roomTipo(r.tipo).label} ${k + 1}`, tipo: r.tipo, capacity: Number(r.cap), precio: Math.round(Number(r.precio)),
         })))
-        await fetch('/api/host/rooms', { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ posada: created.slug, rooms, precioModo: 'habitacion', extras: [], enteraPrecio: null }) }).catch(() => null)
+        await fetch('/api/host/rooms', { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ posada: created.slug, rooms, precioModo, extras: [], enteraPrecio: null }) }).catch(() => null)
       }
     }
     // Al terminar: qué pasa ahora y le pedimos su opinión (beta).
@@ -203,6 +204,7 @@ export default function NuevaPosadaPage() {
         .form-title{font-family:'Playfair Display',Georgia,serif;font-size:1.8rem;font-weight:700;margin-bottom:0.4rem;}
         .form-sub{font-size:0.9rem;color:var(--muted);margin-bottom:2rem;}
         .form-section{background:white;border:1.5px solid var(--line);border-radius:10px;padding:1.8rem;margin-bottom:1.5rem;box-shadow:0 4px 16px rgba(26,43,76,0.05);}
+        .pm-modo{display:flex;flex-wrap:wrap;gap:.6rem;margin:-.2rem 0 1.1rem}.pm-modo>span{width:100%;font-weight:700;font-size:.85rem;color:var(--indigo)}.pm-modo button{flex:1 1 220px;text-align:left;border:1.5px solid rgba(26,43,76,.12);background:#fff;border-radius:12px;padding:.7rem .85rem;font:inherit;font-weight:700;font-size:.88rem;color:var(--indigo);cursor:pointer;display:flex;flex-direction:column;gap:.2rem}.pm-modo button small{font-weight:500;font-size:.75rem;color:var(--muted)}.pm-modo button.on{border-color:var(--cacao);background:rgba(230,126,34,.06)}
         .section-head{font-size:0.95rem;font-weight:700;color:var(--indigo);margin-bottom:1.2rem;padding-bottom:0.8rem;border-bottom:1px solid var(--line);}
         .field{margin-bottom:1.1rem;}
         .field label{display:block;font-size:0.75rem;font-weight:700;letter-spacing:0;color:var(--muted);margin-bottom:0.4rem;}
@@ -326,8 +328,13 @@ export default function NuevaPosadaPage() {
               </>
             ) : (
               <>
+                <div className="pm-modo" role="radiogroup" aria-label="¿Cómo cobras?">
+                  <span>¿Cómo cobras?</span>
+                  <button type="button" role="radio" aria-checked={precioModo === 'habitacion'} className={precioModo === 'habitacion' ? 'on' : ''} onClick={() => setPrecioModo('habitacion')}>Por habitación<small>Un precio por habitación y noche, vayan 1 o 2 personas</small></button>
+                  <button type="button" role="radio" aria-checked={precioModo === 'persona'} className={precioModo === 'persona' ? 'on' : ''} onClick={() => setPrecioModo('persona')}>Por persona<small>Un precio por persona y noche: cada habitación cobra según cuántos duerman</small></button>
+                </div>
                 <p className="hint" style={{ margin: '-.4rem 0 .9rem' }}>Añade cada tipo de habitación con su propio precio: por ejemplo, las dobles no cuestan lo mismo que las cuádruples. El viajero verá cuántas quedan libres de cada tipo.</p>
-                <div className="th-head"><span>Tipo</span><span>Cuántas</span><span>Personas c/u</span><span>Precio/noche (USD)</span><span /></div>
+                <div className="th-head"><span>Tipo</span><span>Cuántas</span><span>Personas c/u</span><span>{precioModo === 'persona' ? 'Precio/persona/noche (USD)' : 'Precio/noche (USD)'}</span><span /></div>
                 {tiposHab.map((r, i) => (
                   <div className="th-row" key={i}>
                     <select aria-label="Tipo de habitación" value={r.tipo} onChange={e => setTipoRow(i, { tipo: e.target.value, cap: String(roomTipo(e.target.value).cap) })}>
@@ -335,13 +342,13 @@ export default function NuevaPosadaPage() {
                     </select>
                     <label className="th-cell"><span className="th-lab">Cuántas</span><input aria-label="Cuántas" type="number" min="1" max="50" value={r.qty} onChange={e => setTipoRow(i, { qty: e.target.value })} /></label>
                     <label className="th-cell"><span className="th-lab">Personas c/u</span><input aria-label="Personas por habitación" type="number" min="1" max="20" value={r.cap} onChange={e => setTipoRow(i, { cap: e.target.value })} /></label>
-                    <label className="th-cell"><span className="th-lab">Precio/noche (USD)</span><input aria-label="Precio por noche" type="number" min="1" placeholder="Ej: 45" value={r.precio} onChange={e => setTipoRow(i, { precio: e.target.value })} required /></label>
+                    <label className="th-cell"><span className="th-lab">{precioModo === 'persona' ? 'Precio/persona/noche (USD)' : 'Precio/noche (USD)'}</span><input aria-label={precioModo === 'persona' ? 'Precio por persona y noche' : 'Precio por noche'} type="number" min="1" placeholder="Ej: 45" value={r.precio} onChange={e => setTipoRow(i, { precio: e.target.value })} required /></label>
                     <button type="button" className="th-x" aria-label="Quitar este tipo" onClick={() => setTiposHab(rs => rs.filter((_, j) => j !== i))} disabled={tiposHab.length === 1}>✕</button>
                   </div>
                 ))}
                 <button type="button" className="th-add" onClick={() => setTiposHab(rs => [...rs, { tipo: 'doble', qty: '1', cap: '2', precio: '' }])}>+ Añadir otro tipo de habitación</button>
                 <div className="hint" style={{ marginTop: '.7rem' }}>
-                  Total: <strong>{tiposHab.reduce((n, r) => n + (Number(r.qty) || 0), 0)} habitaciones</strong> para <strong>{tiposHab.reduce((n, r) => n + (Number(r.qty) || 0) * (Number(r.cap) || 0), 0)} personas</strong>. Después puedes ponerles nombre (“Cabaña Azul”), cobrar por persona o añadir desayunos en «Mis habitaciones y precios».
+                  Total: <strong>{tiposHab.reduce((n, r) => n + (Number(r.qty) || 0), 0)} habitaciones</strong> para <strong>{tiposHab.reduce((n, r) => n + (Number(r.qty) || 0) * (Number(r.cap) || 0), 0)} personas</strong>. Después puedes ponerles nombre (“Cabaña Azul”), cambiar cómo cobras o añadir desayunos en «Mis habitaciones y precios».
                 </div>
               </>
             )}
