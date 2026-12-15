@@ -41,6 +41,7 @@ export async function GET(req: NextRequest, { params }: { params: Promise<{ slug
     types: offers.map(({ freeIds: _f, ...o }) => ({ ...o, libres: isEntera(o) ? (o.libres && maxRooms >= usableCount ? 1 : 0) : Math.min(o.libres, maxRooms) })),
     maxRooms, dated,
     modo: p.precioModo === 'persona' ? 'persona' : 'habitacion',
+    suplemento: p.precioModo === 'persona' ? p.suplementoIndividual ?? 0 : 0,
     ofertas: p.ofertas ?? null,
     extras: ((p.extras as Extra[]) ?? []).map(e => ({ id: e.id, nombre: e.nombre, precio: e.precio, unidad: e.unidad, desc: e.desc ?? '' })),
   })

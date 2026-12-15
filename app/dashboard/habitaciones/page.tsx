@@ -16,6 +16,7 @@ function HabitacionesInner() {
   const [msg, setMsg] = useState('')
   const [add, setAdd] = useState({ tipo: 'matrimonial', qty: 1, capacity: 2, precio: 0 })
   const [modo, setModo] = useState<'habitacion' | 'persona'>('habitacion')
+  const [suplemento, setSuplemento] = useState(0)
   const [extras, setExtras] = useState<Extra[]>([])
   // Alquilar la posada entera: activado + precio por noche de toda la posada.
   const [entera, setEntera] = useState(false)
@@ -27,6 +28,7 @@ function HabitacionesInner() {
     setRows(data.rooms.map(r => ({ id: r.id, name: r.name, capacity: r.capacity, tipo: r.tipo || 'estandar', precio: r.precio ?? data.posada?.precio ?? 0 })))
     setAdd(a => ({ ...a, precio: a.precio || data.posada?.precio || 0 }))
     setModo(data.posada?.precioModo === 'persona' ? 'persona' : 'habitacion')
+    setSuplemento(Number(data.posada?.suplementoIndividual) || 0)
     setExtras((data.posada?.extras ?? []) as Extra[])
     const ep = (data.posada as { enteraPrecio?: number | null } | undefined)?.enteraPrecio ?? null
     setEntera(!!ep); setEnteraPrecio(ep ?? 0)
@@ -46,7 +48,7 @@ function HabitacionesInner() {
 
   async function save() {
     setBusy(true); setMsg('')
-    const r = await fetch('/api/host/rooms', { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ posada: data!.posada!.slug, rooms: rows, precioModo: modo, extras, enteraPrecio: entera && enteraPrecio > 0 ? enteraPrecio : null, ofertas }) })
+    const r = await fetch('/api/host/rooms', { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ posada: data!.posada!.slug, rooms: rows, precioModo: modo, suplementoIndividual: modo === 'persona' && suplemento > 0 ? suplemento : null, extras, enteraPrecio: entera && enteraPrecio > 0 ? enteraPrecio : null, ofertas }) })
     const d = await r.json().catch(() => ({}))
     setBusy(false)
     setMsg(r.ok ? `✓ Guardado: ${d.habitaciones} habitaciones para ${d.capacidad} personas, desde $${d.precio} ${modo === 'persona' ? 'por persona y noche' : 'la noche'}.` : d.error ?? 'No se pudo guardar')
@@ -54,6 +56,8 @@ function HabitacionesInner() {
   }
   const setEx = (i: number, v: Partial<Extra>) => setExtras(xs => xs.map((x, j) => j === i ? { ...x, ...v } : x))
   const unit = modo === 'persona' ? 'USD/persona' : 'USD/noche'
+  const dobles = rows.filter(r => r.capacity === 2 && r.precio > 0).length ? rows.filter(r => r.capacity === 2 && r.precio > 0) : rows.filter(r => r.capacity >= 2 && r.precio > 0)
+  const ejemploPrecio = dobles.length ? Math.min(...dobles.map(r => r.precio)) : 0
   const set = (i: number, v: Partial<Row>) => setRows(rs => rs.map((x, j) => j === i ? { ...x, ...v } : x))
   const move = (i: number, d: number) => setRows(rs => { const c = [...rs]; const [x] = c.splice(i, 1); c.splice(i + d, 0, x); return c })
   function addRooms() {
@@ -116,6 +120,7 @@ function HabitacionesInner() {
         .hb-entera-toggle span{display:flex;flex-direction:column;gap:.2rem;font-size:.9rem}
         .hb-entera-toggle small,.hb-entera-price small{color:#5B6880;font-size:.8rem;line-height:1.45}
         .hb-entera-price{display:flex;flex-wrap:wrap;align-items:center;gap:.5rem .8rem;font-size:.85rem;font-weight:600;color:#1A2B4C}
+        .hb-sup{display:flex;flex-direction:column;gap:.35rem;background:#FDF4EA;border:1.5px solid rgba(230,126,34,.25);border-radius:12px;padding:.8rem .9rem;margin:-.3rem 0 1rem;font-size:.84rem;color:#1A2B4C}.hb-sup small{color:#5E6A7D;font-size:.76rem}
         .hb-modo>span{width:100%;font-weight:700;font-size:.85rem;color:#1A2B4C}
         .hb-modo button{flex:1 1 220px;text-align:left;border:1.5px solid rgba(26,43,76,.12);background:#fff;padding:.7rem .85rem;font:700 .88rem inherit;color:#1A2B4C;cursor:pointer;display:flex;flex-direction:column;gap:.2rem}
         .hb-modo button small{font-weight:500;font-size:.75rem;color:#5E6A7D}
@@ -148,9 +153,18 @@ function HabitacionesInner() {
           <div className="pms-card">
             <div className="hb-modo">
               <span>¿Cómo cobras?</span>
-              <button className={modo === 'habitacion' ? 'on' : ''} onClick={() => setModo('habitacion')}>Por habitación<small>Precio por habitación y noche, vayan 1 o 2 personas</small></button>
-              <button className={modo === 'persona' ? 'on' : ''} onClick={() => setModo('persona')}>Por persona<small>Precio por persona y noche (cada habitación cobra según cuántos duerman)</small></button>
+              <button className={modo === 'habitacion' ? 'on' : ''} onClick={() => setModo('habitacion')}>Por habitación<small>La habitación cuesta lo mismo vayan 1 o 2 personas. Lo normal si solo ofreces alojamiento.</small></button>
+              <button className={modo === 'persona' ? 'on' : ''} onClick={() => setModo('persona')}>Por persona<small>Cada persona paga su noche. Lo normal si incluyes comidas, paseos o excursiones (como en Los Roques).</small></button>
             </div>
+            {modo === 'persona' && (
+              <div className="hb-sup">
+                <label htmlFor="hb-sup-in"><strong>¿Y si alguien viaja solo?</strong> Suplemento por noche cuando 1 sola persona ocupa una habitación para 2 o más (USD)</label>
+                <input id="hb-sup-in" className="pms-in" style={{ width: 110 }} type="number" min={0} max={10000} placeholder="Ej: 30" value={suplemento || ''} onChange={e => setSuplemento(Math.max(0, parseInt(e.target.value) || 0))} />
+                <small>{suplemento > 0 && ejemploPrecio
+                  ? `Ejemplo: con $${ejemploPrecio} por persona, una persona sola paga $${ejemploPrecio + suplemento} la noche y dos personas pagan $${ejemploPrecio * 2}.`
+                  : 'Déjalo vacío si no cobras recargo. Las habitaciones individuales nunca llevan suplemento.'}</small>
+              </div>
+            )}
             <div className="hb-entera">
               <label className="hb-entera-toggle">
                 <input type="checkbox" checked={entera} onChange={e => { setEntera(e.target.checked); if (e.target.checked && !enteraPrecio) setEnteraPrecio(rows.reduce((s, r) => s + r.precio, 0)) }} />

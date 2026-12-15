@@ -276,7 +276,9 @@ function BookingCard({ b, onCancel, cancelling }: { b: Booking; onCancel: (id: n
               {cancelling ? t('Cancelando…') : t('Cancelar solicitud')}
             </button>
           )}
-          {(b.status === 'completed' || b.status === 'confirmed') && <ReviewForm posadaId={b.posadaId} />}
+          {(b.status === 'completed' || b.status === 'confirmed') && (b.checkOut <= new Date(Date.now() - 4 * 3600_000).toISOString().slice(0, 10)
+            ? <ReviewForm posadaId={b.posadaId} />
+            : <div className="host-note" style={{ marginTop: '0.6rem' }}>{t('Podrás valorar tu estancia después de tu fecha de salida.')}</div>)}
         </div>
       </div>
     </div>

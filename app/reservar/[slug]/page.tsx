@@ -11,7 +11,7 @@ import { useBookingsOpen, PrivatePhaseNotice } from '@/components/PrivatePhase'
 import { BOOKINGS_OPEN } from '@/lib/constants'
 import { useLang, useT } from '@/components/LangProvider'
 import type { Lang } from '@/lib/i18n'
-import { extraTotal, extraUnidad, isEntera, nightlyPrice, suggest, type Extra, type PrecioModo, type RoomOffer } from '@/lib/room-types'
+import { extraTotal, extraUnidad, isEntera, nightlyPrice, soloRooms, suggest, type Extra, type PrecioModo, type RoomOffer } from '@/lib/room-types'
 import { PAGO_PUBLICO } from '@/lib/payments-client'
 import { cancelSummary } from '@/lib/cancellation'
 import { welcomeDiscount } from '@/lib/promo'
@@ -45,6 +45,7 @@ function ReservarContent() {
   // Tipos de habitación con precio y disponibilidad en las fechas; selección { tipo: cantidad }.
   const [offers, setOffers] = useState<RoomOffer[] | null>(null)
   const [modo, setModo] = useState<PrecioModo>('habitacion')
+  const [suplemento, setSuplemento] = useState(0)
   const [extras, setExtras] = useState<Extra[]>([])
   const [ofertas, setOfertas] = useState<Ofertas | null>(null)
   const [exSel, setExSel] = useState<Record<string, number>>({})
@@ -74,7 +75,7 @@ function ReservarContent() {
     const q = llegada && salida && salida > llegada ? `?checkIn=${llegada}&checkOut=${salida}` : ''
     let off = false
     fetch(`/api/posadas/${slug}/rooms${q}`).then(r => r.ok ? r.json() : null).then(d => {
-      if (!off && Array.isArray(d?.types)) { setOffers(d.types); setModo(d.modo === 'persona' ? 'persona' : 'habitacion'); setExtras(d.extras ?? []); setOfertas(d.ofertas ?? null); setTouched(false) }
+      if (!off && Array.isArray(d?.types)) { setOffers(d.types); setModo(d.modo === 'persona' ? 'persona' : 'habitacion'); setSuplemento(Number(d.suplemento) || 0); setExtras(d.extras ?? []); setOfertas(d.ofertas ?? null); setTouched(false) }
     }).catch(() => {})
     return () => { off = true }
   }, [slug, llegada, salida])
@@ -117,7 +118,9 @@ function ReservarContent() {
     ? Math.max(0, Math.round((new Date(salida).getTime() - new Date(llegada).getTime()) / 86400000))
     : 0
   const chosen = (offers ?? []).filter(o => (sel[o.key] ?? 0) > 0).map(o => ({ o, qty: sel[o.key] }))
-  const porNoche = nightlyPrice(chosen.map(c => ({ key: c.o.key, precio: c.o.precio, capacity: c.o.capacity, qty: c.qty })), huespedes, modo)
+  const chosenUnits = chosen.map(c => ({ key: c.o.key, precio: c.o.precio, capacity: c.o.capacity, qty: c.qty }))
+  const porNoche = nightlyPrice(chosenUnits, huespedes, modo, suplemento)
+  const nSolas = suplemento > 0 ? soloRooms(chosenUnits, huespedes, modo) : 0
   const capSel = chosen.reduce((n, c) => n + c.qty * c.o.capacity, 0)
   const exChosen = extras.filter(x => (exSel[x.id] ?? 0) > 0).map(x => ({ x, qty: exSel[x.id], total: extraTotal(x, huespedes, noches, exSel[x.id]) }))
   const totalExtras = exChosen.reduce((n, e) => n + e.total, 0)
@@ -507,6 +510,7 @@ function ReservarContent() {
                         <div className="resumen-linea" key={c.o.key}><span>{c.qty} × {t(c.o.label)}{modo === 'persona' ? '' : ` · $${c.o.precio} × ${t(noches>1?'{n} noches':'{n} noche', { n: noches })}`}</span><span>{modo === 'persona' ? '' : `$${c.qty * c.o.precio * noches}`}</span></div>
                       ))}
                       {modo === 'persona' && chosen.length > 0 && <div className="resumen-linea"><span>{t('Alojamiento')} · ${porNoche} × {t(noches>1?'{n} noches':'{n} noche', { n: noches })}</span><span>${porNoche * noches}</span></div>}
+                      {noches > 0 && nSolas > 0 && <div className="resumen-linea"><span>{t('Incluye suplemento por viajar solo: {n} × ${s} × {x}', { n: nSolas, s: suplemento, x: t(noches > 1 ? '{n} noches' : '{n} noche', { n: noches }) })}</span><span>${nSolas * suplemento * noches}</span></div>}
                       {noches > 0 && estadia.descuentos.map(d => <div className="resumen-linea" key={d.tipo} style={{ color: '#067647', fontWeight: 700 }}><span>{descuentoLabel(d, t)}</span><span>−${d.monto}</span></div>)}
                       {exChosen.map(e => <div className="resumen-linea" key={e.x.id}><span>{e.x.nombre}{e.x.unidad === 'unidad' ? ` × ${e.qty}` : ''}</span><span>${e.total}</span></div>)}
                       <div className="resumen-linea"><span>{t('{n} huéspedes', { n: huespedes })}</span><span /></div>

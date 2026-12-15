@@ -187,4 +187,7 @@ export const home: Record<string, string> = {
   "Cerrar aviso": "Close notice",
   "Cualquier idea para mejorar tu experiencia es bienvenida: escríbenos a": "Any idea to improve your experience is welcome: write to us at",
   "o en Instagram": "or on Instagram",
+  "Tu primera reserva con {n}% de descuento": "Your first booking with {n}% off",
+  "Por sumarte a RESER-VE en diciembre, tu primera reserva tiene un {n}% menos. Regístrate como viajero hasta el 31 de diciembre: el descuento se aplica solo al reservar, sin código.": "For joining RESER-VE in December, your first booking is {n}% off. Sign up as a traveler by December 31: the discount applies automatically when you book, no code needed.",
+  "Crear mi cuenta": "Create my account",
 }

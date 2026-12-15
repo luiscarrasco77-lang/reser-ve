@@ -30,6 +30,9 @@ export async function PUT(req: NextRequest) {
   const capacidad = list.reduce((s: number, r: any) => s + r.capacity, 0)
   const precio = Math.min(...list.map((r: any) => r.precio as number))
   const precioModo = body.precioModo === 'persona' ? 'persona' : 'habitacion'
+  // Suplemento individual (USD/noche); vacío o 0 = no se cobra. Solo tiene sentido por persona.
+  const sv = Math.round(Number(body.suplementoIndividual))
+  const suplementoIndividual = precioModo === 'persona' && sv > 0 ? Math.min(10000, sv) : null
   const extras = (Array.isArray(body.extras) ? body.extras : []).slice(0, 30).map((e: any, i: number) => ({
     id: typeof e?.id === 'string' && /^[\w-]{1,40}$/.test(e.id) ? e.id : `x${Date.now().toString(36)}${i}`,
     nombre: String(e?.nombre ?? '').trim().slice(0, 60),
@@ -41,7 +44,7 @@ export async function PUT(req: NextRequest) {
   const ep = Number(body.enteraPrecio)
   const enteraPrecio = body.enteraPrecio == null || body.enteraPrecio === '' || !ep ? null : Math.min(50000, Math.max(1, Math.round(ep)))
   const ofertas = 'ofertas' in body ? parseOfertas(body.ofertas, p.alojamiento === 'casa') : p.ofertas
-  await db.update(posadas).set({ habitaciones: list.length, capacidad, precio, precioModo, extras, enteraPrecio, ofertas, updatedAt: new Date() }).where(eq(posadas.id, p.id))
+  await db.update(posadas).set({ habitaciones: list.length, capacidad, precio, precioModo, suplementoIndividual, extras, enteraPrecio, ofertas, updatedAt: new Date() }).where(eq(posadas.id, p.id))
   return NextResponse.json({ ok: true, habitaciones: list.length, capacidad, precio })
 }
 
