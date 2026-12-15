@@ -35,6 +35,7 @@ export const buscar: Record<string, string> = {
   "Sin resultados": "No results",
   "Prueba con otro destino o ajusta los filtros": "Try another destination or adjust the filters",
   "Ver detalles →": "View details →",
+  "Ver detalles": "View details",
   "Ver todos los detalles →": "See all details →",
   "Buscar": "Search",
   "Lista": "List",

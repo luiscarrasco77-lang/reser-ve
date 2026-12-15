@@ -743,28 +743,38 @@ function BuscarContent() {
         .prox-txt p{font-size:0.86rem;font-weight:600;color:var(--indigo);margin-bottom:0.13rem;}
         .prox-txt span{font-size:0.78rem;color:var(--muted);}
         /* Cards */
-        .cards{display:flex;flex-direction:column;gap:0.85rem;}
-        .card{background:white;border:1.5px solid var(--line);border-radius:10px;overflow:hidden;display:flex;box-shadow:var(--sh);transition:transform 0.24s var(--ease-out),background-color 0.24s ease,color 0.24s ease,border-color 0.24s ease,box-shadow 0.24s ease,opacity 0.24s ease;cursor:pointer;}
-        @media(hover:hover) and (pointer:fine){ .card:hover,.card.hov{box-shadow:var(--shl);transform:translateY(-2px);border-color:rgba(230,126,34,0.25);} }
-        .c-img{width:148px;flex-shrink:0;position:relative;overflow:hidden;}
-        .c-img img{width:100%;height:100%;object-fit:cover;transition:transform 0.42s;display:block;}
-        @media(hover:hover) and (pointer:fine){ .card:hover .c-img img,.card.hov .c-img img{transform:scale(1.03);} }
-        .c-tipo{position:absolute;top:0.52rem;left:0.52rem;background:rgba(26,43,76,0.72);color:white;font-size:0.59rem;font-weight:700;letter-spacing:0.04em;padding:0.2rem 0.52rem;border-radius:999px;backdrop-filter:blur(3px);}
-        .c-body{flex:1;padding:0.92rem 1rem;display:flex;flex-direction:column;min-width:0;}
-        .c-top{display:flex;justify-content:space-between;align-items:flex-start;gap:0.4rem;margin-bottom:0.26rem;}
-        .c-name{font-family:var(--font-playfair),'Playfair Display',Georgia,serif;font-size:0.98rem;font-weight:700;color:var(--indigo);line-height:1.28;}
-        .c-price{flex-shrink:0;background:var(--indigo);color:white;font-size:0.78rem;font-weight:800;border-radius:9px;padding:0.26rem 0.58rem;white-space:nowrap;}
-        .c-stars{font-size:0.77rem;color:#F59E0B;}
-        .c-rnum{font-size:0.79rem;font-weight:700;color:var(--indigo);}
-        .c-rrev{font-size:0.72rem;color:var(--muted);}
-        .c-tags{display:flex;gap:0.26rem;flex-wrap:wrap;margin:0.42rem 0;}
-        .ctag{font-size:0.65rem;padding:0.17rem 0.46rem;border-radius:8px;border:1px solid var(--line);color:var(--muted);}
-        .c-foot{display:flex;align-items:center;justify-content:space-between;margin-top:auto;}
-        .c-dist{font-size:0.72rem;color:var(--muted);display:flex;align-items:center;gap:0.26rem;}
-        .c-cta{font-size:0.77rem;font-weight:700;color:var(--cacao);}
+        .cards{display:flex;flex-direction:column;gap:1rem;}
+        .card{background:#fff;border:1px solid rgba(26,43,76,0.07);border-radius:16px !important;overflow:hidden;display:flex;height:188px;box-shadow:0 1px 2px rgba(26,43,76,0.04),0 6px 20px rgba(26,43,76,0.05);transition:transform .28s var(--ease-out),box-shadow .28s ease,border-color .28s ease;cursor:pointer;}
+        .card *{border-radius:0}
+        @media(hover:hover) and (pointer:fine){ .card:hover,.card.hov{box-shadow:0 2px 4px rgba(26,43,76,0.04),0 18px 40px rgba(26,43,76,0.11);transform:translateY(-2px);border-color:rgba(230,126,34,0.22);} }
+        .c-img{width:clamp(130px,38%,236px);flex-shrink:0;position:relative;overflow:hidden;background:#EEE9E1;}
+        .c-img img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:transform .6s var(--ease-out);display:block;}
+        @media(hover:hover) and (pointer:fine){ .card:hover .c-img img,.card.hov .c-img img{transform:scale(1.04);} }
+        .c-demo{position:absolute;top:.6rem;left:.6rem;background:rgba(255,255,255,.92);color:var(--indigo);font-size:.62rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;padding:.22rem .55rem;border-radius:999px !important;}
+        .c-body{flex:1;padding:1.05rem 1.25rem 1rem;display:flex;flex-direction:column;min-width:0;}
+        .c-eyebrow{display:flex;align-items:center;gap:.4rem;font-size:.66rem;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:#8A6A4B;margin-bottom:.35rem;white-space:nowrap;overflow:hidden;}
+        .c-dot{opacity:.5}
+        .c-place{display:inline-flex;align-items:center;gap:.25rem;overflow:hidden;text-overflow:ellipsis;color:rgba(26,43,76,.5)}
+        .c-place svg{color:var(--cacao);flex-shrink:0}
+        .c-name{font-family:var(--font-playfair),'Playfair Display',Georgia,serif;font-size:1.12rem;font-weight:700;color:var(--indigo);line-height:1.28;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;}
+        .c-rate{display:flex;align-items:center;gap:.3rem;margin-top:.35rem;font-size:.78rem;color:var(--indigo)}
+        .c-rate b{font-weight:700}
+        .c-star{color:#E67E22}
+        .c-rcount{color:rgba(26,43,76,.5)}
+        .c-new{font-size:.68rem;font-weight:600;color:#067647;background:rgba(6,118,71,.08);padding:.14rem .5rem;border-radius:999px !important;}
+        .c-tags{display:flex;gap:.3rem;flex-wrap:wrap;max-height:1.45rem;overflow:hidden;margin:.6rem 0 0;}
+        .ctag{font-size:.68rem;padding:.2rem .55rem;border-radius:999px !important;background:#F6F2EC;color:rgba(26,43,76,.7);white-space:nowrap;}
+        .c-more{background:transparent;color:rgba(26,43,76,.45)}
+        .c-foot{display:flex;align-items:center;justify-content:space-between;margin-top:auto;padding-top:.6rem;}
+        .c-price{display:inline-flex;align-items:baseline;gap:.15rem;background:var(--indigo);color:#fff;border-radius:10px !important;padding:.34rem .7rem;white-space:nowrap}
+        .c-price b{font-size:.95rem;font-weight:800}
+        .c-unit{font-size:.7rem;font-weight:400;opacity:.85}
+        .c-cta{font-size:.78rem;font-weight:600;color:var(--cacao);display:inline-flex;align-items:center;gap:.3rem;white-space:nowrap}
+        .c-cta i{font-style:normal;transition:transform .2s}
+        @media(hover:hover) and (pointer:fine){ .card:hover .c-cta i,.card.hov .c-cta i{transform:translateX(3px)} }
         .c-pay{display:flex;gap:0.23rem;flex-wrap:wrap;margin-top:0.35rem;}
         .ptag{font-size:0.64rem;background:rgba(26,43,76,0.05);padding:0.12rem 0.38rem;border-radius:6px;color:var(--muted);}
-        @media(max-width:500px){.card{flex-direction:column;}.c-img{width:100%;height:145px;}}
+        @media(max-width:500px){.card{flex-direction:column;height:auto;}.c-img{width:100%;height:190px;}.c-body{padding:.95rem 1rem .9rem}}
         .empty{text-align:center;padding:3.5rem 1.5rem;}
         .empty p{font-size:1.02rem;font-weight:700;color:var(--indigo);margin-bottom:0.32rem;}
         .empty span{font-size:0.84rem;color:var(--muted);}
@@ -798,7 +808,7 @@ function BuscarContent() {
         .drw-price{font-size:1.45rem;font-weight:800;color:var(--indigo);display:block;}
         .drw-old{font-size:.85rem;color:var(--muted);text-decoration:line-through;display:block}
         .promo-pill{display:inline-block;margin-top:.2rem;font-size:.7rem;font-weight:800;color:#067647;background:rgba(6,118,71,.1);padding:.12rem .45rem;border-radius:99px}
-        .c-old{font-weight:500;opacity:.7;text-decoration:line-through;margin-right:.3rem;font-size:.7rem}
+        .c-old{font-weight:500;color:rgba(255,255,255,.6);text-decoration:line-through;margin-right:.25rem;font-size:.72rem}
         .promo-bar{background:rgba(6,118,71,.07);border:1px solid rgba(6,118,71,.22);color:#067647;border-radius:10px;padding:.6rem .8rem;font-size:.82rem;font-weight:600;line-height:1.45;margin:0 0 .8rem}
         .promo-bar a{color:#067647;text-decoration:underline;font-weight:800;margin-left:.2rem}
         .drw-unit{font-size:0.74rem;color:var(--muted);}
@@ -1036,25 +1046,31 @@ function BuscarContent() {
                 >
                   <div className="c-img">
                     <img src={p.imgs[0]} alt={p.nombre} loading="lazy"/>
-                    <div className="c-tipo">{t(p.tipo)}</div>
+                    {p.isDemo && <div className="c-demo">{t('Ejemplo')}</div>}
                   </div>
                   <div className="c-body">
-                    <div className="c-top">
-                      <div className="c-name">{p.nombre}</div>
-                      <div className="c-price">{promo?.eligible && <span className="c-old">${p.precio}</span>}{fmtUsd(promo?.eligible ? conDescuento(p.precio, promo.pct) : p.precio)}<span style={{fontWeight:400,fontSize:'0.66rem'}}>{t('/noche')}</span></div>
+                    <div className="c-eyebrow">
+                      <span>{t(p.tipo)}</span>
+                      <span className="c-dot" aria-hidden>·</span>
+                      <span className="c-place">
+                        <svg width="10" height="10" viewBox="0 0 24 24" fill="currentColor" aria-hidden><path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5s1.12-2.5 2.5-2.5 2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5z"/></svg>
+                        {distanceKm!==null ? `${distanceKm<10?Math.round(distanceKm*10)/10:Math.round(distanceKm)} km${isProx?` · ${t('zona cercana')}`:''}` : p.destino}
+                      </span>
                     </div>
-                    <div style={{display:'flex',alignItems:'center',gap:'0.38rem'}}>
-                      <span className="c-rnum">{ratingText(p.rating, p.reviews, true, t, p.isDemo)}</span>
-                    </div>
-                    <div className="c-tags">{p.tags.map(tg=><span key={tg} className="ctag">{t(tg)}</span>)}</div>
-                    
+                    <div className="c-name">{p.nombre}</div>
+                    {!p.isDemo && <div className="c-rate">
+                      {p.reviews > 0
+                        ? <><span className="c-star" aria-hidden>★</span><b>{p.rating}</b><span className="c-rcount">· {t(p.reviews === 1 ? '{n} reseña' : '{n} reseñas', { n: p.reviews })}</span></>
+                        : <span className="c-new">{ratingText(p.rating, p.reviews, true, t, p.isDemo)}</span>}
+                    </div>}
+                    <div className="c-tags">{p.tags.slice(0, 3).map(tg=><span key={tg} className="ctag">{t(tg)}</span>)}{p.tags.length > 3 && <span className="ctag c-more">+{p.tags.length - 3}</span>}</div>
                     <div className="c-foot">
-                      <div className="c-dist">
-                        {distanceKm!==null
-                          ? <><svg width="11" height="11" viewBox="0 0 24 24" fill="var(--cacao)" style={{flexShrink:0}}><path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5s1.12-2.5 2.5-2.5 2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5z"/></svg>{distanceKm<10?`${Math.round(distanceKm*10)/10}`:`${Math.round(distanceKm)}`} km{isProx?` (${t('zona cercana')})`:''}</>
-                          : <span>{p.destino}</span>}
+                      <div className="c-price">
+                        {promo?.eligible && <span className="c-old">${p.precio}</span>}
+                        <b>{fmtUsd(promo?.eligible ? conDescuento(p.precio, promo.pct) : p.precio)}</b>
+                        <span className="c-unit">{t('/noche')}</span>
                       </div>
-                      <span className="c-cta">{t("Ver detalles →")}</span>
+                      <span className="c-cta">{t("Ver detalles")} <i aria-hidden>→</i></span>
                     </div>
                   </div>
                 </div>
