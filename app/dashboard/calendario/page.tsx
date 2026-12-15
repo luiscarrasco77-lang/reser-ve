@@ -13,7 +13,7 @@ type Block = { id: number; startDate: string; endDate: string; rooms: number; so
 type Feed = { id: number; name: string; source: string; url: string; rooms: number; lastSyncAt: string | null; lastStatus: string | null }
 type Data = {
   posadas: { slug: string; nombre: string; status: string; isDemo?: boolean }[]
-  posada: { slug: string; nombre: string; habitaciones: number; isDemo?: boolean } | null
+  posada: { slug: string; nombre: string; habitaciones: number; isDemo?: boolean; alojamiento?: string } | null
   isAdmin?: boolean
   month: string
   days: { date: string; used: number }[]
@@ -281,7 +281,7 @@ function CalendarioInner() {
                   <span><i className="sw" style={{ background: '#FFF6EC' }} /> Algunas ocupadas</span>
                   <span><i className="sw" style={{ background: '#1A2B4C', borderColor: '#1A2B4C' }} /> Lleno</span>
                   <span><i className="sw" style={{ background: '#FDECEC', borderColor: '#E25555' }} /> Sobreventa</span>
-                  <span>{data.posada.habitaciones} habitaciones en total</span>
+                  <span>{data.posada.alojamiento === 'casa' ? 'Casa completa' : `${data.posada.habitaciones} ${data.posada.habitaciones === 1 ? 'habitación' : 'habitaciones'} en total`}</span>
                 </div>
               </div>
 

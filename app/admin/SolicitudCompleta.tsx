@@ -72,7 +72,9 @@ export default function SolicitudCompleta({ posadaId }: { posadaId: number }) {
           <div className="sc-h">PRECIOS Y HABITACIONES</div>
           <Row k="Precio base" v={`$${p.precio}/noche · cobro ${p.precioModo === 'persona' ? 'por persona' : 'por habitación'}`} />
           <Row k="Posada entera" v={p.enteraPrecio ? `$${p.enteraPrecio}/noche` : 'No se ofrece entera'} />
-          <Row k="Capacidad" v={`${p.habitaciones} habitaciones · ${p.capacidad} personas${p.alojamiento === 'casa' ? ` · ${p.dormitorios ?? '?'} dormitorios · ${p.banos ?? '?'} baños` : ''}`} />
+          <Row k="Capacidad" v={p.alojamiento === 'casa'
+            ? `Casa completa · ${p.capacidad} ${p.capacidad === 1 ? 'persona' : 'personas'} · ${p.dormitorios ?? '?'} ${p.dormitorios === 1 ? 'dormitorio' : 'dormitorios'} · ${p.banos ?? '?'} ${p.banos === 1 ? 'baño' : 'baños'}`
+            : `${p.habitaciones} ${p.habitaciones === 1 ? 'habitación' : 'habitaciones'} · ${p.capacidad} ${p.capacidad === 1 ? 'persona' : 'personas'}`} />
           {d.rooms.length > 0 ? (
             <table className="sc-tbl"><thead><tr><th>Habitación</th><th>Tipo</th><th>Personas</th><th>Precio</th></tr></thead>
               <tbody>{d.rooms.map(r => <tr key={r.id}><td>{r.name}</td><td>{r.tipo ?? 'estándar'}</td><td>{r.capacity}</td><td>${r.precio ?? p.precio}</td></tr>)}</tbody></table>

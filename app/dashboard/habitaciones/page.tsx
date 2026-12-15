@@ -51,7 +51,7 @@ function HabitacionesInner() {
     const r = await fetch('/api/host/rooms', { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ posada: data!.posada!.slug, rooms: rows, precioModo: modo, suplementoIndividual: modo === 'persona' && suplemento > 0 ? suplemento : null, extras, enteraPrecio: entera && enteraPrecio > 0 ? enteraPrecio : null, ofertas }) })
     const d = await r.json().catch(() => ({}))
     setBusy(false)
-    setMsg(r.ok ? `✓ Guardado: ${d.habitaciones} habitaciones para ${d.capacidad} personas, desde $${d.precio} ${modo === 'persona' ? 'por persona y noche' : 'la noche'}.` : d.error ?? 'No se pudo guardar')
+    setMsg(r.ok ? `✓ Guardado: ${d.habitaciones} ${d.habitaciones === 1 ? 'habitación' : 'habitaciones'} para ${d.capacidad} personas, desde $${d.precio} ${modo === 'persona' ? 'por persona y noche' : 'la noche'}.` : d.error ?? 'No se pudo guardar')
     if (r.ok) reload()
   }
   const setEx = (i: number, v: Partial<Extra>) => setExtras(xs => xs.map((x, j) => j === i ? { ...x, ...v } : x))

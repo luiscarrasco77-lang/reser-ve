@@ -55,7 +55,7 @@ export async function GET(req: NextRequest) {
 
   return NextResponse.json({
     posadas: mine,
-    posada: { slug: p.slug, nombre: p.nombre, habitaciones: p.habitaciones, isDemo: p.isDemo },
+    posada: { slug: p.slug, nombre: p.nombre, habitaciones: p.habitaciones, isDemo: p.isDemo, alojamiento: p.alojamiento },
     isAdmin: role === 'admin',
     month, days, items,
     manual: manual.sort((a, b) => a.startDate.localeCompare(b.startDate)),
