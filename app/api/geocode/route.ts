@@ -14,6 +14,7 @@ async function nominatim(q: string): Promise<Hit[] | null> {
       'Accept': 'application/json',
       'Referer': 'https://reser-ve.com',
     },
+    signal: AbortSignal.timeout(8000),
     next: { revalidate: 3600 }, // cache 1h
   })
   if (!res.ok) return null
@@ -27,6 +28,7 @@ async function photon(q: string, lat?: number, lon?: number): Promise<Hit[] | nu
   const bias = Number.isFinite(lat) && Number.isFinite(lon) ? `&lat=${lat}&lon=${lon}` : ''
   const res = await fetch(`https://photon.komoot.io/api/?q=${encodeURIComponent(q)}&limit=6&bbox=-73.5,0.5,-59.5,12.5${bias}`, {
     headers: { 'User-Agent': 'RESER-VE/1.0 (https://reser-ve.com)' },
+    signal: AbortSignal.timeout(8000),
     next: { revalidate: 3600 },
   })
   if (!res.ok) return null
@@ -53,7 +55,8 @@ export async function GET(req: NextRequest) {
     try {
       const r = await fetch(`https://nominatim.openstreetmap.org/reverse?lat=${lat.toFixed(5)}&lon=${lon.toFixed(5)}&format=json&zoom=17&accept-language=es`, {
         headers: { 'User-Agent': 'RESER-VE/1.0 (https://reser-ve.com; hola@reser-ve.com)', Accept: 'application/json', Referer: 'https://reser-ve.com' },
-        next: { revalidate: 86400 },
+        signal: AbortSignal.timeout(8000),
+    next: { revalidate: 86400 },
       })
       const d = r.ok ? await r.json().catch(() => null) : null
       // Solo las primeras partes (calle, sector, pueblo): el país y el código postal sobran.

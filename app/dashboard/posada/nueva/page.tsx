@@ -41,6 +41,9 @@ export default function NuevaPosadaPage() {
   const router = useRouter()
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState('')
+  const errorRef = useRef<HTMLDivElement>(null)
+  // Cualquier error se muestra junto al botón de enviar y la página baja hasta él (antes salía arriba y no se veía).
+  useEffect(() => { if (error) errorRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' }) }, [error])
   const [uploadingImg, setUploadingImg] = useState(false)
 
   // Form state
@@ -264,7 +267,6 @@ export default function NuevaPosadaPage() {
         <div className="form-title">Publicar nueva posada</div>
         <div className="form-sub">Completa la información para que los viajeros encuentren tu posada</div>
 
-        {error && <div className="form-error">{error}</div>}
 
         <form onSubmit={handleSubmit}>
           {/* Basic info */}
@@ -449,6 +451,7 @@ export default function NuevaPosadaPage() {
             </div>
           </div>
 
+          {error && <div ref={errorRef} className="form-error" role="alert" style={{ textAlign: 'left' }}>{error}</div>}
           <div style={{display:'flex',gap:'1rem',alignItems:'center'}}>
             <button type="submit" className="btn-submit" disabled={loading || uploadingImg}>
               {loading ? 'Enviando…' : 'Enviar a revisión'}

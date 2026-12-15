@@ -12,12 +12,22 @@ const EMAIL_RE = /[\w.+-]+@[\w-]+\.[a-z]{2,}/i
 const URL_RE = /(https?:\/\/|www\.|wa\.me|\b[\w-]+\.(com|net|org|ve|info|co|me|link)\b)/i
 const SOCIAL_RE = /\b(whats ?app|wasap|telegram|instagram|facebook|tiktok|arroba)\b|(^|\s)@[a-z0-9_.]{3,}/i
 export function hasContactInfo(text: string): boolean {
-  if (EMAIL_RE.test(text) || URL_RE.test(text) || SOCIAL_RE.test(text)) return true
-  for (const m of text.match(/[+\d][\d\s().-]{7,}\d/g) ?? []) {
-    if (m.replace(/\D/g, '').length >= 10) return true
-  }
-  return false
+  return contactMatch(text) !== null
 }
+
+// El trozo de texto que parece un dato de contacto (para decirle al posadero qué quitar).
+export function contactMatch(text: string): string | null {
+  for (const re of [EMAIL_RE, URL_RE, SOCIAL_RE]) {
+    const m = text.match(re)
+    if (m) return m[0].trim()
+  }
+  for (const m of text.match(/[+\d][\d\s().-]{7,}\d/g) ?? []) {
+    if (m.replace(/\D/g, '').length >= 10) return m.trim()
+  }
+  return null
+}
+
+const CONTACT_TAIL = 'Quítalo: toda la comunicación con huéspedes va por el chat de RESER-VE.'
 
 type Result = { ok: true; data: Record<string, unknown> } | { ok: false; error: string }
 
@@ -51,7 +61,8 @@ export function parsePosadaInput(body: any, partial = false): Result {
   if (!partial || has('direccion')) {
     const v = String(body.direccion ?? '').trim()
     if (v.length < 10) return { ok: false, error: 'Escribe la dirección exacta de tu posada y cómo llegar (calle, sector, referencias).' }
-    if (hasContactInfo(v)) return { ok: false, error: 'La dirección no puede llevar teléfonos, correos ni enlaces: si el huésped necesita algo, te escribe por el chat de RESER-VE.' }
+    const cm = contactMatch(v)
+    if (cm) return { ok: false, error: `La dirección incluye «${cm}», que parece un teléfono, correo o enlace. Quítalo: si el huésped necesita algo, te escribe por el chat de RESER-VE.` }
     d.direccion = v.slice(0, 1500)
   }
   // Coordenadas opcionales: si no se ponen, se usan las del destino (o el centro de Venezuela).
@@ -122,9 +133,10 @@ export function parsePosadaInput(body: any, partial = false): Result {
     const ce = cancelPolicyError(d.politicas as string[])
     if (ce) return { ok: false, error: ce }
   }
-  const texts = [d.nombre, d.descripcion, ...((d.politicas as string[]) ?? [])].filter(Boolean).map(String)
-  if (texts.some(hasContactInfo)) {
-    return { ok: false, error: 'No incluyas teléfonos, correos, enlaces ni redes sociales en la posada: toda la comunicación con huéspedes va por el chat de RESER-VE.' }
+  const campos: [string, unknown][] = [['El nombre', d.nombre], ['La descripción', d.descripcion], ...((d.politicas as string[]) ?? []).map((p): [string, unknown] => ['Una de las políticas', p])]
+  for (const [campo, texto] of campos) {
+    const cm = texto ? contactMatch(String(texto)) : null
+    if (cm) return { ok: false, error: `${campo} incluye «${cm}», que parece un teléfono, correo, enlace o red social. ${CONTACT_TAIL}` }
   }
   if (Array.isArray(d.imgs) && (d.imgs as string[]).some(u => !/^(https:\/\/|\/images\/)/.test(u))) {
     return { ok: false, error: 'Las fotos deben subirse desde el formulario' }

@@ -168,7 +168,7 @@ export default function UbicacionPicker({ lat, lng, zoom = 13, onChange, touched
         .up-tools{display:flex;gap:.4rem;flex-wrap:wrap;margin-top:.55rem}
         .up-full-top{display:flex;justify-content:space-between;align-items:center;gap:.5rem;margin-bottom:.55rem;font-weight:800;color:#1A2B4C;font-size:.9rem}
         .up-msg{font-size:.8rem;margin-top:.5rem;line-height:1.45}
-        .up-ok{display:flex;gap:.5rem;align-items:center;background:rgba(6,118,71,.07);border:1px solid rgba(6,118,71,.25);color:#067647;border-radius:10px;padding:.55rem .75rem;font-size:.82rem;font-weight:700;margin-top:.55rem}
+        .up-ok{display:block;background:rgba(6,118,71,.07);border:1px solid rgba(6,118,71,.25);color:#067647;border-radius:10px;padding:.55rem .75rem;font-size:.82rem;font-weight:700;margin-top:.55rem}
       `}</style>
 
       <div className="up-step"><span className={`up-n${elegido ? ' ok' : ''}`}>{elegido ? '✓' : '1'}</span>Escribe la dirección o el sector de tu posada</div>
