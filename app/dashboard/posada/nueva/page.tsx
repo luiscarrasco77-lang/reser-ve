@@ -69,6 +69,7 @@ export default function NuevaPosadaPage() {
   const [ubicTocada, setUbicTocada] = useState(false)
   const [precioModo, setPrecioModo] = useState<'habitacion' | 'persona'>('habitacion')
   const [sinCobrosAparte, setSinCobrosAparte] = useState(false)
+  const [suplemento, setSuplemento] = useState('')
   // Parece una casa o apartamento completo pero está marcada como posada por habitaciones.
   const pareceCasa = alojamiento === 'posada' && /apartamento|\bcasa\b|caba[ñn]a|\bvilla\b/i.test(`${nombre} ${tipo} ${descripcion}`)
   const fileRef = useRef<HTMLInputElement>(null)
@@ -188,7 +189,7 @@ export default function NuevaPosadaPage() {
         const rooms = validTipos.flatMap(r => Array.from({ length: Math.min(50, Number(r.qty)) }, (_, k) => ({
           name: `${roomTipo(r.tipo).label} ${k + 1}`, tipo: r.tipo, capacity: Number(r.cap), precio: Math.round(Number(r.precio)),
         })))
-        await fetch('/api/host/rooms', { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ posada: created.slug, rooms, precioModo, extras: [], enteraPrecio: null }) }).catch(() => null)
+        await fetch('/api/host/rooms', { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ posada: created.slug, rooms, precioModo, suplementoIndividual: precioModo === 'persona' && Number(suplemento) > 0 ? Math.round(Number(suplemento)) : null, extras: [], enteraPrecio: null }) }).catch(() => null)
       }
     }
     // Al terminar: qué pasa ahora y le pedimos su opinión (beta).
@@ -341,9 +342,16 @@ export default function NuevaPosadaPage() {
               <>
                 <div className="pm-modo" role="radiogroup" aria-label="¿Cómo cobras?">
                   <span>¿Cómo cobras?</span>
-                  <button type="button" role="radio" aria-checked={precioModo === 'habitacion'} className={precioModo === 'habitacion' ? 'on' : ''} onClick={() => setPrecioModo('habitacion')}>Por habitación<small>Un precio por habitación y noche, vayan 1 o 2 personas</small></button>
-                  <button type="button" role="radio" aria-checked={precioModo === 'persona'} className={precioModo === 'persona' ? 'on' : ''} onClick={() => setPrecioModo('persona')}>Por persona<small>Un precio por persona y noche: cada habitación cobra según cuántos duerman</small></button>
+                  <button type="button" role="radio" aria-checked={precioModo === 'habitacion'} className={precioModo === 'habitacion' ? 'on' : ''} onClick={() => setPrecioModo('habitacion')}>Por habitación<small>La habitación cuesta lo mismo vayan 1 o 2 personas. Lo normal si solo ofreces alojamiento.</small></button>
+                  <button type="button" role="radio" aria-checked={precioModo === 'persona'} className={precioModo === 'persona' ? 'on' : ''} onClick={() => setPrecioModo('persona')}>Por persona<small>Cada persona paga su noche. Lo normal si incluyes comidas, paseos o excursiones (como en Los Roques).</small></button>
                 </div>
+                {precioModo === 'persona' && (
+                  <div className="field" style={{ background: '#FDF4EA', border: '1.5px solid rgba(230,126,34,.25)', borderRadius: 12, padding: '.8rem .9rem' }}>
+                    <label htmlFor="suplemento">¿Y si alguien viaja solo? Suplemento por noche cuando 1 sola persona ocupa una habitación para 2 o más (USD)</label>
+                    <input id="suplemento" type="number" min="0" max="10000" placeholder="Ej: 30 (déjalo vacío si no cobras recargo)" value={suplemento} onChange={e => setSuplemento(e.target.value)} />
+                    <div className="hint">Ejemplo: con $60 por persona y un suplemento de $30, una persona sola paga $90 la noche y dos personas pagan $120. Las habitaciones individuales nunca llevan suplemento.</div>
+                  </div>
+                )}
                 <p className="hint" style={{ margin: '-.4rem 0 .9rem' }}>Añade cada tipo de habitación con su propio precio: por ejemplo, las dobles no cuestan lo mismo que las cuádruples. El viajero verá cuántas quedan libres de cada tipo.</p>
                 <div className="th-head"><span>Tipo</span><span>Cuántas</span><span>Personas c/u</span><span>{precioModo === 'persona' ? 'Precio/persona/noche (USD)' : 'Precio/noche (USD)'}</span><span /></div>
                 {tiposHab.map((r, i) => (

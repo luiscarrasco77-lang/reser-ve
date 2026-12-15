@@ -7,7 +7,8 @@ import { extraTotal, isEntera, nightlyPrice, suggest, type Extra, type PrecioMod
 import { parseId, readJson } from '@/lib/http'
 import { BOOKINGS_OPEN, PRIVATE_PHASE_MSG } from '@/lib/constants'
 import { getDb } from '@/lib/db'
-import { bookings, posadas, users } from '@/lib/db/schema'
+import { bookings, guestReviews, posadas, users } from '@/lib/db/schema'
+import { guestRatings } from '@/lib/guest-reviews'
 import { eq, inArray } from 'drizzle-orm'
 import { auth } from '@/auth'
 import { emailGuestBookingReceived } from '@/lib/email'
@@ -62,6 +63,14 @@ export async function GET(req: NextRequest) {
     : []
   const guestMap = Object.fromEntries(guestInfo.map(u => [u.id, u]))
 
+  // Vista del posadero: valoración del huésped por otros posaderos y si ya valoró esta reserva.
+  const hostView = (role === 'host' && !asGuest) || role === 'admin'
+  const ratings = hostView ? await guestRatings(guestIds).catch(() => ({} as Awaited<ReturnType<typeof guestRatings>>)) : {}
+  const rated = hostView && rows.length
+    ? Object.fromEntries((await db.select({ bookingId: guestReviews.bookingId, rating: guestReviews.rating }).from(guestReviews)
+        .where(inArray(guestReviews.bookingId, rows.map(b => b.id))).catch(() => [])).map(r => [r.bookingId, r.rating]))
+    : {}
+
   const enriched = rows.map(b => ({
     ...b,
     posadaNombre: posadaMap[b.posadaId]?.nombre ?? `Posada #${b.posadaId}`,
@@ -74,6 +83,7 @@ export async function GET(req: NextRequest) {
     guestName: guestMap[b.guestId]?.name ?? `Huésped #${b.guestId}`,
     // El email del huésped solo lo ve el propio huésped o un admin (el posadero usa el chat).
     guestEmail: role === 'admin' || b.guestId === userId ? guestMap[b.guestId]?.email ?? '' : '',
+    ...(hostView ? { guestRating: ratings[b.guestId] ?? null, myGuestRating: rated[b.id] ?? null } : {}),
   }))
 
   return NextResponse.json(enriched)
@@ -170,7 +180,7 @@ export async function POST(req: NextRequest) {
 
   // Precio calculado en el servidor: noches × precio de cada habitación elegida.
   // El viajero paga solo eso; la comisión la asume la posada (no se cobra al cliente).
-  const perNight = nightlyPrice(chosen.map(c => ({ key: c.o!.key, precio: c.o!.precio, capacity: c.o!.capacity, qty: c.qty })), guests, modo)
+  const perNight = nightlyPrice(chosen.map(c => ({ key: c.o!.key, precio: c.o!.precio, capacity: c.o!.capacity, qty: c.qty })), guests, modo, posada.suplementoIndividual ?? 0)
   const roomSelection = chosen.map(c => ({ tipo: c.o!.tipo, label: c.o!.label, qty: c.qty, precio: c.o!.precio, capacity: c.o!.capacity }))
   // Servicios adicionales elegidos (desayuno, traslado…), con el precio de la posada.
   const catalog = (posada.extras as Extra[]) ?? []

@@ -118,6 +118,8 @@ export const posadas = pgTable('posadas', {
   anticipoPct: integer('anticipo_pct').notNull().default(50), // 30 | 50
   // Cómo se cobra: por habitación y noche, o por persona y noche (el precio de cada habitación es por persona).
   precioModo: text('precio_modo').notNull().default('habitacion'), // habitacion | persona
+  // Solo en modo persona: USD por noche que se suma cuando 1 sola persona ocupa una habitación para 2 o más.
+  suplementoIndividual: integer('suplemento_individual'),
   // Alquiler de la posada entera: precio por noche (USD) de todas las habitaciones juntas.
   // null = el posadero no la ofrece entera.
   enteraPrecio: integer('entera_precio'),
@@ -186,6 +188,18 @@ export const reviews = pgTable('reviews', {
   authorCountry: text('author_country'),
   rating: integer('rating').notNull(),
   texto: text('texto').notNull(),
+  createdAt: timestamp('created_at').defaultNow().notNull(),
+})
+
+// Valoración del huésped que deja el posadero tras la salida (una por reserva). La ven los posaderos y el equipo.
+export const guestReviews = pgTable('guest_reviews', {
+  id: serial('id').primaryKey(),
+  bookingId: integer('booking_id').references(() => bookings.id).notNull().unique(),
+  posadaId: integer('posada_id').references(() => posadas.id).notNull(),
+  guestId: integer('guest_id').references(() => users.id).notNull(),
+  authorId: integer('author_id').references(() => users.id).notNull(),
+  rating: integer('rating').notNull(),
+  texto: text('texto'),
   createdAt: timestamp('created_at').defaultNow().notNull(),
 })
 

@@ -170,4 +170,7 @@ export const reserva: Record<string, string> = {
   "Además, las comisiones de tu banco corren por tu cuenta: tiene que llegarnos este monto completo.": "Your bank's fees are also on you: this full amount has to reach us.",
   "Cambio calculado a las {h} (hora de Venezuela).": "Rate calculated at {h} (Venezuela time).",
   "La tasa se actualiza cada hora: paga ahora para mantener este monto.": "The rate updates every hour: pay now to keep this amount.",
+  "Podrás valorar tu estancia después de tu fecha de salida.": "You can review your stay after your check-out date.",
+  "Si viajas solo en una habitación para 2 o más: +${s} por noche.": "If you travel alone in a room for 2 or more: +${s} per night.",
+  "Incluye suplemento por viajar solo: {n} × ${s} × {x}": "Includes single-traveler supplement: {n} × ${s} × {x}",
 }

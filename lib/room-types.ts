@@ -66,15 +66,30 @@ export function bestCombo(offers: Pick<RoomOffer, 'key' | 'capacity' | 'precio' 
 export type PrecioModo = 'habitacion' | 'persona'
 export type Chosen = { key: string; precio: number; capacity: number; qty: number }
 
-export function nightlyPrice(chosen: Chosen[], guests: number, modo: PrecioModo): number {
+// Reparto de huéspedes: cada habitación reservada cuenta al menos 1 persona y el resto llena
+// primero las más baratas.
+function fillUnits(chosen: Chosen[], guests: number) {
+  const units = chosen.flatMap(c => Array.from({ length: c.qty }, () => ({ precio: c.precio, cap: c.capacity, occ: 1 }))).sort((a, b) => a.precio - b.precio)
+  let left = Math.max(0, guests - units.length)
+  for (const u of units) { const add = Math.min(left, u.cap - 1); u.occ += add; left -= add }
+  return units
+}
+
+// Suplemento individual (solo en modo "persona"): habitaciones para 2 o más que ocupa 1 sola persona.
+// Así la posada no pierde dinero cuando alguien viaja solo en una habitación doble.
+export function soloRooms(chosen: Chosen[], guests: number, modo: PrecioModo): number {
+  if (modo !== 'persona' || chosen.some(c => c.key === ENTERA && c.qty > 0)) return 0
+  return fillUnits(chosen, guests).filter(u => u.occ === 1 && u.cap >= 2).length
+}
+
+export function nightlyPrice(chosen: Chosen[], guests: number, modo: PrecioModo, suplemento = 0): number {
   // La posada entera tiene un precio fijo por noche, sea cual sea el modo.
   const entera = chosen.find(c => c.key === ENTERA && c.qty > 0)
   if (entera) return entera.precio
   if (modo !== 'persona') return chosen.reduce((n, c) => n + c.qty * c.precio, 0)
-  const units = chosen.flatMap(c => Array.from({ length: c.qty }, () => ({ precio: c.precio, cap: c.capacity, occ: 1 }))).sort((a, b) => a.precio - b.precio)
-  let left = Math.max(0, guests - units.length)
-  for (const u of units) { const add = Math.min(left, u.cap - 1); u.occ += add; left -= add }
-  return units.reduce((n, u) => n + u.occ * u.precio, 0)
+  const units = fillUnits(chosen, guests)
+  const sup = Math.max(0, suplemento) * soloRooms(chosen, guests, modo)
+  return units.reduce((n, u) => n + u.occ * u.precio, 0) + sup
 }
 
 // Combinación sugerida según el modo (en "persona" se compara el costo de llenar cada habitación).

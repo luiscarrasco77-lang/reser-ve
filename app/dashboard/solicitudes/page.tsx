@@ -31,6 +31,41 @@ type Booking = {
   posadaDireccion?: string | null
   paymentStatus?: string
   createdAt: string
+  guestRating?: { avg: number; count: number; comentarios: string[] } | null
+  myGuestRating?: number | null
+}
+
+const hoyVE = () => new Date(Date.now() - 4 * 3600_000).toISOString().slice(0, 10)
+
+// Valoración del huésped por el posadero, tras su salida.
+function GuestRatingForm({ b, onDone }: { b: Booking; onDone: (rating: number) => void }) {
+  const [rating, setRating] = useState(0)
+  const [texto, setTexto] = useState('')
+  const [busy, setBusy] = useState(false)
+  const [err, setErr] = useState('')
+  async function send() {
+    if (!rating) { setErr('Elige de 1 a 5 estrellas'); return }
+    setBusy(true); setErr('')
+    const r = await fetch('/api/guest-reviews', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ bookingId: b.id, rating, texto }) }).catch(() => null)
+    const d = r ? await r.json().catch(() => ({})) : {}
+    setBusy(false)
+    if (!r?.ok) { setErr(d.error ?? 'No se pudo guardar'); return }
+    onDone(rating)
+  }
+  return (
+    <div style={{ marginTop: '1rem', background: 'white', border: '1.5px solid var(--line)', borderRadius: 12, padding: '.9rem 1rem' }}>
+      <div style={{ fontWeight: 700, fontSize: '.9rem', marginBottom: '.3rem' }}>¿Qué tal fue {b.guestName.split(' ')[0]} como huésped?</div>
+      <div style={{ fontSize: '.78rem', color: 'var(--muted)', marginBottom: '.5rem' }}>Tu valoración ayuda a otros posaderos. El huésped no la ve.</div>
+      <div role="radiogroup" aria-label="Estrellas" style={{ display: 'flex', gap: '.2rem', marginBottom: '.5rem' }}>
+        {[1, 2, 3, 4, 5].map(n => <button key={n} type="button" role="radio" aria-checked={rating === n} aria-label={`${n} estrellas`} onClick={() => setRating(n)}
+          style={{ background: 'none', border: 'none', fontSize: '1.6rem', cursor: 'pointer', color: n <= rating ? '#E67E22' : '#D0D5DD', padding: 0, lineHeight: 1 }}>★</button>)}
+      </div>
+      <textarea value={texto} onChange={e => setTexto(e.target.value)} maxLength={1000} rows={2} placeholder="Opcional: ¿respetó las normas, dejó todo en orden, se comunicó bien?"
+        style={{ width: '100%', padding: '.6rem .8rem', border: '1.5px solid var(--line)', borderRadius: 10, font: 'inherit', fontSize: '.85rem', boxSizing: 'border-box' }} />
+      {err && <div style={{ color: '#dc2626', fontSize: '.8rem', marginTop: '.3rem' }}>{err}</div>}
+      <button type="button" className="act-btn act-expand" style={{ marginTop: '.5rem' }} disabled={busy} onClick={send}>{busy ? 'Guardando…' : 'Guardar valoración'}</button>
+    </div>
+  )
 }
 
 const statusColor: Record<string, string> = {
@@ -207,6 +242,9 @@ export default function ReservasPage() {
                   <div className="t-row" onClick={() => toggle(b)}>
                     <div>
                       <div style={{fontWeight:600}}>{b.guestName || `Huésped #${b.guestId}`}</div>
+                      <div style={{fontSize:'0.74rem',color: b.guestRating ? '#B85A0D' : 'var(--muted)',fontWeight:600,marginTop:2}}>
+                        {b.guestRating ? `★ ${b.guestRating.avg} · ${b.guestRating.count} ${b.guestRating.count === 1 ? 'valoración' : 'valoraciones'} de posaderos` : 'Sin valoraciones aún'}
+                      </div>
                       {b.bookingCode && <span className="code-chip" style={{marginTop:3,display:'inline-block'}}>{b.bookingCode}</span>}
                     </div>
                     <div>
@@ -254,6 +292,12 @@ export default function ReservasPage() {
 
                   {expanded === b.id && (
                     <div key={`exp-${b.id}`} className="expand-panel">
+                      {b.guestRating && b.guestRating.comentarios.length > 0 && (
+                        <div style={{ marginBottom: '1rem', fontSize: '.84rem' }}>
+                          <div style={{ fontWeight: 700, marginBottom: '.3rem' }}>Lo que dicen otros posaderos de {b.guestName.split(' ')[0]}</div>
+                          {b.guestRating.comentarios.map((c, i) => <div key={i} style={{ background: 'white', border: '1.5px solid var(--line)', borderRadius: 10, padding: '.5rem .75rem', marginBottom: '.35rem' }}>“{c}”</div>)}
+                        </div>
+                      )}
                       <div className="expand-grid">
                         <div className="expand-field">
                           <label>Huésped</label>
@@ -345,6 +389,11 @@ export default function ReservasPage() {
                             </button>
                           </div>
                         </div>
+                      )}
+                      {(b.status === 'confirmed' || b.status === 'completed') && b.checkOut <= hoyVE() && (
+                        b.myGuestRating
+                          ? <div style={{ marginTop: '1rem', fontSize: '.85rem', fontWeight: 600 }}>Tu valoración del huésped: <span style={{ color: '#E67E22' }}>{'★'.repeat(b.myGuestRating)}</span><span style={{ color: '#D0D5DD' }}>{'★'.repeat(5 - b.myGuestRating)}</span></div>
+                          : <GuestRatingForm b={b} onDone={rating => setBookings(prev => prev.map(x => x.id === b.id ? { ...x, myGuestRating: rating } : x))} />
                       )}
                       {b.hostNotes && b.status !== 'pending' && (
                         <div>

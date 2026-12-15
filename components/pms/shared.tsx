@@ -20,7 +20,7 @@ export type Res = {
 }
 export type PmsData = {
   posadas: { slug: string; nombre: string; status: string; isDemo?: boolean; destino?: string }[]
-  posada: { slug: string; nombre: string; habitaciones: number; capacidad: number; precio: number; precioModo?: string; alojamiento?: string; extras?: { id: string; nombre: string; precio: number; unidad: string; desc?: string }[] } | null
+  posada: { slug: string; nombre: string; habitaciones: number; capacidad: number; precio: number; precioModo?: string; suplementoIndividual?: number | null; alojamiento?: string; extras?: { id: string; nombre: string; precio: number; unidad: string; desc?: string }[] } | null
   isAdmin?: boolean
   rooms: Room[]; reservations: Res[]
   rate: { usd: number; eur: number | null; fechaValor: string } | null
