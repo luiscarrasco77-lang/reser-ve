@@ -12,7 +12,7 @@ import { DEFAULT_CONFIRM_MESSAGE } from '@/lib/confirm-message'
 import { ROOM_TIPOS, roomTipo } from '@/lib/room-types'
 
 // Tipos de habitación al registrar (cada tipo con su cantidad, personas y precio).
-type TipoRow = { tipo: string; qty: string; cap: string; precio: string }
+type TipoRow = { tipo: string; qty: string; cap: string; precio: string; oc?: Record<string, string> }
 const TIPOS_POSADA = ROOM_TIPOS.filter(t => t.key !== 'casa' && t.key !== 'estandar')
 
 
@@ -73,6 +73,8 @@ export default function NuevaPosadaPage() {
   const [precioModo, setPrecioModo] = useState<'habitacion' | 'persona'>('habitacion')
   const [sinCobrosAparte, setSinCobrosAparte] = useState(false)
   const [suplemento, setSuplemento] = useState('')
+  // Precio según cuántas personas ocupan la habitación (ej.: cuádruple que se cobra como matrimonial si van 2).
+  const [porOcup, setPorOcup] = useState(false)
   // Parece una casa o apartamento completo pero está marcada como posada por habitaciones.
   const pareceCasa = alojamiento === 'posada' && /apartamento|\bcasa\b|caba[ñn]a|\bvilla\b/i.test(`${nombre} ${tipo} ${descripcion}`)
   const fileRef = useRef<HTMLInputElement>(null)
@@ -191,6 +193,7 @@ export default function NuevaPosadaPage() {
       if (created?.slug) {
         const rooms = validTipos.flatMap(r => Array.from({ length: Math.min(50, Number(r.qty)) }, (_, k) => ({
           name: `${roomTipo(r.tipo).label} ${k + 1}`, tipo: r.tipo, capacity: Number(r.cap), precio: Math.round(Number(r.precio)),
+          porOcupacion: porOcup && precioModo === 'habitacion' && r.oc ? Object.fromEntries(Object.entries(r.oc).filter(([, v]) => Number(v) > 0).map(([n, v]) => [n, Math.round(Number(v))])) : null,
         })))
         await fetch('/api/host/rooms', { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ posada: created.slug, rooms, precioModo, suplementoIndividual: precioModo === 'persona' && Number(suplemento) > 0 ? Math.round(Number(suplemento)) : null, extras: [], enteraPrecio: null }) }).catch(() => null)
       }
@@ -225,6 +228,14 @@ export default function NuevaPosadaPage() {
         .th-row select,.th-row input{width:100%;padding:.6rem .65rem;border:1.5px solid var(--line);border-radius:8px;font:inherit;font-size:.88rem;background:#fff;color:var(--indigo);min-width:0;box-sizing:border-box}
         .th-x{width:36px;height:36px;border:1.5px solid var(--line);background:#fff;border-radius:8px !important;cursor:pointer;color:#B42318}
         .th-x:disabled{opacity:.35;cursor:not-allowed}
+        .oc-toggle{display:flex;gap:.7rem;align-items:flex-start;cursor:pointer;color:var(--indigo);border:1.5px dashed rgba(230,126,34,.45);background:#FFFBF5;border-radius:12px;padding:.8rem .95rem;margin:-.3rem 0 1rem}
+        .oc-toggle input{width:18px;height:18px;margin-top:2px;accent-color:#C96510;flex:none}
+        .oc-toggle span{display:flex;flex-direction:column;gap:.2rem;font-size:.9rem}.oc-toggle small{color:var(--muted);font-size:.8rem;line-height:1.45}
+        .oc-row{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:.45rem .7rem;align-items:flex-end;background:#FBF6EE;border-radius:10px;padding:.6rem .75rem}
+        .oc-row label{display:flex;flex-direction:column;gap:.2rem;font-size:.72rem;font-weight:700;color:var(--indigo)}
+        .oc-row input{width:88px !important}
+        .oc-t{width:100%;font-size:.76rem;font-weight:700;color:var(--muted)}
+        .oc-row small{width:100%;font-size:.74rem;color:var(--muted)}
         .th-cell{display:block;min-width:0;margin:0}
         .th-lab{display:none}
         .th-add{border:1.5px dashed rgba(230,126,34,.5);background:rgba(230,126,34,.05);color:#B85A0D;font:inherit;font-weight:700;font-size:.86rem;padding:.6rem .9rem;border-radius:8px !important;cursor:pointer;margin-top:.2rem}
@@ -344,7 +355,7 @@ export default function NuevaPosadaPage() {
               <>
                 <div className="pm-modo" role="radiogroup" aria-label="¿Cómo cobras?">
                   <span>¿Cómo cobras?</span>
-                  <button type="button" role="radio" aria-checked={precioModo === 'habitacion'} className={precioModo === 'habitacion' ? 'on' : ''} onClick={() => setPrecioModo('habitacion')}>Por habitación<small>La habitación cuesta lo mismo vayan 1 o 2 personas. Lo normal si solo ofreces alojamiento.</small></button>
+                  <button type="button" role="radio" aria-checked={precioModo === 'habitacion'} className={precioModo === 'habitacion' ? 'on' : ''} onClick={() => setPrecioModo('habitacion')}>Por habitación<small>Cada habitación tiene su precio por noche. Lo normal si solo ofreces alojamiento.</small></button>
                   <button type="button" role="radio" aria-checked={precioModo === 'persona'} className={precioModo === 'persona' ? 'on' : ''} onClick={() => setPrecioModo('persona')}>Por persona<small>Cada persona paga su noche. Lo normal si incluyes comidas, paseos o excursiones (como en Los Roques).</small></button>
                 </div>
                 {precioModo === 'persona' && (
@@ -353,6 +364,12 @@ export default function NuevaPosadaPage() {
                     <input id="suplemento" type="number" min="0" max="10000" placeholder="Ej: 30 (déjalo vacío si no cobras recargo)" value={suplemento} onChange={e => setSuplemento(e.target.value)} />
                     <div className="hint">Ejemplo: con $60 por persona y un suplemento de $30, una persona sola paga $90 la noche y dos personas pagan $120. Las habitaciones individuales nunca llevan suplemento.</div>
                   </div>
+                )}
+                {precioModo === 'habitacion' && (
+                  <label className="oc-toggle">
+                    <input type="checkbox" checked={porOcup} onChange={e => setPorOcup(e.target.checked)} />
+                    <span><b>El precio cambia según cuántas personas la ocupan</b><small>Por ejemplo, una habitación para 4 que cobras como matrimonial si van 2, como triple si van 3 y como cuádruple si van 4. Debajo de cada tipo pones cuánto cuesta con menos personas.</small></span>
+                  </label>
                 )}
                 <p className="hint" style={{ margin: '-.4rem 0 .9rem' }}>Añade cada tipo de habitación con su propio precio: por ejemplo, las dobles no cuestan lo mismo que las cuádruples. El viajero verá cuántas quedan libres de cada tipo.</p>
                 <div className="th-head"><span>Tipo</span><span>Cuántas</span><span>Personas c/u</span><span>{precioModo === 'persona' ? 'Precio/persona/noche (USD)' : 'Precio/noche (USD)'}</span><span /></div>
@@ -365,6 +382,18 @@ export default function NuevaPosadaPage() {
                     <label className="th-cell"><span className="th-lab">Personas c/u</span><input aria-label="Personas por habitación" type="number" min="1" max="20" value={r.cap} onChange={e => setTipoRow(i, { cap: e.target.value })} /></label>
                     <label className="th-cell"><span className="th-lab">{precioModo === 'persona' ? 'Precio/persona/noche (USD)' : 'Precio/noche (USD)'}</span><input aria-label={precioModo === 'persona' ? 'Precio por persona y noche' : 'Precio por noche'} type="number" min="1" placeholder="Ej: 45" value={r.precio} onChange={e => setTipoRow(i, { precio: e.target.value })} required /></label>
                     <button type="button" className="th-x" aria-label="Quitar este tipo" onClick={() => setTiposHab(rs => rs.filter((_, j) => j !== i))} disabled={tiposHab.length === 1}>✕</button>
+                    {porOcup && precioModo === 'habitacion' && Number(r.cap) >= 2 && (
+                      <div className="oc-row">
+                        <span className="oc-t">Si van menos personas:</span>
+                        {Array.from({ length: Math.min(19, Number(r.cap) - 1) }, (_, k) => k + 1).map(n => (
+                          <label key={n}>{n} {n === 1 ? 'persona' : 'personas'}
+                            <input type="number" min="1" placeholder={(() => { for (let k = n; k < Number(r.cap); k++) if (Number(r.oc?.[String(k)]) > 0) return `$${r.oc![String(k)]}`; return r.precio ? `$${r.precio}` : 'USD' })()} value={r.oc?.[String(n)] ?? ''} onChange={e => setTipoRow(i, { oc: { ...(r.oc ?? {}), [String(n)]: e.target.value } })} />
+                          </label>
+                        ))}
+                        <label>{r.cap} personas<input disabled value={r.precio ? `$${r.precio}` : '—'} /></label>
+                        <small>Déjalo vacío si cuesta lo mismo que con más personas.{r.oc && r.precio && Object.values(r.oc).some(v => Number(v) >= Number(r.precio)) ? ' Con menos personas el precio debe ser menor.' : ''}</small>
+                      </div>
+                    )}
                   </div>
                 ))}
                 <button type="button" className="th-add" onClick={() => setTiposHab(rs => [...rs, { tipo: 'doble', qty: '1', cap: '2', precio: '' }])}>+ Añadir otro tipo de habitación</button>

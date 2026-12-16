@@ -5,7 +5,7 @@ import OfertasEditor from '@/components/pms/OfertasEditor'
 import type { Ofertas } from '@/lib/ofertas'
 import DashboardNav from '@/components/DashboardNav'
 import { PmsStyles, PosadaPicker, usePms } from '@/components/pms/shared'
-import { EXTRA_UNIDADES, ROOM_TIPOS, extraUnidad, roomTipo, tramoLabel, tramosOcupacion, type Extra, type PorOcupacion } from '@/lib/room-types'
+import { EXTRA_UNIDADES, ROOM_TIPOS, extraUnidad, precioOcupada, roomTipo, tramoLabel, tramosOcupacion, type Extra, type PorOcupacion } from '@/lib/room-types'
 
 type Row = { id?: number; name: string; capacity: number; tipo: string; precio: number; porOcupacion?: PorOcupacion | null }
 
@@ -169,7 +169,7 @@ function HabitacionesInner() {
           <div className="pms-card">
             <div className="hb-modo">
               <span>¿Cómo cobras?</span>
-              <button className={modo === 'habitacion' ? 'on' : ''} onClick={() => setModo('habitacion')}>Por habitación<small>La habitación cuesta lo mismo vayan 1 o 2 personas. Lo normal si solo ofreces alojamiento.</small></button>
+              <button className={modo === 'habitacion' ? 'on' : ''} onClick={() => setModo('habitacion')}>Por habitación<small>Cada habitación tiene su precio por noche. Lo normal si solo ofreces alojamiento.</small></button>
               <button className={modo === 'persona' ? 'on' : ''} onClick={() => setModo('persona')}>Por persona<small>Cada persona paga su noche. Lo normal si incluyes comidas, paseos o excursiones (como en Los Roques).</small></button>
             </div>
             {modo === 'persona' && (
@@ -245,12 +245,12 @@ function HabitacionesInner() {
                     <span className="hb-oc-t">Si van menos personas:</span>
                     {Array.from({ length: r.capacity - 1 }, (_, k) => k + 1).map(n => (
                       <label key={n}>{n} {n === 1 ? 'persona' : 'personas'}
-                        <input className="pms-in" type="number" min={1} max={Math.max(1, r.precio - 1)} placeholder={`$${r.precio}`} value={r.porOcupacion?.[String(n)] || ''} onChange={e => setOc(i, n, parseInt(e.target.value) || 0)} />
+                        <input className="pms-in" type="number" min={1} max={Math.max(1, r.precio - 1)} placeholder={`$${precioOcupada(r.precio, r.capacity, r.porOcupacion, n)}`} value={r.porOcupacion?.[String(n)] || ''} onChange={e => setOc(i, n, parseInt(e.target.value) || 0)} />
                       </label>
                     ))}
                     <label>{r.capacity} personas<input className="pms-in" disabled value={`$${r.precio}`} /></label>
                     {rows.filter(x => x.tipo === r.tipo && x.capacity === r.capacity).length > 1 && (
-                      <button className="pms-chip" onClick={() => copyOc(i)}>Usar en todas las {roomTipo(r.tipo).label}</button>
+                      <button className="pms-chip" onClick={() => copyOc(i)}>Copiar a todas las de tipo {roomTipo(r.tipo).label}</button>
                     )}
                     {r.porOcupacion && Object.values(r.porOcupacion).some(v => v >= r.precio) && <small style={{ color: '#B42318', width: '100%' }}>Con menos personas el precio debe ser menor que ${r.precio}.</small>}
                   </div>
