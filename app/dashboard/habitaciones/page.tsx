@@ -2,6 +2,7 @@
 
 import { Suspense, useEffect, useMemo, useState } from 'react'
 import OfertasEditor from '@/components/pms/OfertasEditor'
+import NinosEditor from '@/components/pms/NinosEditor'
 import type { Ofertas } from '@/lib/ofertas'
 import DashboardNav from '@/components/DashboardNav'
 import { PmsStyles, PosadaPicker, usePms } from '@/components/pms/shared'
@@ -111,6 +112,8 @@ function HabitacionesInner() {
             <p className="pms-muted pms-small">El huésped verá «Casa completa · hasta {casa.capacity} personas · ${casa.precio} la noche». Los dormitorios y baños se cambian en <a href={`/dashboard/posada/${data.posada.slug}/editar`} style={{ color: '#C96510', fontWeight: 700 }}>Editar casa</a>.</p>
             <h3 style={{ margin: '1.2rem 0 .2rem', fontSize: '1rem' }}>Ofertas <span className="pms-muted" style={{ fontWeight: 500, fontSize: '.8rem' }}>(opcional)</span></h3>
             <OfertasEditor value={ofertas} onChange={setOfertas} casa precioNoche={casa.precio} />
+            <h3 style={{ margin: '1.2rem 0 .2rem', fontSize: '1rem' }}>Niños <span className="pms-muted" style={{ fontWeight: 500, fontSize: '.8rem' }}>(opcional)</span></h3>
+            <NinosEditor value={ofertas} onChange={setOfertas} porPersona={false} casa />
             <div className="pms-actions"><button className="pms-btn" disabled={busy || casa.precio < 1} onClick={saveCasa}>{busy ? 'Guardando…' : 'Guardar'}</button></div>
             {msg && <div className="pms-muted" role="status" style={{ marginTop: '.6rem' }}>{msg}</div>}
           </div>
@@ -283,6 +286,8 @@ function HabitacionesInner() {
               </div>
               <h3 style={{ margin: '1.2rem 0 .2rem', fontSize: '1rem' }}>Ofertas <span className="pms-muted" style={{ fontWeight: 500, fontSize: '.8rem' }}>(opcional)</span></h3>
               <OfertasEditor value={ofertas} onChange={setOfertas} casa={false} precioNoche={base} />
+              <h3 style={{ margin: '1.2rem 0 .2rem', fontSize: '1rem' }}>Niños <span className="pms-muted" style={{ fontWeight: 500, fontSize: '.8rem' }}>(opcional)</span></h3>
+              <NinosEditor value={ofertas} onChange={setOfertas} porPersona={modo === 'persona'} casa={false} />
               <div className="pms-actions"><button className="pms-btn" disabled={busy || rows.some(r => r.precio < 1) || (entera && enteraPrecio < 1)} onClick={save}>{busy ? 'Guardando…' : 'Guardar todo'}</button></div>
             </div>
             <p className="pms-muted pms-small" style={{ marginTop: '1rem' }}>Las habitaciones del mismo tipo, capacidad y precio se muestran juntas al huésped (“3 Matrimoniales disponibles”). El número de habitaciones, la capacidad total y el precio “desde” de tu posada se ajustan solos. Si quitas una habitación, sus reservas quedan en “Sin asignar” en el plano.</p>

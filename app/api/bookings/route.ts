@@ -1,4 +1,4 @@
-import { precioEstadia } from '@/lib/ofertas'
+import { minNochesFalla, pesoPago, plazas, precioEstadia, type Ofertas } from '@/lib/ofertas'
 import { isEmailVerified } from '@/lib/email-verify'
 import { NextRequest, NextResponse, after } from 'next/server'
 import { isRangeAvailable, syncStaleFeeds } from '@/lib/availability'
@@ -136,7 +136,16 @@ export async function POST(req: NextRequest) {
   }
 
   // Capacity check
-  const guests = Math.max(1, parseInt(guestCount) || 1)
+  // guestCount = todas las personas (adultos + niños); `ninos` = edades de los niños.
+  const total = Math.max(1, Math.min(100, parseInt(guestCount) || 1))
+  const edades: number[] = (Array.isArray(body.ninos) ? body.ninos : []).slice(0, Math.max(0, total - 1)).map((e: unknown) => Math.round(Number(e))).filter((e: number) => e >= 0 && e <= 17)
+  const adultos = Math.max(1, total - edades.length)
+  const reglas = (posada.ofertas ?? null) as Ofertas | null
+  // Plazas: los bebés que duermen con los padres no ocupan cama. Pago: niños con descuento en fracción.
+  const guests = plazas(adultos, edades, reglas?.ninos)
+  const pago = pesoPago(adultos, edades, reglas?.ninos)
+  const falla = minNochesFalla(String(checkIn), nights, reglas)
+  if (falla) return NextResponse.json({ error: `En ${falla.nombre} la estadía mínima es de ${falla.min} noches` }, { status: 400 })
   if (guests > posada.capacidad) {
     return NextResponse.json({ error: `Esta posada admite hasta ${posada.capacidad} huéspedes` }, { status: 400 })
   }
@@ -180,7 +189,7 @@ export async function POST(req: NextRequest) {
 
   // Precio calculado en el servidor: noches × precio de cada habitación elegida.
   // El viajero paga solo eso; la comisión la asume la posada (no se cobra al cliente).
-  const perNight = nightlyPrice(chosen.map(c => ({ key: c.o!.key, precio: c.o!.precio, capacity: c.o!.capacity, qty: c.qty, porOcupacion: c.o!.porOcupacion })), guests, modo, posada.suplementoIndividual ?? 0)
+  const perNight = nightlyPrice(chosen.map(c => ({ key: c.o!.key, precio: c.o!.precio, capacity: c.o!.capacity, qty: c.qty, porOcupacion: c.o!.porOcupacion })), guests, modo, posada.suplementoIndividual ?? 0, pago)
   const roomSelection = chosen.map(c => ({ tipo: c.o!.tipo, label: c.o!.label, qty: c.qty, precio: c.o!.precio, capacity: c.o!.capacity }))
   // Servicios adicionales elegidos (desayuno, traslado…), con el precio de la posada.
   const catalog = (posada.extras as Extra[]) ?? []
@@ -188,7 +197,7 @@ export async function POST(req: NextRequest) {
     const e = catalog.find(c => c.id === x?.id)
     if (!e) return []
     const qty = e.unidad === 'unidad' ? Math.max(1, Math.min(50, parseInt(x?.qty) || 1)) : 1
-    return [{ nombre: e.nombre, precio: e.precio, unidad: e.unidad, qty, total: extraTotal(e, guests, nights, qty) }]
+    return [{ nombre: e.nombre, precio: e.precio, unidad: e.unidad, qty, total: Math.round(extraTotal(e, pago, nights, qty) * 100) / 100 }]
   })
   // Ofertas de la posada (fin de semana, entre semana, estadía larga) sobre el precio de las noches.
   const estadia = precioEstadia(perNight, checkIn, nights, posada.ofertas)
@@ -210,7 +219,7 @@ export async function POST(req: NextRequest) {
     commissionRate: COMMISSION_RATE, discountUsd,
     paymentStatus: 'pendiente', payDueAt: new Date(Date.now() + PAY_WINDOW_HOURS * 3600_000),
     depositUsd: depositFor(totalPrice, posada.pagoModalidad, posada.anticipoPct),
-    paymentMethod, guestCount: guests, notes,
+    paymentMethod, guestCount: adultos + edades.length, ninos: edades.length ? edades : null, notes,
     guestId: parseInt((session.user as any).id),
     status: 'pending',
   }).returning()

@@ -130,7 +130,9 @@ export function soloRooms(chosen: Chosen[], guests: number, modo: PrecioModo): n
   return fillUnits(chosen, guests).filter(u => u.occ === 1 && u.cap >= 2).length
 }
 
-export function nightlyPrice(chosen: Chosen[], guests: number, modo: PrecioModo, suplemento = 0): number {
+// `guests`: personas que ocupan plaza. `pago` (opcional): personas que pagan, con los niños con
+// descuento contados en fracción (ver pesoPago en ofertas). Solo cambia el precio por persona.
+export function nightlyPrice(chosen: Chosen[], guests: number, modo: PrecioModo, suplemento = 0, pago?: number): number {
   // La posada entera tiene un precio fijo por noche, sea cual sea el modo.
   const entera = chosen.find(c => c.key === ENTERA && c.qty > 0)
   if (entera) return entera.precio
@@ -140,7 +142,11 @@ export function nightlyPrice(chosen: Chosen[], guests: number, modo: PrecioModo,
   }
   const units = fillUnits(chosen, guests)
   const sup = Math.max(0, suplemento) * soloRooms(chosen, guests, modo)
-  return units.reduce((n, u) => n + u.occ * u.precio, 0) + sup
+  const occ = units.reduce((n, u) => n + u.occ, 0)
+  const alojamiento = units.reduce((n, u) => n + u.occ * u.precio, 0)
+  // Niños gratis o con descuento: pagan su parte proporcional del precio por persona.
+  const factor = pago != null && occ > 0 ? Math.min(1, Math.max(0, pago) / occ) : 1
+  return Math.round((alojamiento * factor + sup) * 100) / 100
 }
 
 // Reparto más barato de los huéspedes entre las habitaciones elegidas (cada una con al menos 1

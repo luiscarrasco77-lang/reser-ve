@@ -23,6 +23,7 @@ type Booking = {
   status: 'pending' | 'confirmed' | 'cancelled' | 'completed'
   paymentMethod: string | null
   guestCount: number
+  ninos?: number[] | null
   roomSelection?: { label: string; qty: number; precio: number }[]
   extrasSelection?: { nombre: string; qty: number; total: number; unidad: string }[]
   notes: string | null
@@ -249,7 +250,7 @@ export default function ReservasPage() {
                     </div>
                     <div>
                       <div style={{fontWeight:500}}>{b.posadaNombre || `Posada #${b.posadaId}`}</div>
-                      <div style={{fontSize:'0.76rem',color:'var(--muted)'}}>{b.guestCount} pers.</div>
+                      <div style={{fontSize:'0.76rem',color:'var(--muted)'}}>{b.guestCount} pers.{b.ninos?.length ? ` · ${b.ninos.length} ${b.ninos.length === 1 ? 'niño' : 'niños'}` : ''}</div>
                     </div>
                     <div>
                       <div style={{fontSize:'0.84rem'}}>{b.checkIn}</div>
@@ -321,7 +322,7 @@ export default function ReservasPage() {
                         </div>
                         <div className="expand-field">
                           <label>Huéspedes</label>
-                          <span>{b.guestCount} personas</span>
+                          <span>{b.guestCount} personas{b.ninos?.length ? ` (${b.ninos.length} ${b.ninos.length === 1 ? 'niño' : 'niños'}: ${b.ninos.map(e => e === 0 ? 'bebé' : `${e} ${e === 1 ? 'año' : 'años'}`).join(', ')})` : ''}</span>
                         </div>
                         {b.roomSelection && b.roomSelection.length > 0 && (
                           <div className="expand-field">

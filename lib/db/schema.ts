@@ -174,6 +174,8 @@ export const bookings = pgTable('bookings', {
   balanceStatus: text('balance_status').notNull().default('no_aplica'), // no_aplica | pendiente | pagado | no_pagado | no_show
   // Habitaciones elegidas por el huésped (tipo, cantidad y precio por noche al reservar).
   extrasSelection: json('extras_selection').$type<{ nombre: string; precio: number; unidad: string; qty: number; total: number }[]>().notNull().default([]),
+  // Edades de los niños de la reserva (guestCount ya los incluye). null = solo adultos.
+  ninos: json('ninos').$type<number[]>(),
   roomSelection: json('room_selection').$type<{ tipo: string; label: string; qty: number; precio: number; capacity: number }[]>().notNull().default([]),
   createdAt: timestamp('created_at').defaultNow().notNull(),
   updatedAt: timestamp('updated_at').defaultNow().notNull(),

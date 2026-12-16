@@ -16,7 +16,7 @@ import { isEntera, extraUnidad, nightlyPrice, precioMinimo, soloRooms, suggest, 
 import { useLang } from '@/components/LangProvider'
 import { useWelcomePromo } from '@/components/useWelcomePromo'
 import PoliticasFicha from '@/components/PoliticasFicha'
-import { descuentoLabel, hasOfertas, ofertasTexto, precioEstadia, type Ofertas } from '@/lib/ofertas'
+import { descuentoLabel, hasOfertas, minNochesFalla, ninosTexto, ofertasTexto, pesoPago, plazas, precioEstadia, temporadaLabel, temporadasTexto, type Ofertas } from '@/lib/ofertas'
 
 // Convierte la respuesta de /api/posadas/[slug] (campos planos de la BD) a la forma Posada.
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -50,7 +50,9 @@ export default function FichaPosada({ initial = null }: { initial?: Record<strin
   const [lightbox, setLightbox] = useState<number | null>(null)
   const [fechaEntrada, setFechaEntrada] = useState('')
   const [fechaSalida, setFechaSalida] = useState('')
-  const [huespedes, setHuespedes] = useState(2)
+  const [adultos, setAdultos] = useState(2)
+  // Edad de cada niño (el precio puede depender de ella).
+  const [edades, setEdades] = useState<number[]>([])
   const [contactando, setContactando] = useState(false)
   const [offers, setOffers] = useState<RoomOffer[] | null>(null)
   const [modo, setModo] = useState<PrecioModo>('habitacion')
@@ -109,13 +111,20 @@ export default function FichaPosada({ initial = null }: { initial?: Record<strin
     ? Math.max(0, Math.round((new Date(fechaSalida).getTime() - new Date(fechaEntrada).getTime()) / 86400000))
     : 0
 
+  // Plazas: personas que ocupan cama (los bebés que duermen con los padres no cuentan, si la posada lo dice).
+  const totalPers = adultos + edades.length
+  const huespedes = plazas(adultos, edades, ofertas?.ninos)
+  const pago = pesoPago(adultos, edades, ofertas?.ninos)
+  const reglasNinos = ninosTexto(ofertas?.ninos, t)
+  const temps = temporadasTexto(ofertas, t)
+  const faltaMin = noches > 0 ? minNochesFalla(fechaEntrada, noches, ofertas) : null
   const combo = offers && offers.length ? suggest(offers, huespedes, modo) : null
   const comboLines = combo ? (offers ?? []).filter(o => combo[o.key]).map(o => ({ o, qty: combo[o.key] })) : []
   const comboChosen = comboLines.map(c => ({ key: c.o.key, precio: c.o.precio, capacity: c.o.capacity, qty: c.qty, porOcupacion: c.o.porOcupacion }))
   // Precio por ocupación: el total depende de cuántos van, así que se muestra junto (como por persona).
   const agrupado = modo === 'persona' || usaOcupacion(comboChosen, modo)
   const tramoTxt = (x: { desde: number; hasta: number }) => x.desde === x.hasta ? t(x.hasta === 1 ? '{n} persona' : '{n} personas', { n: x.hasta }) : t('{a}–{b} personas', { a: x.desde, b: x.hasta })
-  const porNoche = nightlyPrice(comboChosen, huespedes, modo, suplemento)
+  const porNoche = nightlyPrice(comboChosen, huespedes, modo, suplemento, pago)
   // Habitaciones para 2+ que ocupa 1 sola persona: llevan el suplemento individual de la posada.
   const nSolas = suplemento > 0 ? soloRooms(comboChosen, huespedes, modo) : 0
   const unidadPrecio = modo === 'persona' ? t('por persona / noche') : t('por noche')
@@ -135,7 +144,8 @@ export default function FichaPosada({ initial = null }: { initial?: Record<strin
     const qs = new URLSearchParams()
     if (fechaEntrada) qs.set('llegada', fechaEntrada)
     if (fechaSalida) qs.set('salida', fechaSalida)
-    qs.set('huespedes', String(huespedes))
+    qs.set('huespedes', String(totalPers))
+    if (edades.length) qs.set('ninos', edades.join(','))
     router.push(`/reservar/${slug}?${qs.toString()}`)
   }
 
@@ -318,6 +328,11 @@ export default function FichaPosada({ initial = null }: { initial?: Record<strin
         .booking-rooms-p{margin-top:.35rem;font-weight:700;color:var(--cacao-dark,#C96510);}
         .booking-huespedes{border:1px solid var(--line);border-radius:10px;padding:0.75rem 1rem;margin-bottom:1.1rem;}
         .booking-huespedes label{display:block;font-size:0.74rem;letter-spacing:0;color:var(--cacao);font-weight:700;margin-bottom:0.3rem;}
+        .booking-hues2{display:grid;grid-template-columns:1fr 1fr;gap:.8rem}
+        .booking-edades{display:flex;flex-wrap:wrap;gap:.4rem;align-items:center;margin:-.6rem 0 1rem;font-size:.76rem;color:var(--muted);font-weight:600}
+        .booking-edades span{width:100%}
+        .booking-edades select{border:1px solid var(--line);border-radius:8px;padding:.35rem .5rem;font:inherit;font-size:.8rem;background:#fff;color:var(--text)}
+        .booking-reglas{font-size:.74rem;color:var(--muted);line-height:1.5;margin:-.5rem 0 1rem;display:flex;flex-direction:column;gap:.2rem}
         .booking-huespedes select{background:transparent;border:none;outline:none;font-family:var(--font-jakarta),'Plus Jakarta Sans',sans-serif;font-size:0.85rem;color:var(--text);width:100%;font-weight:500;}
         .btn-reservar{width:100%;padding:1.1rem;background:var(--cacao);color:white;font-size:0.9rem;font-weight:700;border:none;border-radius:8px;cursor:pointer;font-family:var(--font-jakarta),'Plus Jakarta Sans',sans-serif;box-shadow:none;transition:transform 0.22s var(--ease-out),background-color 0.22s ease,color 0.22s ease,border-color 0.22s ease,box-shadow 0.22s ease,opacity 0.22s ease;margin-bottom:0.65rem;display:flex;align-items:center;justify-content:center;gap:0.5rem;}
         @media(hover:hover) and (pointer:fine){ .btn-reservar:hover{background:var(--cacao-dark);transform:translateY(-1px);} }
@@ -521,7 +536,7 @@ export default function FichaPosada({ initial = null }: { initial?: Record<strin
             <div className="booking-card" id="reservar">
               {conTotal ? (
                 <div className="booking-precio">{usd(total)} <span>{t('USD en total')}</span>
-                  <div className="booking-precio-sub">{t(noches > 1 ? '{n} noches' : '{n} noche', { n: noches })} · {t(huespedes === 1 ? '{n} huésped' : '{n} huéspedes', { n: huespedes })}{dtoBienvenida > 0 ? ` · ${t('con tu −{pct}%', { pct: promo!.pct })}` : ''}</div>
+                  <div className="booking-precio-sub">{t(noches > 1 ? '{n} noches' : '{n} noche', { n: noches })} · {t(totalPers === 1 ? '{n} huésped' : '{n} huéspedes', { n: totalPers })}{dtoBienvenida > 0 ? ` · ${t('con tu −{pct}%', { pct: promo!.pct })}` : ''}</div>
                 </div>
               ) : (
                 <div className="booking-precio">{desde != null && offers!.length > 1 && <span style={{ marginRight: '.3rem' }}>{t('desde')}</span>}${desde ?? posada.precio} <span>{modo === 'persona' ? t('USD / persona / noche') : t('USD / noche')}</span></div>
@@ -541,22 +556,47 @@ export default function FichaPosada({ initial = null }: { initial?: Record<strin
                   </div>
                 </div>
               </div>
-              <div className="booking-huespedes">
-                <label>{t("Huéspedes")}</label>
-                <select value={huespedes} onChange={e => setHuespedes(Number(e.target.value))}>
-                  {Array.from({ length: Math.max(1, Math.min(30, posada.capacidad || 6)) }, (_, i) => i + 1).map(n => <option key={n} value={n}>{t(n === 1 ? '{n} huésped' : '{n} huéspedes', { n })}</option>)}
-                </select>
+              <div className="booking-huespedes booking-hues2">
+                <div>
+                  <label>{t('Adultos')}</label>
+                  <select value={adultos} onChange={e => setAdultos(Number(e.target.value))}>
+                    {Array.from({ length: Math.max(1, Math.min(30, posada.capacidad || 6)) }, (_, i) => i + 1).map(n => <option key={n} value={n}>{n}</option>)}
+                  </select>
+                </div>
+                <div>
+                  <label>{t('Niños')}</label>
+                  <select value={edades.length} onChange={e => { const n = Number(e.target.value); setEdades(a => n > a.length ? [...a, ...Array(n - a.length).fill(5)] : a.slice(0, n)) }}>
+                    {Array.from({ length: 9 }, (_, n) => <option key={n} value={n}>{n}</option>)}
+                  </select>
+                </div>
               </div>
+              {edades.length > 0 && (
+                <div className="booking-edades">
+                  <span>{t(edades.length === 1 ? 'Edad del niño' : 'Edad de los niños')}</span>
+                  {edades.map((e, i) => (
+                    <select key={i} aria-label={t('Edad del niño {n}', { n: i + 1 })} value={e} onChange={ev => setEdades(a => a.map((x, j) => j === i ? Number(ev.target.value) : x))}>
+                      {Array.from({ length: 18 }, (_, a) => <option key={a} value={a}>{a === 0 ? t('menos de 1 año') : t(a === 1 ? '{n} año' : '{n} años', { n: a })}</option>)}
+                    </select>
+                  ))}
+                </div>
+              )}
+              {(reglasNinos.length > 0 || temps.length > 0) && (
+                <div className="booking-reglas">
+                  {reglasNinos.length > 0 && <div>👶 {reglasNinos.join(' · ')}</div>}
+                  {temps.length > 0 && <div>📅 {temps.join(' · ')}</div>}
+                </div>
+              )}
+              {faltaMin && <div className="booking-rooms" style={{ color: '#B42318' }}>{t('En {x} la estadía mínima es de {n} noches.', { x: faltaMin.nombre, n: faltaMin.min })}</div>}
               {comboLines.length > 0 && (
                 <div className="booking-rooms">
                   <div className="booking-rooms-h">{posada.alojamiento === 'casa' ? t('Reservas la casa completa') : t(nRooms === 1 ? 'Reservas 1 habitación' : 'Reservas {n} habitaciones', { n: nRooms })}</div>
                   {comboLines.map(c => <div key={c.o.key}>{c.qty} × {t(c.o.label)} <span>· {t(c.o.capacity === 1 ? 'para {n} persona' : 'para {n} personas', { n: c.o.capacity })}</span></div>)}
                   {hasOfertas(ofertas) && <div className="booking-ofertas">🏷️ {ofertasTexto(ofertas, t).join(' · ')}</div>}
-                  <div className="booking-rooms-p">{conTotal ? `$${porNoche} ${t('por noche')}${modo === 'persona' ? ` (${t(huespedes === 1 ? '{n} huésped' : '{n} huéspedes', { n: huespedes })})` : ''} × ${t(noches > 1 ? '{n} noches' : '{n} noche', { n: noches })}` : <>${porNoche} {t('por noche')} · <span style={{ fontWeight: 500 }}>{t('elige tus fechas para ver el total')}</span></>}</div>
+                  <div className="booking-rooms-p">{conTotal ? `$${porNoche} ${t('por noche')}${modo === 'persona' ? ` (${t(totalPers === 1 ? '{n} huésped' : '{n} huéspedes', { n: totalPers })})` : ''} × ${t(noches > 1 ? '{n} noches' : '{n} noche', { n: noches })}` : <>${porNoche} {t('por noche')} · <span style={{ fontWeight: 500 }}>{t('elige tus fechas para ver el total')}</span></>}</div>
                 </div>
               )}
               {offers && offers.length > 0 && !combo && (
-                <div className="booking-rooms" style={{ color: '#B42318' }}>{t('No quedan habitaciones para {n} huéspedes en esas fechas.', { n: huespedes })}</div>
+                <div className="booking-rooms" style={{ color: '#B42318' }}>{t('No quedan habitaciones para {n} huéspedes en esas fechas.', { n: totalPers })}</div>
               )}
               {noches > 0 && comboLines.length > 0 && (
                 <div className="booking-desglose ui-appear">
@@ -567,11 +607,14 @@ export default function FichaPosada({ initial = null }: { initial?: Record<strin
                     </div>
                   ))}
                   {agrupado && (
-                    <div className="booking-linea"><span>{t(huespedes === 1 ? '{n} persona' : '{n} personas', { n: huespedes })} × {t(noches > 1 ? '{n} noches' : '{n} noche', { n: noches })}</span><span>{usd((porNoche - nSolas * suplemento) * noches)}</span></div>
+                    <div className="booking-linea"><span>{t(totalPers === 1 ? '{n} persona' : '{n} personas', { n: totalPers })} × {t(noches > 1 ? '{n} noches' : '{n} noche', { n: noches })}</span><span>{usd((porNoche - nSolas * suplemento) * noches)}</span></div>
                   )}
                   {nSolas > 0 && (
                     <div className="booking-linea"><span>{t('Incluye suplemento por viajar solo: {n} × ${s} × {x}', { n: nSolas, s: suplemento, x: t(noches > 1 ? '{n} noches' : '{n} noche', { n: noches }) })}</span><span>{usd(nSolas * suplemento * noches)}</span></div>
                   )}
+                  {estadia?.temporadas.map(x => (
+                    <div className="booking-linea" key={x.nombre + x.pct} style={{ color: x.monto > 0 ? '#B54708' : '#067647' }}><span>{temporadaLabel(x, t)}</span><span>{x.monto > 0 ? '+' : '−'}{usd(Math.abs(x.monto))}</span></div>
+                  ))}
                   {estadia?.descuentos.map(d => (
                     <div className="booking-linea" key={d.tipo} style={{ color: '#067647' }}><span>{descuentoLabel(d, t)}</span><span>−{usd(d.monto)}</span></div>
                   ))}
@@ -582,7 +625,7 @@ export default function FichaPosada({ initial = null }: { initial?: Record<strin
                     <span>{t("Total")}</span>
                     <span>{usd(total)}</span>
                   </div>
-                  <p style={{ fontSize: '.7rem', color: 'var(--muted)', marginTop: '.4rem' }}>{t(huespedes === 1 ? 'La opción más económica para 1 huésped. Puedes cambiar las habitaciones en el siguiente paso.' : 'La opción más económica para {n} huéspedes. Puedes cambiar las habitaciones en el siguiente paso.', { n: huespedes })}</p>
+                  <p style={{ fontSize: '.7rem', color: 'var(--muted)', marginTop: '.4rem' }}>{t(totalPers === 1 ? 'La opción más económica para 1 huésped. Puedes cambiar las habitaciones en el siguiente paso.' : 'La opción más económica para {n} huéspedes. Puedes cambiar las habitaciones en el siguiente paso.', { n: totalPers })}</p>
                 </div>
               )}
               {isDemo ? (

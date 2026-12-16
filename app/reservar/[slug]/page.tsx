@@ -1,7 +1,7 @@
 'use client'
 
 import { useState, useEffect, Suspense } from 'react'
-import { descuentoLabel, precioEstadia, type Ofertas } from '@/lib/ofertas'
+import { descuentoLabel, minNochesFalla, ninosTexto, pesoPago, plazas, precioEstadia, temporadaLabel, type Ofertas } from '@/lib/ofertas'
 import DateInput from '@/components/DateInput'
 import Link from 'next/link'
 import { useSearchParams, useRouter, useParams } from 'next/navigation'
@@ -41,13 +41,20 @@ function ReservarContent() {
 
   const [llegada, setLlegada] = useState(searchParams.get('llegada') || '')
   const [salida, setSalida] = useState(searchParams.get('salida') || '')
-  const [huespedes, setHuespedes] = useState(Math.max(1, Number(searchParams.get('huespedes') || 2)))
+  // Personas: adultos + niños (con la edad de cada niño, que puede cambiar el precio).
+  const edadesUrl = (searchParams.get('ninos') || '').split(',').filter(Boolean).map(Number).filter(n => n >= 0 && n <= 17).slice(0, 8)
+  const [edades, setEdades] = useState<number[]>(edadesUrl)
+  const [adultos, setAdultos] = useState(Math.max(1, Number(searchParams.get('huespedes') || 2) - edadesUrl.length))
   // Tipos de habitación con precio y disponibilidad en las fechas; selección { tipo: cantidad }.
   const [offers, setOffers] = useState<RoomOffer[] | null>(null)
   const [modo, setModo] = useState<PrecioModo>('habitacion')
   const [suplemento, setSuplemento] = useState(0)
   const [extras, setExtras] = useState<Extra[]>([])
   const [ofertas, setOfertas] = useState<Ofertas | null>(null)
+  const totalPers = adultos + edades.length
+  // Plazas (camas) y personas que pagan (niños con descuento en fracción).
+  const huespedes = plazas(adultos, edades, ofertas?.ninos)
+  const pago = pesoPago(adultos, edades, ofertas?.ninos)
   const [exSel, setExSel] = useState<Record<string, number>>({})
   const [sel, setSel] = useState<Record<string, number>>({})
   const [touched, setTouched] = useState(false)
@@ -121,13 +128,15 @@ function ReservarContent() {
   const chosenUnits = chosen.map(c => ({ key: c.o.key, precio: c.o.precio, capacity: c.o.capacity, qty: c.qty, porOcupacion: c.o.porOcupacion }))
   const agrupado = modo === 'persona' || usaOcupacion(chosenUnits, modo)
   const tramoTxt = (x: { desde: number; hasta: number }) => x.desde === x.hasta ? t(x.hasta === 1 ? '{n} persona' : '{n} personas', { n: x.hasta }) : t('{a}–{b} personas', { a: x.desde, b: x.hasta })
-  const porNoche = nightlyPrice(chosenUnits, huespedes, modo, suplemento)
+  const porNoche = nightlyPrice(chosenUnits, huespedes, modo, suplemento, pago)
   const nSolas = suplemento > 0 ? soloRooms(chosenUnits, huespedes, modo) : 0
   const capSel = chosen.reduce((n, c) => n + c.qty * c.o.capacity, 0)
-  const exChosen = extras.filter(x => (exSel[x.id] ?? 0) > 0).map(x => ({ x, qty: exSel[x.id], total: extraTotal(x, huespedes, noches, exSel[x.id]) }))
+  const exChosen = extras.filter(x => (exSel[x.id] ?? 0) > 0).map(x => ({ x, qty: exSel[x.id], total: Math.round(extraTotal(x, pago, noches, exSel[x.id]) * 100) / 100 }))
   const totalExtras = exChosen.reduce((n, e) => n + e.total, 0)
   // El viajero paga solo alojamiento + extras; la comisión la asume la posada.
   const estadia = precioEstadia(porNoche, llegada, noches, ofertas)
+  const faltaMin = noches > 0 ? minNochesFalla(llegada, noches, ofertas) : null
+  const reglasNinos = ninosTexto(ofertas?.ninos, t)
   const total = Math.round(estadia.total + totalExtras)
   const unidadPrecio = modo === 'persona' ? t('por persona / noche') : t('por noche')
   const sinCupo = !!offers && offers.length > 0 && llegada && salida && offers.every(o => o.libres === 0)
@@ -162,7 +171,8 @@ function ReservarContent() {
           totalPrice: total,
           rooms: chosen.map(c => ({ key: c.o.key, qty: c.qty })),
           extras: exChosen.map(e => ({ id: e.x.id, qty: e.qty })),
-          guestCount: huespedes,
+          guestCount: totalPers,
+          ninos: edades,
           notes: notes || undefined,
         }),
       })
@@ -246,6 +256,10 @@ function ReservarContent() {
         @media(max-width:500px){.form-row{grid-template-columns:1fr;}}
         .hab-guests{display:flex;align-items:center;justify-content:space-between;background:white;border:1.5px solid var(--line);border-radius:10px;padding:.7rem 1rem;margin-bottom:.9rem;font-weight:600;font-size:.9rem;}
         .stepper{display:flex;align-items:center;gap:.8rem;}
+        .hab-edades{display:flex;flex-wrap:wrap;gap:.5rem .8rem;margin:-.4rem 0 .9rem}
+        .hab-edades label{display:flex;flex-direction:column;gap:.2rem;font-size:.74rem;font-weight:700;color:var(--indigo)}
+        .hab-edades select{border:1.5px solid var(--line);border-radius:8px;padding:.4rem .5rem;font:inherit;font-size:.85rem;background:#fff}
+        .hab-reglas{font-size:.78rem;color:var(--muted);margin:-.4rem 0 .9rem;line-height:1.5}
         .stepper button{width:34px;height:34px;border-radius:50%;border:1.5px solid var(--line);background:white;font-size:1.1rem;cursor:pointer;color:var(--indigo);}
         .stepper button:disabled{opacity:.35;cursor:not-allowed;}
         .hab-list{display:flex;flex-direction:column;gap:.6rem;}
@@ -363,13 +377,34 @@ function ReservarContent() {
               <div className="form-section">
                 <div className="section-label">{t("Huéspedes y habitaciones")}</div>
                 <div className="hab-guests">
-                  <span>{t('Huéspedes')}</span>
+                  <span>{t('Adultos')}</span>
                   <div className="stepper">
-                    <button type="button" onClick={() => { setTouched(false); setHuespedes(h => Math.max(1, h - 1)) }} disabled={huespedes <= 1} aria-label="-">−</button>
-                    <strong>{huespedes}</strong>
-                    <button type="button" onClick={() => { setTouched(false); setHuespedes(h => Math.min(posada.capacidad || 50, h + 1)) }} disabled={huespedes >= (posada.capacidad || 50)} aria-label="+">+</button>
+                    <button type="button" onClick={() => { setTouched(false); setAdultos(h => Math.max(1, h - 1)) }} disabled={adultos <= 1} aria-label="-">−</button>
+                    <strong>{adultos}</strong>
+                    <button type="button" onClick={() => { setTouched(false); setAdultos(h => h + 1) }} disabled={huespedes >= (posada.capacidad || 50)} aria-label="+">+</button>
                   </div>
                 </div>
+                <div className="hab-guests">
+                  <span>{t('Niños')} <small style={{ fontWeight: 500, color: 'var(--muted)' }}>{t('0 a 17 años')}</small></span>
+                  <div className="stepper">
+                    <button type="button" onClick={() => { setTouched(false); setEdades(a => a.slice(0, -1)) }} disabled={edades.length === 0} aria-label="-">−</button>
+                    <strong>{edades.length}</strong>
+                    <button type="button" onClick={() => { setTouched(false); setEdades(a => [...a, 5]) }} disabled={edades.length >= 8 || huespedes >= (posada.capacidad || 50)} aria-label="+">+</button>
+                  </div>
+                </div>
+                {edades.length > 0 && (
+                  <div className="hab-edades">
+                    {edades.map((e, i) => (
+                      <label key={i}>{t('Niño {n}', { n: i + 1 })}
+                        <select value={e} onChange={ev => { setTouched(false); setEdades(a => a.map((x, j) => j === i ? Number(ev.target.value) : x)) }}>
+                          {Array.from({ length: 18 }, (_, a) => <option key={a} value={a}>{a === 0 ? t('menos de 1 año') : t(a === 1 ? '{n} año' : '{n} años', { n: a })}</option>)}
+                        </select>
+                      </label>
+                    ))}
+                  </div>
+                )}
+                {reglasNinos.length > 0 && <div className="hab-reglas">👶 {reglasNinos.join(' · ')}</div>}
+                {faltaMin && <div className="hab-reglas" style={{ color: '#B42318', fontWeight: 700 }}>{t('En {x} la estadía mínima es de {n} noches.', { x: faltaMin.nombre, n: faltaMin.min })}</div>}
                 {!offers ? <div className="hab-empty">{t('Cargando…')}</div> : offers.length === 0 ? (
                   <div className="hab-empty">{t('Esta posada aún no tiene habitaciones cargadas.')}</div>
                 ) : (
@@ -432,7 +467,7 @@ function ReservarContent() {
                         <div className="hab-info">
                           <div className="hab-name">{x.nombre}</div>
                           <div className="hab-meta">${x.precio} {t(extraUnidad(x.unidad).label)}{x.desc ? ` · ${x.desc}` : ''}</div>
-                          {q > 0 && noches > 0 && <div className="hab-left">+ ${extraTotal(x, huespedes, noches, q)} {t('en total')}</div>}
+                          {q > 0 && noches > 0 && <div className="hab-left">+ ${Math.round(extraTotal(x, pago, noches, q) * 100) / 100} {t('en total')}</div>}
                         </div>
                         <span />
                         {x.unidad === 'unidad' ? (
@@ -479,7 +514,7 @@ function ReservarContent() {
                   </div>
                 )}
                 {error && <div className="error-banner ui-appear" role="alert" style={{ marginBottom: '1rem' }}>{error}</div>}
-                <button type="submit" className="btn-confirmar" aria-busy={submitting} disabled={!llegada || !salida || noches < 1 || submitting || !!fechasOcupadas || chosen.length === 0 || faltaCupo}>
+                <button type="submit" className="btn-confirmar" aria-busy={submitting} disabled={!llegada || !salida || noches < 1 || submitting || !!fechasOcupadas || chosen.length === 0 || faltaCupo || !!faltaMin}>
                   {submitting
                     ? <span style={{ display: 'inline-flex', alignItems: 'center', gap: '.55rem' }}><span className="btn-spinner" aria-hidden="true" />{t('Enviando solicitud…')}</span>
                     : t('Continuar al pago')}
@@ -514,9 +549,10 @@ function ReservarContent() {
                       ))}
                       {agrupado && chosen.length > 0 && <div className="resumen-linea"><span>{t('Alojamiento')} · ${porNoche} × {t(noches>1?'{n} noches':'{n} noche', { n: noches })}</span><span>${porNoche * noches}</span></div>}
                       {noches > 0 && nSolas > 0 && <div className="resumen-linea"><span>{t('Incluye suplemento por viajar solo: {n} × ${s} × {x}', { n: nSolas, s: suplemento, x: t(noches > 1 ? '{n} noches' : '{n} noche', { n: noches }) })}</span><span>${nSolas * suplemento * noches}</span></div>}
+                      {noches > 0 && estadia.temporadas.map(x => <div className="resumen-linea" key={x.nombre + x.pct} style={{ color: x.monto > 0 ? '#B54708' : '#067647', fontWeight: 700 }}><span>{temporadaLabel(x, t)}</span><span>{x.monto > 0 ? '+' : '−'}${Math.abs(x.monto)}</span></div>)}
                       {noches > 0 && estadia.descuentos.map(d => <div className="resumen-linea" key={d.tipo} style={{ color: '#067647', fontWeight: 700 }}><span>{descuentoLabel(d, t)}</span><span>−${d.monto}</span></div>)}
                       {exChosen.map(e => <div className="resumen-linea" key={e.x.id}><span>{e.x.nombre}{e.x.unidad === 'unidad' ? ` × ${e.qty}` : ''}</span><span>${e.total}</span></div>)}
-                      <div className="resumen-linea"><span>{t('{n} huéspedes', { n: huespedes })}</span><span /></div>
+                      <div className="resumen-linea"><span>{edades.length ? `${t(adultos === 1 ? '{n} adulto' : '{n} adultos', { n: adultos })} · ${t(edades.length === 1 ? '{n} niño' : '{n} niños', { n: edades.length })}` : t('{n} huéspedes', { n: totalPers })}</span><span /></div>
                       {promo && total > 0 && <div className="resumen-linea" style={{ color: '#067647', fontWeight: 700 }}><span>{t('Descuento de bienvenida ({p}%)', { p: 5 })}</span><span>−${welcomeDiscount(total)}</span></div>}
                       <div className="resumen-total"><span>{t("Total")}</span><span>${promo ? Math.round((total - welcomeDiscount(total)) * 100) / 100 : total}</span></div>
                     </>
