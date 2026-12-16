@@ -365,6 +365,8 @@ export const posadaRooms = pgTable('posada_rooms', {
   housekeeping: text('housekeeping').notNull().default('limpia'), // limpia | sucia | revisar | fuera_servicio
   tipo: text('tipo'), // individual | doble | matrimonial | triple | cuadruple | familiar | suite | cabana | null (estándar)
   precio: integer('precio'), // USD por noche; null = precio base de la posada
+  // Precio si la ocupan menos personas (cobro por habitación): { "2": 60, "3": 80 }. null = siempre el mismo.
+  porOcupacion: json('por_ocupacion').$type<Record<string, number>>(),
 })
 
 // Pagos de una reserva (de RESER-VE o manual). Los reporta el huésped o los anota el posadero.

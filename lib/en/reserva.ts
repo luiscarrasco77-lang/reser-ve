@@ -173,4 +173,7 @@ export const reserva: Record<string, string> = {
   "Podrás valorar tu estancia después de tu fecha de salida.": "You can review your stay after your check-out date.",
   "Si viajas solo en una habitación para 2 o más: +${s} por noche.": "If you travel alone in a room for 2 or more: +${s} per night.",
   "Incluye suplemento por viajar solo: {n} × ${s} × {x}": "Includes single-traveler supplement: {n} × ${s} × {x}",
+  "{a}–{b} personas": "{a}–{b} guests",
+  "{n} persona": "{n} guest",
+  "{n} personas": "{n} guests",
 }

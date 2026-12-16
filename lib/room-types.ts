@@ -26,9 +26,51 @@ export type RoomOffer = {
   precio: number     // USD por noche
   total: number      // habitaciones de este tipo
   libres: number     // libres en las fechas pedidas
+  porOcupacion?: PorOcupacion | null // precio si la ocupan menos personas (solo cobro por habitación)
 }
 
-export const offerKey = (tipo: string, capacity: number, precio: number) => `${tipo}|${capacity}|${precio}`
+// ─── Precio según cuántas personas ocupan la habitación ───────────────────────
+// Ej.: una cuádruple a $100 que con 2 personas cuesta $60 y con 3, $80 → { "2": 60, "3": 80 }.
+// La clave es el máximo de personas de ese precio: "2" vale para 1 o 2 personas. Llena = precio base.
+export type PorOcupacion = Record<string, number>
+
+// Limpia lo que manda el posadero: solo claves 1..capacidad-1 con precio entre 1 y el precio base.
+export function parsePorOcupacion(v: unknown, capacity: number, precio: number): PorOcupacion | null {
+  if (!v || typeof v !== 'object' || capacity < 2) return null
+  const out: PorOcupacion = {}
+  for (const [k, raw] of Object.entries(v as Record<string, unknown>)) {
+    const n = parseInt(k), x = Math.round(Number(raw))
+    if (n >= 1 && n < capacity && x >= 1 && x < precio) out[String(n)] = x
+  }
+  return Object.keys(out).length ? out : null
+}
+
+// Precio por noche de una habitación ocupada por `n` personas.
+export function precioOcupada(precio: number, capacity: number, map: PorOcupacion | null | undefined, n: number): number {
+  if (!map || n >= capacity) return precio
+  const ks = Object.keys(map).map(Number).filter(k => k >= n).sort((a, b) => a - b)
+  return ks.length ? map[String(ks[0])] : precio
+}
+
+// Para mostrar: [{ hasta, desdeN, precio }] de menos a más personas, terminando en la capacidad.
+export function tramosOcupacion(precio: number, capacity: number, map: PorOcupacion | null | undefined) {
+  const ks = Object.keys(map ?? {}).map(Number).filter(k => k >= 1 && k < capacity).sort((a, b) => a - b)
+  if (!ks.length) return []
+  const out: { desde: number; hasta: number; precio: number }[] = []
+  let from = 1
+  for (const k of ks) { out.push({ desde: from, hasta: k, precio: map![String(k)] }); from = k + 1 }
+  out.push({ desde: from, hasta: capacity, precio })
+  return out
+}
+export const tramoLabel = (x: { desde: number; hasta: number }) => x.desde === x.hasta ? `${x.hasta} ${x.hasta === 1 ? 'persona' : 'personas'}` : `${x.desde}–${x.hasta} personas`
+// Precio más bajo posible de una habitación (para el "desde").
+export const precioMinimo = (o: { precio: number; porOcupacion?: PorOcupacion | null }) => Math.min(o.precio, ...Object.values(o.porOcupacion ?? {}))
+
+const ocupKey = (m?: PorOcupacion | null) => m ? Object.keys(m).map(Number).sort((a, b) => a - b).map(k => `${k}:${m[String(k)]}`).join(',') : ''
+export const offerKey = (tipo: string, capacity: number, precio: number, porOcupacion?: PorOcupacion | null) => {
+  const o = ocupKey(porOcupacion)
+  return `${tipo}|${capacity}|${precio}${o ? `|${o}` : ''}`
+}
 
 // "Posada entera": una opción especial que reserva todas las habitaciones a un precio fijo por noche.
 // No se mezcla con habitaciones sueltas y no entra en la sugerencia automática.
@@ -37,7 +79,7 @@ export const isEntera = (o: { tipo?: string; key?: string }) => o.tipo === ENTER
 
 // Combinación más barata que aloja a `guests` personas (a igual precio, la de menos habitaciones).
 // Devuelve { key: cantidad } o null si no cabe nadie.
-export function bestCombo(offers: Pick<RoomOffer, 'key' | 'capacity' | 'precio' | 'libres'>[], guests: number, maxRooms?: number): Record<string, number> | null {
+export function bestCombo(offers: (Pick<RoomOffer, 'key' | 'capacity' | 'precio' | 'libres'> & { porOcupacion?: PorOcupacion | null })[], guests: number, maxRooms?: number): Record<string, number> | null {
   const G = Math.max(1, guests)
   type S = { cost: number; rooms: number; pick: Record<string, number> } | null
   let dp: S[] = Array.from({ length: G + 1 }, (_, c) => c === 0 ? { cost: 0, rooms: 0, pick: {} } : null)
@@ -49,9 +91,12 @@ export function bestCombo(offers: Pick<RoomOffer, 'key' | 'capacity' | 'precio' 
       for (let c = 0; c <= G; c++) {
         const cur = dp[c]
         if (!cur || (maxRooms && cur.rooms >= maxRooms)) continue
-        const to = Math.min(G, c + o.capacity)
-        const cand: S = { cost: cur.cost + o.precio, rooms: cur.rooms + 1, pick: { ...cur.pick, [o.key]: (cur.pick[o.key] ?? 0) + 1 } }
-        if (better(cand, next[to])) next[to] = cand
+        // Con precio por ocupación, la habitación puede ir con menos personas y costar menos.
+        for (let n = o.porOcupacion ? 1 : o.capacity; n <= o.capacity; n++) {
+          const to = Math.min(G, c + n)
+          const cand: S = { cost: cur.cost + precioOcupada(o.precio, o.capacity, o.porOcupacion, n), rooms: cur.rooms + 1, pick: { ...cur.pick, [o.key]: (cur.pick[o.key] ?? 0) + 1 } }
+          if (better(cand, next[to])) next[to] = cand
+        }
       }
       dp = next
     }
@@ -64,7 +109,10 @@ export function bestCombo(offers: Pick<RoomOffer, 'key' | 'capacity' | 'precio' 
 // Modo "persona": el precio de cada habitación es por persona y noche; cada habitación
 // reservada cuenta al menos 1 persona y el resto de huéspedes llena primero las más baratas.
 export type PrecioModo = 'habitacion' | 'persona'
-export type Chosen = { key: string; precio: number; capacity: number; qty: number }
+export type Chosen = { key: string; precio: number; capacity: number; qty: number; porOcupacion?: PorOcupacion | null }
+
+// ¿El precio depende de cuántas personas van? (cobro por habitación con precios por ocupación)
+export const usaOcupacion = (chosen: Chosen[], modo: PrecioModo) => modo === 'habitacion' && chosen.some(c => c.qty > 0 && c.key !== ENTERA && c.porOcupacion && Object.keys(c.porOcupacion).length)
 
 // Reparto de huéspedes: cada habitación reservada cuenta al menos 1 persona y el resto llena
 // primero las más baratas.
@@ -86,16 +134,41 @@ export function nightlyPrice(chosen: Chosen[], guests: number, modo: PrecioModo,
   // La posada entera tiene un precio fijo por noche, sea cual sea el modo.
   const entera = chosen.find(c => c.key === ENTERA && c.qty > 0)
   if (entera) return entera.precio
-  if (modo !== 'persona') return chosen.reduce((n, c) => n + c.qty * c.precio, 0)
+  if (modo !== 'persona') {
+    if (!usaOcupacion(chosen, modo)) return chosen.reduce((n, c) => n + c.qty * c.precio, 0)
+    return repartoOcupacion(chosen, guests).cost
+  }
   const units = fillUnits(chosen, guests)
   const sup = Math.max(0, suplemento) * soloRooms(chosen, guests, modo)
   return units.reduce((n, u) => n + u.occ * u.precio, 0) + sup
 }
 
+// Reparto más barato de los huéspedes entre las habitaciones elegidas (cada una con al menos 1
+// persona), cuando el precio depende de cuántas la ocupan. Programación dinámica: pocas habitaciones.
+export function repartoOcupacion(chosen: Chosen[], guests: number) {
+  const units = chosen.flatMap(c => Array.from({ length: c.qty }, () => c))
+  const G = Math.max(guests, units.length)
+  let dp: (number | null)[] = Array.from({ length: G + 1 }, (_, g) => g === 0 ? 0 : null)
+  for (const u of units) {
+    const next: (number | null)[] = Array(G + 1).fill(null)
+    for (let g = 0; g <= G; g++) {
+      if (dp[g] == null) continue
+      for (let n = 1; n <= u.capacity && g + n <= G; n++) {
+        const c = dp[g]! + precioOcupada(u.precio, u.capacity, u.porOcupacion, n)
+        if (next[g + n] == null || c < next[g + n]!) next[g + n] = c
+      }
+    }
+    dp = next
+  }
+  // Si sobran plazas (más huéspedes que capacidad), cada habitación va llena.
+  const full = units.reduce((n, u) => n + u.precio, 0)
+  return { cost: dp[G] ?? full }
+}
+
 // Combinación sugerida según el modo (en "persona" se compara el costo de llenar cada habitación).
 export function suggest(offers: RoomOffer[], guests: number, modo: PrecioModo) {
   const rooms = offers.filter(o => !isEntera(o))
-  const adj = modo === 'persona' ? rooms.map(o => ({ ...o, precio: o.precio * o.capacity })) : rooms
+  const adj = modo === 'persona' ? rooms.map(o => ({ ...o, precio: o.precio * o.capacity, porOcupacion: null })) : rooms
   return bestCombo(adj, guests)
 }
 

@@ -12,7 +12,7 @@ import FavoriteButton from '@/components/FavoriteButton'
 import { SITE_URL } from '@/lib/constants'
 import { ratingText } from '@/lib/rating'
 import { PAGO_PUBLICO } from '@/lib/payments-client'
-import { isEntera, extraUnidad, nightlyPrice, soloRooms, suggest, type Extra, type PrecioModo, type RoomOffer } from '@/lib/room-types'
+import { isEntera, extraUnidad, nightlyPrice, precioMinimo, soloRooms, suggest, tramosOcupacion, usaOcupacion, type Extra, type PrecioModo, type RoomOffer } from '@/lib/room-types'
 import { useLang } from '@/components/LangProvider'
 import { useWelcomePromo } from '@/components/useWelcomePromo'
 import PoliticasFicha from '@/components/PoliticasFicha'
@@ -111,7 +111,10 @@ export default function FichaPosada({ initial = null }: { initial?: Record<strin
 
   const combo = offers && offers.length ? suggest(offers, huespedes, modo) : null
   const comboLines = combo ? (offers ?? []).filter(o => combo[o.key]).map(o => ({ o, qty: combo[o.key] })) : []
-  const comboChosen = comboLines.map(c => ({ key: c.o.key, precio: c.o.precio, capacity: c.o.capacity, qty: c.qty }))
+  const comboChosen = comboLines.map(c => ({ key: c.o.key, precio: c.o.precio, capacity: c.o.capacity, qty: c.qty, porOcupacion: c.o.porOcupacion }))
+  // Precio por ocupación: el total depende de cuántos van, así que se muestra junto (como por persona).
+  const agrupado = modo === 'persona' || usaOcupacion(comboChosen, modo)
+  const tramoTxt = (x: { desde: number; hasta: number }) => x.desde === x.hasta ? t(x.hasta === 1 ? '{n} persona' : '{n} personas', { n: x.hasta }) : t('{a}–{b} personas', { a: x.desde, b: x.hasta })
   const porNoche = nightlyPrice(comboChosen, huespedes, modo, suplemento)
   // Habitaciones para 2+ que ocupa 1 sola persona: llevan el suplemento individual de la posada.
   const nSolas = suplemento > 0 ? soloRooms(comboChosen, huespedes, modo) : 0
@@ -119,7 +122,7 @@ export default function FichaPosada({ initial = null }: { initial?: Record<strin
   const nRooms = comboLines.reduce((n, c) => n + c.qty, 0)
   // "Desde": el precio más bajo de una habitación (la posada entera no cuenta).
   const roomOnly = (offers ?? []).filter(o => !isEntera(o))
-  const desde = roomOnly.length ? Math.min(...roomOnly.map(o => o.precio)) : null
+  const desde = roomOnly.length ? Math.min(...roomOnly.map(o => precioMinimo(o))) : null
   // Con fechas y huéspedes: precio total de la estadía (como Airbnb/Booking), con el 5% si le toca.
   const conTotal = noches > 0 && porNoche > 0
   const estadia = conTotal ? precioEstadia(porNoche, fechaEntrada, noches, ofertas) : null
@@ -440,9 +443,10 @@ export default function FichaPosada({ initial = null }: { initial?: Record<strin
                     <div>
                       <div className="hab-n">{t(o.label)} <span className="hab-x">× {o.total}</span></div>
                       <div className="hab-d">{t(o.capacity === 1 ? 'Para {n} persona' : 'Para {n} personas', { n: o.capacity })}{o.camas ? ` · ${t(o.camas)}` : ''}</div>
+                      {tramosOcupacion(o.precio, o.capacity, o.porOcupacion).length > 0 && <div className="hab-d">{tramosOcupacion(o.precio, o.capacity, o.porOcupacion).map(x => `${tramoTxt(x)}: $${x.precio}`).join(' · ')}</div>}
                       {fechaEntrada && fechaSalida && <div className={`hab-l${o.libres ? '' : ' no'}`}>{o.libres ? t('{n} disponibles', { n: o.libres }) : t('No disponible en tus fechas')}</div>}
                     </div>
-                    <div className="hab-p">${o.precio}<span>{unidadPrecio}</span></div>
+                    <div className="hab-p">{o.porOcupacion ? <span style={{ marginRight: '.25rem' }}>{t('desde')}</span> : null}${precioMinimo(o)}<span>{unidadPrecio}</span></div>
                   </div>
                 ))}
               </div>
@@ -558,11 +562,11 @@ export default function FichaPosada({ initial = null }: { initial?: Record<strin
                 <div className="booking-desglose ui-appear">
                   {comboLines.map(c => (
                     <div className="booking-linea" key={c.o.key}>
-                      <span>{c.qty} × {t(c.o.label)}{modo === 'persona' ? '' : ` · $${c.o.precio}`} × {t(noches > 1 ? '{n} noches' : '{n} noche', { n: noches })}</span>
-                      <span>{modo === 'persona' ? '' : `$${c.qty * c.o.precio * noches}`}</span>
+                      <span>{c.qty} × {t(c.o.label)}{agrupado ? '' : ` · $${c.o.precio}`} × {t(noches > 1 ? '{n} noches' : '{n} noche', { n: noches })}</span>
+                      <span>{agrupado ? '' : `$${c.qty * c.o.precio * noches}`}</span>
                     </div>
                   ))}
-                  {modo === 'persona' && (
+                  {agrupado && (
                     <div className="booking-linea"><span>{t(huespedes === 1 ? '{n} persona' : '{n} personas', { n: huespedes })} × {t(noches > 1 ? '{n} noches' : '{n} noche', { n: noches })}</span><span>{usd((porNoche - nSolas * suplemento) * noches)}</span></div>
                   )}
                   {nSolas > 0 && (

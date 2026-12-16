@@ -8,7 +8,7 @@ import { METHODS } from '@/lib/payments-client'
 import PosadaSearch from '@/components/PosadaSearch'
 
 // ─── Tipos (espejo de lib/pms.ts) ─────────────────────────────────────────────
-export type Room = { id: number; name: string; capacity: number; sort: number; housekeeping: string; tipo?: string | null; precio?: number | null }
+export type Room = { id: number; name: string; capacity: number; sort: number; housekeeping: string; tipo?: string | null; precio?: number | null; porOcupacion?: Record<string, number> | null }
 export type Res = {
   key: string; kind: 'reserve' | 'manual' | 'ical' | 'cierre'; id: number; code: string | null
   start: string; end: string; nights: number; rooms: number; roomIds: number[]

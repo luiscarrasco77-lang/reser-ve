@@ -5,9 +5,9 @@ import OfertasEditor from '@/components/pms/OfertasEditor'
 import type { Ofertas } from '@/lib/ofertas'
 import DashboardNav from '@/components/DashboardNav'
 import { PmsStyles, PosadaPicker, usePms } from '@/components/pms/shared'
-import { EXTRA_UNIDADES, ROOM_TIPOS, extraUnidad, roomTipo, type Extra } from '@/lib/room-types'
+import { EXTRA_UNIDADES, ROOM_TIPOS, extraUnidad, roomTipo, tramoLabel, tramosOcupacion, type Extra, type PorOcupacion } from '@/lib/room-types'
 
-type Row = { id?: number; name: string; capacity: number; tipo: string; precio: number }
+type Row = { id?: number; name: string; capacity: number; tipo: string; precio: number; porOcupacion?: PorOcupacion | null }
 
 function HabitacionesInner() {
   const { data, setPosada, reload } = usePms()
@@ -22,10 +22,13 @@ function HabitacionesInner() {
   const [entera, setEntera] = useState(false)
   const [enteraPrecio, setEnteraPrecio] = useState(0)
   const [ofertas, setOfertas] = useState<Ofertas>({})
+  // Precio según cuántas personas ocupan la habitación (solo cobro por habitación).
+  const [ocup, setOcup] = useState(false)
   const base = data?.posada?.precio ?? 0
   useEffect(() => {
     if (!data) return
-    setRows(data.rooms.map(r => ({ id: r.id, name: r.name, capacity: r.capacity, tipo: r.tipo || 'estandar', precio: r.precio ?? data.posada?.precio ?? 0 })))
+    setRows(data.rooms.map(r => ({ id: r.id, name: r.name, capacity: r.capacity, tipo: r.tipo || 'estandar', precio: r.precio ?? data.posada?.precio ?? 0, porOcupacion: r.porOcupacion ?? null })))
+    setOcup(data.rooms.some(r => r.porOcupacion && Object.keys(r.porOcupacion).length > 0))
     setAdd(a => ({ ...a, precio: a.precio || data.posada?.precio || 0 }))
     setModo(data.posada?.precioModo === 'persona' ? 'persona' : 'habitacion')
     setSuplemento(Number(data.posada?.suplementoIndividual) || 0)
@@ -37,18 +40,19 @@ function HabitacionesInner() {
 
   // Resumen por tipo, como lo verá el huésped.
   const resumen = useMemo(() => {
-    const m = new Map<string, { label: string; capacity: number; precio: number; n: number }>()
+    const m = new Map<string, { label: string; capacity: number; precio: number; n: number; tramos: ReturnType<typeof tramosOcupacion> }>()
     for (const r of rows) {
-      const k = `${r.tipo}|${r.capacity}|${r.precio}`
-      const x = m.get(k) ?? { label: roomTipo(r.tipo).label, capacity: r.capacity, precio: r.precio, n: 0 }
+      const po = ocup && modo === 'habitacion' ? r.porOcupacion : null
+      const k = `${r.tipo}|${r.capacity}|${r.precio}|${JSON.stringify(po ?? {})}`
+      const x = m.get(k) ?? { label: roomTipo(r.tipo).label, capacity: r.capacity, precio: r.precio, n: 0, tramos: tramosOcupacion(r.precio, r.capacity, po) }
       x.n++; m.set(k, x)
     }
     return [...m.values()].sort((a, b) => a.precio - b.precio)
-  }, [rows])
+  }, [rows, ocup, modo])
 
   async function save() {
     setBusy(true); setMsg('')
-    const r = await fetch('/api/host/rooms', { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ posada: data!.posada!.slug, rooms: rows, precioModo: modo, suplementoIndividual: modo === 'persona' && suplemento > 0 ? suplemento : null, extras, enteraPrecio: entera && enteraPrecio > 0 ? enteraPrecio : null, ofertas }) })
+    const r = await fetch('/api/host/rooms', { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ posada: data!.posada!.slug, rooms: rows.map(r => ({ ...r, porOcupacion: ocup && modo === 'habitacion' ? r.porOcupacion : null })), precioModo: modo, suplementoIndividual: modo === 'persona' && suplemento > 0 ? suplemento : null, extras, enteraPrecio: entera && enteraPrecio > 0 ? enteraPrecio : null, ofertas }) })
     const d = await r.json().catch(() => ({}))
     setBusy(false)
     setMsg(r.ok ? `✓ Guardado: ${d.habitaciones} ${d.habitaciones === 1 ? 'habitación' : 'habitaciones'} para ${d.capacidad} personas, desde $${d.precio} ${modo === 'persona' ? 'por persona y noche' : 'la noche'}.` : d.error ?? 'No se pudo guardar')
@@ -59,6 +63,14 @@ function HabitacionesInner() {
   const dobles = rows.filter(r => r.capacity === 2 && r.precio > 0).length ? rows.filter(r => r.capacity === 2 && r.precio > 0) : rows.filter(r => r.capacity >= 2 && r.precio > 0)
   const ejemploPrecio = dobles.length ? Math.min(...dobles.map(r => r.precio)) : 0
   const set = (i: number, v: Partial<Row>) => setRows(rs => rs.map((x, j) => j === i ? { ...x, ...v } : x))
+  // Precio de la habitación i cuando la ocupan n personas (vacío = el de la siguiente ocupación).
+  const setOc = (i: number, n: number, v: number) => setRows(rs => rs.map((x, j) => {
+    if (j !== i) return x
+    const m = { ...(x.porOcupacion ?? {}) }
+    if (v > 0) m[String(n)] = v; else delete m[String(n)]
+    return { ...x, porOcupacion: Object.keys(m).length ? m : null }
+  }))
+  const copyOc = (i: number) => setRows(rs => rs.map(x => x.tipo === rs[i].tipo && x.capacity === rs[i].capacity ? { ...x, porOcupacion: rs[i].porOcupacion ? { ...rs[i].porOcupacion } : null } : x))
   const move = (i: number, d: number) => setRows(rs => { const c = [...rs]; const [x] = c.splice(i, 1); c.splice(i + d, 0, x); return c })
   function addRooms() {
     const t = roomTipo(add.tipo)
@@ -131,6 +143,10 @@ function HabitacionesInner() {
         .hb-ex-desc{grid-column:1/-1}
         .hb-ex-quick{display:flex;flex-wrap:wrap;gap:.4rem;margin-top:.75rem;align-items:center}
         @media(max-width:640px){.hb-ex-row{grid-template-columns:minmax(0,1fr) 80px auto}.hb-ex-row select{grid-column:1/-1;grid-row:2}}
+        .hb-oc{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:.45rem .7rem;align-items:flex-end;background:#FBF6EE;border-radius:10px;padding:.55rem .7rem;margin:.1rem 0 .2rem}
+        .hb-oc label{display:flex;flex-direction:column;gap:.2rem;font-size:.72rem;font-weight:700;color:#1A2B4C}
+        .hb-oc input{width:84px}
+        .hb-oc-t{width:100%;font-size:.76rem;font-weight:700;color:#5E6A7D}
         .hb-head{font-size:0.74rem;letter-spacing:0;color:#5E6A7D;font-weight:700;border-bottom:1px solid rgba(26,43,76,.12)}
         .hb-btns{display:flex;gap:.25rem}
         .hb-add{display:flex;flex-wrap:wrap;gap:.6rem;align-items:flex-end;background:#FBF6EE;border-radius:10px;padding:.9rem;margin-bottom:1rem}
@@ -165,6 +181,14 @@ function HabitacionesInner() {
                   : 'Déjalo vacío si no cobras recargo. Las habitaciones individuales nunca llevan suplemento.'}</small>
               </div>
             )}
+            {modo === 'habitacion' && (
+              <div className="hb-entera">
+                <label className="hb-entera-toggle">
+                  <input type="checkbox" checked={ocup} onChange={e => setOcup(e.target.checked)} />
+                  <span><strong>El precio cambia según cuántas personas la ocupan</strong><small>Por ejemplo, una habitación para 4 que cobras como matrimonial si van 2, como triple si van 3 y como cuádruple si van 4. Debajo de cada habitación pones cuánto cuesta con menos personas.</small></span>
+                </label>
+              </div>
+            )}
             <div className="hb-entera">
               <label className="hb-entera-toggle">
                 <input type="checkbox" checked={entera} onChange={e => { setEntera(e.target.checked); if (e.target.checked && !enteraPrecio) setEnteraPrecio(rows.reduce((s, r) => s + r.precio, 0)) }} />
@@ -197,7 +221,7 @@ function HabitacionesInner() {
 
             {resumen.length > 0 && (
               <div className="hb-sum">
-                {resumen.map((x, i) => <span key={i} className="hb-pill"><b>{x.n} × {x.label}</b> · {x.capacity} pers. · ${x.precio}/{modo === 'persona' ? 'persona/noche' : 'noche'}</span>)}
+                {resumen.map((x, i) => <span key={i} className="hb-pill"><b>{x.n} × {x.label}</b> · {x.capacity} pers. · {x.tramos.length ? x.tramos.map(tr => `${tramoLabel(tr)} $${tr.precio}`).join(' · ') : `$${x.precio}/${modo === 'persona' ? 'persona/noche' : 'noche'}`}</span>)}
               </div>
             )}
 
@@ -216,6 +240,21 @@ function HabitacionesInner() {
                   <button className="pms-chip" disabled={i === rows.length - 1} onClick={() => move(i, 1)} title="Bajar">↓</button>
                   <button className="pms-chip" disabled={rows.length <= 1} onClick={() => setRows(rs => rs.filter((_, j) => j !== i))} title="Quitar" style={{ color: '#B42318' }}>✕</button>
                 </span>
+                {ocup && modo === 'habitacion' && r.capacity >= 2 && (
+                  <div className="hb-oc">
+                    <span className="hb-oc-t">Si van menos personas:</span>
+                    {Array.from({ length: r.capacity - 1 }, (_, k) => k + 1).map(n => (
+                      <label key={n}>{n} {n === 1 ? 'persona' : 'personas'}
+                        <input className="pms-in" type="number" min={1} max={Math.max(1, r.precio - 1)} placeholder={`$${r.precio}`} value={r.porOcupacion?.[String(n)] || ''} onChange={e => setOc(i, n, parseInt(e.target.value) || 0)} />
+                      </label>
+                    ))}
+                    <label>{r.capacity} personas<input className="pms-in" disabled value={`$${r.precio}`} /></label>
+                    {rows.filter(x => x.tipo === r.tipo && x.capacity === r.capacity).length > 1 && (
+                      <button className="pms-chip" onClick={() => copyOc(i)}>Usar en todas las {roomTipo(r.tipo).label}</button>
+                    )}
+                    {r.porOcupacion && Object.values(r.porOcupacion).some(v => v >= r.precio) && <small style={{ color: '#B42318', width: '100%' }}>Con menos personas el precio debe ser menor que ${r.precio}.</small>}
+                  </div>
+                )}
               </div>
             ))}
             <div className="pms-actions">

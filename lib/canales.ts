@@ -4,7 +4,7 @@ import { getDb } from './db'
 import { calendarFeeds, posadaRooms, posadas } from './db/schema'
 import { addDays } from './availability'
 import { getRooms, listReservations, type Reservation, type Room } from './pms'
-import { ENTERA, offerKey, roomTipo, type RoomOffer } from './room-types'
+import { ENTERA, offerKey, parsePorOcupacion, roomTipo, type RoomOffer } from './room-types'
 
 // ─── Canales (gestor de canales por iCal) ──────────────────────────────────────
 // Cada "conexión" une un anuncio de Booking/Airbnb/Expedia/Google con una o varias
@@ -41,8 +41,9 @@ export async function roomOffers(p: P & { precio: number; enteraPrecio?: number 
   for (const r of rooms) {
     const t = roomTipo(r.tipo)
     const precio = r.precio ?? p.precio
-    const key = offerKey(t.key, r.capacity, precio)
-    const o = map.get(key) ?? { key, tipo: t.key, label: t.label, camas: t.camas, capacity: r.capacity, precio, total: 0, libres: 0, freeIds: [] }
+    const porOcupacion = parsePorOcupacion(r.porOcupacion, r.capacity, precio)
+    const key = offerKey(t.key, r.capacity, precio, porOcupacion)
+    const o = map.get(key) ?? { key, tipo: t.key, label: t.label, camas: t.camas, capacity: r.capacity, precio, porOcupacion, total: 0, libres: 0, freeIds: [] }
     o.total++
     if (free.has(r.id)) { o.libres++; o.freeIds.push(r.id) }
     map.set(key, o)

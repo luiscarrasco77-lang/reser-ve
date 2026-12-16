@@ -180,7 +180,7 @@ export async function POST(req: NextRequest) {
 
   // Precio calculado en el servidor: noches × precio de cada habitación elegida.
   // El viajero paga solo eso; la comisión la asume la posada (no se cobra al cliente).
-  const perNight = nightlyPrice(chosen.map(c => ({ key: c.o!.key, precio: c.o!.precio, capacity: c.o!.capacity, qty: c.qty })), guests, modo, posada.suplementoIndividual ?? 0)
+  const perNight = nightlyPrice(chosen.map(c => ({ key: c.o!.key, precio: c.o!.precio, capacity: c.o!.capacity, qty: c.qty, porOcupacion: c.o!.porOcupacion })), guests, modo, posada.suplementoIndividual ?? 0)
   const roomSelection = chosen.map(c => ({ tipo: c.o!.tipo, label: c.o!.label, qty: c.qty, precio: c.o!.precio, capacity: c.o!.capacity }))
   // Servicios adicionales elegidos (desayuno, traslado…), con el precio de la posada.
   const catalog = (posada.extras as Extra[]) ?? []
