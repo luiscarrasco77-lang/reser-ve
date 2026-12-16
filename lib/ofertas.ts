@@ -99,11 +99,17 @@ export function plazas(adultos: number, edades: number[], n?: Ninos | null): num
 export function pesoPago(adultos: number, edades: number[], n?: Ninos | null): number {
   return Math.round((adultos + edades.reduce((s, e) => s + pesoNino(e, n), 0)) * 100) / 100
 }
-export function ninosTexto(n: Ninos | null | undefined, t: T): string[] {
+// `soloServicios`: cobro por habitación o casa completa: el descuento no rebaja el alojamiento,
+// solo los servicios por persona (desayuno, tours…).
+export function ninosTexto(n: Ninos | null | undefined, t: T, soloServicios = false): string[] {
   if (!n) return []
   const out: string[] = []
-  if (n.gratisHasta != null) out.push(n.gratisHasta === 0 ? t('Bebés menores de 1 año: gratis') : t('Niños de 0 a {e} años: gratis', { e: n.gratisHasta }))
-  if (n.descHasta != null && n.descPct) out.push(n.descPct >= 100 ? t('Niños hasta {e} años: gratis', { e: n.descHasta }) : t('Niños hasta {e} años: −{pct}%', { e: n.descHasta, pct: n.descPct }))
+  if (n.gratisHasta != null && soloServicios && !n.sinCama) out.push(t('Niños de 0 a {e} años: gratis en servicios por persona', { e: n.gratisHasta }))
+  else if (n.gratisHasta != null) out.push(n.gratisHasta === 0 ? t('Bebés menores de 1 año: gratis') : t('Niños de 0 a {e} años: gratis', { e: n.gratisHasta }))
+  if (n.descHasta != null && n.descPct) {
+    if (soloServicios) out.push(t('Niños hasta {e} años: −{pct}% en servicios por persona', { e: n.descHasta, pct: n.descPct }))
+    else out.push(n.descPct >= 100 ? t('Niños hasta {e} años: gratis', { e: n.descHasta }) : t('Niños hasta {e} años: −{pct}%', { e: n.descHasta, pct: n.descPct }))
+  }
   if (n.sinCama && n.gratisHasta != null) out.push(t('Los que no pagan comparten cama con sus padres'))
   return out
 }

@@ -15,7 +15,7 @@ import { PAGO_PUBLICO } from '@/lib/payments-client'
 export async function GET(req: NextRequest) {
   const { searchParams } = req.nextUrl
   const destino = searchParams.get('destino') || ''
-  const precioMax = parseInt(searchParams.get('precioMax') || '999')
+  const precioMax = searchParams.get('precioMax') ? parseInt(searchParams.get('precioMax')!) : Infinity
   const metodoPago = searchParams.get('metodoPago') || ''
 
   // Fallback to hardcoded data if no DATABASE_URL
@@ -47,6 +47,8 @@ export async function GET(req: NextRequest) {
       destinoSlug: p.destinoSlug,
       tipo: p.tipo,
       precio: p.precio,
+      precioModo: p.precioModo === 'persona' ? 'persona' : 'habitacion',
+      alojamiento: p.alojamiento === 'casa' ? 'casa' : 'posada',
       habitaciones: p.habitaciones,
       capacidad: p.capacidad,
       rating: p.rating ?? 0,

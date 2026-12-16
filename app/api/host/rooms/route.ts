@@ -18,6 +18,9 @@ export async function PUT(req: NextRequest) {
       tipo: ROOM_TIPOS.some(t => t.key === r?.tipo) ? String(r.tipo) : 'estandar', precio: Math.min(10000, Math.max(1, parseInt(r?.precio) || p.precio)), porOcupacion: r?.porOcupacion as unknown }))
     .map((r: any) => ({ ...r, porOcupacion: parsePorOcupacion(r.porOcupacion, r.capacity, r.precio) }))
   if (list.length === 0) return NextResponse.json({ error: 'Debe haber al menos una habitación' }, { status: 400 })
+  const precioModo = body.precioModo === 'persona' ? 'persona' : 'habitacion'
+  // El precio por ocupación solo aplica al cobro por habitación (por persona ya depende de cuántos van).
+  if (precioModo === 'persona') for (const r of list) r.porOcupacion = null
   const db = getDb()
   const keepIds = list.filter((r: any) => r.id).map((r: any) => r.id as number)
   // Quita las que ya no están (las reservas que las tenían asignadas quedan "sin asignar").
@@ -28,9 +31,6 @@ export async function PUT(req: NextRequest) {
     if (r.id && own.has(r.id)) await db.update(posadaRooms).set({ name: r.name, capacity: r.capacity, sort: r.sort, tipo: r.tipo, precio: r.precio, porOcupacion: r.porOcupacion }).where(eq(posadaRooms.id, r.id))
     else await db.insert(posadaRooms).values({ posadaId: p.id, name: r.name, capacity: r.capacity, sort: r.sort, tipo: r.tipo, precio: r.precio, porOcupacion: r.porOcupacion })
   }
-  const precioModo = body.precioModo === 'persona' ? 'persona' : 'habitacion'
-  // El precio por ocupación solo aplica al cobro por habitación (por persona ya depende de cuántos van).
-  if (precioModo === 'persona') for (const r of list) r.porOcupacion = null
   const capacidad = list.reduce((s: number, r: any) => s + r.capacity, 0)
   const precio = Math.min(...list.map((r: any) => precioMinimo(r)))
   // Suplemento individual (USD/noche); vacío o 0 = no se cobra. Solo tiene sentido por persona.

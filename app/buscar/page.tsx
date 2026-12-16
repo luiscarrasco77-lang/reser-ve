@@ -271,13 +271,13 @@ function PosadaDrawer({ posada, onClose }: { posada: Posada; onClose: ()=>void }
             <div className="drw-meta">
               <span className="drw-rnum">{ratingText(posada.rating, posada.reviews, false, t, posada.isDemo)}</span>
               <span style={{color:'var(--muted)'}}>·</span>
-              <span className="drw-rooms">{t('{n} hab.',{n:posada.habitaciones})}</span>
+              <span className="drw-rooms">{posada.alojamiento === 'casa' ? t('Casa completa') : t('{n} hab.',{n:posada.habitaciones})}</span>
             </div>
           </div>
           <div className="drw-price-block">
             {dto && <span className="drw-old">${posada.precio}</span>}
             <span className="drw-price">{fmtUsd(dto ? conDescuento(posada.precio, promo!.pct) : posada.precio)}</span>
-            <span className="drw-unit">{t('/noche')}</span>
+            <span className="drw-unit">{posada.precioModo === 'persona' ? t('/persona') : t('/noche')}</span>
             {dto && <span className="promo-pill">−{promo!.pct}%</span>}
           </div>
         </div>
@@ -486,6 +486,20 @@ function BuscarContent() {
       .slice(0,4)
       .map(l=>({ label:l.nombre, sub:l.region, lat:l.lat, lng:l.lng, isStatic:true }))
 
+    // 1b) Destinos con posadas publicadas (ej. "Chichi" → Chichiriviche), con el centro de sus posadas.
+    const norm = (x: string) => x.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase()
+    const byDest = new Map<string, { n: number; lat: number; lng: number; count: number }>()
+    for (const p of allPosadas) {
+      if (!p.destino || !norm(p.destino).includes(norm(q))) continue
+      const d = byDest.get(p.destino) ?? { n: 0, lat: 0, lng: 0, count: 0 }
+      d.lat += p.lat; d.lng += p.lng; d.count++; byDest.set(p.destino, d)
+    }
+    const destMatches = [...byDest.entries()]
+      .filter(([nombre]) => !staticMatches.some(s => norm(s.label) === norm(nombre)))
+      .slice(0, 3)
+      .map(([nombre, d]) => ({ label: nombre, sub: `${d.count} ${d.count === 1 ? 'posada' : 'posadas'}`, lat: d.lat / d.count, lng: d.lng / d.count, isStatic: true }))
+    staticMatches.unshift(...destMatches)
+
     // 2) Region matches
     const regionMatches = findRegionsByQuery(q)
       .slice(0, 3)
@@ -512,7 +526,7 @@ function BuscarContent() {
       setSuggestions([...regionMatches, ...staticMatches].slice(0, 8))
     }
     setSugLoading(false)
-  }, [])
+  }, [allPosadas])
 
   useEffect(()=>{
     if (nomTimer.current) clearTimeout(nomTimer.current)
@@ -566,7 +580,7 @@ function BuscarContent() {
   // Stable opts reference — only recalculate when search params actually change
   // This breaks the infinite re-render loop caused by searchPosadas returning a new array every render
   const searchResults = useMemo(
-    () => searchPosadas(allPosadas, { query, metodoPago, precioMax, sort, overrideLat, overrideLng, overrideName, regionId }),
+    () => searchPosadas(allPosadas, { query, metodoPago, precioMax: precioMax >= 200 ? Infinity : precioMax, sort, overrideLat, overrideLng, overrideName, regionId }),
     [allPosadas, query, metodoPago, precioMax, sort, overrideLat, overrideLng, overrideName, regionId] // eslint-disable-line react-hooks/exhaustive-deps
   )
 
@@ -579,13 +593,13 @@ function BuscarContent() {
     const inSearch = new Set(searchResults.map(r => r.posada.slug))
     const extra = allPosadas
       .filter(p => viewportSlugs.includes(p.slug) && !inSearch.has(p.slug))
-      .filter(p => p.precio <= precioMax)
+      .filter(p => precioMax >= 200 || p.precio <= precioMax)
       .filter(p => !metodoPago || PAGO_PUBLICO.some(m => m.toLowerCase().includes(metodoPago.toLowerCase())))
       .map(p => ({ posada: p, distanceKm: null as number | null, isProximity: true }))
     return [...searchResults, ...extra]
   }, [searchResults, viewportSlugs, allPosadas, precioMax, metodoPago]) // eslint-disable-line react-hooks/exhaustive-deps
 
-  const isProximity = results.some(r=>r.isProximity)
+  const isProximity = searchResults.length > 0 && searchResults.every(r=>r.isProximity)
   const resolvedLoc = overrideName || (query ? resolveLocation(query)?.location.nombre : undefined)
 
   return (
@@ -716,6 +730,7 @@ function BuscarContent() {
         .m-tab{padding:0.52rem 1.15rem;border-radius:999px;font-size:0.81rem;font-weight:600;font-family:inherit;border:none;cursor:pointer;transition:transform 0.18s var(--ease-out),background-color 0.18s ease,color 0.18s ease,border-color 0.18s ease,box-shadow 0.18s ease,opacity 0.18s ease;color:rgba(255,255,255,0.52);background:transparent;display:flex;align-items:center;gap:0.3rem;}
         .m-tab.on{background:white;color:var(--indigo);}
         @media(max-width:860px){.m-tabs{display:flex;}}
+        @media(max-width:767px){.m-tabs{bottom:calc(76px + env(safe-area-inset-bottom));}}
         /* Price */
         .price-box{background:white;border:1.5px solid var(--line);border-radius:10px;padding:0.88rem 1.1rem;margin-bottom:1rem;}
         .price-row{display:flex;align-items:center;justify-content:space-between;margin-bottom:0.52rem;}
@@ -996,7 +1011,7 @@ function BuscarContent() {
           <div className="price-box">
             <div className="price-row">
               <span className="price-lbl">{t("Precio máximo / noche")}</span>
-              <span className="price-val">${precioMax} <small>USD</small></span>
+              <span className="price-val">{precioMax >= 200 ? t('Sin límite') : <>${precioMax} <small>USD</small></>}</span>
             </div>
             <div className="sl-wrap">
               <div className="sl-track"/>
@@ -1068,7 +1083,7 @@ function BuscarContent() {
                       <div className="c-price">
                         {promo?.eligible && <span className="c-old">${p.precio}</span>}
                         <b>{fmtUsd(promo?.eligible ? conDescuento(p.precio, promo.pct) : p.precio)}</b>
-                        <span className="c-unit">{t('/noche')}</span>
+                        <span className="c-unit">{p.precioModo === 'persona' ? t('/persona') : t('/noche')}</span>
                       </div>
                       <span className="c-cta">{t("Ver detalles")} <i aria-hidden>→</i></span>
                     </div>

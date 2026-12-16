@@ -331,7 +331,7 @@ export default async function DestinoPage({
         <div className="stats">
           <div className="stat-card">
             <div className="stat-n">{posadas.length}</div>
-            <div className="stat-l">{t("posadas disponibles")}</div>
+            <div className="stat-l">{t(posadas.length === 1 ? "posada disponible" : "posadas disponibles")}</div>
           </div>
           <div className="stat-card">
             <div className={`stat-n${Number(avgRating) >= 4.5 ? ' cacao' : ''}`}>{avgRating ? `★ ${avgRating}` : t('Nuevo')}</div>

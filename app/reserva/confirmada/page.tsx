@@ -182,8 +182,10 @@ function ConfirmadaContent() {
               <div className="card-header-title">{t("Detalle del pago")}</div>
             </div>
             <div className="card-body">
+              {/* El alojamiento se muestra como lo calculó el servidor (temporadas, ofertas, niños, ocupación):
+                  total menos servicios. Las habitaciones van sin precio unitario para que todo sume. */}
               {Array.isArray(b.roomSelection) && b.roomSelection.length > 0
-                ? b.roomSelection.map((r: any, i: number) => <div className="linea" key={i}><span>{r.qty} × {t(r.label)} · ${r.precio} × {t(noches>1?'{n} noches':'{n} noche', { n: noches })}</span><span>${r.qty * r.precio * noches}</span></div>)
+                ? <div className="linea"><span>{b.roomSelection.map((r: any) => `${r.qty} × ${t(r.label)}`).join(' + ')} · {t(noches>1?'{n} noches':'{n} noche', { n: noches })}</span><span>${Math.round((total - (Array.isArray(b.extrasSelection) ? b.extrasSelection.reduce((n: number, e: any) => n + (Number(e.total) || 0), 0) : 0)) * 100) / 100}</span></div>
                 : <div className="linea"><span>${precio} × {t(noches>1?'{n} noches':'{n} noche', { n: noches })}</span><span>${subtotal}</span></div>}
               {Array.isArray(b.extrasSelection) && b.extrasSelection.map((e: any, i: number) => <div className="linea" key={`x${i}`}><span>{e.nombre}{e.unidad === 'unidad' ? ` × ${e.qty}` : ''}</span><span>${e.total}</span></div>)}
               <div className="linea-total"><span>{t("Total")}</span><span>${total}</span></div>

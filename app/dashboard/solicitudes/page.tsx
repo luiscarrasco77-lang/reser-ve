@@ -327,7 +327,7 @@ export default function ReservasPage() {
                         {b.roomSelection && b.roomSelection.length > 0 && (
                           <div className="expand-field">
                             <label>Habitaciones</label>
-                            <span>{b.roomSelection.map(r => `${r.qty} × ${r.label} ($${r.precio}/noche)`).join(' + ')}</span>
+                            <span>{b.roomSelection.map(r => `${r.qty} × ${r.label}`).join(' + ')}</span>
                           </div>
                         )}
                         {b.extrasSelection && b.extrasSelection.length > 0 && (

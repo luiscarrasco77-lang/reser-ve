@@ -5,6 +5,7 @@ export type Posada = {
   destinoSlug: string
   tipo: string
   precio: number
+  precioModo?: 'habitacion' | 'persona'
   habitaciones: number
   capacidad: number
   rating: number

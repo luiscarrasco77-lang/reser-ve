@@ -115,7 +115,12 @@ export default function FichaPosada({ initial = null }: { initial?: Record<strin
   const totalPers = adultos + edades.length
   const huespedes = plazas(adultos, edades, ofertas?.ninos)
   const pago = pesoPago(adultos, edades, ofertas?.ninos)
-  const reglasNinos = ninosTexto(ofertas?.ninos, t)
+  const reglasNinos = ninosTexto(ofertas?.ninos, t, modo !== 'persona')
+  // «Solo adultos» en las normas: no se ofrecen niños.
+  const soloAdultos = posada.politicas.some(p => /solo adultos/i.test(p))
+  const hoy = new Date(Date.now() - 4 * 3600_000).toISOString().slice(0, 10)
+  const fechasMal = !!fechaEntrada && !!fechaSalida && fechaSalida <= fechaEntrada
+  const fechaPasada = !!fechaEntrada && fechaEntrada < hoy
   const temps = temporadasTexto(ofertas, t)
   const faltaMin = noches > 0 ? minNochesFalla(fechaEntrada, noches, ofertas) : null
   const combo = offers && offers.length ? suggest(offers, huespedes, modo) : null
@@ -133,9 +138,10 @@ export default function FichaPosada({ initial = null }: { initial?: Record<strin
   const roomOnly = (offers ?? []).filter(o => !isEntera(o))
   const desde = roomOnly.length ? Math.min(...roomOnly.map(o => precioMinimo(o))) : null
   // Con fechas y huéspedes: precio total de la estadía (como Airbnb/Booking), con el 5% si le toca.
-  const conTotal = noches > 0 && porNoche > 0
+  const conTotal = noches > 0 && porNoche > 0 && !fechaPasada
   const estadia = conTotal ? precioEstadia(porNoche, fechaEntrada, noches, ofertas) : null
-  const subtotal = estadia ? estadia.total : 0
+  // Igual que el servidor: el total de la estadía se redondea a dólares enteros.
+  const subtotal = estadia ? Math.round(estadia.total) : 0
   const dtoBienvenida = conTotal && promo?.eligible ? Math.round(subtotal * promo.pct) / 100 : 0
   const total = Math.round((subtotal - dtoBienvenida) * 100) / 100
   const usd = (n: number) => `$${Number.isInteger(n) ? n : n.toFixed(2)}`
@@ -335,7 +341,8 @@ export default function FichaPosada({ initial = null }: { initial?: Record<strin
         .booking-reglas{font-size:.74rem;color:var(--muted);line-height:1.5;margin:-.5rem 0 1rem;display:flex;flex-direction:column;gap:.2rem}
         .booking-huespedes select{background:transparent;border:none;outline:none;font-family:var(--font-jakarta),'Plus Jakarta Sans',sans-serif;font-size:0.85rem;color:var(--text);width:100%;font-weight:500;}
         .btn-reservar{width:100%;padding:1.1rem;background:var(--cacao);color:white;font-size:0.9rem;font-weight:700;border:none;border-radius:8px;cursor:pointer;font-family:var(--font-jakarta),'Plus Jakarta Sans',sans-serif;box-shadow:none;transition:transform 0.22s var(--ease-out),background-color 0.22s ease,color 0.22s ease,border-color 0.22s ease,box-shadow 0.22s ease,opacity 0.22s ease;margin-bottom:0.65rem;display:flex;align-items:center;justify-content:center;gap:0.5rem;}
-        @media(hover:hover) and (pointer:fine){ .btn-reservar:hover{background:var(--cacao-dark);transform:translateY(-1px);} }
+        .btn-reservar:disabled{opacity:.45;cursor:not-allowed;transform:none}
+        @media(hover:hover) and (pointer:fine){ .btn-reservar:not(:disabled):hover{background:var(--cacao-dark);transform:translateY(-1px);} }
         .btn-reservar-arrow{margin-left:auto;font-size:1rem;}
         .btn-protegida{display:flex;align-items:center;justify-content:center;gap:0.4rem;font-size:0.72rem;color:var(--muted);margin-bottom:0.75rem;line-height:1.5;}
         .btn-whatsapp{width:100%;padding:0.85rem;background:transparent;border:1px solid var(--line);color:var(--indigo);font-size:0.82rem;font-weight:600;border-radius:8px;cursor:pointer;font-family:var(--font-jakarta),'Plus Jakarta Sans',sans-serif;transition:transform 0.22s var(--ease-out),background-color 0.22s ease,color 0.22s ease,border-color 0.22s ease,box-shadow 0.22s ease,opacity 0.22s ease;}
@@ -505,7 +512,7 @@ export default function FichaPosada({ initial = null }: { initial?: Record<strin
               </div>
             </div>
             </>)}
-            {posada.politicas.length > 0 && <div className="section-label">{t("Políticas de la posada")}</div>}
+            {posada.politicas.length > 0 && <div className="section-label">{t(posada.alojamiento === 'casa' ? 'Normas de la casa' : 'Políticas de la posada')}</div>}
             <PoliticasFicha politicas={posada.politicas} />
             {!isDemo && posada.reseñas.length > 0 && (
               <>
@@ -548,11 +555,11 @@ export default function FichaPosada({ initial = null }: { initial?: Record<strin
                 <div className="booking-row">
                   <div className="booking-field">
                     <label>{t("Llegada")}</label>
-                    <DateInput value={fechaEntrada} onChange={setFechaEntrada} aria-label={t('Llegada')} />
+                    <DateInput value={fechaEntrada} min={hoy} onChange={setFechaEntrada} aria-label={t('Llegada')} />
                   </div>
                   <div className="booking-field">
                     <label>{t("Salida")}</label>
-                    <DateInput value={fechaSalida} min={fechaEntrada || undefined} onChange={setFechaSalida} aria-label={t('Salida')} />
+                    <DateInput value={fechaSalida} min={fechaEntrada || hoy} onChange={setFechaSalida} aria-label={t('Salida')} />
                   </div>
                 </div>
               </div>
@@ -563,12 +570,13 @@ export default function FichaPosada({ initial = null }: { initial?: Record<strin
                     {Array.from({ length: Math.max(1, Math.min(30, posada.capacidad || 6)) }, (_, i) => i + 1).map(n => <option key={n} value={n}>{n}</option>)}
                   </select>
                 </div>
-                <div>
+                {!soloAdultos && <div>
                   <label>{t('Niños')}</label>
                   <select value={edades.length} onChange={e => { const n = Number(e.target.value); setEdades(a => n > a.length ? [...a, ...Array(n - a.length).fill(5)] : a.slice(0, n)) }}>
                     {Array.from({ length: 9 }, (_, n) => <option key={n} value={n}>{n}</option>)}
                   </select>
-                </div>
+                </div>}
+                {soloAdultos && <div><label>{t('Niños')}</label><span style={{ fontSize: '.8rem', color: 'var(--muted)' }}>{t('Solo adultos')}</span></div>}
               </div>
               {edades.length > 0 && (
                 <div className="booking-edades">
@@ -586,6 +594,7 @@ export default function FichaPosada({ initial = null }: { initial?: Record<strin
                   {temps.length > 0 && <div>📅 {temps.join(' · ')}</div>}
                 </div>
               )}
+              {(fechasMal || fechaPasada) && <div className="booking-rooms" style={{ color: '#B42318' }}>{fechasMal ? t('La salida debe ser después de la llegada.') : t('La llegada no puede ser una fecha pasada.')}</div>}
               {faltaMin && <div className="booking-rooms" style={{ color: '#B42318' }}>{t('En {x} la estadía mínima es de {n} noches.', { x: faltaMin.nombre, n: faltaMin.min })}</div>}
               {comboLines.length > 0 && (
                 <div className="booking-rooms">
@@ -596,7 +605,9 @@ export default function FichaPosada({ initial = null }: { initial?: Record<strin
                 </div>
               )}
               {offers && offers.length > 0 && !combo && (
-                <div className="booking-rooms" style={{ color: '#B42318' }}>{t('No quedan habitaciones para {n} huéspedes en esas fechas.', { n: totalPers })}</div>
+                <div className="booking-rooms" style={{ color: '#B42318' }}>{huespedes > posada.capacidad
+                  ? t('Esta posada admite hasta {n} personas.', { n: posada.capacidad })
+                  : t('No quedan habitaciones para {n} huéspedes en esas fechas.', { n: totalPers })}</div>
               )}
               {noches > 0 && comboLines.length > 0 && (
                 <div className="booking-desglose ui-appear">
@@ -607,7 +618,7 @@ export default function FichaPosada({ initial = null }: { initial?: Record<strin
                     </div>
                   ))}
                   {agrupado && (
-                    <div className="booking-linea"><span>{t(totalPers === 1 ? '{n} persona' : '{n} personas', { n: totalPers })} × {t(noches > 1 ? '{n} noches' : '{n} noche', { n: noches })}</span><span>{usd((porNoche - nSolas * suplemento) * noches)}</span></div>
+                    <div className="booking-linea"><span>{modo === 'persona' ? t(totalPers === 1 ? '{n} persona' : '{n} personas', { n: totalPers }) : t('Alojamiento')} × {t(noches > 1 ? '{n} noches' : '{n} noche', { n: noches })}</span><span>{usd((porNoche - nSolas * suplemento) * noches)}</span></div>
                   )}
                   {nSolas > 0 && (
                     <div className="booking-linea"><span>{t('Incluye suplemento por viajar solo: {n} × ${s} × {x}', { n: nSolas, s: suplemento, x: t(noches > 1 ? '{n} noches' : '{n} noche', { n: noches }) })}</span><span>{usd(nSolas * suplemento * noches)}</span></div>
@@ -625,7 +636,7 @@ export default function FichaPosada({ initial = null }: { initial?: Record<strin
                     <span>{t("Total")}</span>
                     <span>{usd(total)}</span>
                   </div>
-                  <p style={{ fontSize: '.7rem', color: 'var(--muted)', marginTop: '.4rem' }}>{t(totalPers === 1 ? 'La opción más económica para 1 huésped. Puedes cambiar las habitaciones en el siguiente paso.' : 'La opción más económica para {n} huéspedes. Puedes cambiar las habitaciones en el siguiente paso.', { n: totalPers })}</p>
+                  {posada.alojamiento !== 'casa' && <p style={{ fontSize: '.7rem', color: 'var(--muted)', marginTop: '.4rem' }}>{t(totalPers === 1 ? 'La opción más económica para 1 huésped. Puedes cambiar las habitaciones en el siguiente paso.' : 'La opción más económica para {n} huéspedes. Puedes cambiar las habitaciones en el siguiente paso.', { n: totalPers })}</p>}
                 </div>
               )}
               {isDemo ? (
@@ -635,7 +646,7 @@ export default function FichaPosada({ initial = null }: { initial?: Record<strin
                   <a href="/buscar">{t('Ver posadas')} →</a>
                 </div>
               ) : bookingsOpen ? (<>
-              <button className="btn-reservar" onClick={handleReservar}>
+              <button className="btn-reservar" onClick={handleReservar} disabled={!!faltaMin || fechasMal || fechaPasada}>
                 <span>{noches > 0 ? t(noches > 1 ? 'Reservar · {n} noches' : 'Reservar · {n} noche', { n: noches }) : t('Reservar ahora')}</span>
                 <span className="btn-reservar-arrow">→</span>
               </button>

@@ -106,7 +106,7 @@ export type SearchOptions = {
 
 // ─── Main search function ────────────────────────────────────────────────────
 export function searchPosadas(posadas: Posada[], opts: SearchOptions): SearchResult[] {
-  const { query = '', metodoPago = '', precioMax = 999, sort = 'rating' } = opts
+  const { query = '', metodoPago = '', precioMax = Infinity, sort = 'rating' } = opts
 
   // If a regionId is provided, pre-filter posadas to that region
   const activePosadas = opts.regionId ? filterPosadasByRegion(posadas, opts.regionId) : posadas

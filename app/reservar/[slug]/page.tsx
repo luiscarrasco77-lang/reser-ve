@@ -136,7 +136,8 @@ function ReservarContent() {
   // El viajero paga solo alojamiento + extras; la comisión la asume la posada.
   const estadia = precioEstadia(porNoche, llegada, noches, ofertas)
   const faltaMin = noches > 0 ? minNochesFalla(llegada, noches, ofertas) : null
-  const reglasNinos = ninosTexto(ofertas?.ninos, t)
+  const reglasNinos = ninosTexto(ofertas?.ninos, t, modo !== 'persona')
+  const soloAdultos = !!posada?.politicas?.some((p: string) => /solo adultos/i.test(p))
   const total = Math.round(estadia.total + totalExtras)
   const unidadPrecio = modo === 'persona' ? t('por persona / noche') : t('por noche')
   const sinCupo = !!offers && offers.length > 0 && llegada && salida && offers.every(o => o.libres === 0)
@@ -384,14 +385,14 @@ function ReservarContent() {
                     <button type="button" onClick={() => { setTouched(false); setAdultos(h => h + 1) }} disabled={huespedes >= (posada.capacidad || 50)} aria-label="+">+</button>
                   </div>
                 </div>
-                <div className="hab-guests">
+                {!soloAdultos && <div className="hab-guests">
                   <span>{t('Niños')} <small style={{ fontWeight: 500, color: 'var(--muted)' }}>{t('0 a 17 años')}</small></span>
                   <div className="stepper">
                     <button type="button" onClick={() => { setTouched(false); setEdades(a => a.slice(0, -1)) }} disabled={edades.length === 0} aria-label="-">−</button>
                     <strong>{edades.length}</strong>
                     <button type="button" onClick={() => { setTouched(false); setEdades(a => [...a, 5]) }} disabled={edades.length >= 8 || huespedes >= (posada.capacidad || 50)} aria-label="+">+</button>
                   </div>
-                </div>
+                </div>}
                 {edades.length > 0 && (
                   <div className="hab-edades">
                     {edades.map((e, i) => (
