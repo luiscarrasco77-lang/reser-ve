@@ -14,6 +14,7 @@ import { ratingText } from '@/lib/rating'
 import { PAGO_PUBLICO } from '@/lib/payments-client'
 import { isEntera, extraUnidad, nightlyPrice, precioMinimo, soloRooms, suggest, tramosOcupacion, usaOcupacion, type Extra, type PrecioModo, type RoomOffer } from '@/lib/room-types'
 import { useLang } from '@/components/LangProvider'
+import MapaFicha from '@/components/MapaFicha'
 import { useWelcomePromo } from '@/components/useWelcomePromo'
 import PoliticasFicha from '@/components/PoliticasFicha'
 import { descuentoLabel, hasOfertas, minNochesFalla, ninosTexto, ofertasTexto, pesoPago, plazas, precioEstadia, temporadaLabel, temporadasTexto, type Ofertas } from '@/lib/ofertas'
@@ -512,6 +513,12 @@ export default function FichaPosada({ initial = null }: { initial?: Record<strin
               </div>
             </div>
             </>)}
+            {!isDemo && Number.isFinite(posada.lat) && Number.isFinite(posada.lng) && (posada.lat !== 0 || posada.lng !== 0) && (
+              <>
+                <div className="section-label">{t('Ubicación')}</div>
+                <MapaFicha lat={posada.lat} lng={posada.lng} lugar={posada.destino} />
+              </>
+            )}
             {posada.politicas.length > 0 && <div className="section-label">{t(posada.alojamiento === 'casa' ? 'Normas de la casa' : 'Políticas de la posada')}</div>}
             <PoliticasFicha politicas={posada.politicas} />
             {!isDemo && posada.reseñas.length > 0 && (

@@ -91,7 +91,7 @@ export default async function RootLayout({
               {
                 '@context': 'https://schema.org', '@type': 'Organization',
                 name: 'RESER-VE', url: 'https://reser-ve.com', logo: 'https://reser-ve.com/logo-512.png',
-                email: 'hola@reser-ve.com', sameAs: ['https://www.instagram.com/doslocosdeviaje/'],
+                email: 'hola@reser-ve.com', sameAs: ['https://www.instagram.com/reserve.venezuela/'],
               },
               {
                 '@context': 'https://schema.org', '@type': 'WebSite',

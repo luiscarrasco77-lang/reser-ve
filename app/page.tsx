@@ -1509,7 +1509,7 @@ export default function Home() {
           <div className="footer-col">
             <h4>{t('Contacto')}</h4>
             <a href="mailto:hola@reser-ve.com">hola@reser-ve.com</a>
-            <a href="https://www.instagram.com/doslocosdeviaje/" target="_blank" rel="noopener noreferrer">Instagram</a>
+            <a href="https://www.instagram.com/reserve.venezuela/" target="_blank" rel="noopener noreferrer">Instagram</a>
             <a href="/faq">{t('Centro de ayuda')}</a>
           </div>
         </div>

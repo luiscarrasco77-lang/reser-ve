@@ -207,4 +207,10 @@ export const reserva: Record<string, string> = {
   "/persona": "/person",
   "Niños hasta {e} años: −{pct}% en servicios por persona": "Children up to {e}: −{pct}% on per-person extras",
   "Niños de 0 a {e} años: gratis en servicios por persona": "Children 0 to {e}: free on per-person extras",
+  "Ubicación": "Location",
+  "Mapa de la zona de {x}": "Map of the area of {x}",
+  "Zona aproximada. La dirección exacta te la damos al confirmar la reserva.": "Approximate area. You'll get the exact address when your booking is confirmed.",
+  "Usa Ctrl + rueda para acercar el mapa": "Use Ctrl + scroll to zoom the map",
+  "Usa ⌘ + rueda para acercar el mapa": "Use ⌘ + scroll to zoom the map",
+  "Usa dos dedos para mover el mapa": "Use two fingers to move the map",
 }
