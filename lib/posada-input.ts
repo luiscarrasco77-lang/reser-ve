@@ -1,5 +1,6 @@
 import { cancelPolicyError, missingInList } from './policies'
 import { DESTINOS } from './destinos-form'
+import { ordenarNombre } from './nombre-posada'
 // Validación y lista blanca de campos de una posada (alta y edición por el posadero).
 // Nunca incluye status, hostId, rating, reviews ni slug.
 
@@ -38,7 +39,7 @@ export function parsePosadaInput(body: any, partial = false): Result {
   const has = (k: string) => body[k] !== undefined
 
   if (!partial || has('nombre')) {
-    const v = String(body.nombre ?? '').trim()
+    const v = ordenarNombre(String(body.nombre ?? ''))
     if (!v) return { ok: false, error: 'El nombre es obligatorio' }
     d.nombre = v.slice(0, 120)
   }
