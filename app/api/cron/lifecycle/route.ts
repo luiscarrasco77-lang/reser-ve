@@ -1,13 +1,12 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { getDb } from '@/lib/db'
-import { bookings, posadas, users } from '@/lib/db/schema'
-import { emailGuestBookingCancelled } from '@/lib/email'
+import { bookings } from '@/lib/db/schema'
 import { syncAllFeeds } from '@/lib/availability'
 import { expireUnpaid } from '@/lib/payments'
-import { eq } from 'drizzle-orm'
+import { and, eq, lt } from 'drizzle-orm'
 
 // Cron de ciclo de vida de reservas (configurado en vercel.json):
-//  1. Cancela solicitudes "pendientes" sin respuesta en >24h.
+//  1. Cancela solicitudes sin respuesta de la posada y aceptadas sin pagar (lib/payments).
 //  2. Marca como "completadas" las confirmadas cuyo check-out ya pasó.
 // Protegido con CRON_SECRET (Vercel envía Authorization: Bearer <CRON_SECRET>).
 export async function GET(req: NextRequest) {
@@ -19,44 +18,17 @@ export async function GET(req: NextRequest) {
   if (!process.env.DATABASE_URL) return NextResponse.json({ ok: true, skipped: 'no-db' })
 
   const db = getDb()
-  const now = Date.now()
-  const today = new Date().toISOString().slice(0, 10) // YYYY-MM-DD
+  const today = new Date(Date.now() - 4 * 3600_000).toISOString().slice(0, 10) // YYYY-MM-DD en Venezuela
 
-  const all = await db.select().from(bookings)
+  // 1. Vencimientos: sin respuesta de la posada, o aceptadas sin pagar (avisa por correo).
+  const expired = await expireUnpaid().catch(() => 0)
 
-  let expired = 0
-  let completed = 0
-
-  for (const b of all) {
-    // 1. Pendiente por más de 24h → cancelada
-    if (b.status === 'pending' && now - new Date(b.createdAt).getTime() > 24 * 60 * 60 * 1000) {
-      await db.update(bookings)
-        .set({ status: 'cancelled', hostNotes: 'Cancelada automáticamente: el posadero no respondió en 24h.', updatedAt: new Date() })
-        .where(eq(bookings.id, b.id))
-      expired++
-      // Avisa al viajero.
-      const [guest] = await db.select({ email: users.email, name: users.name }).from(users).where(eq(users.id, b.guestId))
-      const [p] = await db.select({ nombre: posadas.nombre }).from(posadas).where(eq(posadas.id, b.posadaId))
-      if (guest && p) await emailGuestBookingCancelled({
-        guestEmail: guest.email, guestName: guest.name, posadaNombre: p.nombre, bookingCode: b.bookingCode,
-        reason: 'El posadero no respondió a tiempo (24 h). No se realizó ningún cobro.',
-      })
-      continue
-    }
-    // 2. Confirmada y ya pasó el check-out → completada
-    if (b.status === 'confirmed' && b.checkOut < today) {
-      await db.update(bookings)
-        .set({ status: 'completed', updatedAt: new Date() })
-        .where(eq(bookings.id, b.id))
-      completed++
-    }
-  }
-
-  // 3. Confirmadas sin pago dentro del plazo → canceladas (libera las fechas).
-  const unpaid = await expireUnpaid().catch(() => 0)
+  // 2. Confirmadas cuyo check-out ya pasó → completadas.
+  const done = await db.update(bookings).set({ status: 'completed', updatedAt: new Date() })
+    .where(and(eq(bookings.status, 'confirmed'), lt(bookings.checkOut, today))).returning({ id: bookings.id })
 
   // Sincroniza los calendarios externos (Booking, Airbnb…) de todas las posadas.
   const feeds = await syncAllFeeds().catch(() => ({ total: 0, ok: 0 }))
 
-  return NextResponse.json({ ok: true, expired, completed, unpaid, feeds })
+  return NextResponse.json({ ok: true, expired, completed: done.length, feeds })
 }

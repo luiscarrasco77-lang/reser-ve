@@ -336,7 +336,7 @@ export function ReservationDrawer({ data, res, onClose, onChanged }: { data: Pms
                   <div className="pms-row"><span>Resto (te lo paga a ti al llegar)</span><b>{usd(Math.round((res.totalUsd - res.depositUsd) * 100) / 100)}{data.rate ? <span className="pms-muted" style={{ fontWeight: 500 }}> · {bs((res.totalUsd - res.depositUsd) * data.rate.usd)}</span> : null}</b></div>
                   <div className="pms-row"><span>Te transfiere RESER-VE</span><b>{usd(Math.round((res.depositUsd - (res.totalUsd - (res.incomeUsd ?? 0))) * 100) / 100)}</b></div>
                 </> : <div className="pms-row"><span>Recibes tú (total − 12%)</span><b>{usd(res.incomeUsd)}</b></div>}
-                <div className="pms-row"><span>{res.depositUsd != null ? 'Anticipo' : 'Estado del pago'}</span><b style={{ color: res.paymentStatus === 'pagado' ? '#0E9F6E' : '#B54708' }}>{res.paymentStatus === 'pagado' ? 'Pagado ✓' : res.paymentStatus === 'reportado' ? 'Verificando el pago' : res.status === 'solicitud' ? 'Responde la solicitud' : 'Esperando el pago (24 h)'}</b></div>
+                <div className="pms-row"><span>{res.depositUsd != null ? 'Anticipo' : 'Estado del pago'}</span><b style={{ color: res.paymentStatus === 'pagado' ? '#0E9F6E' : '#B54708' }}>{res.paymentStatus === 'pagado' ? 'Pagado ✓' : res.paymentStatus === 'reportado' ? 'Verificando el pago' : res.status === 'solicitud' ? 'Responde la solicitud' : 'Esperando el pago (hasta 12 h)'}</b></div>
                 {res.depositUsd != null && res.paymentStatus === 'pagado' && (
                   <div style={{ background: '#FFFCF8', border: '1px dashed rgba(230,126,34,.4)', borderRadius: 12, padding: '.8rem', marginTop: '.7rem' }}>
                     <div className="pms-small" style={{ fontWeight: 800, marginBottom: '.5rem' }}>¿Te pagó el resto al llegar?</div>
@@ -348,7 +348,7 @@ export function ReservationDrawer({ data, res, onClose, onChanged }: { data: Pms
                     {(res.balanceStatus === 'no_pagado' || res.balanceStatus === 'no_show') && <div className="pms-muted pms-small" style={{ marginTop: '.5rem' }}>Lo vemos nosotros: escríbenos por Ayuda y te acompañamos.</div>}
                   </div>
                 )}
-                <div className="pms-muted pms-small" style={{ marginTop: '.5rem' }}>Te pagamos al recibir el dinero o al vencer el plazo para cancelar. Detalle en <a href="/dashboard/pagos" style={{ color: '#E67E22' }}>Pagos</a>.</div>
+                <div className="pms-muted pms-small" style={{ marginTop: '.5rem' }}>Te pagamos 24 horas después de la llegada. Detalle en <a href="/dashboard/pagos" style={{ color: '#E67E22' }}>Pagos</a>.</div>
                 {res.status === 'solicitud' && <div className="pms-actions"><a className="pms-btn" style={{ textDecoration: 'none' }} href="/dashboard/solicitudes">Responder la solicitud →</a></div>}
               </>
             )}

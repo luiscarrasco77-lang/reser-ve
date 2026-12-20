@@ -16,7 +16,7 @@ const PAYOUT = METHODS.filter(m => ['zelle', 'binance', 'pago_movil'].includes(m
 const money = (n: number) => '$' + n.toLocaleString('en-US', { maximumFractionDigits: 2 })
 
 function estado(r: Row): { l: string; c: string } {
-  if (r.status === 'cancelled' && r.paymentStatus !== 'reembolsado') return { l: 'Cancelada', c: 'gray' }
+  if (r.status === 'cancelled' && !['reembolsado', 'sin_reembolso'].includes(r.paymentStatus)) return { l: 'Cancelada', c: 'gray' }
   if (r.paymentStatus === 'reembolsado' && r.payoutStatus === 'no_aplica') return { l: 'Reembolsada al huésped', c: 'gray' }
   if (r.payoutStatus === 'pagado') return { l: 'Te pagamos', c: 'green' }
   if (r.payoutStatus === 'pendiente') return { l: `Te pagamos el ${r.payableFrom}`, c: 'orange' }
@@ -83,10 +83,10 @@ export default function PagosPosadero() {
         <h1>Cobros</h1>
         <p className="muted" style={{ margin: 0 }}>El huésped le paga la reserva a RESER-VE y nosotros te pagamos a ti, sin que tengas que perseguir a nadie.</p>
         <div className="how">
-          <div><b>1 · Confirmas</b>Aceptas la solicitud desde Reservas.</div>
-          <div><b>2 · El huésped paga</b>A RESER-VE, en 24 h. Si no paga, la reserva se libera sola.</div>
+          <div><b>1 · Aceptas</b>Respondes la solicitud en menos de 24 h.</div>
+          <div><b>2 · El huésped paga</b>A RESER-VE, en un máximo de 12 h. Si no paga, las fechas se liberan solas.</div>
           <div><b>3 · Llega tu huésped</b>La reserva ya está pagada y asegurada.</div>
-          <div><b>4 · Te pagamos</b>Al recibir el dinero (o al vencer el plazo de cancelación): lo cobrado − 12% del total.</div>
+          <div><b>4 · Te pagamos</b>24 h después de la llegada: lo cobrado − 12% del total.</div>
         </div>
         {!data ? <p className="muted">Cargando…</p> : (
           <>

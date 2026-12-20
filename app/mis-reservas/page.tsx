@@ -4,7 +4,7 @@ import { useState, useEffect } from 'react'
 import Link from 'next/link'
 import NavUser from '@/components/NavUser'
 import { useLang, useT } from '@/components/LangProvider'
-import type { Lang } from '@/lib/i18n'
+import { Dialogo, Icono, ViajeStyles, rango } from '@/components/viaje/ui'
 
 type Booking = {
   id: number; bookingCode: string; posadaId: number
@@ -14,24 +14,17 @@ type Booking = {
   paymentMethod: string | null; guestCount: number; notes: string | null
   roomSelection?: { label: string; qty: number }[]
   hostNotes: string | null; createdAt: string
-  paymentStatus?: string; payDueAt?: string | null
+  paymentStatus?: string; payDueAt?: string | null; refundPct?: number | null; cancelledBy?: string | null
 }
 
-const STATUS: Record<string, { label: string; color: string; bg: string; icon: string }> = {
-  pending:   { label: 'Pendiente de confirmación', color: '#92400e', bg: 'rgba(245,158,11,0.1)',  icon: '⏳' },
-  confirmed: { label: 'Confirmada',                color: '#047857', bg: 'rgba(16,185,129,0.1)', icon: '✓' },
-  cancelled: { label: 'Cancelada',                 color: '#b91c1c', bg: 'rgba(239,68,68,0.08)', icon: '✕' },
-  completed: { label: 'Completada',                color: '#4338ca', bg: 'rgba(99,102,241,0.1)', icon: '⭐' },
-}
-
-const MONTHS: Record<Lang, string[]> = {
-  es: ['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'],
-  en: ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'],
-}
-function fmt(d: string, lang: Lang) {
-  if (!d) return ''
-  const [y, m, day] = d.split('-')
-  return lang === 'en' ? `${MONTHS.en[+m-1]} ${+day}, ${y}` : `${day} ${MONTHS.es[+m-1]} ${y}`
+type Tono = 'espera' | 'accion' | 'bien' | 'gris'
+const STATUS: Record<string, { label: string; tono: Tono }> = {
+  pending:   { label: 'Esperando a la posada', tono: 'espera' },
+  porPagar:  { label: 'Aceptada: falta pagar', tono: 'accion' },
+  revision:  { label: 'Verificando tu pago', tono: 'espera' },
+  confirmed: { label: 'Confirmada', tono: 'bien' },
+  cancelled: { label: 'Cancelada', tono: 'gris' },
+  completed: { label: 'Completada', tono: 'gris' },
 }
 
 export default function MisReservasPage() {
@@ -40,6 +33,8 @@ export default function MisReservasPage() {
   const [loading, setLoading] = useState(true)
   const [notLoggedIn, setNotLoggedIn] = useState(false)
   const [cancelling, setCancelling] = useState<number | null>(null)
+  const [porCancelar, setPorCancelar] = useState<Booking | null>(null)
+  const [errCancel, setErrCancel] = useState('')
 
   useEffect(() => {
     fetch('/api/bookings?as=guest')
@@ -49,15 +44,19 @@ export default function MisReservasPage() {
   }, [])
 
   async function cancel(id: number) {
-    if (!confirm(t('¿Cancelar esta reserva?'))) return
-    setCancelling(id)
+    setCancelling(id); setErrCancel('')
     try {
       const res = await fetch(`/api/bookings/${id}`, {
         method: 'PATCH',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ status: 'cancelled' }),
       })
-      if (res.ok) setBookings(prev => prev.map(b => b.id === id ? { ...b, status: 'cancelled' } : b))
+      if (res.ok) {
+        setBookings(prev => prev.map(b => b.id === id ? { ...b, status: 'cancelled', cancelledBy: 'guest' } : b))
+        setPorCancelar(null)
+      } else setErrCancel(t((await res.json().catch(() => ({}))).error ?? 'No se pudo cancelar. Intenta de nuevo.'))
+    } catch {
+      setErrCancel(t('No se pudo cancelar. Intenta de nuevo.'))
     } finally {
       setCancelling(null)
     }
@@ -68,92 +67,103 @@ export default function MisReservasPage() {
 
   return (
     <>
+      <ViajeStyles />
       <style>{`
-        :root{--indigo:#1A2B4C;--cacao:#E67E22;--cacao-dark:#C96510;--sand:#FDFBF7;--muted:#5E6A7D;--line:rgba(26,43,76,0.08);}
-        *,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
-        body{font-family:var(--font-jakarta),'Plus Jakarta Sans',sans-serif;background:var(--sand);color:var(--indigo);}
-        .nav{background:white;border-bottom:1.5px solid var(--line);padding:0 2rem;height:64px;display:flex;align-items:center;justify-content:space-between;}
-        .nav-logo{font-size:1.3rem;font-weight:800;letter-spacing:-0.04em;color:var(--indigo);text-decoration:none;}
-        .nav-logo span{color:var(--cacao);}
-        .main{max-width:860px;margin:0 auto;padding:2.5rem 1.5rem 5rem;}
-        .page-title{font-size:1.8rem;font-weight:800;letter-spacing:-0.03em;margin-bottom:0.3rem;}
-        .page-sub{font-size:0.88rem;color:var(--muted);margin-bottom:2rem;}
-        .section-label{font-size:0.74rem;font-weight:700;letter-spacing:0;color:var(--cacao);margin-bottom:0.85rem;margin-top:1.75rem;display:flex;align-items:center;gap:0.5rem;}
-        .section-label::before{content:'';width:0.8rem;height:2px;background:var(--cacao);border-radius:2px;}
-        .card{background:white;border:1.5px solid var(--line);border-radius:10px;padding:1.4rem 1.5rem;margin-bottom:0.85rem;box-shadow:0 4px 16px rgba(26,43,76,0.05);display:grid;grid-template-columns:80px 1fr;gap:1.25rem;align-items:start;transition:box-shadow 0.18s;}
-        .card:hover{box-shadow:0 8px 28px rgba(26,43,76,0.09);}
-        .card-img{width:80px;height:70px;border-radius:10px;object-fit:cover;background:rgba(26,43,76,0.06);}
-        .card-img-ph{width:80px;height:70px;border-radius:10px;background:linear-gradient(135deg,rgba(26,43,76,0.07),rgba(230,126,34,0.08));display:flex;align-items:center;justify-content:center;font-size:1.6rem;}
-        .card-body{min-width:0;}
-        .card-top{display:flex;align-items:flex-start;justify-content:space-between;gap:0.5rem;margin-bottom:0.3rem;}
-        .card-nombre{font-size:0.98rem;font-weight:700;color:var(--indigo);}
-        .badge{display:inline-flex;align-items:center;gap:0.3rem;padding:0.22rem 0.6rem;border-radius:99px;font-size:0.72rem;font-weight:700;flex-shrink:0;}
-        .card-dates{font-size:0.83rem;color:var(--muted);margin-bottom:0.5rem;}
-        .card-dates strong{color:var(--indigo);}
-        .card-footer{display:flex;align-items:center;gap:1rem;flex-wrap:wrap;margin-top:0.5rem;}
-        .card-price{font-weight:800;font-size:1rem;color:var(--indigo);}
-        .card-code{font-size:0.75rem;color:var(--muted);font-variant-numeric:tabular-nums;}
-        .card-pay{font-size:0.78rem;color:var(--muted);}
-        .card-actions{display:flex;align-items:center;gap:0.5rem;margin-top:0.6rem;flex-wrap:wrap;}
-        .btn-view{font-size:0.8rem;font-weight:600;color:var(--cacao);text-decoration:none;padding:0.3rem 0;border-bottom:1px solid transparent;transition:border-color 0.18s;}
-        .btn-view:hover{border-color:var(--cacao);}
-        .btn-cancel{font-size:0.78rem;font-weight:600;color:#b91c1c;background:rgba(239,68,68,0.07);border:1px solid rgba(239,68,68,0.2);border-radius:8px;padding:0.28rem 0.75rem;cursor:pointer;font-family:inherit;transition:transform 0.18s var(--ease-out),background-color 0.18s ease,color 0.18s ease,border-color 0.18s ease,box-shadow 0.18s ease,opacity 0.18s ease;}
-        .btn-cancel:hover:not(:disabled){background:rgba(239,68,68,0.13);}
-        .btn-cancel:disabled{opacity:0.5;cursor:not-allowed;}
-        .host-note{white-space:pre-line;background:rgba(16,185,129,0.07);border-left:3px solid #10b981;border-radius:0 8px 8px 0;padding:0.6rem 0.85rem;font-size:0.8rem;color:#047857;margin-top:0.6rem;line-height:1.5;}
-        .pay-instructions{background:rgba(230,126,34,0.06);border-left:3px solid var(--cacao);border-radius:0 8px 8px 0;padding:0.6rem 0.85rem;font-size:0.8rem;color:#92400e;margin-top:0.6rem;line-height:1.5;}
-        .empty{text-align:center;padding:3.5rem 1rem;}
-        .empty-icon{font-size:2.5rem;margin-bottom:0.75rem;}
-        .empty-title{font-size:1rem;font-weight:700;margin-bottom:0.4rem;}
-        .empty-sub{font-size:0.85rem;color:var(--muted);margin-bottom:1.25rem;}
-        .btn-explore{display:inline-block;padding:0.75rem 1.5rem;background:var(--cacao);color:white;border-radius:12px;text-decoration:none;font-weight:700;font-size:0.88rem;transition:transform 0.2s var(--ease-out),background-color 0.2s ease,color 0.2s ease,border-color 0.2s ease,box-shadow 0.2s ease,opacity 0.2s ease;}
-        @media(hover:hover) and (pointer:fine){ .btn-explore:hover{background:var(--cacao-dark);transform:translateY(-1px);} }
-        .loading{text-align:center;padding:3rem;color:var(--muted);font-size:0.9rem;}
+        .mr{max-width:1000px;margin:0 auto;padding:3rem 1.5rem 7rem}
+        .mr-h2{margin:2.75rem 0 1.25rem}
+        .mr-trip{display:grid;grid-template-columns:320px minmax(0,1fr);gap:2rem;padding-bottom:2.5rem;margin-bottom:2.5rem;border-bottom:1px solid var(--ln)}
+        .mr-trip:last-child{border-bottom:none;margin-bottom:0}
+        .mr-foto{position:relative;display:block;aspect-ratio:4/3;border-radius:16px;overflow:hidden;background:var(--soft);align-self:start}
+        .mr-foto img{width:100%;height:100%;object-fit:cover;display:block}
+        .mr-pill{position:absolute;top:.85rem;left:.85rem;background:#fff;color:var(--ink);font-size:.82rem;font-weight:700;padding:.4rem .8rem;border-radius:999px;display:inline-flex;align-items:center;gap:.45rem;box-shadow:0 1px 4px rgba(26,43,76,.2)}
+        .mr-pill::before{content:'';width:8px;height:8px;border-radius:50%;background:#98A2B3}
+        .mr-pill.bien::before{background:#0E9F6E}.mr-pill.accion::before{background:var(--cacao)}.mr-pill.espera::before{background:#E5B008}
+        .mr-top{display:flex;justify-content:space-between;gap:1rem;align-items:flex-start}
+        .mr-top .vj-name{font-size:1.5rem;color:var(--ink);text-decoration:none}
+        .mr-total{font-weight:700;font-size:1.1rem;white-space:nowrap;padding-top:.3rem}
+        .mr-fechas{margin-top:.35rem;font-weight:600}
+        .mr-det{margin-top:.15rem;font-size:.95rem;line-height:1.5}
+        .mr-aviso{margin-top:1.1rem;font-size:.95rem;line-height:1.5}
+        .mr-aviso .vj-btn{margin-top:.9rem}
+        .mr-filas{list-style:none;margin-top:1.1rem;border-top:1px solid var(--ln)}
+        .mr-filas>li{border-bottom:1px solid var(--ln)}
+        .mr-fila{display:flex;align-items:center;gap:.9rem;width:100%;min-height:56px;padding:.85rem 0;background:none;border:none;color:var(--ink);font-family:inherit;font-size:.98rem;font-weight:500;text-align:left;text-decoration:none;cursor:pointer;list-style:none}
+        .mr-fila::-webkit-details-marker{display:none}
+        .mr-fila .vj-ic:last-child{margin-left:auto;color:var(--mut);transition:transform 180ms var(--ease-out)}
+        details[open]>.mr-fila .vj-ic:last-child{transform:rotate(90deg)}
+        .mr-texto{white-space:pre-line;padding:0 0 1.1rem 2.3rem;line-height:1.6;color:var(--mut);overflow-wrap:anywhere}
+        .mr-pie{display:flex;justify-content:space-between;align-items:center;gap:1rem;flex-wrap:wrap;margin-top:1.1rem;font-size:.88rem}
+        .mr-pasada{display:grid;grid-template-columns:96px minmax(0,1fr);gap:1.1rem;align-items:start;padding:1.1rem 0}
+        .mr-pasada .mr-foto{aspect-ratio:1;border-radius:12px}
+        .mr-pasada.cancelada .mr-foto img{filter:grayscale(1);opacity:.7}
+        .mr-pasada .vj-name{font-size:1.1rem;color:var(--ink);text-decoration:none}
+        .mr-acciones{display:flex;gap:1.2rem;flex-wrap:wrap;margin-top:.6rem}
+        .mr-resena{margin-top:.9rem;border:1px solid var(--ln);border-radius:14px;padding:1.1rem}
+        .mr-resena textarea{width:100%;min-height:90px;border:1px solid #B9BFCA;border-radius:10px;padding:.8rem;font-family:inherit;font-size:1rem;color:var(--ink);resize:vertical}
+        .mr-estrella{background:none;border:none;cursor:pointer;font-size:1.7rem;line-height:1;padding:.2rem;color:#D8DBE2}.mr-estrella.on{color:var(--cacao)}
+        .mr-err{color:#B42318;font-size:.92rem;margin-top:.6rem}
+        .mr-vacio{border-top:1px solid var(--ln);margin-top:1.75rem;padding-top:2.5rem;max-width:460px}
+        .mr-vacio p{margin:.5rem 0 1.5rem;line-height:1.55}
+        @media(max-width:760px){
+          .mr{padding:2rem 1.25rem 8rem}
+          .mr-trip{grid-template-columns:1fr;gap:1.1rem}
+          .mr-foto{aspect-ratio:3/2}
+          .mr-aviso .vj-btn{width:100%}
+        }
       `}</style>
 
-      <nav className="nav">
-        <a href="/" className="nav-logo">RESER<span>-VE</span></a>
+      <nav className="vj-nav">
+        <a href="/" className="vj-logo">RESER<span>-VE</span></a>
         <NavUser />
       </nav>
 
-      <main className="main">
-        <div className="page-title">{t("Mis reservas")}</div>
-        <div className="page-sub">{t("Historial de tus estadías en posadas venezolanas")}</div>
+      <main className="vj mr">
+        <h1>{t('Mis reservas')}</h1>
 
-        {loading && <div className="loading">{t("Cargando tus reservas…")}</div>}
+        {loading && <p className="vj-mut" style={{ marginTop: '1.5rem' }}>{t('Cargando tus reservas…')}</p>}
 
         {notLoggedIn && (
-          <div className="empty">
-            
-            <div className="empty-title">{t("Inicia sesión para ver tus reservas")}</div>
-            <a href="/login?callbackUrl=/mis-reservas" className="btn-explore">{t("Iniciar sesión")}</a>
+          <div className="mr-vacio">
+            <h2>{t('Inicia sesión para ver tus reservas')}</h2>
+            <p />
+            <a href="/login?callbackUrl=/mis-reservas" className="vj-btn">{t('Iniciar sesión')}</a>
           </div>
         )}
 
         {!loading && !notLoggedIn && bookings.length === 0 && (
-          <div className="empty">
-            
-            <div className="empty-title">{t("Aún no tienes reservas")}</div>
-            <div className="empty-sub">{t("Las reservas abren muy pronto. Mientras tanto, explora posadas y guarda tus favoritas")}</div>
-            <a href="/buscar" className="btn-explore">{t("Explorar posadas")}</a>
-            <a href="/favoritos" style={{ display: 'block', marginTop: '0.8rem', color: 'var(--cacao)', fontWeight: 700, fontSize: '0.86rem', textDecoration: 'none' }}>{t("Ver mis favoritas →")}</a>
+          <div className="mr-vacio">
+            <h2>{t('Aún no tienes reservas')}</h2>
+            <p className="vj-mut">{t('Las reservas abren muy pronto. Mientras tanto, explora posadas y guarda tus favoritas')}</p>
+            <a href="/buscar" className="vj-btn">{t('Explorar posadas')}</a>
+            <p style={{ marginTop: '1.2rem' }}><a href="/favoritos" className="vj-link">{t('Ver mis favoritas →')}</a></p>
           </div>
         )}
 
         {!loading && active.length > 0 && (
-          <>
-            <div className="section-label">{t('Reservas activas ({n})', { n: active.length })}</div>
-            {active.map(b => <BookingCard key={b.id} b={b} onCancel={cancel} cancelling={cancelling === b.id} />)}
-          </>
+          <section>
+            <h2 className="mr-h2">{t('Próximos viajes')}</h2>
+            {active.map(b => <BookingCard key={b.id} b={b} onCancel={() => { setErrCancel(''); setPorCancelar(b) }} />)}
+          </section>
         )}
 
         {!loading && past.length > 0 && (
-          <>
-            <div className="section-label">{t("Historial")}</div>
-            {past.map(b => <BookingCard key={b.id} b={b} onCancel={cancel} cancelling={cancelling === b.id} />)}
-          </>
+          <section>
+            <h2 className="mr-h2">{t('Viajes anteriores y cancelados')}</h2>
+            {past.map(b => <PastCard key={b.id} b={b} />)}
+          </section>
         )}
       </main>
+
+      <Dialogo abierto={!!porCancelar} onCerrar={() => setPorCancelar(null)} titulo={t(porCancelar?.status === 'pending' ? '¿Cancelar tu solicitud?' : '¿Cancelar tu reserva?')}>
+        {porCancelar && <>
+          <p>{porCancelar.refundPct == null ? t('Todavía no has pagado nada, así que no pierdes dinero. Las fechas quedarán libres para otras personas.')
+            : porCancelar.refundPct > 0 ? t('Según la política de la posada, si cancelas hoy te devolvemos el {p}% de lo que pagaste.', { p: porCancelar.refundPct })
+            : t('Según la política de la posada, a esta fecha ya no hay devolución: perderías lo que pagaste.')}</p>
+          {errCancel && <p className="mr-err" role="alert">{errCancel}</p>}
+          <button className="vj-btn dark full" disabled={cancelling !== null} aria-busy={cancelling !== null} onClick={() => cancel(porCancelar.id)}>{cancelling !== null ? t('Cancelando…') : t('Sí, cancelar')}</button>
+          <button className="vj-btn sec full" onClick={() => setPorCancelar(null)}>{t('No, mantenerla')}</button>
+        </>}
+      </Dialogo>
     </>
   )
 }
@@ -183,104 +193,110 @@ function ReviewForm({ posadaId }: { posadaId: number }) {
     finally { setBusy(false) }
   }
 
-  if (done) return <div className="host-note" style={{ marginTop: '0.6rem' }}>{t("¡Gracias por tu reseña! ⭐")}</div>
-  if (!open) {
-    return (
-      <button className="btn-cancel" style={{ color: 'var(--cacao)', background: 'rgba(230,126,34,0.08)', borderColor: 'rgba(230,126,34,0.25)' }} onClick={() => setOpen(true)}>
-        {t("⭐ Dejar una reseña")}
-      </button>
-    )
-  }
+  if (done) return <p className="vj-mut" role="status" style={{ marginTop: '.6rem' }}>{t('¡Gracias por tu reseña!')}</p>
+  if (!open) return <button className="vj-link" onClick={() => setOpen(true)}>{t('Dejar una reseña')}</button>
   return (
-    <div style={{ marginTop: '0.6rem', background: 'rgba(26,43,76,0.03)', border: '1px solid var(--line)', borderRadius: 12, padding: '0.85rem 1rem' }}>
-      <div style={{ display: 'flex', gap: '0.2rem', marginBottom: '0.5rem' }}>
+    <div className="mr-resena" style={{ flexBasis: '100%' }}>
+      <div style={{ display: 'flex', marginBottom: '.7rem' }}>
         {[1, 2, 3, 4, 5].map(n => (
-          <button key={n} onClick={() => setRating(n)} onMouseEnter={() => setHover(n)} onMouseLeave={() => setHover(0)}
-            aria-label={t('{n} estrellas', { n })}
-            style={{ background: 'none', border: 'none', cursor: 'pointer', fontSize: '1.3rem', padding: 0, color: (hover || rating) >= n ? '#E67E22' : 'rgba(26,43,76,0.2)' }}>★</button>
+          <button key={n} className={`mr-estrella${(hover || rating) >= n ? ' on' : ''}`} onClick={() => setRating(n)} onMouseEnter={() => setHover(n)} onMouseLeave={() => setHover(0)}
+            aria-label={t('{n} estrellas', { n })} aria-pressed={rating === n}>★</button>
         ))}
       </div>
-      <textarea value={texto} onChange={e => setTexto(e.target.value)} placeholder={t('¿Cómo fue tu experiencia?')}
-        style={{ width: '100%', minHeight: 70, border: '1.5px solid var(--line)', borderRadius: 10, padding: '0.6rem 0.8rem', fontFamily: 'inherit', fontSize: '0.85rem', resize: 'vertical', outline: 'none' }} />
-      {error && <div style={{ color: '#dc2626', fontSize: '0.78rem', marginTop: '0.4rem' }}>{error}</div>}
-      <div style={{ display: 'flex', gap: '0.5rem', marginTop: '0.6rem' }}>
-        <button className="btn-explore" style={{ padding: '0.5rem 1.1rem', fontSize: '0.82rem' }} disabled={busy || !texto.trim()} onClick={submit}>
-          {busy ? t('Enviando…') : t('Publicar reseña')}
-        </button>
-        <button className="btn-cancel" onClick={() => setOpen(false)}>{t("Cancelar")}</button>
+      <textarea value={texto} onChange={e => setTexto(e.target.value)} placeholder={t('¿Cómo fue tu experiencia?')} aria-label={t('¿Cómo fue tu experiencia?')} />
+      {error && <div className="mr-err" role="alert">{error}</div>}
+      <div style={{ display: 'flex', gap: '1.2rem', marginTop: '.9rem', alignItems: 'center' }}>
+        <button className="vj-btn" disabled={busy || !texto.trim()} onClick={submit}>{busy ? t('Enviando…') : t('Publicar reseña')}</button>
+        <button className="vj-link" onClick={() => setOpen(false)}>{t('Cancelar')}</button>
       </div>
     </div>
   )
 }
 
-function BookingCard({ b, onCancel, cancelling }: { b: Booking; onCancel: (id: number) => void; cancelling: boolean }) {
-  const { t, lang } = useLang()
-  const s = STATUS[b.status] ?? STATUS.pending
-  const canCancel = b.status === 'pending'
+function detalle(b: Booking, t: ReturnType<typeof useT>) {
+  return [t(b.nights > 1 ? '{n} noches' : '{n} noche', { n: b.nights }), t(b.guestCount > 1 ? '{n} huéspedes' : '{n} huésped', { n: b.guestCount }),
+    ...(b.roomSelection?.length ? [b.roomSelection.map(r => `${r.qty} × ${t(r.label)}`).join(' + ')] : [])].join(' · ')
+}
 
+async function escribir(b: Booking) {
+  const res = await fetch('/api/conversations/with-host', {
+    method: 'POST', headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ posadaId: b.posadaId, bookingId: b.id }),
+  }).catch(() => null)
+  if (res?.ok) { const d = await res.json(); if (d.id) window.location.href = `/mensajes/${d.id}` }
+}
+
+function BookingCard({ b, onCancel }: { b: Booking; onCancel: () => void }) {
+  const { t, lang } = useLang()
+  const hoy = new Date(Date.now() - 4 * 3600_000).toISOString().slice(0, 10)
+  const canCancel = b.status === 'pending' || (b.status === 'confirmed' && b.checkIn > hoy)
   const needsPay = b.status === 'confirmed' && ['pendiente', 'reportado', 'parcial'].includes(b.paymentStatus ?? '')
+  const enRevision = needsPay && b.paymentStatus === 'reportado'
+  const s = enRevision ? STATUS.revision : needsPay ? STATUS.porPagar : STATUS[b.status] ?? STATUS.pending
+  const pagada = b.paymentStatus === 'pagado'
 
   return (
-    <div className="card">
-      {b.posadaImg
-        ? <img src={b.posadaImg} alt={b.posadaNombre} className="card-img" />
-        : <div className="card-img-ph" />
-      }
-      <div className="card-body">
-        <div className="card-top">
-          <div className="card-nombre">{b.posadaNombre}</div>
-          <span className="badge" style={{background: s.bg, color: s.color}}>{s.icon} {t(s.label)}</span>
+    <article className="mr-trip">
+      <Link href={`/posadas/${b.posadaSlug}`} className="mr-foto" aria-label={b.posadaNombre}>
+        {b.posadaImg && <img src={b.posadaImg} alt="" />}
+        <span className={`mr-pill ${s.tono}`}>{t(s.label)}</span>
+      </Link>
+      <div style={{ minWidth: 0 }}>
+        <div className="mr-top">
+          <Link href={`/posadas/${b.posadaSlug}`} className="vj-name">{b.posadaNombre}</Link>
+          <span className="mr-total">${b.totalPrice}</span>
         </div>
-        <div className="card-dates">
-          <strong>{fmt(b.checkIn, lang)}</strong> → <strong>{fmt(b.checkOut, lang)}</strong>
-          &nbsp;·&nbsp;{t(b.nights > 1 ? '{n} noches' : '{n} noche', { n: b.nights })}&nbsp;·&nbsp;{t(b.guestCount > 1 ? '{n} huéspedes' : '{n} huésped', { n: b.guestCount })}{b.roomSelection?.length ? <>&nbsp;·&nbsp;{b.roomSelection.map(r => `${r.qty} × ${t(r.label)}`).join(' + ')}</> : null}
-        </div>
-        <div className="card-footer">
-          <span className="card-price">${b.totalPrice}</span>
-          <span className="card-code">{b.bookingCode}</span>
-          {b.paymentMethod && <span className="card-pay">· {t(b.paymentMethod)}</span>}
-        </div>
+        <div className="mr-fechas">{rango(b.checkIn, b.checkOut, lang)}</div>
+        <div className="mr-det vj-mut">{detalle(b, t)}</div>
 
+        {b.status === 'pending' && b.paymentStatus === 'no_aplica' && (
+          <div className="mr-aviso">{t('La posada tiene 24 horas para aceptar. Todavía no tienes que pagar nada: te avisamos por correo.')}</div>
+        )}
         {needsPay && (
-          <div className="pay-instructions" style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '0.8rem', flexWrap: 'wrap' }}>
-            <span>
-              <strong>{b.paymentStatus === 'reportado' ? t('Verificando tu pago') : t('Paga tu reserva para asegurarla')}</strong>{' '}
-              {b.paymentStatus === 'reportado' ? t('Te avisamos por correo en cuanto lo confirmemos.') : b.payDueAt ? t('Tienes hasta el {date}.', { date: new Date(b.payDueAt).toLocaleString(lang === 'en' ? 'en-US' : 'es-VE', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) }) : ''}
-            </span>
-            <a href={`/reserva/${b.id}/pagar`} style={{ background: '#E67E22', color: 'white', padding: '0.55rem 1rem', borderRadius: 999, fontWeight: 700, fontSize: '0.85rem', textDecoration: 'none', whiteSpace: 'nowrap' }}>{b.paymentStatus === 'reportado' ? t('Ver mi pago') : t('Pagar ahora →')}</a>
+          <div className="mr-aviso">
+            {enRevision ? t('Te avisamos por correo en cuanto lo confirmemos.') : <>
+              {t('La posada te aceptó. Paga para asegurar tus fechas.')}{' '}
+              {b.payDueAt && <strong>{t('Tienes hasta el {date}.', { date: new Date(b.payDueAt).toLocaleString(lang === 'en' ? 'en-US' : 'es-VE', { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' }).replace(/\.$/, '') })}</strong>}
+            </>}
+            <div><a href={`/reserva/${b.id}/pagar`} className={`vj-btn${enRevision ? ' sec' : ''}`}>{enRevision ? t('Ver mi pago') : t('Pagar ${n}', { n: b.totalPrice })}</a></div>
           </div>
         )}
-        {b.paymentStatus === 'pagado' && b.status !== 'cancelled' && (
-          <div className="host-note" style={{ marginTop: '0.6rem' }}>✓ {t('Pagada y asegurada. No tienes que pagar nada más por el alojamiento.')} <a href={`/reserva/${b.id}/pagar`} style={{ color: 'inherit', fontWeight: 700 }}>{t('Ver recibo')}</a></div>
-        )}
-        {b.posadaDireccion && (b.status === 'confirmed' || b.status === 'completed') && (
-          <div className="host-note" style={{ whiteSpace: 'pre-wrap' }}><strong>📍 {t("Cómo llegar:")}</strong> {b.posadaDireccion}</div>
-        )}
-        {b.hostNotes && b.status === 'confirmed' && (
-          <div className="host-note"><strong>{t("Mensaje del posadero:")}</strong> {b.hostNotes}</div>
-        )}
+        {pagada && b.status === 'confirmed' && <div className="mr-aviso">{t('Todo listo. No tienes que pagar nada más por el alojamiento.')}</div>}
 
-        <div className="card-actions">
-          {b.posadaSlug && (
-            <Link href={`/posadas/${b.posadaSlug}`} className="btn-view">{t("Ver posada →")}</Link>
-          )}
-          <button className="btn-view" style={{ background: 'none', border: 'none', cursor: 'pointer', fontFamily: 'inherit' }} onClick={async () => {
-            const res = await fetch('/api/conversations/with-host', {
-              method: 'POST', headers: { 'Content-Type': 'application/json' },
-              body: JSON.stringify({ posadaId: b.posadaId, bookingId: b.id }),
-            }).catch(() => null)
-            if (res && res.ok) { const d = await res.json(); if (d.id) window.location.href = `/mensajes/${d.id}` }
-          }}>{t("Mensaje al posadero →")}</button>
-          {canCancel && (
-            <button className="btn-cancel" disabled={cancelling} onClick={() => onCancel(b.id)}>
-              {cancelling ? t('Cancelando…') : t('Cancelar solicitud')}
-            </button>
-          )}
-          {(b.status === 'completed' || b.status === 'confirmed') && (b.checkOut <= new Date(Date.now() - 4 * 3600_000).toISOString().slice(0, 10)
-            ? <ReviewForm posadaId={b.posadaId} />
-            : <div className="host-note" style={{ marginTop: '0.6rem' }}>{t('Podrás valorar tu estancia después de tu fecha de salida.')}</div>)}
+        <ul className="mr-filas">
+          {b.posadaDireccion && <li><details><summary className="mr-fila"><Icono n="pin" />{t('Cómo llegar')}<Icono n="flecha" s={18} /></summary><div className="mr-texto">{b.posadaDireccion}</div></details></li>}
+          {b.hostNotes && b.status === 'confirmed' && <li><details><summary className="mr-fila"><Icono n="nota" />{t('Mensaje de la posada')}<Icono n="flecha" s={18} /></summary><div className="mr-texto">{b.hostNotes}</div></details></li>}
+          <li><button className="mr-fila" onClick={() => escribir(b)}><Icono n="chat" />{t('Escribir a la posada')}<Icono n="flecha" s={18} /></button></li>
+          {pagada && <li><a className="mr-fila" href={`/reserva/${b.id}/pagar`}><Icono n="recibo" />{t('Ver recibo')}<Icono n="flecha" s={18} /></a></li>}
+        </ul>
+
+        <div className="mr-pie">
+          <span className="vj-mut">{t('Código')} {b.bookingCode}</span>
+          {canCancel && <button className="vj-link" style={{ fontSize: '.88rem' }} onClick={onCancel}>{t(b.status === 'pending' ? 'Cancelar solicitud' : 'Cancelar reserva')}</button>}
+          {b.status === 'confirmed' && !needsPay && b.checkOut <= hoy && <ReviewForm posadaId={b.posadaId} />}
         </div>
       </div>
-    </div>
+    </article>
+  )
+}
+
+// Viajes terminados o cancelados: una fila compacta.
+function PastCard({ b }: { b: Booking }) {
+  const { t, lang } = useLang()
+  const devuelve = b.status === 'cancelled' && ['reportado', 'parcial', 'pagado', 'reembolsado', 'sin_reembolso'].includes(b.paymentStatus ?? '')
+  return (
+    <article className={`mr-pasada${b.status === 'cancelled' ? ' cancelada' : ''}`}>
+      <Link href={`/posadas/${b.posadaSlug}`} className="mr-foto" aria-label={b.posadaNombre}>{b.posadaImg && <img src={b.posadaImg} alt="" />}</Link>
+      <div style={{ minWidth: 0 }}>
+        <Link href={`/posadas/${b.posadaSlug}`} className="vj-name">{b.posadaNombre}</Link>
+        <div className="mr-det vj-mut">{rango(b.checkIn, b.checkOut, lang)} · {t((STATUS[b.status] ?? STATUS.cancelled).label)}</div>
+        {/* Solo el motivo de quien canceló; nunca el mensaje de bienvenida, que puede llevar la dirección. */}
+        {b.status === 'cancelled' && b.hostNotes && b.cancelledBy !== 'guest' && <div className="mr-det vj-mut">{t(b.hostNotes)}</div>}
+        <div className="mr-acciones">
+          {devuelve && <a href={`/reserva/${b.id}/pagar`} className="vj-link">{t('Ver mi devolución')}</a>}
+          {b.status === 'completed' && <ReviewForm posadaId={b.posadaId} />}
+        </div>
+      </div>
+    </article>
   )
 }

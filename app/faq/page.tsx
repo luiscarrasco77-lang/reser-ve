@@ -34,7 +34,7 @@ const faqs = [
     items: [
       {
         q: '¿Cómo funciona el proceso de reserva?',
-        a: 'Durante la fase privada las reservas aún no están abiertas: puedes crear tu cuenta y guardar tus favoritas. Cuando abran: encuentra tu posada, elige fechas y huéspedes y paga tu reserva a RESER-VE. La solicitud le llega al posadero en cuanto pagas y tiene 24 horas para aceptarla; si no la acepta, te devolvemos el 100%. Mientras tanto el dinero queda retenido en RESER-VE, así que está protegido. La llegada y los detalles se coordinan por el chat de RESER-VE.',
+        a: 'Durante la fase privada las reservas aún no están abiertas: puedes crear tu cuenta y guardar tus favoritas. Cuando abran: encuentra tu posada, elige fechas y huéspedes y envía tu solicitud sin pagar nada. El posadero tiene 24 horas para aceptarla. Cuando la acepte, tienes hasta 12 horas para pagar a RESER-VE y tu reserva queda asegurada. Guardamos tu dinero y le pagamos a la posada 24 horas después de tu llegada. La llegada y los detalles se coordinan por el chat de RESER-VE.',
       },
       {
         q: '¿Qué métodos de pago se aceptan?',
@@ -46,7 +46,7 @@ const faqs = [
       },
       {
         q: '¿Es seguro pagar por Zelle?',
-        a: 'Sí. Pagas a las cuentas oficiales de RESER-VE que aparecen en tu reserva, y nosotros verificamos el pago. El dinero queda retenido en RESER-VE: si la posada no acepta tu solicitud en 24 horas, te lo devolvemos completo. Nunca envíes dinero a datos que te lleguen por WhatsApp, redes o correo: si alguien te lo pide, avísanos.',
+        a: 'Sí. Pagas a las cuentas oficiales de RESER-VE que aparecen en tu reserva, y nosotros verificamos el pago. Solo pagas cuando la posada ya aceptó, y RESER-VE guarda el dinero hasta 24 horas después de tu llegada. Nunca envíes dinero a datos que te lleguen por WhatsApp, redes o correo: si alguien te lo pide, avísanos.',
       },
     ],
   },

@@ -23,11 +23,14 @@ function HabitacionesInner() {
   const [entera, setEntera] = useState(false)
   const [enteraPrecio, setEnteraPrecio] = useState(0)
   const [ofertas, setOfertas] = useState<Ofertas>({})
+  // Se registró como casa completa pero en realidad tiene varias cabañas o habitaciones: pasa a la vista de posada.
+  const [aPosada, setAPosada] = useState(false)
   // Precio según cuántas personas ocupan la habitación (solo cobro por habitación).
   const [ocup, setOcup] = useState(false)
   const base = data?.posada?.precio ?? 0
   useEffect(() => {
     if (!data) return
+    setAPosada(false)
     setRows(data.rooms.map(r => ({ id: r.id, name: r.name, capacity: r.capacity, tipo: r.tipo || 'estandar', precio: r.precio ?? data.posada?.precio ?? 0, porOcupacion: r.porOcupacion ?? null })))
     setOcup(data.rooms.some(r => r.porOcupacion && Object.keys(r.porOcupacion).length > 0))
     setAdd(a => ({ ...a, precio: a.precio || data.posada?.precio || 0 }))
@@ -53,7 +56,7 @@ function HabitacionesInner() {
 
   async function save() {
     setBusy(true); setMsg('')
-    const r = await fetch('/api/host/rooms', { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ posada: data!.posada!.slug, rooms: rows.map(r => ({ ...r, porOcupacion: ocup && modo === 'habitacion' ? r.porOcupacion : null })), precioModo: modo, suplementoIndividual: modo === 'persona' && suplemento > 0 ? suplemento : null, extras, enteraPrecio: entera && enteraPrecio > 0 ? enteraPrecio : null, ofertas }) })
+    const r = await fetch('/api/host/rooms', { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ posada: data!.posada!.slug, rooms: rows.map(r => ({ ...r, porOcupacion: ocup && modo === 'habitacion' ? r.porOcupacion : null })), precioModo: modo, suplementoIndividual: modo === 'persona' && suplemento > 0 ? suplemento : null, extras, enteraPrecio: entera && enteraPrecio > 0 ? enteraPrecio : null, ofertas, ...(aPosada ? { alojamiento: 'posada' } : {}) }) })
     const d = await r.json().catch(() => ({}))
     setBusy(false)
     setMsg(r.ok ? `✓ Guardado: ${d.habitaciones} ${d.habitaciones === 1 ? 'habitación' : 'habitaciones'} para ${d.capacidad} personas, desde $${d.precio} ${modo === 'persona' ? 'por persona y noche' : 'la noche'}.` : d.error ?? 'No se pudo guardar')
@@ -84,7 +87,7 @@ function HabitacionesInner() {
   }
 
   // Casa completa: una sola unidad. Solo se elige para cuántas personas y el precio por noche.
-  if (data?.posada?.alojamiento === 'casa') {
+  if (data?.posada?.alojamiento === 'casa' && !aPosada) {
     const casa = rows[0] ?? { name: 'Casa completa', tipo: 'casa', capacity: data.posada.capacidad, precio: data.posada.precio }
     const setCasa = (v: Partial<Row>) => setRows([{ ...casa, ...v, tipo: 'casa', name: 'Casa completa' }])
     const saveCasa = async () => {
@@ -103,6 +106,11 @@ function HabitacionesInner() {
           <div className="pms-head">
             <div><h1>Mi casa y precio</h1><p className="pms-sub">Tu casa se alquila completa a un solo grupo. Di para cuántas personas es y cuánto cobras por noche.</p></div>
             <PosadaPicker data={data} onChange={setPosada} />
+          </div>
+          <div className="pms-card" style={{ background: '#FFF8EF', marginBottom: '1rem' }}>
+            <b>¿Tienes varias cabañas, apartamentos o habitaciones?</b>
+            <p className="pms-muted pms-small" style={{ margin: '.25rem 0 .7rem' }}>Entonces no es una casa completa. Cámbiala a posada y podrás poner cuántas tienes de cada tipo, para cuántas personas es cada una y si cobras por noche o por persona.</p>
+            <button className="pms-btn ghost" onClick={() => { setRows([]); setModo('habitacion'); setAdd({ tipo: 'cabana', qty: 1, capacity: 4, precio: 0 }); setMsg(''); setAPosada(true) }}>Tengo varias: cambiar a posada</button>
           </div>
           <div className="pms-card">
             <div className="pms-grid2">
@@ -170,6 +178,13 @@ function HabitacionesInner() {
         </div>
         {!data?.posada ? <div className="pms-card pms-muted">Cargando…</div> : (
           <div className="pms-card">
+            {aPosada && (
+              <div className="hb-sup" style={{ margin: '0 0 1rem' }}>
+                <b>Estás cambiando de casa completa a posada</b>
+                <span>1. Elige si cobras por habitación o por persona. 2. Agrega abajo cada tipo de cabaña o habitación. 3. Pulsa Guardar. Hasta que guardes no cambia nada.</span>
+                <button type="button" className="pms-btn ghost" style={{ alignSelf: 'flex-start' }} onClick={() => reload()}>Dejarla como casa completa</button>
+              </div>
+            )}
             <div className="hb-modo">
               <span>¿Cómo cobras?</span>
               <button className={modo === 'habitacion' ? 'on' : ''} onClick={() => setModo('habitacion')}>Por habitación<small>Cada habitación tiene su precio por noche. Lo normal si solo ofreces alojamiento.</small></button>

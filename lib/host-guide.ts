@@ -102,9 +102,10 @@ export const HOST_GUIDE: GuideSection[] = [
     intro: 'Te llega un correo y aparece un aviso en Hoy.',
     pasos: [
       'Entra a **Reservas → Solicitudes RESER-VE** (o al enlace del correo).',
-      'Las solicitudes te llegan **ya pagadas**: el huésped le paga a RESER-VE y el dinero queda guardado.',
-      'Revisa que tengas habitación libre esas fechas y pulsa **Confirmar** en menos de **24 horas**. Puedes ajustar el mensaje de bienvenida.',
-      'Si la rechazas o no respondes a tiempo, se cancela y le devolvemos el 100% al huésped.',
+      'Revisa quién es, cuántos son y qué fechas quiere. Todavía no ha pagado.',
+      'Revisa que tengas habitación libre esas fechas y pulsa **Aceptar** en menos de **24 horas**. Puedes ajustar el mensaje de bienvenida.',
+      'El huésped tiene entonces hasta **12 horas** para pagarle a RESER-VE. Te escribimos cuando el pago esté verificado; si no paga, tus fechas se liberan solas.',
+      'Si la rechazas o no respondes a tiempo, se cancela. El huésped no ha pagado nada.',
       'Le asignamos sola la primera habitación libre. Si quieres otra, **arrastra la barra** en «Por habitación».',
     ],
   },
@@ -124,7 +125,7 @@ export const HOST_GUIDE: GuideSection[] = [
     pasos: [
       '**Reservas que anotas tú:** abre la reserva y, en **Anotar un pago**, elige cómo te pagó (Zelle, Pago Móvil, efectivo…) y el monto. El saldo pendiente se calcula solo.',
       'Si te pagaron en **bolívares**, escribe el monto en Bs: el sistema lo pasa a dólares con la tasa Binance del día.',
-      '**Reservas de RESER-VE:** el huésped nos paga el 100% al reservar y te transferimos lo cobrado menos el 12% en cuanto lo recibimos (si aceptas cancelaciones, al vencer el plazo para cancelar).',
+      '**Reservas de RESER-VE:** el huésped nos paga el 100% cuando aceptas, y te transferimos lo cobrado menos el 12% **24 horas después de su llegada**.',
       'En **Cobros** eliges dónde recibes ese dinero: **Zelle o Binance (USDT) en dólares, o Pago Móvil en bolívares a la tasa del día**. Ahí ves también cada pago que te hicimos.',
     ],
     link: { href: '/dashboard/pagos', l: 'Ir a Cobros' },

@@ -312,7 +312,7 @@ export default function EditarPosadaForm({ posada }: { posada: Posada }) {
             <div className="section-head">Precio y capacidad</div>
             {esCasa ? (
               <>
-                <p style={{ fontSize: '.85rem', color: '#5E6A7D', margin: '-.4rem 0 .8rem', lineHeight: 1.5 }}>Es una <strong>casa completa</strong>: se alquila entera. El precio por noche y para cuántas personas es se cambian en <a href={`/dashboard/habitaciones?posada=${posada.slug}`} style={{ color: '#C96510', fontWeight: 700 }}>Mi casa y precio</a>.</p>
+                <p style={{ fontSize: '.85rem', color: '#5E6A7D', margin: '-.4rem 0 .8rem', lineHeight: 1.5 }}>Es una <strong>casa completa</strong>: se alquila entera. El precio por noche y para cuántas personas es se cambian en <a href={`/dashboard/habitaciones?posada=${posada.slug}`} style={{ color: '#C96510', fontWeight: 700 }}>Mi casa y precio</a>. ¿Tienes varias cabañas o habitaciones? Ahí mismo puedes cambiarla a posada.</p>
                 <div className="field-row">
                   <div className="field"><label>Dormitorios</label><input type="number" value={dormitorios} onChange={e => setDormitorios(e.target.value)} min="0" max="50" /></div>
                   <div className="field"><label>Baños</label><input type="number" value={banos} onChange={e => setBanos(e.target.value)} min="0" max="50" /></div>

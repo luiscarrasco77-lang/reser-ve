@@ -106,7 +106,7 @@ function ReservasInner() {
                       <td><span className="pms-tag" style={{ color: st.c, background: st.bg }}>{st.l}</span></td>
                       <td style={{ textAlign: 'right', whiteSpace: 'nowrap' }}>{usd(r.kind === 'reserve' ? r.incomeUsd : r.totalUsd)}</td>
                       <td style={{ textAlign: 'right', whiteSpace: 'nowrap', fontWeight: 700, color: r.kind === 'manual' && r.balanceUsd > 0 ? '#B54708' : '#0E9F6E' }}>
-                        {r.kind === 'reserve' ? (r.paymentStatus === 'pagado' ? 'Pagada' : '—') : r.totalUsd == null ? '—' : r.balanceUsd > 0 ? usd(r.balanceUsd) : 'Pagada'}
+                        {r.kind === 'reserve' ? (r.paymentStatus === 'pagado' ? 'Pagada' : r.paymentStatus === 'reportado' ? 'Verificando' : r.paymentStatus === 'pendiente' ? 'Por pagar' : '—') : r.totalUsd == null ? '—' : r.balanceUsd > 0 ? usd(r.balanceUsd) : 'Pagada'}
                       </td>
                     </tr>
                   )

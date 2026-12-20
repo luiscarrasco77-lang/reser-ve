@@ -1300,7 +1300,7 @@ export default function Home() {
             <ul className="porque-list">
               {[
                 [t('Pagas como te sirva'), t('Zelle, Binance (USDT), Pago Móvil en bolívares, transferencia en Europa o tarjeta internacional.')],
-                [t('Tu dinero, protegido'), t('Pagas a RESER-VE, no a la posada. Si no acepta en 24 horas, te devolvemos el 100%.')],
+                [t('Tu dinero, protegido'), t('Solo pagas cuando la posada acepta. RESER-VE guarda tu dinero y le paga a la posada 24 horas después de tu llegada.')],
                 [t('Posadas revisadas'), t('Nuestro equipo revisa cada posada antes de publicarla. Y pagas exactamente el precio publicado.')],
                 [t('Todo en un solo lugar'), t('Chat con el posadero dentro de la web, y Aurora te arma el itinerario con posadas reales.')],
               ].map(([h, d]) => <li key={h}><strong>{h}</strong><span>{d}</span></li>)}
@@ -1313,7 +1313,7 @@ export default function Home() {
                 [t('Publicar es gratis'), t('Sin mensualidad ni costo de alta. Solo un 12% cuando recibes una reserva confirmada.')],
                 [t('Cobramos por ti y te pagamos'), t('El huésped paga como le resulte más fácil y tú recibes tu dinero sin perseguir a nadie.')],
                 [t('Tu sistema de reservas, incluido'), t('Calendario por habitación, recepción, pagos e informes, con tus reservas externas y Google Calendar sincronizados.')],
-                [t('Reservas sin riesgo'), t('El huésped paga antes de que aceptes, y hablas con él por un chat que queda registrado.')],
+                [t('Reservas sin riesgo'), t('Tú decides a quién aceptas. Si el huésped no paga en 12 horas, tus fechas se liberan solas.')],
               ].map(([h, d]) => <li key={h}><strong>{h}</strong><span>{d}</span></li>)}
             </ul>
             <p className="porque-soon">{t('Próximamente: planes de visibilidad y digitalización de tu posada con fotos y videos profesionales.')}</p>
@@ -1389,7 +1389,7 @@ export default function Home() {
             {[
               [t('Busca'), t('Filtra por destino, precio y forma de pago, o mira las posadas en el mapa.')],
               [t('Compara'), t('Revisa fotos, servicios, políticas y ubicación de cada posada.')],
-              [t('Solicita'), t('Pagas a RESER-VE (Zelle, Pago Móvil, Binance o tarjeta) y la posada tiene 24 horas para aceptar. Si no acepta, te devolvemos el 100%.')],
+              [t('Solicita'), t('Envía tu solicitud sin pagar. La posada tiene 24 horas para aceptar; entonces le pagas a RESER-VE con Zelle, Pago Móvil, Binance o tarjeta.')],
               [t('Viaja'), t('Si cancelas dentro del plazo que fija la posada, te devolvemos tu dinero según su política. Al volver, deja tu reseña.')],
             ].map(([title, desc], i) => (
               <li className="step" key={i}>
@@ -1457,7 +1457,7 @@ export default function Home() {
                 t('Sin mensualidad ni costo de alta'),
                 t('Tu propia página con fotos, servicios, políticas y ubicación'),
                 t('Sistema propio de gestión de reservas: calendario por habitación, recepción, pagos e informes, con tus reservas externas y Google Calendar sincronizados'),
-                t('Cobramos por ti y te pagamos en cuanto recibimos el dinero (si aceptas cancelaciones, al vencer el plazo para cancelar)'),
+                t('Cobramos por ti y te pagamos 24 horas después de la llegada del huésped'),
               ].map((f,i) => (
                 <div className="feature-item" key={i}>
                   <svg className="feature-check" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>

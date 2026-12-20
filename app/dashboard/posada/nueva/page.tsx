@@ -76,7 +76,11 @@ export default function NuevaPosadaPage() {
   // Precio según cuántas personas ocupan la habitación (ej.: cuádruple que se cobra como matrimonial si van 2).
   const [porOcup, setPorOcup] = useState(false)
   // Parece una casa o apartamento completo pero está marcada como posada por habitaciones.
-  const pareceCasa = alojamiento === 'posada' && /apartamento|\bcasa\b|caba[ñn]a|\bvilla\b/i.test(`${nombre} ${tipo} ${descripcion}`)
+  const textoFicha = `${nombre} ${tipo} ${descripcion}`
+  // Varias cabañas o apartamentos: cada uno se reserva aparte, así que es una posada (no una casa completa).
+  const variasUnidades = /(caba[ñn]as|apartamentos|habitaciones|bungal[oó]s|suites)\b/i.test(textoFicha)
+  const pareceVarias = alojamiento === 'casa' && /(caba[ñn]as|apartamentos|bungal[oó]s)\b/i.test(textoFicha)
+  const pareceCasa = alojamiento === 'posada' && !variasUnidades && /apartamento|\bcasa\b|caba[ñn]a|\bvilla\b/i.test(textoFicha)
   const fileRef = useRef<HTMLInputElement>(null)
   const [dragOver, setDragOver] = useState(false)
 
@@ -285,10 +289,10 @@ export default function NuevaPosadaPage() {
             <div className="section-head">¿Qué vas a publicar?</div>
             <div className="aloj-grid">
               <button type="button" className={`aloj${alojamiento === 'posada' ? ' on' : ''}`} aria-pressed={alojamiento === 'posada'} onClick={() => { setAlojamiento('posada'); setTipo(tiposOpciones[0]); setCapacidad('8') }}>
-                <b>Una posada con habitaciones</b><span>Hotel, hostal o posada con varias habitaciones. Cada habitación se reserva por separado (ej.: 3 dobles y 1 cuádruple).</span>
+                <b>Una posada con varias habitaciones o cabañas</b><span>Hotel, hostal, posada o grupo de cabañas. Cada habitación o cabaña se reserva por separado (ej.: 3 dobles y 2 cabañas para 5).</span>
               </button>
               <button type="button" className={`aloj${alojamiento === 'casa' ? ' on' : ''}`} aria-pressed={alojamiento === 'casa'} onClick={() => { setAlojamiento('casa'); setTipo(tiposCasa[0]); setCapacidad('6') }}>
-                <b>Una casa, apartamento o cabaña completa</b><span>Se alquila entera a un solo grupo. Elige esta opción aunque esté dentro de un complejo o edificio.</span>
+                <b>Una sola casa, apartamento o cabaña</b><span>Tienes una sola y se alquila entera a un solo grupo. Elige esta opción aunque esté dentro de un complejo o edificio.</span>
               </button>
             </div>
             <div className="field">
@@ -313,6 +317,13 @@ export default function NuevaPosadaPage() {
                 </select>
               </div>
             </div>
+            {pareceVarias && (
+              <div className="form-error" style={{ textAlign: 'left' }}>
+                ¿Tienes varias cabañas o apartamentos? Elige «posada»: así pones cuántas hay de cada tipo, para cuántas personas y si cobras por noche o por persona.{' '}
+                <button type="button" style={{ marginLeft: '.4rem', background: 'var(--cacao)', color: '#fff', border: 'none', borderRadius: 8, padding: '.35rem .7rem', fontWeight: 700, cursor: 'pointer', font: 'inherit' }}
+                  onClick={() => { setAlojamiento('posada'); setTipo(tiposOpciones[0]); setCapacidad('8') }}>Tengo varias: cambiar a posada</button>
+              </div>
+            )}
             {pareceCasa && (
               <div className="form-error" style={{ textAlign: 'left' }}>
                 Parece que es una casa, apartamento o cabaña completa, no una posada con habitaciones. Si se alquila entera a un solo grupo, cámbialo aquí:{' '}
@@ -408,7 +419,7 @@ export default function NuevaPosadaPage() {
             <div className="section-head">Cobros</div>
             <label className="cb-item checked" style={{ display: 'flex', alignItems: 'flex-start', gap: '.6rem', cursor: 'pointer', lineHeight: 1.5 }}>
               <input type="checkbox" checked={sinCobrosAparte} onChange={e => setSinCobrosAparte(e.target.checked)} style={{ marginTop: '.2rem' }} />
-              <span>Confirmo que el precio por noche incluye todo lo que el huésped paga (por ejemplo: brazaletes, limpieza, cuota de piscina o de condominio, mascotas). Si algo es obligatorio, súmalo al precio: el huésped paga todo al reservar y no tiene que pagar nada más en el lugar.</span>
+              <span>Confirmo que el precio por noche incluye todo lo que el huésped paga (por ejemplo: brazaletes, limpieza, cuota de piscina o de condominio, mascotas). Si algo es obligatorio, súmalo al precio: el huésped paga todo a RESER-VE antes de llegar y no tiene que pagar nada más en el lugar.</span>
             </label>
           </div>
 

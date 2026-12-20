@@ -6,11 +6,11 @@ import { METHODS } from '@/lib/payments-client'
 
 type BookingCard = {
   id: number; code: string; status: string; paymentStatus: string; payoutStatus: string; total: number; deposit: number | null; payoutUsd: number | null; commission: number
-  checkIn: string; checkOut: string; payDueAt: string | null; posada: string; guest: string; guestEmail: string; host: string; hostEmail: string
+  checkIn: string; checkOut: string; payDueAt: string | null; cancelledBy: string | null; posada: string; guest: string; guestEmail: string; host: string; hostEmail: string
   hostAccounts: { metodo: string; datos: Record<string, string> }[]
 }
 type Data = {
-  porVerificar: { id: number; method: string; amountUsd: number; amountBs: number | null; rate: number | null; reference: string | null; hasProof: boolean; createdAt: string; booking: BookingCard | null }[]
+  porVerificar: { repetida: string[]; id: number; method: string; amountUsd: number; amountBs: number | null; rate: number | null; reference: string | null; hasProof: boolean; createdAt: string; booking: BookingCard | null }[]
   porLiquidar: (BookingCard & { payableFrom: string; due: boolean })[]
   reembolsos: (BookingCard & { paid: number; paidMethod: string | null; policy: string | null; refundPct: number; suggestedRefund: number; paidBs: boolean })[]
   esperandoPago: BookingCard[]
@@ -42,12 +42,13 @@ export default function AdminPagos() {
   }, [])
   useEffect(() => { load() }, [load])
 
-  async function act(body: Record<string, unknown>, key: string) {
+  async function act(body: Record<string, unknown>, key: string): Promise<boolean> {
     setBusy(key)
     const r = await fetch('/api/admin/payments', { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) })
     const d = await r.json().catch(() => ({}))
     setBusy('')
-    if (!r.ok) { alert(d.error ?? 'No se pudo completar'); return false }
+    if (!r.ok && d.duplicada && confirm(`${d.error} Comprueba en la cuenta que llegaron DOS pagos distintos.\n\n¿Confirmarlo de todas formas?`)) return act({ ...body, force: true }, key)
+    if (!r.ok) { if (!d.duplicada) alert(d.error ?? 'No se pudo completar'); return false }
     await load()
     return true
   }
@@ -80,6 +81,7 @@ export default function AdminPagos() {
             {p.hasProof && <button className="ghost" onClick={() => setProof(proof === p.id ? null : p.id)}>{proof === p.id ? 'Ocultar comprobante' : 'Ver comprobante'}</button>}</div>
           {p.booking && <div className="muted small">{p.booking.code} · {p.booking.posada} · {p.booking.guest} ({p.booking.guestEmail}) · Total {money(p.booking.total)}{p.booking.deposit != null && <> · <b>anticipo {money(p.booking.deposit)}</b> (resto en la posada)</>}</div>}
           {proof === p.id && <img src={`/api/payments/${p.id}/proof`} alt="Comprobante" className="proof" />}
+          {p.repetida.length > 0 && <div className="warn small">⚠️ Esta referencia también aparece en <b>{p.repetida.join(', ')}</b>. Puede ser el mismo comprobante usado dos veces.</div>}
           <div className="note small">Revisa que el pago esté en la cuenta (monto y referencia) antes de confirmarlo.</div>
           <div className="actions">
             <button className="ok" disabled={!!busy} onClick={() => act({ action: 'confirm', paymentId: p.id }, `c${p.id}`)}>{busy === `c${p.id}` ? 'Confirmando…' : '✓ Confirmar pago recibido'}</button>
@@ -98,7 +100,7 @@ export default function AdminPagos() {
           <div className="actions">
             <select value={f(`l${b.id}`).method} onChange={e => setF(`l${b.id}`, { method: e.target.value })}><option value="">Método usado…</option>{['zelle', 'binance', 'pago_movil', 'transferencia'].map(k => <option key={k} value={k}>{label(k)}</option>)}</select>
             <input placeholder="Referencia" value={f(`l${b.id}`).reference} onChange={e => setF(`l${b.id}`, { reference: e.target.value })} />
-            <button className="ok" disabled={!!busy || !f(`l${b.id}`).method} onClick={() => act({ action: 'payout', bookingId: b.id, method: f(`l${b.id}`).method, reference: f(`l${b.id}`).reference }, `l${b.id}`)}>Marcar como pagado</button>
+            <button className="ok" disabled={!!busy || !b.due || !f(`l${b.id}`).method} title={b.due ? undefined : `Se paga 24 h después de la llegada: desde el ${b.payableFrom}`} onClick={() => act({ action: 'payout', bookingId: b.id, method: f(`l${b.id}`).method, reference: f(`l${b.id}`).reference }, `l${b.id}`)}>Marcar como pagado</button>
           </div>
         </div>
       )))}
@@ -109,18 +111,22 @@ export default function AdminPagos() {
 
       {tab === 'reembolsos' && (data.reembolsos.length === 0 ? <Empty>No hay reembolsos pendientes.</Empty> : data.reembolsos.map(b => (
         <div className="card" key={b.id}>
-          <div><b>{b.code}</b> · {b.posada} · {b.guest} ({b.guestEmail}) · pagó {money(b.deposit ?? b.total)}{b.deposit != null && ' (anticipo)'}</div>
-          <div className="note small">
-            Política: <b>{b.policy ?? 'sin política'}</b>. Según cuándo se canceló, corresponde devolver el <b>{b.refundPct}%</b> de lo pagado ({money(b.paid)}): <b>{money(b.suggestedRefund)}</b>.
-            {' '}Se devuelve por el <b>mismo método con que pagó</b>{b.paidMethod ? <> ({label(b.paidMethod)}{b.paidBs ? ', en bolívares por el mismo monto en Bs' : ''})</> : ''}. Si canceló la posada, se devuelve el 100%.
-            {' '}Si fue con tarjeta, la comisión del procesador no se recupera y se le descuenta a la posada.
+          <div className="head">
+            <div><div className="tit">Devolver {money(b.suggestedRefund)} a {b.guest}</div><div className="muted small">{b.posada} · {b.code} · {b.guestEmail}</div></div>
+            <span className="pill">{b.refundPct}% de {money(b.paid)}</span>
+          </div>
+          <div className="small" style={{ lineHeight: 1.55 }}>
+            <b>Canceló {b.cancelledBy === 'guest' ? 'el viajero' : b.cancelledBy === 'host' ? 'la posada' : b.cancelledBy === 'admin' ? 'el equipo de RESER-VE' : 'el sistema (la posada no respondió)'}.</b>{' '}
+            {b.cancelledBy === 'guest' ? <>Política: {(b.policy ?? 'sin política').replace(/^Cancelación:\s*/, '')}.</> : 'Se devuelve todo.'}
+            {b.paidMethod && <> Devuelve por {label(b.paidMethod)}{b.paidBs ? ', en bolívares por el mismo monto en Bs' : ''}, igual que pagó.</>}
+            {b.paidMethod === 'tarjeta' && ' La comisión del procesador no se recupera y se le descuenta a la posada.'}
           </div>
           <div className="actions">
             <input type="number" placeholder="Monto a devolver (USD)" value={f(`r${b.id}`).amount ?? String(b.suggestedRefund)} onChange={e => setF(`r${b.id}`, { amount: e.target.value })} />
             <select value={f(`r${b.id}`).method || b.paidMethod || ''} onChange={e => setF(`r${b.id}`, { method: e.target.value })}><option value="">Método…</option>{['zelle', 'pago_movil', 'transferencia', 'binance', 'tarjeta', 'sepa'].map(k => <option key={k} value={k}>{label(k)}</option>)}</select>
             <input placeholder="Referencia" value={f(`r${b.id}`).reference} onChange={e => setF(`r${b.id}`, { reference: e.target.value })} />
-            <label className="small"><input type="checkbox" checked={!!f(`r${b.id}`).payHost} onChange={e => setF(`r${b.id}`, { payHost: e.target.checked })} /> La posada cobra la penalidad (lo no devuelto, menos comisión)</label>
-            <button className="ok" disabled={!!busy || !(f(`r${b.id}`).method || b.paidMethod) || !(f(`r${b.id}`).amount ?? b.suggestedRefund)} onClick={() => act({ action: 'refund', bookingId: b.id, amountUsd: Number(f(`r${b.id}`).amount ?? b.suggestedRefund), method: f(`r${b.id}`).method || b.paidMethod, reference: f(`r${b.id}`).reference, payHost: !!f(`r${b.id}`).payHost }, `rf${b.id}`)}>Registrar reembolso</button>
+            {b.cancelledBy === 'guest' && b.refundPct < 100 && <label className="small"><input type="checkbox" checked={f(`r${b.id}`).payHost ?? true} onChange={e => setF(`r${b.id}`, { payHost: e.target.checked })} /> La posada cobra la penalidad (lo no devuelto, menos comisión)</label>}
+            <button className="ok" disabled={!!busy || !(f(`r${b.id}`).method || b.paidMethod) || (f(`r${b.id}`).amount ?? String(b.suggestedRefund)) === ''} onClick={() => act({ action: 'refund', bookingId: b.id, amountUsd: Number(f(`r${b.id}`).amount ?? b.suggestedRefund), method: f(`r${b.id}`).method || b.paidMethod, reference: f(`r${b.id}`).reference, payHost: b.cancelledBy === 'guest' && b.refundPct < 100 && (f(`r${b.id}`).payHost ?? true) }, `rf${b.id}`)}>{Number(f(`r${b.id}`).amount ?? b.suggestedRefund) === 0 ? 'Cerrar sin devolución' : 'Registrar reembolso'}</button>
           </div>
         </div>
       )))}
@@ -161,7 +167,7 @@ function Empty({ children }: { children: React.ReactNode }) { return <div classN
 
 function Page({ children }: { children: React.ReactNode }) {
   return (
-    <div style={{ minHeight: '100vh', background: '#FDFBF7', fontFamily: "var(--font-jakarta),'Plus Jakarta Sans',system-ui,sans-serif", color: '#1A2B4C' }}>
+    <div style={{ minHeight: '100vh', background: '#fff', fontFamily: "var(--font-jakarta),'Plus Jakarta Sans',system-ui,sans-serif", color: '#1A2B4C' }}>
       <style>{`
         .wrapA{max-width:1100px;width:100%;box-sizing:border-box;margin:0 auto;padding:2rem 1.25rem 4rem}
         .muted{color:#5E6A7D}.small{font-size:.8rem}
@@ -189,11 +195,30 @@ function Page({ children }: { children: React.ReactNode }) {
         .tog{display:flex;gap:.5rem;align-items:center;margin-bottom:.5rem}
         .fields{display:flex;flex-wrap:wrap;gap:.5rem}.fields input{flex:1;min-width:180px}
         table{width:100%;border-collapse:collapse;font-size:.84rem}th,td{text-align:left;padding:.5rem;border-bottom:1px solid rgba(26,43,76,.06)}th{color:#5E6A7D;font-size:.72rem;text-transform:uppercase}
+
+        .wrapA{max-width:1080px;padding-top:2.5rem}
+        .small{font-size:.9rem}
+        .kpis{gap:0;border:1px solid #E7E5E0;border-radius:16px;margin:1.75rem 0}
+        .kpi{border:none;border-radius:0;background:none;padding:1.3rem 1.5rem}.kpi+.kpi{border-left:1px solid #E7E5E0}
+        .kpi span{font-size:.9rem;font-weight:500}.kpi b{font-size:1.7rem;letter-spacing:-.02em}
+        .tabs{gap:1.6rem;border-bottom:1px solid #E7E5E0;margin:0 0 1.5rem;flex-wrap:nowrap;overflow-x:auto}
+        .tabs button{border:none;background:none;border-radius:0 !important;padding:.9rem 0;font-size:.95rem;font-weight:600;color:#5E6A7D;white-space:nowrap;border-bottom:2px solid transparent}
+        .tabs button.on{background:none;color:#1A2B4C;border-bottom-color:#1A2B4C}
+        .card{border:1px solid #E7E5E0;border-radius:16px;padding:1.4rem 1.5rem;margin-bottom:1rem}
+        .tit{font-size:1.15rem;font-weight:700;letter-spacing:-.01em;margin-bottom:.15rem}
+        .note{background:#F7F5F1;padding:.8rem 1rem}
+        .actions{margin-top:1.1rem;gap:.7rem}
+        .actions input:not([type=checkbox]),.actions select,.fields input{border:1px solid #B9BFCA;padding:.75rem .9rem;font-size:.95rem;min-height:46px;background:#fff;color:#1A2B4C}
+        .actions label{display:flex;align-items:center;gap:.5rem;width:100%}.actions input[type=checkbox]{width:18px;height:18px;accent-color:#1A2B4C}
+        button.ok{background:#1A2B4C;min-height:46px;padding:.7rem 1.3rem;font-size:.95rem}
+        button.no{border:none;background:none;text-decoration:underline;text-underline-offset:3px}
+        .pill{font-size:.85rem;font-weight:600;padding:.35rem .75rem}
+        @media(max-width:700px){.kpi+.kpi{border-left:none;border-top:1px solid #E7E5E0}.actions>*{width:100%}}
       `}</style>
       <div className="wrapA">
         <Link href="/admin" style={{ color: '#5E6A7D', textDecoration: 'none', fontSize: '.85rem' }}>← Volver al panel</Link>
-        <h1 style={{ fontFamily: "'Playfair Display',Georgia,serif", fontSize: '1.8rem', margin: '.6rem 0 .2rem' }}>Cobros y pagos</h1>
-        <p className="muted" style={{ margin: 0, fontSize: '.88rem' }}>El huésped paga a RESER-VE; tú verificas el pago y le pagas a la posada su parte (total − comisión) desde la fecha indicada: de inmediato si es no reembolsable, o al vencer su plazo de cancelación.</p>
+        <h1 style={{ fontSize: '2rem', letterSpacing: '-.03em', margin: '1rem 0 .4rem' }}>Cobros y pagos</h1>
+        <p className="muted" style={{ margin: 0, fontSize: '.88rem' }}>El huésped paga a RESER-VE; tú verificas el pago y le pagas a la posada su parte (total − comisión) 24 horas después de la llegada.</p>
         {children}
       </div>
     </div>

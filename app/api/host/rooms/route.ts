@@ -1,8 +1,8 @@
 import { parseOfertas } from '@/lib/ofertas'
 import { NextRequest, NextResponse } from 'next/server'
-import { and, eq, inArray, notInArray } from 'drizzle-orm'
+import { and, eq, gte, inArray, notInArray } from 'drizzle-orm'
 import { getDb } from '@/lib/db'
-import { posadaRooms, posadas } from '@/lib/db/schema'
+import { bookings, posadaRooms, posadas } from '@/lib/db/schema'
 import { getOwnedPosada } from '@/lib/host-auth'
 import { readJson } from '@/lib/http'
 import { EXTRA_UNIDADES, ROOM_TIPOS, parsePorOcupacion, precioMinimo } from '@/lib/room-types'
@@ -18,6 +18,15 @@ export async function PUT(req: NextRequest) {
       tipo: ROOM_TIPOS.some(t => t.key === r?.tipo) ? String(r.tipo) : 'estandar', precio: Math.min(10000, Math.max(1, parseInt(r?.precio) || p.precio)), porOcupacion: r?.porOcupacion as unknown }))
     .map((r: any) => ({ ...r, porOcupacion: parsePorOcupacion(r.porOcupacion, r.capacity, r.precio) }))
   if (list.length === 0) return NextResponse.json({ error: 'Debe haber al menos una habitación' }, { status: 400 })
+  // Pasar de casa completa a posada con varias cabañas o habitaciones (se equivocó al registrarla).
+  const pasaAPosada = body.alojamiento === 'posada' && p.alojamiento === 'casa'
+  if (pasaAPosada) {
+    const hoy = new Date(Date.now() - 4 * 3600_000).toISOString().slice(0, 10)
+    const [viva] = await getDb().select({ id: bookings.id }).from(bookings)
+      .where(and(eq(bookings.posadaId, p.id), inArray(bookings.status, ['pending', 'confirmed']), gte(bookings.checkOut, hoy))).limit(1)
+    if (viva) return NextResponse.json({ error: 'Tienes reservas activas de la casa completa. Escríbenos por el chat de ayuda y la cambiamos contigo.' }, { status: 409 })
+  }
+  const esCasa = p.alojamiento === 'casa' && !pasaAPosada
   const precioModo = body.precioModo === 'persona' ? 'persona' : 'habitacion'
   // El precio por ocupación solo aplica al cobro por habitación (por persona ya depende de cuántos van).
   if (precioModo === 'persona') for (const r of list) r.porOcupacion = null
@@ -46,8 +55,8 @@ export async function PUT(req: NextRequest) {
   // Posada entera (opcional): precio por noche de toda la posada; vacío o 0 = no se ofrece.
   const ep = Number(body.enteraPrecio)
   const enteraPrecio = body.enteraPrecio == null || body.enteraPrecio === '' || !ep ? null : Math.min(50000, Math.max(1, Math.round(ep)))
-  const ofertas = 'ofertas' in body ? parseOfertas(body.ofertas, p.alojamiento === 'casa') : p.ofertas
-  await db.update(posadas).set({ habitaciones: list.length, capacidad, precio, precioModo, suplementoIndividual, extras, enteraPrecio, ofertas, updatedAt: new Date() }).where(eq(posadas.id, p.id))
+  const ofertas = 'ofertas' in body ? parseOfertas(body.ofertas, esCasa) : p.ofertas
+  await db.update(posadas).set({ habitaciones: list.length, capacidad, precio, precioModo, suplementoIndividual, extras, enteraPrecio, ofertas, ...(pasaAPosada ? { alojamiento: 'posada', dormitorios: null, banos: null } : {}), updatedAt: new Date() }).where(eq(posadas.id, p.id))
   return NextResponse.json({ ok: true, habitaciones: list.length, capacidad, precio })
 }
 

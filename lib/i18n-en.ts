@@ -9,6 +9,7 @@ import { ficha } from './en/ficha'
 import { home } from './en/home'
 import { info } from './en/info'
 import { legal } from './en/legal'
+import { solicitudes } from './en/solicitudes'
 import { meta } from './en/meta'
 import { reserva } from './en/reserva'
 import { unify } from './en/unify'
@@ -28,6 +29,7 @@ export const EN: Record<string, string> = {
   ...home,
   ...info,
   ...legal,
+  ...solicitudes,
   ...meta,
   ...reserva,
   ...unify,

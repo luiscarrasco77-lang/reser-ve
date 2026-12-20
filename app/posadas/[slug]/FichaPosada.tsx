@@ -662,7 +662,7 @@ export default function FichaPosada({ initial = null }: { initial?: Record<strin
                   <path d="M6 0.5L1 2.5V6.5C1 9.5 3.2 12.3 6 13C8.8 12.3 11 9.5 11 6.5V2.5L6 0.5Z" stroke="currentColor" strokeWidth="1.2" fill="none"/>
                   <path d="M4 7L5.5 8.5L8 5.5" stroke="currentColor" strokeWidth="1.2" strokeLinecap="round" strokeLinejoin="round"/>
                 </svg>
-                {t('Pago protegido · Devolución íntegra si no aceptan')}
+                {t('Pago protegido · Solo pagas si la posada acepta')}
               </div>
               <button className="btn-whatsapp" style={{ fontWeight: 700, color: 'var(--cacao)', borderColor: 'rgba(230,126,34,0.4)' }} onClick={contactarPosadero} disabled={contactando}>
                 {contactando ? t('Abriendo chat…') : t('Escribir al posadero')}
@@ -677,7 +677,7 @@ export default function FichaPosada({ initial = null }: { initial?: Record<strin
                 </div>
               )}
               {fechaEntrada && noches > 0 && cancelSummary(posada.politicas, fechaEntrada, t, lang) && <p className="booking-cancel ui-appear">{cancelSummary(posada.politicas, fechaEntrada, t, lang)}</p>}
-              {bookingsOpen && !isDemo && <p className="booking-nota">{t('Pagas a RESER-VE al reservar. Si la posada no acepta en 24 horas, te devolvemos el 100%.')}</p>}
+              {bookingsOpen && !isDemo && <p className="booking-nota">{t('Solicitas sin pagar. Si la posada acepta, le pagas a RESER-VE para asegurar tu reserva.')}</p>}
               <div className="booking-badges">
                 {PAGO_PUBLICO.map(m => (
                   <span className="booking-badge" key={m}>{t(m)}</span>

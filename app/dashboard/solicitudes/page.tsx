@@ -131,7 +131,7 @@ export default function ReservasPage() {
     if (status === 'cancelled') {
       const b = bookings.find(x => x.id === id)
       const msg = b?.status === 'confirmed'
-        ? '¿Cancelar esta reserva confirmada? El viajero recibirá un correo. Si ya pagó, coordina el reembolso por el chat.'
+        ? '¿Cancelar esta reserva confirmada? El viajero recibirá un correo y, si ya pagó, RESER-VE le devuelve el 100%.'
         : '¿Rechazar esta solicitud? El viajero recibirá un correo.'
       if (!confirm(msg)) return
     }
@@ -259,11 +259,11 @@ export default function ReservasPage() {
                     </div>
                     <span>
                       <span className="badge" style={{background:`${statusColor[b.status]}18`,color:statusColor[b.status]}}>
-                        {statusLabel[b.status]}
+                        {b.status === 'confirmed' && ['pendiente', 'reportado', 'parcial'].includes(b.paymentStatus ?? '') ? 'Aceptada' : statusLabel[b.status]}
                       </span>
                       {(b.status === 'confirmed' || b.status === 'pending') && b.paymentStatus && b.paymentStatus !== 'no_aplica' && (
                         <span style={{display:'block',marginTop:4,fontSize:'0.72rem',fontWeight:700,color: b.paymentStatus === 'pagado' ? '#0E9F6E' : '#C96510'}}>
-                          {b.paymentStatus === 'pagado' ? '✓ Pagada (retenida en RESER-VE)' : b.paymentStatus === 'reportado' ? 'Pagada · en verificación' : 'Esperando pago'}
+                          {b.paymentStatus === 'pagado' ? '✓ Pagada (te la pagamos tras la llegada)' : b.paymentStatus === 'reportado' ? 'Verificando el pago' : 'Esperando el pago del huésped'}
                         </span>
                       )}
                     </span>
@@ -360,10 +360,10 @@ export default function ReservasPage() {
                       {b.status === 'pending' && (
                         <div>
                           <div style={{fontSize:'0.72rem',fontWeight:700,textTransform:'uppercase',letterSpacing:'0.06em',color:'var(--muted)',marginBottom:'0.4rem'}}>
-                            Mensaje de confirmación al huésped
+                            Mensaje de bienvenida al huésped
                           </div>
-                          <div style={{ fontSize: '0.78rem', color: 'var(--muted)', marginBottom: '0.5rem', lineHeight: 1.5 }}>Se envía al chat de la reserva y en su correo al confirmar. Puedes editarlo aquí; tu texto predeterminado se cambia en <a href={`/dashboard/posada/${b.posadaSlug}/editar`} style={{ color: 'var(--cacao)', fontWeight: 600 }}>tu posada</a>.</div>
-                          <div style={{ fontSize: '0.78rem', color: '#92400e', background: 'rgba(245,158,11,0.08)', borderRadius: 8, padding: '0.5rem 0.7rem', marginBottom: '0.5rem' }}>Antes de confirmar, revisa que tengas la habitación libre esas fechas (en tu cuaderno, WhatsApp o tu <a href="/dashboard/calendario" style={{ color: 'inherit', fontWeight: 700 }}>calendario</a>).</div>
+                          <div style={{ fontSize: '0.78rem', color: 'var(--muted)', marginBottom: '0.5rem', lineHeight: 1.5 }}>Le llega por el chat y por correo cuando verifiquemos su pago, no antes: así tu dirección solo la ve quien ya pagó. Puedes editarlo aquí; tu texto predeterminado se cambia en <a href={`/dashboard/posada/${b.posadaSlug}/editar`} style={{ color: 'var(--cacao)', fontWeight: 600 }}>tu posada</a>.</div>
+                          <div style={{ fontSize: '0.78rem', color: '#92400e', background: 'rgba(245,158,11,0.08)', borderRadius: 8, padding: '0.5rem 0.7rem', marginBottom: '0.5rem' }}>Al aceptar, el huésped tiene hasta 12 horas para pagar; si no paga, las fechas se liberan solas. Antes de aceptar, revisa que tengas la habitación libre esas fechas (en tu cuaderno, WhatsApp o tu <a href="/dashboard/calendario" style={{ color: 'inherit', fontWeight: 700 }}>calendario</a>).</div>
                           <textarea
                             className="note-textarea"
                             placeholder="Mensaje de bienvenida o instrucciones de llegada."
@@ -378,7 +378,7 @@ export default function ReservasPage() {
                               disabled={updating === b.id}
                               onClick={() => updateStatus(b.id, 'confirmed', hostNoteInput[b.id])}
                             >
-                              {updating === b.id ? 'Confirmando…' : 'Confirmar reserva'}
+                              {updating === b.id ? 'Aceptando…' : 'Aceptar solicitud'}
                             </button>
                             <button
                               className="act-btn act-cancel"

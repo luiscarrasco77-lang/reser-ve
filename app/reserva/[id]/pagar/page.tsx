@@ -6,9 +6,10 @@ import { useParams } from 'next/navigation'
 import NavUser from '@/components/NavUser'
 import { useLang } from '@/components/LangProvider'
 import { METHODS, type Account } from '@/lib/payments-client'
+import { Icono, ViajeStyles, rango, type IconoNombre } from '@/components/viaje/ui'
 
 type Data = {
-  booking: { id: number; code: string; status: string; paymentStatus: string; payDueAt: string | null; checkIn: string; checkOut: string; nights: number; guests: number; total: number; deposit: number | null; discount: number; due: number; balanceAtPosada: number; balanceStatus: string; posada: string; posadaSlug: string; img: string }
+  booking: { id: number; code: string; status: string; paymentStatus: string; payDueAt: string | null; checkIn: string; checkOut: string; nights: number; guests: number; total: number; deposit: number | null; discount: number; due: number; balanceAtPosada: number; balanceStatus: string; cancelledBy: string | null; refundPct: number | null; posada: string; posadaSlug: string; img: string }
   paid: number; pending: number
   rate: { usd: number; fechaValor: string; at: string | null } | null
   eur: { eurPerUsdt: number; marketEurPerUsdt: number; feePct: number; source: string; at: string } | null
@@ -17,6 +18,7 @@ type Data = {
   canPay: boolean
 }
 
+const ICONO: Record<string, IconoNombre> = { zelle: 'banco', pago_movil: 'movil', transferencia: 'banco', binance: 'moneda', sepa: 'banco', tarjeta: 'tarjeta' }
 const money = (n: number) => n.toLocaleString('en-US', { minimumFractionDigits: 0, maximumFractionDigits: 2 })
 const bs = (n: number) => n.toLocaleString('es-VE', { minimumFractionDigits: 2, maximumFractionDigits: 2 })
 const eur = (n: number) => n.toLocaleString('es-ES', { minimumFractionDigits: 2, maximumFractionDigits: 2 })
@@ -47,7 +49,7 @@ function useCountdown(until: string | null) {
 }
 
 export default function PagarPage() {
-  const { t } = useLang()
+  const { t, lang } = useLang()
   const id = useParams<{ id: string }>()?.id
   const [data, setData] = useState<Data | null>(null)
   const [err, setErr] = useState('')
@@ -96,64 +98,73 @@ export default function PagarPage() {
     setMsg('ok')
   }
 
-  if (err) return <Shell><div className="card"><p>{err}</p><Link href="/mis-reservas" className="link">{t('Ver mis reservas →')}</Link></div></Shell>
-  if (!data) return <Shell><div className="card muted">{t('Cargando…')}</div></Shell>
+  if (err) return <Shell><p style={{ marginBottom: '1rem' }}>{err}</p><Link href="/mis-reservas" className="vj-btn">{t('Ver mis reservas')}</Link></Shell>
+  if (!data) return <Shell><p className="vj-mut">{t('Cargando…')}</p></Shell>
   const b = data.booking
   const steps = [
     { k: 'sol', l: t('Solicitada'), done: true },
-    { k: 'pag', l: t('Pagada'), done: ['reportado', 'parcial', 'pagado'].includes(b.paymentStatus) },
-    { k: 'conf', l: t('Aceptada por la posada'), done: b.status === 'confirmed' || b.status === 'completed' },
+    { k: 'conf', l: t('Aceptada'), done: b.status === 'confirmed' || b.status === 'completed' },
+    { k: 'pag', l: t('Pagada'), done: b.paymentStatus === 'pagado' },
     { k: 'via', l: t('¡A viajar!'), done: b.status === 'completed' },
   ]
 
+  const actual = steps.findIndex(x => !x.done)
+  const porPagar = data.canPay && data.pending > 0 && !['pagado', 'reembolsado', 'sin_reembolso'].includes(b.paymentStatus) && b.status === 'confirmed'
+  const titulo = b.status === 'cancelled' ? t('Reserva cancelada') : b.paymentStatus === 'pagado' ? t('Tu reserva está pagada') : reported.length > 0 ? t('Verificando tu pago') : porPagar ? t('Paga tu reserva') : t('Tu reserva')
+
   return (
     <Shell>
-      <div className="grid">
+      <Link href="/mis-reservas" className="pg-volver"><Icono n="flecha" s={18} />{t('Mis reservas')}</Link>
+      <h1>{titulo}</h1>
+      {b.status !== 'cancelled' && <ol className="pg-pasos">{steps.map((x, i) => <li key={x.k} className={x.done ? 'hecho' : i === actual ? 'ahora' : ''} aria-current={i === actual ? 'step' : undefined}>{x.l}</li>)}</ol>}
+      <div className="pg">
         <div>
-          <div className="card">
-            <div className="eyebrow">{t('Pagar mi reserva')}</div>
-            <h1>{b.posada}</h1>
-            <div className="muted">{b.checkIn} → {b.checkOut} · {t(b.nights === 1 ? '{n} noche' : '{n} noches', { n: b.nights })} · {t('Código')} <b>{b.code}</b></div>
-            <div className="steps">
-              {steps.map((s, i) => <div key={s.k} className={`step${s.done ? ' done' : ''}`}><span>{s.done ? '✓' : i + 1}</span>{s.l}</div>)}
-            </div>
-
-            {b.status === 'pending' && b.paymentStatus !== 'pendiente' ? (
-              <div className="ok">✓ {t('Pago recibido. Tu solicitud ya está con el posadero: tiene 24 horas para aceptarla. Si no la acepta, te devolvemos el 100%.')}</div>
+          <div>
+            {b.status === 'pending' && ['reportado', 'parcial', 'pagado'].includes(b.paymentStatus) ? (
+              <div className="ok">{t('Pago recibido. Tu solicitud ya está con el posadero: tiene 24 horas para aceptarla. Si no la acepta, te devolvemos el 100%.')}</div>
             ) : b.status === 'cancelled' && ['reportado', 'parcial', 'pagado'].includes(b.paymentStatus) ? (
-              <div className="warn">{t('Esta solicitud no se concretó. Te devolvemos el 100% de lo que pagaste, por el mismo medio.')}</div>
+              <div className="warn">{b.refundPct ? t('Esta reserva se canceló. Te devolvemos el {p}% de lo que pagaste, por el mismo medio.', { p: b.refundPct }) : t('Cancelaste esta reserva. Según la política de la posada, a esa fecha ya no había devolución.')}</div>
+            ) : b.paymentStatus === 'reembolsado' ? (
+              <div className="note">{t('Esta reserva se canceló y ya te enviamos tu devolución.')}</div>
+            ) : b.paymentStatus === 'sin_reembolso' ? (
+              <div className="note">{t('Cancelaste esta reserva. Según la política de la posada, a esa fecha ya no había devolución.')}</div>
             ) : b.paymentStatus === 'pagado' ? (
-              <div className="ok">✓ {b.deposit != null && b.balanceAtPosada > 0
+              <div className="ok">{b.deposit != null && b.balanceAtPosada > 0
                 ? t('Tu anticipo está pagado y tu reserva asegurada. El resto (${n}) lo pagas en la posada al llegar, en dólares o en bolívares.', { n: money(b.balanceAtPosada) })
                 : t('Tu reserva está pagada y asegurada. No tienes que pagar nada más por el alojamiento.')}</div>
             ) : b.status === 'pending' && b.paymentStatus === 'no_aplica' ? (
-              <div className="note">{t('El posadero todavía no confirma tu solicitud. Cuando la confirme, podrás pagar aquí.')}</div>
+              <div className="note">{t('La posada tiene 24 horas para aceptar tu solicitud. Cuando la acepte te avisamos por correo y podrás pagar aquí.')}</div>
             ) : b.status === 'cancelled' ? (
-              <div className="warn">{t('Esta reserva está cancelada.')}</div>
+              <div className="warn">{t('Esta reserva está cancelada.')} {b.cancelledBy === 'sistema' && t('Si ya habías enviado el dinero, escríbenos a hola@reser-ve.com con la referencia.')}</div>
             ) : !data.canPay ? null : data.accounts.length === 0 ? (
               <div className="note">{t('Estamos activando los métodos de pago. Escríbenos a hola@reser-ve.com y te ayudamos a pagar.')}</div>
             ) : (
               <>
                 {cd && !cd.over && b.paymentStatus === 'pendiente' && (
-                  <div className="timer">⏳ {t('Tienes {h} h {m} min para pagar; si no, la reserva se libera.', { h: cd.h, m: cd.m })}</div>
+                  <div className="pg-info"><Icono n="reloj" /><div><b>{t('Te quedan {h} h {m} min para pagar', { h: cd.h, m: cd.m })}</b><p>{t('Si no pagas a tiempo, tus fechas se liberan.')}</p></div></div>
                 )}
-                {b.status === 'pending' && b.paymentStatus === 'pendiente' && (
-                  <div className="note">🔒 {t('Pagas ahora y el dinero queda retenido en RESER-VE. La solicitud le llega al posadero en cuanto pagas; tiene 24 horas para aceptarla. Si no la acepta, te devolvemos el 100%.')}</div>
+                {b.paymentStatus === 'pendiente' && (
+                  <div className="pg-info"><Icono n="escudo" /><div><b>{t('Tu dinero está protegido')}</b><p>{t('RESER-VE lo guarda y le paga a la posada 24 horas después de tu llegada.')}</p></div></div>
                 )}
                 {reported.length > 0 && (
-                  <div className="note">🔎 {t('Recibimos tu reporte de pago. Lo verificamos en pocas horas y te avisamos por correo.')}</div>
+                  <div className="note">{t('Recibimos tu reporte de pago. Lo verificamos en pocas horas y te avisamos por correo.')}</div>
                 )}
-                {b.discount > 0 && <div className="note">🎁 {t('Incluye tu descuento de bienvenida de ${d}.', { d: money(b.discount) })}</div>}
+                {b.discount > 0 && <div className="note">{t('Incluye tu descuento de bienvenida de ${d}.', { d: money(b.discount) })}</div>}
                 {b.deposit != null && b.balanceAtPosada > 0 && (
-                  <div className="note">💡 {t('Esta posada pide un anticipo: ahora pagas ${d} a RESER-VE y el resto (${r}) en la posada al llegar.', { d: money(b.deposit), r: money(b.balanceAtPosada) })}</div>
+                  <div className="note">{t('Esta posada pide un anticipo: ahora pagas ${d} a RESER-VE y el resto (${r}) en la posada al llegar.', { d: money(b.deposit), r: money(b.balanceAtPosada) })}</div>
                 )}
                 {data.pending > 0 && (
                   <>
                     <h2>{t('1. Elige cómo pagar')}</h2>
-                    <div className="methods">
+                    <div className="pg-metodos" role="radiogroup" aria-label={t('1. Elige cómo pagar')}>
                       {data.accounts.map(a => {
                         const mi = METHODS.find(m => m.key === a.metodo)
-                        return <button type="button" key={a.metodo} className={`method${metodo === a.metodo ? ' on' : ''}`} onClick={() => setMetodo(a.metodo)}>{t(mi?.label ?? a.metodo)}{mi?.bs ? <small>Bs</small> : a.metodo === 'sepa' ? <small>EUR</small> : <small>USD</small>}</button>
+                        const on = metodo === a.metodo
+                        return <label key={a.metodo} className={on ? 'on' : ''}>
+                          <Icono n={ICONO[a.metodo] ?? 'tarjeta'} s={24} />
+                          <span><b>{t(mi?.label ?? a.metodo)}</b><small>{mi?.bs ? t('En bolívares, a la tasa del momento') : a.metodo === 'sepa' ? t('En euros') : t('En dólares')}</small></span>
+                          <input type="radio" name="metodo" checked={on} onChange={() => setMetodo(a.metodo)} />
+                        </label>
                       })}
                     </div>
 
@@ -186,12 +197,11 @@ export default function PagarPage() {
                           </div>
                           {info.fields.map(f => acc.datos[f.key] ? (
                             <div className="row" key={f.key}>
-                              <span>{t(f.label)}</span>
-                              <b>{metodo === 'tarjeta' && f.key === 'enlace' ? <a href={acc.datos[f.key]} target="_blank" rel="noopener noreferrer" className="link">{t('Pagar con tarjeta →')}</a> : acc.datos[f.key]}</b>
+                              <div><small>{t(f.label)}</small><b>{metodo === 'tarjeta' && f.key === 'enlace' ? <a href={acc.datos[f.key]} target="_blank" rel="noopener noreferrer" className="link">{t('Pagar con tarjeta →')}</a> : acc.datos[f.key]}</b></div>
                               {!(metodo === 'tarjeta' && f.key === 'enlace') && <button type="button" className="copy" onClick={() => copy(acc.datos[f.key], f.key)}>{copied === f.key ? '✓' : t('Copiar')}</button>}
                             </div>
                           ) : null)}
-                          {info.bs && <div className="muted small" style={{ marginTop: '.6rem' }}>{t('La tasa se actualiza cada hora: paga ahora para mantener este monto.')}</div>}
+                          {info.bs && <div className="muted small" style={{ paddingTop: '.9rem' }}>{t('La tasa se actualiza cada hora: paga ahora para mantener este monto.')}</div>}
                         </div>
 
                         <h2>{t('3. Avísanos que pagaste')}</h2>
@@ -200,13 +210,13 @@ export default function PagarPage() {
                             <label>{t('Monto en USD')}<input type="number" step="0.01" min="1" max={data.pending} value={amount} onChange={e => setAmount(e.target.value)} required /></label>
                             <label>{t('Número de referencia')}<input value={reference} onChange={e => setReference(e.target.value)} placeholder={t('Ej: 004512 o ID de la orden')} required minLength={3} maxLength={80} /></label>
                           </div>
-                          <label>{t('Comprobante (captura de pantalla)')}
+                          <label className="pg-foto"><Icono n={proof ? 'check' : 'foto'} /><span>{proof ? t('Comprobante listo. Toca para cambiarlo') : t('Añadir captura del pago (opcional)')}</span>
                             <input type="file" accept="image/*" onChange={async e => { const f = e.target.files?.[0]; if (f) setProof(await compress(f)) }} />
                           </label>
                           {proof && <img src={proof} alt="" className="proof" />}
                           {msg && msg !== 'ok' && <div className="warn ui-appear" role="alert">{msg}</div>}
-                          {msg === 'ok' && <div className="ok ui-appear" role="status">✓ {t('¡Listo! Verificaremos tu pago y te avisaremos por correo.')}</div>}
-                          <button className="btn" aria-busy={busy} disabled={busy || !reference || amountNum <= 0}>{busy ? <span style={{ display: 'inline-flex', alignItems: 'center', gap: '.55rem' }}><span className="btn-spinner" aria-hidden="true" />{t('Enviando…')}</span> : t('Ya pagué: enviar comprobante')}</button>
+                          {msg === 'ok' && <div className="ok ui-appear" role="status">{t('¡Listo! Verificaremos tu pago y te avisaremos por correo.')}</div>}
+                          <button className="vj-btn full" aria-busy={busy} disabled={busy || !reference || amountNum <= 0}>{busy ? <span style={{ display: 'inline-flex', alignItems: 'center', gap: '.55rem' }}><span className="btn-spinner" aria-hidden="true" />{t('Enviando…')}</span> : t('Ya pagué: enviar comprobante')}</button>
                         </form>
                       </>
                     )}
@@ -217,8 +227,8 @@ export default function PagarPage() {
           </div>
 
           {data.payments.length > 0 && (
-            <div className="card">
-              <h2 style={{ marginTop: 0 }}>{t('Tus pagos')}</h2>
+            <div>
+              <h2>{t('Tus pagos')}</h2>
               {data.payments.map(p => (
                 <div className="pay" key={p.id}>
                   <div><b>${money(p.amountUsd)}</b>{p.amountBs ? <span className="muted"> · Bs {bs(p.amountBs)}</span> : null}<div className="muted small">{t(METHODS.find(m => m.key === p.method)?.label ?? p.method)} · {t('Ref.')} {p.reference}</div>
@@ -230,18 +240,22 @@ export default function PagarPage() {
           )}
         </div>
 
-        <aside className="card side">
-          {b.img && <img src={b.img} alt="" />}
-          <div className="sum"><span>{t('Total de la reserva')}</span><b>${money(b.total)}</b></div>
-          {data.rate && <div className="sum muted small"><span>{t('En bolívares (tasa Binance)')}</span><span>Bs {bs(b.total * data.rate.usd)}</span></div>}
-          {b.deposit != null && b.balanceAtPosada > 0 && <>
-            <div className="sum"><span>{t('Anticipo (a RESER-VE)')}</span><b>${money(b.deposit)}</b></div>
-            <div className="sum muted small"><span>{t('Resto en la posada')}</span><span>${money(b.balanceAtPosada)}</span></div>
-          </>}
-          <div className="sum"><span>{t('Pagado')}</span><b style={{ color: '#0E9F6E' }}>${money(data.paid)}</b></div>
-          <div className="sum total"><span>{t(b.deposit != null ? 'Por pagar ahora' : 'Por pagar')}</span><b>${money(data.pending)}</b></div>
-          <div className="shield">🛡️ {t('Pagas a RESER-VE, no a la posada. Si cancelas dentro del plazo que fija la posada, te devolvemos tu dinero según su política.')}</div>
-          <Link href="/mis-reservas" className="link small">{t('← Volver a mis reservas')}</Link>
+        <aside className="pg-lado">
+          <div className="pg-casa">
+            {b.img && <img src={b.img} alt="" />}
+            <div><div className="vj-name">{b.posada}</div><div className="small" style={{ fontWeight: 600, marginTop: '.2rem' }}>{rango(b.checkIn, b.checkOut, lang)}</div><div className="vj-mut small">{t(b.nights === 1 ? '{n} noche' : '{n} noches', { n: b.nights })} · {t(b.guests === 1 ? '{n} huésped' : '{n} huéspedes', { n: b.guests })}</div></div>
+          </div>
+          <div className="pg-cuentas">
+            <div className="sum fuerte"><span>{t('Total')}</span><span>${money(b.total)}</span></div>
+            {data.rate && <div className="sum vj-mut small"><span>{t('En bolívares (tasa Binance)')}</span><span>Bs {bs(b.total * data.rate.usd)}</span></div>}
+            {b.deposit != null && b.balanceAtPosada > 0 && <>
+              <div className="sum"><span>{t('Anticipo (a RESER-VE)')}</span><span>${money(b.deposit)}</span></div>
+              <div className="sum vj-mut small"><span>{t('Resto en la posada')}</span><span>${money(b.balanceAtPosada)}</span></div>
+            </>}
+            {data.paid > 0 && <div className="sum"><span>{t('Pagado')}</span><span>${money(data.paid)}</span></div>}
+            {data.paid > 0 && data.pending > 0 && b.status !== 'cancelled' && <div className="sum fuerte"><span>{t('Por pagar')}</span><span>${money(data.pending)}</span></div>}
+          </div>
+          <div className="pg-cuentas sum small"><span className="vj-mut">{t('Código de reserva')}</span><b>{b.code}</b></div>
         </aside>
       </div>
     </Shell>
@@ -251,56 +265,68 @@ export default function PagarPage() {
 function Shell({ children }: { children: React.ReactNode }) {
   return (
     <>
+      <ViajeStyles />
       <style>{`
-        body{background:#FDFBF7;font-family:var(--font-jakarta),'Plus Jakarta Sans',system-ui,sans-serif;color:#1A2B4C;margin:0}
-        .nav{display:flex;justify-content:space-between;align-items:center;padding:1rem 1.5rem;background:white;border-bottom:1px solid rgba(26,43,76,.08)}
-        .logo{font-weight:800;font-size:1.3rem;letter-spacing:-.04em;color:#1A2B4C;text-decoration:none}.logo span{color:#E67E22}
-        .wrap{max-width:1040px;width:100%;box-sizing:border-box;margin:0 auto;padding:2rem 1.25rem 4rem}
-        .grid{display:grid;grid-template-columns:1fr 320px;gap:1.25rem;align-items:start}
-        @media(max-width:860px){.grid{grid-template-columns:1fr}.side{order:-1}}
-        .card{background:white;border:1.5px solid rgba(26,43,76,.08);border-radius:10px;padding:1.4rem;margin-bottom:1rem}
-        .eyebrow{font-size:0.74rem;font-weight:800;letter-spacing:0;color:#E67E22}
-        h1{font-family:'Playfair Display',Georgia,serif;font-size:1.7rem;margin:.3rem 0 .3rem}
-        h2{font-size:1rem;margin:1.5rem 0 .7rem}
-        .muted{color:#5E6A7D}.small{font-size:.8rem}
-        .steps{display:flex;gap:.4rem;margin:1.1rem 0;flex-wrap:wrap}
-        .step{display:flex;align-items:center;gap:.4rem;font-size:.78rem;font-weight:600;color:#5E6A7D;background:#F6F2EC;padding:.35rem .7rem .35rem .35rem;border-radius:999px}
-        .step span{width:20px;height:20px;border-radius:50%;background:white;display:flex;align-items:center;justify-content:center;font-size:.7rem}
-        .step.done{color:#0E9F6E;background:rgba(14,159,110,.08)}.step.done span{background:#0E9F6E;color:white}
-        .timer{background:rgba(230,126,34,.08);color:#92400e;border-radius:12px;padding:.7rem .9rem;font-size:.86rem;font-weight:600}
-        .note{background:#F6F2EC;border-radius:12px;padding:.8rem .95rem;font-size:.86rem;margin:.6rem 0;line-height:1.5}
-        .ok{background:rgba(14,159,110,.08);color:#067647;border-radius:12px;padding:.8rem .95rem;font-size:.88rem;font-weight:600;margin:.6rem 0}
-        .warn{background:rgba(180,35,24,.06);color:#B42318;border-radius:12px;padding:.7rem .9rem;font-size:.86rem;margin:.6rem 0}
-        .methods{display:flex;flex-wrap:wrap;gap:.5rem}
-        .method{border:1.5px solid rgba(26,43,76,.12);background:white;border-radius:12px !important;padding:.7rem 1rem;font-weight:700;font-family:inherit;font-size:.88rem;cursor:pointer;color:#1A2B4C;display:flex;align-items:center;gap:.5rem}
-        .method small{font-size:.65rem;font-weight:800;color:#5E6A7D;background:#F6F2EC;border-radius:6px;padding:.1rem .35rem}
-        .method.on{border-color:#E67E22;background:rgba(230,126,34,.07);color:#C96510}
-        .acct{border:1.5px dashed rgba(230,126,34,.45);border-radius:10px;padding:1rem 1.1rem;background:#FFFCF8}
-        .amount{padding-bottom:.8rem;margin-bottom:.6rem;border-bottom:1px solid rgba(26,43,76,.08)}
-        .big{font-family:'Playfair Display',Georgia,serif;font-size:2rem;font-weight:800}
-        .row{display:flex;align-items:center;gap:.6rem;padding:.45rem 0;font-size:.9rem}
-        .row span{color:#5E6A7D;min-width:150px}.row b{flex:1;word-break:break-all}
-        .copy{border:1.5px solid rgba(26,43,76,.12);background:white;border-radius:8px !important;font-size:.74rem;font-weight:700;padding:.3rem .6rem;cursor:pointer;font-family:inherit;color:#1A2B4C}
-        form label{display:block;font-size:0.74rem;font-weight:700;letter-spacing:0;color:#5E6A7D;margin-bottom:.8rem}
-        form input{display:block;width:100%;margin-top:.35rem;padding:.75rem .9rem;border:1.5px solid rgba(26,43,76,.12);border-radius:10px;font-family:inherit;font-size:.92rem;box-sizing:border-box;text-transform:none;letter-spacing:0;color:#1A2B4C}
-        .two{display:grid;grid-template-columns:1fr 1fr;gap:.8rem}@media(max-width:560px){.two{grid-template-columns:1fr}}
-        .proof{max-width:180px;border-radius:10px;border:1px solid rgba(26,43,76,.1);margin-bottom:.8rem}
-        .btn{width:100%;padding:.95rem;background:#E67E22;color:white;border:none;border-radius:12px !important;font-weight:800;font-size:.95rem;font-family:inherit;cursor:pointer}
-        .btn:disabled{opacity:.55;cursor:not-allowed}
-        .btn[aria-busy="true"]{opacity:1;cursor:progress}
-        @media(hover:hover) and (pointer:fine){ .btn:hover:not(:disabled){background:#D9711A} .method:hover:not(.on),.copy:hover{border-color:rgba(26,43,76,.35)} }
-        .method.on{transition:border-color 160ms ease,background-color 160ms ease,color 160ms ease}
-        .side img{width:100%;height:150px;object-fit:cover;border-radius:12px;margin-bottom:.8rem}
-        .sum{display:flex;justify-content:space-between;padding:.35rem 0;font-size:.9rem}
-        .sum.total{border-top:1px solid rgba(26,43,76,.08);margin-top:.3rem;padding-top:.6rem;font-size:1rem}
-        .shield{background:rgba(14,159,110,.06);border-radius:12px;padding:.75rem .85rem;font-size:.8rem;line-height:1.5;margin:.8rem 0}
-        .link{color:#E67E22;font-weight:700;text-decoration:none}
-        .pay{display:flex;justify-content:space-between;align-items:flex-start;gap:.6rem;padding:.65rem 0;border-bottom:1px solid rgba(26,43,76,.06)}
-        .badge{font-size:.7rem;font-weight:800;padding:.25rem .55rem;border-radius:999px;white-space:nowrap}
-        .badge.confirmado{background:rgba(14,159,110,.1);color:#067647}.badge.reportado{background:rgba(230,126,34,.1);color:#C96510}.badge.rechazado{background:rgba(180,35,24,.08);color:#B42318}
+        .pg-wrap{max-width:1080px;margin:0 auto;padding:2.25rem 1.5rem 7rem}
+        .pg-volver{display:inline-flex;align-items:center;gap:.35rem;color:var(--ink);font-weight:600;font-size:.95rem;text-decoration:none;margin-bottom:1rem}
+        .pg-volver .vj-ic{transform:rotate(180deg)}
+        .pg-pasos{list-style:none;display:grid;grid-template-columns:repeat(4,1fr);gap:.5rem;margin-top:1.5rem;max-width:560px}
+        .pg-pasos li{border-top:4px solid var(--ln);padding-top:.55rem;font-size:.85rem;color:var(--mut)}
+        .pg-pasos li.hecho{border-color:var(--ink);color:var(--ink)}
+        .pg-pasos li.ahora{border-color:var(--cacao);color:var(--ink);font-weight:700}
+        .pg{display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:5rem;align-items:start;margin-top:2rem}
+        .pg h2{margin:2.25rem 0 1rem}
+        .vj .muted{color:var(--mut)}.vj .small{font-size:.9rem;line-height:1.5}
+        .pg-info{display:flex;gap:1rem;padding:1.15rem 0;border-bottom:1px solid var(--ln)}
+        .pg-info .vj-ic{width:26px;height:26px;margin-top:.1rem}
+        .pg-info p{color:var(--mut);margin-top:.15rem;line-height:1.5}
+        .note,.ok,.warn{background:var(--soft);border-radius:12px;padding:1rem 1.15rem;margin:1rem 0;line-height:1.55}
+        .ok{background:#ECF8F2;color:#05603A}
+        .warn{background:#FDF1EF;color:#B42318}
+        .pg-metodos{border:1px solid #B9BFCA;border-radius:14px;overflow:hidden}
+        .pg-metodos label{display:flex;align-items:center;gap:1rem;padding:1.1rem 1.2rem;cursor:pointer}
+        .pg-metodos label+label{border-top:1px solid var(--ln)}
+        .pg-metodos label.on{background:var(--soft)}
+        .pg-metodos label:has(input:focus-visible){outline:2px solid var(--cacao-d);outline-offset:-2px}
+        .pg-metodos span{flex:1;min-width:0}.pg-metodos b{display:block;font-weight:600}.pg-metodos small{color:var(--mut);font-size:.88rem}
+        .pg-metodos input{width:22px;height:22px;accent-color:var(--ink);flex:none;outline:none}
+        .acct{border:1px solid var(--ln);border-radius:14px;padding:1.4rem 1.4rem .6rem}
+        .amount{padding-bottom:1.2rem}
+        .amount .copy{margin-top:.5rem}
+        .big{font-size:2.1rem;font-weight:700;letter-spacing:-.03em;font-variant-numeric:tabular-nums;line-height:1.2}
+        .row{display:flex;align-items:center;gap:1rem;padding:.9rem 0;border-top:1px solid var(--ln)}
+        .row>div{flex:1;min-width:0}.row small{display:block;color:var(--mut);font-size:.85rem}.row b{font-weight:600;overflow-wrap:anywhere}
+        .copy{background:none;border:none;font-family:inherit;font-size:.95rem;font-weight:600;color:var(--ink);text-decoration:underline;text-underline-offset:3px;cursor:pointer;padding:.5rem 0}
+        .pg form label:not(.pg-foto){display:block;font-size:.92rem;font-weight:600;margin-bottom:1rem}
+        .pg form input:not([type=file]){display:block;width:100%;margin-top:.45rem;padding:.95rem 1rem;border:1px solid #B9BFCA;font-family:inherit;font-size:1rem;color:var(--ink);background:#fff}
+        .two{display:grid;grid-template-columns:1fr 1fr;gap:1rem}
+        .pg-foto{position:relative;display:flex;align-items:center;gap:.8rem;border:1px dashed #98A2B3;border-radius:12px;padding:1.05rem 1.1rem;margin-bottom:1.2rem;font-weight:600;cursor:pointer}
+        .pg-foto input{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%}
+        .pg-foto:has(input:focus-visible){outline:2px solid var(--cacao-d);outline-offset:2px}
+        .proof{display:block;max-width:160px;border-radius:12px;border:1px solid var(--ln);margin-bottom:1.2rem}
+        .pg-lado{position:sticky;top:2rem;border:1px solid var(--ln);border-radius:16px;padding:1.5rem}
+        .pg-casa{display:flex;gap:1rem;align-items:center}
+        .pg-casa img{width:104px;height:104px;object-fit:cover;border-radius:12px;flex:none}
+        .pg-casa .vj-name{font-size:1.2rem}
+        .pg-cuentas{border-top:1px solid var(--ln);margin-top:1.25rem;padding-top:1.1rem}
+        .sum{display:flex;justify-content:space-between;gap:1rem}.pg-cuentas .sum+.sum{margin-top:.5rem}
+        .sum.fuerte{font-weight:700;font-size:1.05rem}
+        .link{color:var(--cacao-d);font-weight:700}
+        .pay{display:flex;justify-content:space-between;align-items:flex-start;gap:1rem;padding:1rem 0;border-top:1px solid var(--ln)}
+        .badge{font-size:.85rem;font-weight:600;white-space:nowrap;color:var(--mut)}
+        .badge.confirmado{color:#05603A}.badge.rechazado{color:#B42318}
+        @media(max-width:900px){
+          .pg-wrap{padding:1.5rem 1.25rem 8rem}
+          .pg-volver{display:none}
+          .pg{grid-template-columns:1fr;gap:1rem;margin-top:1.5rem}
+          .pg-lado{order:-1;position:static;padding:1.1rem}
+          .pg-casa img{width:84px;height:84px}
+          .pg-cuentas{margin-top:1rem;padding-top:1rem}
+        }
+        @media(max-width:560px){.two{grid-template-columns:1fr;gap:0}}
       `}</style>
-      <nav className="nav"><Link href="/" className="logo">RESER<span>-VE</span></Link><NavUser /></nav>
-      <div className="wrap">{children}</div>
+      <nav className="vj-nav"><Link href="/" className="vj-logo">RESER<span>-VE</span></Link><NavUser /></nav>
+      <main className="vj pg-wrap">{children}</main>
     </>
   )
 }

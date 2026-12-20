@@ -93,7 +93,7 @@ const steps = [
   {
     n: '04',
     title: 'Recibe huéspedes',
-    desc: 'Te llega un correo con cada solicitud. La confirmas desde tu panel, el huésped le paga a RESER-VE y te pagamos en cuanto recibimos el dinero (si aceptas cancelaciones, al vencer el plazo para cancelar).',
+    desc: 'Te llega un correo con cada solicitud. La confirmas desde tu panel, el huésped le paga a RESER-VE y te pagamos 24 horas después de su llegada.',
   },
 ]
 

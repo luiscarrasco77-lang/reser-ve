@@ -9,10 +9,12 @@ import { BOOKINGS_OPEN, PRIVATE_PHASE_MSG } from '@/lib/constants'
 import { getDb } from '@/lib/db'
 import { bookings, guestReviews, posadas, users } from '@/lib/db/schema'
 import { guestRatings } from '@/lib/guest-reviews'
-import { eq, inArray } from 'drizzle-orm'
+import { and, eq, inArray, or, sql } from 'drizzle-orm'
+import { Conflict, guarded } from '@/lib/db/guard'
+import { cancellationPolicy } from '@/lib/cancellation'
 import { auth } from '@/auth'
-import { emailGuestBookingReceived } from '@/lib/email'
-import { COMMISSION_RATE, PAY_WINDOW_HOURS, depositFor, dueOnline, expireUnpaid, welcomeEligible } from '@/lib/payments'
+import { emailGuestBookingReceived, emailHostNewBooking } from '@/lib/email'
+import { COMMISSION_RATE, HOST_WINDOW_HOURS, MAX_UNPAID, depositFor, expireUnpaid, hasPaid, refundPct, welcomeEligible } from '@/lib/payments'
 import { welcomeDiscount } from '@/lib/promo'
 
 type BookingRow = typeof bookings.$inferSelect
@@ -25,7 +27,7 @@ export async function GET(req: NextRequest) {
   const role = (session.user as any).role
 
   const db = getDb()
-  // Vence solicitudes sin pago (3 h) o sin respuesta del posadero (24 h) antes de listar.
+  // Vence las solicitudes sin respuesta del posadero y las aceptadas sin pagar antes de listar.
   await expireUnpaid().catch(() => 0)
   let results: BookingRow[]
 
@@ -50,7 +52,7 @@ export async function GET(req: NextRequest) {
   // Enrich with posada name + slug
   const posadaIds = [...new Set(rows.map(b => b.posadaId))]
   const posadaInfo = posadaIds.length > 0
-    ? await db.select({ id: posadas.id, nombre: posadas.nombre, slug: posadas.slug, imgs: posadas.imgs, mensajeConfirmacion: posadas.mensajeConfirmacion, hostId: posadas.hostId, direccion: posadas.direccion })
+    ? await db.select({ id: posadas.id, nombre: posadas.nombre, slug: posadas.slug, imgs: posadas.imgs, mensajeConfirmacion: posadas.mensajeConfirmacion, hostId: posadas.hostId, direccion: posadas.direccion, politicas: posadas.politicas })
         .from(posadas).where(inArray(posadas.id, posadaIds))
     : []
   const posadaMap = Object.fromEntries(posadaInfo.map(p => [p.id, p]))
@@ -71,15 +73,23 @@ export async function GET(req: NextRequest) {
         .where(inArray(guestReviews.bookingId, rows.map(b => b.id))).catch(() => [])).map(r => [r.bookingId, r.rating]))
     : {}
 
+  // Una reserva aceptada pero sin pago verificado todavía no revela la dirección ni el mensaje del posadero.
+  const asegurada = (b: BookingRow) => b.status === 'completed' || (b.status === 'confirmed' && ['pagado', 'no_aplica'].includes(b.paymentStatus))
+  const esDueno = (b: BookingRow) => posadaMap[b.posadaId]?.hostId === userId || role === 'admin'
   const enriched = rows.map(b => ({
     ...b,
+    // Cancelada: solo se ve el motivo de quien canceló, nunca el mensaje de bienvenida (puede llevar la dirección).
+    hostNotes: (b.status === 'cancelled' ? !!b.cancelledBy && b.cancelledBy !== 'guest' : asegurada(b)) || esDueno(b) ? b.hostNotes : null,
+    // Lo que se le devolvería (en %) al huésped si cancela ahora; null = aún no ha pagado nada.
+    refundPct: b.guestId === userId && b.status === 'confirmed' && hasPaid(b.paymentStatus)
+      ? refundPct({ ...b, cancelledBy: 'guest' }, posadaMap[b.posadaId]?.politicas as string[] | undefined, new Date()).pct : null,
     posadaNombre: posadaMap[b.posadaId]?.nombre ?? `Posada #${b.posadaId}`,
     posadaSlug: posadaMap[b.posadaId]?.slug ?? '',
     posadaImg: ((posadaMap[b.posadaId]?.imgs ?? []) as string[])[0] ?? '',
     // Plantilla del mensaje al confirmar: solo para el dueño de la posada (o un admin).
     confirmTemplate: (posadaMap[b.posadaId]?.hostId === userId || role === 'admin') ? posadaMap[b.posadaId]?.mensajeConfirmacion ?? null : undefined,
-    // Dirección exacta: el dueño y los admins siempre; el huésped, cuando su reserva está confirmada.
-    posadaDireccion: (posadaMap[b.posadaId]?.hostId === userId || role === 'admin' || ['confirmed', 'completed'].includes(b.status)) ? posadaMap[b.posadaId]?.direccion ?? null : null,
+    // Dirección exacta: el dueño y los admins siempre; el huésped, cuando su pago está verificado.
+    posadaDireccion: esDueno(b) || asegurada(b) ? posadaMap[b.posadaId]?.direccion ?? null : null,
     guestName: guestMap[b.guestId]?.name ?? `Huésped #${b.guestId}`,
     // El email del huésped solo lo ve el propio huésped o un admin (el posadero usa el chat).
     guestEmail: role === 'admin' || b.guestId === userId ? guestMap[b.guestId]?.email ?? '' : '',
@@ -150,6 +160,15 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: `Esta posada admite hasta ${posada.capacidad} huéspedes` }, { status: 400 })
   }
 
+  // Las solicitudes apartan fechas sin pagar: un viajero no puede acumularlas.
+  const guestId = parseInt((session.user as any).id)
+  await expireUnpaid(posada.id).catch(() => 0)
+  const abiertas = await db.select({ id: bookings.id }).from(bookings).where(and(eq(bookings.guestId, guestId),
+    or(eq(bookings.status, 'pending'), and(eq(bookings.status, 'confirmed'), eq(bookings.paymentStatus, 'pendiente')))))
+  if (abiertas.length >= MAX_UNPAID && (session.user as any).role !== 'admin') {
+    return NextResponse.json({ error: `Tienes ${abiertas.length} solicitudes sin pagar. Paga o cancela alguna en Mis reservas antes de pedir otra.` }, { status: 429 })
+  }
+
   // Habitaciones: el huésped elige tipos y cantidades (como en Booking). Si no elige, se toma
   // la combinación más barata que aloja a todos. Precio y disponibilidad se calculan aquí.
   await syncStaleFeeds(posada.id).catch(() => {})
@@ -165,7 +184,7 @@ export async function POST(req: NextRequest) {
   } else {
     pick = suggest(offers, guests, modo)
   }
-  const chosen = Object.entries(pick ?? {}).map(([key, qty]) => ({ o: offers.find(o => o.key === key), qty }))
+  let chosen = Object.entries(pick ?? {}).map(([key, qty]) => ({ o: offers.find(o => o.key === key), qty }))
   if (!chosen.length || chosen.some(c => !c.o)) {
     return NextResponse.json({ error: offers.length ? 'Esas fechas ya no están disponibles' : 'Esta posada aún no tiene habitaciones' }, { status: 409 })
   }
@@ -207,31 +226,50 @@ export async function POST(req: NextRequest) {
   // Código legible y con margen amplio para evitar colisiones (6 caracteres alfanuméricos).
   const bookingCode = `RV-${year}-${Math.random().toString(36).slice(2, 8).toUpperCase()}`
 
-  // Habitaciones concretas de los tipos elegidos (el posadero puede moverlas en el plano).
-  const roomIds = enteraSel ? enteraSel.o!.freeIds : chosen.flatMap(c => c.o!.freeIds.slice(0, c.qty))
-
   // 5% de bienvenida en la primera reserva (lo asume RESER-VE).
-  const guestId = parseInt((session.user as any).id)
   const discountUsd = await welcomeEligible(guestId).catch(() => false) ? welcomeDiscount(totalPrice) : null
 
-  const [booking] = await db.insert(bookings).values({
-    bookingCode, posadaId, checkIn, checkOut, nights, totalPrice, roomIds, roomSelection, extrasSelection,
-    commissionRate: COMMISSION_RATE, discountUsd,
-    paymentStatus: 'pendiente', payDueAt: new Date(Date.now() + PAY_WINDOW_HOURS * 3600_000),
-    depositUsd: depositFor(totalPrice, posada.pagoModalidad, posada.anticipoPct),
-    paymentMethod, guestCount: adultos + edades.length, ninos: edades.length ? edades : null, notes,
-    guestId: parseInt((session.user as any).id),
-    status: 'pending',
-  }).returning()
+  // Habitaciones concretas de los tipos elegidos (el posadero puede moverlas en el plano). Se guardan
+  // bajo candado: si otro viajero acaba de tomar la misma, se prueba con otra libre del mismo tipo.
+  let booking: BookingRow | undefined
+  for (let intento = 0; !booking; intento++) {
+    const roomIds = enteraSel ? chosen[0].o!.freeIds : chosen.flatMap(c => c.o!.freeIds.slice(0, c.qty))
+    const ids = sql.join(roomIds.map(r => sql`${r}::int`), sql`, `)
+    const ocupada = sql`exists (select 1 from bookings b, json_array_elements_text(b.room_ids) x
+        where b.posada_id = ${posadaId} and b.status in ('pending','confirmed') and b.check_in < ${checkOut} and b.check_out > ${checkIn} and x::int in (${ids}))
+      or exists (select 1 from calendar_blocks k, json_array_elements_text(k.room_ids) x
+        where k.posada_id = ${posadaId} and k.status <> 'cancelada' and k.start_date < ${checkOut} and k.end_date > ${checkIn} and x::int in (${ids}))`
+    try {
+      const [rows] = await guarded<BookingRow[]>(`posada-${posadaId}`, ocupada, [db.insert(bookings).values({
+        bookingCode, posadaId, checkIn, checkOut, nights, totalPrice, roomIds, roomSelection, extrasSelection,
+        commissionRate: COMMISSION_RATE, discountUsd,
+        // Sin pago todavía: se paga cuando la posada acepta (ver /api/bookings/[id]).
+        paymentStatus: 'no_aplica', hostDueAt: new Date(Date.now() + HOST_WINDOW_HOURS * 3600_000),
+        depositUsd: depositFor(totalPrice, posada.pagoModalidad, posada.anticipoPct),
+        cancelPolicy: cancellationPolicy(posada.politicas as string[]),
+        paymentMethod, guestCount: adultos + edades.length, ninos: edades.length ? edades : null, notes,
+        guestId, status: 'pending',
+      }).returning()])
+      booking = rows[0]
+    } catch (e) {
+      if (!(e instanceof Conflict)) throw e
+      const ahora = intento < 4 ? await roomOffers(posada, String(checkIn), String(checkOut)) : []
+      chosen = chosen.map(c => ({ qty: c.qty, o: ahora.find(o => o.key === c.o!.key) }))
+      if (chosen.some(c => !c.o || c.qty > c.o.libres)) {
+        return NextResponse.json({ error: 'Esas fechas ya no están disponibles' }, { status: 409 })
+      }
+    }
+  }
 
-  // Send emails (fire-and-forget — don't block the response)
   const guestName = session.user.name ?? 'Viajero'
   const guestEmail = session.user.email!
+  const code = booking.bookingCode
 
   // Correos tras responder: after() mantiene viva la función hasta que salen.
-  // Al posadero le llega la solicitud cuando el huésped reporta el pago (ver /payment).
   after(async () => {
-    await emailGuestBookingReceived({ guestEmail, guestName, posadaNombre: posada.nombre, bookingCode, checkIn, checkOut, nights, totalPrice, paymentMethod, bookingId: booking.id, dueUsd: dueOnline(booking), payHours: PAY_WINDOW_HOURS })
+    await emailGuestBookingReceived({ guestEmail, guestName, posadaNombre: posada.nombre, bookingCode: code, checkIn, checkOut, nights, totalPrice })
+    const [host] = posada.hostId ? await db.select({ email: users.email, name: users.name }).from(users).where(eq(users.id, posada.hostId)) : []
+    if (host) await emailHostNewBooking({ hostEmail: host.email, hostName: host.name, guestName, posadaNombre: posada.nombre, bookingCode: code, checkIn, checkOut, nights, totalPrice, guestCount: adultos + edades.length, notes })
   })
 
   return NextResponse.json({ ...booking, posadaNombre: posada.nombre }, { status: 201 })

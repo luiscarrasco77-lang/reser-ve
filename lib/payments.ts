@@ -1,14 +1,16 @@
-import { and, eq, inArray, lt } from 'drizzle-orm'
+import { and, eq, inArray, isNull, lt, or, sql, type SQL } from 'drizzle-orm'
 import { getDb } from './db'
 import { appSettings, bookings, payments, posadas, users } from './db/schema'
 import { emailGuestBookingCancelled, emailPaymentExpired } from './email'
+import { cancellationPolicy, refundPctAt } from './cancellation'
 
 // ─── Cobro centralizado ───────────────────────────────────────────────────────
-// El huésped paga a RESER-VE al enviar la solicitud (como en Airbnb). RESER-VE retiene el dinero:
-//  · el posadero tiene HOST_WINDOW_HOURS desde el pago para aceptar;
-//  · si la rechaza o no responde, se le devuelve el 100% al huésped;
-//  · si la acepta, se le paga a la posada (menos la comisión) al recibir el dinero o al vencer
-//    el plazo de cancelación de su política (lib/payout).
+// La posada acepta primero y el huésped paga después (nuestros métodos no permiten retener sin cobrar):
+//  1. El huésped solicita sin pagar; las fechas quedan apartadas.
+//  2. El posadero tiene HOST_WINDOW_HOURS para aceptar. Si no, se cancela (no hay nada que devolver).
+//  3. Al aceptar, el huésped tiene PAY_WINDOW_HOURS para pagarle a RESER-VE. Si no, se liberan las fechas.
+//  4. RESER-VE verifica el pago: la reserva queda asegurada y el huésped recibe la dirección.
+//  5. Se le paga a la posada, menos la comisión, 24 h después de la llegada (lib/payout).
 
 import { METHODS, method, type Account, type MethodKey } from './payments-client'
 export { METHODS, method, type Account, type MethodKey }
@@ -16,8 +18,25 @@ export { METHODS, method, type Account, type MethodKey }
 // Métodos con los que el huésped puede pagarle a RESER-VE.
 export const GUEST_METHODS: MethodKey[] = ['zelle', 'pago_movil', 'binance', 'sepa', 'tarjeta']
 
-export const PAY_WINDOW_HOURS = 3   // para pagar tras enviar la solicitud
-export const HOST_WINDOW_HOURS = 24 // para que el posadero acepte desde que el huésped paga
+export const HOST_WINDOW_HOURS = 24 // para que el posadero acepte desde la solicitud
+export const PAY_WINDOW_HOURS = 12  // para pagar desde que el posadero acepta (puede aceptar de noche)
+export const RETRY_PAY_HOURS = 6    // para volver a reportar un pago que no pudimos verificar
+export const MAX_UNPAID = 5         // solicitudes sin pagar a la vez por viajero (apartan fechas)
+
+// Límite para pagar al aceptar: 12 h, o hasta el día de llegada si está más cerca (mínimo 3 h).
+export const payDueFrom = (checkIn: string, now = Date.now()) =>
+  new Date(Math.max(now + 3 * 3600_000, Math.min(now + PAY_WINDOW_HOURS * 3600_000, Date.parse(checkIn + 'T04:00:00Z'))))
+
+// ¿El huésped ya envió dinero (verificado o no)?
+export const hasPaid = (paymentStatus: string) => ['reportado', 'parcial', 'pagado'].includes(paymentStatus)
+
+// % que se le devuelve de una reserva. Solo si cancela el huésped se aplica la política de la posada
+// (la que había al reservar); si la posada, el sistema o el equipo la cancelan, el 100%.
+export function refundPct(b: { checkIn: string; cancelledBy: string | null; cancelPolicy: string | null }, politicas: string[] | null | undefined, at: Date): { pct: number; policy: string | null } {
+  const policy = b.cancelPolicy ?? cancellationPolicy(politicas)
+  if (b.cancelledBy !== 'guest') return { pct: 100, policy }
+  return { pct: refundPctAt(policy, (Date.parse(b.checkIn + 'T04:00:00Z') - +at) / 3600_000), policy }
+}
 export const COMMISSION_RATE = 0.12
 
 export async function getSetting<T>(key: string, fallback: T): Promise<T> {
@@ -34,6 +53,10 @@ export async function reserveAccounts(): Promise<Account[]> {
   const all = await getSetting<Account[]>('cuentas_cobro', [])
   return all.filter(a => a.activo && GUEST_METHODS.includes(a.metodo) && Object.values(a.datos ?? {}).some(v => String(v).trim()))
 }
+
+// Referencias comparables: «004-512 a» = «004512A».
+export const refKey = (r: string | null | undefined) => (r ?? '').toUpperCase().replace(/[^A-Z0-9]/g, '')
+export const refSql = (col: SQL) => sql`regexp_replace(upper(coalesce(${col}, '')), '[^A-Z0-9]', '', 'g')`
 
 export const round2 = (n: number) => Math.round(n * 100) / 100
 export const payoutFor = (total: number, rate = COMMISSION_RATE) => round2(total * (1 - rate))
@@ -71,7 +94,7 @@ export async function recalcBooking(bookingId: number) {
   const paid = round2(rows.filter(r => r.status === 'confirmado').reduce((s, r) => s + r.amountUsd, 0))
   const reported = rows.some(r => r.status === 'reportado')
   let paymentStatus = b.paymentStatus
-  if (paymentStatus !== 'reembolsado' && paymentStatus !== 'no_aplica') {
+  if (!['reembolsado', 'sin_reembolso'].includes(paymentStatus) && (paymentStatus !== 'no_aplica' || rows.some(r => r.status !== 'rechazado'))) {
     paymentStatus = paid >= dueOnline(b) - 0.5 ? 'pagado' : reported ? 'reportado' : paid > 0 ? 'parcial' : 'pendiente'
   }
   const set: Partial<typeof bookings.$inferInsert> = { paymentStatus, updatedAt: new Date() }
@@ -86,37 +109,46 @@ export async function recalcBooking(bookingId: number) {
 
 export const PAYMENT_STATUS_LABEL: Record<string, string> = {
   no_aplica: '—', pendiente: 'Pendiente de pago', reportado: 'Pago en verificación', parcial: 'Pago parcial',
-  pagado: 'Pagada', reembolsado: 'Reembolsada',
+  pagado: 'Pagada', reembolsado: 'Reembolsada', sin_reembolso: 'Cancelada sin devolución',
 }
 export const BALANCE_STATUS_LABEL: Record<string, string> = {
   no_aplica: '—', pendiente: 'Resto por cobrar en la posada', pagado: 'Resto cobrado', no_pagado: 'No pagó el resto', no_show: 'No se presentó',
 }
 
 // Vencimientos (se llama desde el cron y al consultar disponibilidad):
-//  1) Solicitudes sin pago reportado a tiempo → se cancelan y liberan las fechas.
-//  2) Solicitudes pagadas que el posadero no respondió en 24 h → se cancelan y quedan para devolución.
+//  1) Aceptadas sin pago reportado a tiempo → se cancelan y liberan las fechas.
+//  2) Solicitudes que el posadero no respondió en 24 h → se cancelan (si ya había dinero, se devuelve).
 export async function expireUnpaid(posadaId?: number) {
   const db = getDb()
   const now = new Date()
   const conds = [inArray(bookings.status, ['pending', 'confirmed']), eq(bookings.paymentStatus, 'pendiente'), lt(bookings.payDueAt, now)]
   if (posadaId) conds.push(eq(bookings.posadaId, posadaId))
+  const gone = { status: 'cancelled' as const, cancelledBy: 'sistema', cancelledAt: now, updatedAt: now }
   const expired = await db.update(bookings)
-    .set({ status: 'cancelled', paymentStatus: 'no_aplica', hostNotes: 'Cancelada automáticamente: no se recibió el pago a tiempo.', updatedAt: now })
+    .set({ ...gone, paymentStatus: 'no_aplica', hostNotes: 'Cancelada automáticamente: no se recibió el pago a tiempo.' })
     .where(and(...conds)).returning()
-  for (const b of expired) {
-    const [p] = await db.select({ nombre: posadas.nombre }).from(posadas).where(eq(posadas.id, b.posadaId))
-    const [g] = await db.select({ email: users.email, name: users.name }).from(users).where(eq(users.id, b.guestId))
-    if (g) await emailPaymentExpired({ to: g.email, name: g.name, bookingCode: b.bookingCode, posadaNombre: p?.nombre ?? '', forHost: false }).catch(() => {})
-  }
-  const hc = [eq(bookings.status, 'pending'), lt(bookings.hostDueAt, now)]
+  // Las solicitudes antiguas no tienen hostDueAt: cuentan 24 h desde que se crearon.
+  const hc = [eq(bookings.status, 'pending'), or(
+    lt(bookings.hostDueAt, now),
+    and(isNull(bookings.hostDueAt), eq(bookings.paymentStatus, 'no_aplica'), lt(bookings.createdAt, new Date(+now - HOST_WINDOW_HOURS * 3600_000))),
+  )]
   if (posadaId) hc.push(eq(bookings.posadaId, posadaId))
   const unanswered = await db.update(bookings)
-    .set({ status: 'cancelled', hostNotes: 'La posada no respondió a tiempo. Te devolvemos el 100% de lo que pagaste.', updatedAt: now })
+    .set({ ...gone, hostNotes: 'La posada no respondió a tiempo.' })
     .where(and(...hc)).returning()
-  for (const b of unanswered) {
-    const [p] = await db.select({ nombre: posadas.nombre }).from(posadas).where(eq(posadas.id, b.posadaId))
-    const [g] = await db.select({ email: users.email, name: users.name }).from(users).where(eq(users.id, b.guestId))
-    if (g) await emailGuestBookingCancelled({ guestEmail: g.email, guestName: g.name, posadaNombre: p?.nombre ?? '', bookingCode: b.bookingCode, reason: b.hostNotes, wasConfirmed: false, refund: b.paymentStatus !== 'pendiente' }).catch(() => {})
+
+  const person = async (id: number) => (await db.select({ email: users.email, name: users.name }).from(users).where(eq(users.id, id)))[0]
+  for (const b of [...expired, ...unanswered]) {
+    const [p] = await db.select({ nombre: posadas.nombre, hostId: posadas.hostId }).from(posadas).where(eq(posadas.id, b.posadaId))
+    const g = await person(b.guestId)
+    const posadaNombre = p?.nombre ?? ''
+    if (expired.includes(b)) {
+      const h = p?.hostId ? await person(p.hostId) : null
+      if (g) await emailPaymentExpired({ to: g.email, name: g.name, bookingCode: b.bookingCode, posadaNombre, forHost: false }).catch(() => {})
+      if (h) await emailPaymentExpired({ to: h.email, name: h.name, bookingCode: b.bookingCode, posadaNombre, forHost: true }).catch(() => {})
+    } else if (g) {
+      await emailGuestBookingCancelled({ guestEmail: g.email, guestName: g.name, posadaNombre, bookingCode: b.bookingCode, reason: b.hostNotes, wasConfirmed: false, refund: hasPaid(b.paymentStatus) }).catch(() => {})
+    }
   }
   return expired.length + unanswered.length
 }

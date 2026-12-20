@@ -160,9 +160,12 @@ export const bookings = pgTable('bookings', {
   stayStatus: text('stay_status'), // null | en_casa | salio
   // Cobro centralizado: el huésped paga el 100% a RESER-VE; RESER-VE retiene la comisión y
   // paga el resto a la posada después de la llegada.
-  paymentStatus: text('payment_status').notNull().default('no_aplica'), // no_aplica | pendiente | reportado | pagado | reembolsado
-  payDueAt: timestamp('pay_due_at'), // límite para pagar tras enviar la solicitud
-  hostDueAt: timestamp('host_due_at'), // límite para que el posadero acepte (24 h desde que el huésped paga)
+  paymentStatus: text('payment_status').notNull().default('no_aplica'), // no_aplica | pendiente | reportado | parcial | pagado | reembolsado | sin_reembolso
+  payDueAt: timestamp('pay_due_at'), // límite para pagar desde que la posada acepta
+  hostDueAt: timestamp('host_due_at'), // límite para que el posadero acepte (24 h desde la solicitud)
+  cancelledBy: text('cancelled_by'), // guest | host | admin | sistema
+  cancelledAt: timestamp('cancelled_at'),
+  cancelPolicy: text('cancel_policy'), // política de cancelación vigente al reservar
   commissionRate: real('commission_rate').notNull().default(0.12),
   payoutUsd: real('payout_usd'), // lo que recibe la posada
   payoutStatus: text('payout_status').notNull().default('no_aplica'), // no_aplica | pendiente | pagado
@@ -391,6 +394,7 @@ export const payments = pgTable('payments', {
   note: text('note'),
   createdBy: integer('created_by').references(() => users.id),
   confirmedAt: timestamp('confirmed_at'),
+  reviewedBy: integer('reviewed_by').references(() => users.id), // admin que lo confirmó o rechazó
   createdAt: timestamp('created_at').defaultNow().notNull(),
 })
 
