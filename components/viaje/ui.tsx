@@ -70,7 +70,7 @@ export function ViajeStyles() {
     .vj-ic{flex:none;display:block}
     .vj h1{font-size:2rem;font-weight:700;letter-spacing:-.03em;line-height:1.15}
     .vj h2{font-size:1.35rem;font-weight:700;letter-spacing:-.02em;line-height:1.25}
-    .vj-name{font-family:var(--font-playfair),'Playfair Display',Georgia,serif;font-weight:700;line-height:1.25}
+    .vj-name{font-family:var(--font-jakarta),'Plus Jakarta Sans',sans-serif;font-weight:700;letter-spacing:-.02em;line-height:1.25}
     .vj-mut{color:var(--mut)}
     .vj-btn{display:inline-flex;align-items:center;justify-content:center;gap:.5rem;min-height:50px;padding:.8rem 1.5rem;background:var(--cacao);color:#fff;border:none;border-radius:10px !important;font-weight:700;font-size:1rem;line-height:1.2;font-family:inherit;text-decoration:none;cursor:pointer}
     .vj-btn.full{width:100%}

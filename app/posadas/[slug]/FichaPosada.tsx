@@ -250,7 +250,7 @@ export default function FichaPosada({ initial = null }: { initial?: Record<strin
 
         /* LEFT */
         .ficha-tipo{font-size:0.74rem;letter-spacing:0;color:#B85A0D;font-weight:700;margin-bottom:0.6rem;}
-        .ficha-nombre{font-family:'Playfair Display',Georgia,serif;font-size:clamp(2rem,5vw,3rem);font-weight:700;letter-spacing:-0.02em;color:var(--indigo);margin-bottom:0.75rem;line-height:1.1;}
+        .ficha-nombre{font-family:var(--font-jakarta),'Plus Jakarta Sans',sans-serif;font-size:clamp(1.75rem,4.5vw,2.6rem);font-weight:700;letter-spacing:-0.03em;color:var(--indigo);margin-bottom:0.75rem;line-height:1.1;}
         .ficha-meta{display:flex;align-items:center;gap:1rem;margin-bottom:1.5rem;flex-wrap:wrap;}
         .ficha-rating{font-size:0.88rem;color:var(--cacao);font-weight:700;}
         .ficha-reviews{font-size:0.82rem;color:var(--muted);}
@@ -307,10 +307,10 @@ export default function FichaPosada({ initial = null }: { initial?: Record<strin
         .demo-notice a:hover{text-decoration:underline;text-underline-offset:3px;}
         .demo-notice-compact{margin:.8rem 0;text-align:center;align-items:center;}
         .booking-card{position:sticky;top:calc(var(--pp-h,0px) + 5.5rem);background:linear-gradient(180deg,white 0%,rgba(253,251,247,0.5) 100%);border:1px solid var(--line);border-radius:12px;padding:1.75rem;box-shadow:0 8px 32px rgba(26,43,76,0.10);}
-        .booking-precio{font-family:'Playfair Display',serif;font-size:2.4rem;font-weight:700;letter-spacing:-0.03em;color:var(--indigo);margin-bottom:0.2rem;line-height:1;}
+        .booking-precio{font-family:var(--font-jakarta),'Plus Jakarta Sans',sans-serif;font-size:2.1rem;font-weight:800;letter-spacing:-0.03em;color:var(--indigo);margin-bottom:0.2rem;line-height:1;}
         .booking-ofertas{margin-top:.4rem;font-size:.78rem;font-weight:700;color:#067647;line-height:1.45}
         .booking-precio-sub{font-family:var(--font-jakarta),'Plus Jakarta Sans',sans-serif;font-size:.82rem;font-weight:600;color:var(--muted);letter-spacing:0;margin-top:.35rem}
-        .booking-precio span{font-family:var(--font-jakarta),'Plus Jakarta Sans',sans-serif;font-size:0.82rem;font-weight:400;color:var(--muted);}
+        .booking-precio span{font-family:var(--font-jakarta),'Plus Jakarta Sans',sans-serif;font-size:0.82rem;font-weight:400;letter-spacing:0;color:var(--muted);}
         .booking-rating{font-size:0.8rem;color:var(--muted);margin-bottom:1.25rem;}
         .booking-rating strong{color:#B85A0D;}
         .booking-fields{border:1px solid var(--line);border-radius:10px;overflow:hidden;margin-bottom:0.75rem;}

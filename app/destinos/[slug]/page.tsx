@@ -225,9 +225,9 @@ export default async function DestinoPage({
 
         .card-body { padding: 1.25rem 1.25rem 1.3rem; }
         .card-title {
-          font-family: 'Playfair Display', Georgia, serif;
+          font-family: var(--font-jakarta), 'Plus Jakarta Sans', sans-serif;
           font-size: 1.15rem; font-weight: 700;
-          letter-spacing: -0.01em; color: var(--indigo); margin: 0 0 0.25rem; line-height: 1.3;
+          letter-spacing: -0.02em; color: var(--indigo); margin: 0 0 0.25rem; line-height: 1.3;
         }
         .card-location { font-size: 0.85rem; color: var(--muted); margin: 0 0 0.35rem; }
         .card-rating { font-size: 0.82rem; color: var(--cacao); font-weight: 700; margin: 0 0 0.5rem; letter-spacing: 0.02em; }

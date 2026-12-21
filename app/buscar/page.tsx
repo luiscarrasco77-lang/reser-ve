@@ -771,7 +771,7 @@ function BuscarContent() {
         .c-dot{opacity:.5}
         .c-place{display:inline-flex;align-items:center;gap:.25rem;overflow:hidden;text-overflow:ellipsis;color:rgba(26,43,76,.5)}
         .c-place svg{color:var(--cacao);flex-shrink:0}
-        .c-name{font-family:var(--font-playfair),'Playfair Display',Georgia,serif;font-size:1.12rem;font-weight:700;color:var(--indigo);line-height:1.28;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;}
+        .c-name{font-family:var(--font-jakarta),'Plus Jakarta Sans',sans-serif;font-size:1.14rem;font-weight:700;letter-spacing:-.02em;color:var(--indigo);line-height:1.28;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;}
         .c-rate{display:flex;align-items:center;gap:.3rem;margin-top:.35rem;font-size:.78rem;color:var(--indigo)}
         .c-rate b{font-weight:700}
         .c-star{color:#E67E22}
@@ -814,7 +814,7 @@ function BuscarContent() {
         .drw-tipo-badge{position:absolute;bottom:0.65rem;left:0.7rem;background:rgba(26,43,76,0.72);color:white;font-size:0.62rem;font-weight:700;padding:0.22rem 0.6rem;border-radius:999px;backdrop-filter:blur(3px);}
         .drw-body{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding:1.15rem 1.3rem calc(2rem + env(safe-area-inset-bottom,0px));scrollbar-width:thin;scrollbar-color:rgba(26,43,76,0.15) transparent;}
         .drw-header{display:flex;align-items:flex-start;justify-content:space-between;gap:0.7rem;margin-bottom:0.6rem;}
-        .drw-name{font-family:var(--font-playfair),'Playfair Display',Georgia,serif;font-size:1.2rem;font-weight:700;color:var(--indigo);line-height:1.2;}
+        .drw-name{font-family:var(--font-jakarta),'Plus Jakarta Sans',sans-serif;font-size:1.25rem;font-weight:700;letter-spacing:-.02em;color:var(--indigo);line-height:1.2;}
         .drw-meta{display:flex;align-items:center;gap:0.38rem;margin-top:0.32rem;flex-wrap:wrap;}
         .drw-stars{font-size:0.78rem;color:#F59E0B;}
         .drw-rnum{font-size:0.81rem;font-weight:700;color:var(--indigo);}

@@ -347,7 +347,7 @@ function ReservarContent() {
         .resumen{top:calc(var(--pp-h,0px) + 6rem);border:1px solid #E7E5E0;border-radius:16px;box-shadow:none;padding:1.5rem}
         .resumen-img-wrap{aspect-ratio:3/2;border-radius:12px}
         .resumen-body{padding:1.1rem 0 0}
-        .resumen-nombre{font-family:var(--font-playfair),'Playfair Display',Georgia,serif;font-size:1.35rem;font-weight:700;letter-spacing:0;line-height:1.25}
+        .resumen-nombre{font-family:var(--font-jakarta),'Plus Jakarta Sans',sans-serif;font-size:1.3rem;font-weight:700;letter-spacing:-.02em;line-height:1.25}
         .resumen-dest{font-size:.95rem;margin-bottom:.2rem}.resumen-rating{font-size:.95rem}
         .resumen-hr{background:#E7E5E0;margin:1.1rem 0}
         .resumen-linea{font-size:.95rem;gap:1rem;margin-bottom:.6rem;line-height:1.45}
