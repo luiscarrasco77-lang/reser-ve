@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, useEffect } from 'react'
+import { useState, useRef, useEffect } from 'react'
 import DateInput from '@/components/DateInput'
 import Link from 'next/link'
 import { useRouter, useParams } from 'next/navigation'
@@ -50,6 +50,8 @@ export default function FichaPosada({ initial = null }: { initial?: Record<strin
   const [notFound, setNotFound] = useState(false)
   const [imgActiva, setImgActiva] = useState(0)
   const [lightbox, setLightbox] = useState<number | null>(null)
+  // El visor se cierra solo si el clic empezó en el fondo, no en una flecha o en la foto.
+  const fondoPulsado = useRef(false)
   const [fechaEntrada, setFechaEntrada] = useState('')
   const [fechaSalida, setFechaSalida] = useState('')
   const [adultos, setAdultos] = useState(2)
@@ -403,12 +405,12 @@ export default function FichaPosada({ initial = null }: { initial?: Record<strin
 
         {/* LIGHTBOX */}
         {lightbox !== null && (
-          <div className="lb-overlay" onClick={() => setLightbox(null)}>
-            <button className="lb-close" onClick={e => { e.stopPropagation(); setLightbox(null) }}>✕</button>
+          <div className="lb-overlay" onPointerDown={e => { fondoPulsado.current = e.target === e.currentTarget }} onClick={() => { if (fondoPulsado.current) setLightbox(null) }}>
+            <button type="button" className="lb-close" aria-label={t('Cerrar')} onClick={e => { e.stopPropagation(); setLightbox(null) }}>✕</button>
             {posada.imgs.length > 1 && (
               <>
-                <button className="lb-arrow prev" onClick={e => { e.stopPropagation(); setLightbox(i => i !== null ? (i - 1 + posada!.imgs.length) % posada!.imgs.length : 0) }}>‹</button>
-                <button className="lb-arrow next" onClick={e => { e.stopPropagation(); setLightbox(i => i !== null ? (i + 1) % posada!.imgs.length : 0) }}>›</button>
+                <button type="button" className="lb-arrow prev" aria-label={t('Anterior')} onClick={e => { e.stopPropagation(); setLightbox(i => i !== null ? (i - 1 + posada!.imgs.length) % posada!.imgs.length : 0) }}>‹</button>
+                <button type="button" className="lb-arrow next" aria-label={t('Siguiente')} onClick={e => { e.stopPropagation(); setLightbox(i => i !== null ? (i + 1) % posada!.imgs.length : 0) }}>›</button>
               </>
             )}
             <img

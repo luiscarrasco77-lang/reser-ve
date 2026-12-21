@@ -85,8 +85,10 @@ input, select, textarea, button {
   transition: transform 160ms var(--ease-out), background-color 160ms ease, color 160ms ease,
     border-color 160ms ease, box-shadow 160ms ease, opacity 160ms ease;
 }
-/* Al pulsar, el control se hunde un poco: confirma que la interfaz escuchó. */
-:where(button, a[class*="btn"], a[class*="cta"], [role="button"]):not(:disabled):active {
+/* Al pulsar, el control se hunde un poco: confirma que la interfaz escuchó. Va todo dentro de :where()
+   para no pisar el transform propio de un botón: si lo pisa, los centrados con translate saltan al
+   pulsarlos y el clic cae fuera (así se cerraba el visor de fotos). */
+:where(button, a[class*="btn"], a[class*="cta"], [role="button"]):where(:not(:disabled):active) {
   transform: scale(0.97);
 }
 /* Los campos que se abren (buscador, fechas) no se encogen al pulsar. */
@@ -112,7 +114,7 @@ input, select, textarea, button {
 @keyframes uiAppear { from { opacity: 0; transform: translateY(-4px); } }
 
 @media (prefers-reduced-motion: reduce) {
-  :where(button, a[class*="btn"], a[class*="cta"], [role="button"]):not(:disabled):active { transform: none; }
+  :where(button, a[class*="btn"], a[class*="cta"], [role="button"]):where(:not(:disabled):active) { transform: none; }
   .fav-pop svg, .ui-appear { animation: none; }
   .btn-spinner { animation-duration: 1.2s; }
 }
