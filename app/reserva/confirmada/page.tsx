@@ -6,6 +6,7 @@ import { useSearchParams } from 'next/navigation'
 import { useLang, useT } from '@/components/LangProvider'
 import NavUser from '@/components/NavUser'
 import { Icono, ViajeStyles, rango } from '@/components/viaje/ui'
+import FotoPosada from '@/components/FotoPosada'
 
 function ConfirmadaContent() {
   const sp = useSearchParams()
@@ -85,7 +86,7 @@ function ConfirmadaContent() {
           </div>
         </div>
         <aside className="cf-card">
-          {b.posadaImg && <img src={b.posadaImg} alt="" />}
+          {b.posadaImg && <FotoPosada src={b.posadaImg} sizes="(max-width:640px) 90vw, 560px" alt="" />}
           <div className="cf-in">
             <div className="vj-name">{b.posadaNombre}</div>
             <div style={{ fontWeight: 600, marginTop: '.35rem' }}>{rango(b.checkIn, b.checkOut, lang)}</div>

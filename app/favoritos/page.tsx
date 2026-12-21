@@ -7,6 +7,7 @@ import { useSession } from 'next-auth/react'
 import NavUser from '@/components/NavUser'
 import { useT } from '@/components/LangProvider'
 import { ratingText } from '@/lib/rating'
+import FotoPosada from '@/components/FotoPosada'
 
 type Fav = {
   id: number; slug: string; nombre: string; destino: string; tipo: string
@@ -88,7 +89,7 @@ export default function FavoritosPage() {
             {posadas.map(p => (
               <div key={p.id}>
                 <Link href={`/posadas/${p.slug}`} className="card">
-                  <img className="card-img" src={p.imgs?.[0] ?? ''} alt={p.nombre} loading="lazy" />
+                  <FotoPosada className="card-img" src={p.imgs?.[0] ?? ''} sizes="(max-width:640px) 80vw, 320px" alt={p.nombre} loading="lazy" />
                   <div className="card-body">
                     <div className="card-tipo">{t(p.tipo)} · {p.destino}</div>
                     <div className="card-nombre">{p.nombre}</div>

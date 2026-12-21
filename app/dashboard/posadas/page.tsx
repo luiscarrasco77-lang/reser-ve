@@ -5,6 +5,7 @@ import { getDb } from '@/lib/db'
 import { posadas } from '@/lib/db/schema'
 import { eq } from 'drizzle-orm'
 import ResubmitButton from './ResubmitButton'
+import FotoPosada from '@/components/FotoPosada'
 
 const statusConfig: Record<string, { label: string; color: string; bg: string; icon: string }> = {
   draft:          { label: 'Borrador',             color: '#5E6A7D', bg: 'rgba(122,134,153,0.1)',  icon: '•' },
@@ -91,7 +92,7 @@ export default async function MisPosadasPage() {
               <div key={p.id} className="posada-card">
                 <div className="posada-top">
                   {img
-                    ? <img src={img} alt={p.nombre} className="posada-img" />
+                    ? <FotoPosada src={img} sizes="110px" alt={p.nombre} className="posada-img" />
                     : <div className="posada-img-placeholder" />
                   }
                   <div className="posada-info">

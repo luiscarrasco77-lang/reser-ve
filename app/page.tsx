@@ -13,6 +13,7 @@ import { useRevealOnMobile, initialCalendarMonth } from '@/lib/use-reveal'
 import LangSwitch from '@/components/LangSwitch'
 import { useLang } from '@/components/LangProvider'
 import { LOCALE } from '@/lib/i18n'
+import FotoPosada from '@/components/FotoPosada'
 
 type HomePosada = { slug: string; nombre: string; destino: string; destinoSlug: string; tipo: string; precio: number; imgs: string[]; isDemo?: boolean; reviews: number; rating: number }
 
@@ -1274,7 +1275,7 @@ export default function Home() {
               : g.list.map(p => (
                 <a key={p.slug} href={`/posadas/${p.slug}`} className="g-card">
                   <div className="g-img">
-                    <img src={p.imgs[0]} alt={p.nombre} loading="lazy" />
+                    <FotoPosada src={p.imgs[0]} sizes="(max-width:640px) 70vw, 360px" alt={p.nombre} loading="lazy" />
                     {p.isDemo && <span className="g-badge">{t('Ejemplo')}</span>}
                   </div>
                   <div className="g-top">

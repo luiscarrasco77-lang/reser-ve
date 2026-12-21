@@ -14,6 +14,17 @@ const securityHeaders = [
 
 const nextConfig: NextConfig = {
   poweredByHeader: false,
+  // Fotos de las posadas en versión ligera (components/FotoPosada.tsx). Pocos anchos y un mes de
+  // caché, para no gastar el cupo gratuito de Vercel (5.000 transformaciones al mes).
+  images: {
+    remotePatterns: [{ protocol: "https", hostname: "gbx1hz8nzzgvkuoy.public.blob.vercel-storage.com", pathname: "/posadas/**", search: "" }],
+    localPatterns: [],
+    deviceSizes: [640, 828, 1200, 1800],
+    imageSizes: [384],
+    qualities: [75],
+    formats: ["image/webp"],
+    minimumCacheTTL: 2678400,
+  },
   async headers() {
     return [{ source: "/:path*", headers: securityHeaders }];
   },

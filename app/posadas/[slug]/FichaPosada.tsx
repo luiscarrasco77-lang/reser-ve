@@ -20,6 +20,7 @@ import MapaFicha from '@/components/MapaFicha'
 import { useWelcomePromo } from '@/components/useWelcomePromo'
 import PoliticasFicha from '@/components/PoliticasFicha'
 import { descuentoLabel, hasOfertas, minNochesFalla, ninosTexto, ofertasTexto, pesoPago, plazas, precioEstadia, temporadaLabel, temporadasTexto, type Ofertas } from '@/lib/ofertas'
+import FotoPosada from '@/components/FotoPosada'
 
 // Convierte la respuesta de /api/posadas/[slug] (campos planos de la BD) a la forma Posada.
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -386,7 +387,7 @@ export default function FichaPosada({ initial = null }: { initial?: Record<strin
         <div className={`gallery n${Math.min(5, posada.imgs.length)}`}>
           {posada.imgs.slice(0, 5).map((img, i) => (
             <div key={i} className={`g-cell${i === 0 ? ' main' : ''}`} onClick={() => { setImgActiva(i); setLightbox(i) }}>
-              <img src={img} alt={`${posada.nombre} ${i + 1}`} />
+              <FotoPosada src={img} sizes={i === 0 ? '(max-width:767px) 90vw, 600px' : '(max-width:767px) 1px, 320px'} alt={`${posada.nombre} ${i + 1}`} />
             </div>
           ))}
           {posada.imgs.length > 1 && <button type="button" className="g-all" onClick={() => setLightbox(0)}>{t('Ver las {n} fotos', { n: posada.imgs.length })}</button>}

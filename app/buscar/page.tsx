@@ -18,6 +18,7 @@ import { useBookingsOpen, PrivatePhaseNotice } from '@/components/PrivatePhase'
 import { useLang, useT } from '@/components/LangProvider'
 import { LOCALE, type Lang } from '@/lib/i18n'
 import { useWelcomePromo, conDescuento, fmtUsd } from '@/components/useWelcomePromo'
+import FotoPosada from '@/components/FotoPosada'
 
 const MapView = dynamic(() => import('@/components/MapView'), {
   ssr: false,
@@ -256,7 +257,7 @@ function PosadaDrawer({ posada, onClose }: { posada: Posada; onClose: ()=>void }
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
       </button>
       <div className="drw-gal">
-        <FotoVisor imgs={posada.imgs} i={imgIdx} alt={posada.nombre} className="drw-img" />
+        <FotoVisor imgs={posada.imgs} i={imgIdx} ancho={450} alt={posada.nombre} className="drw-img" />
         <div className="drw-dots">
           {posada.imgs.map((_,i)=>(
             <button key={i} className={`drw-dot${i===imgIdx?' on':''}`} onClick={()=>setImgIdx(i)} aria-label={t('Foto {n}',{n:i+1})}/>
@@ -1061,7 +1062,7 @@ function BuscarContent() {
                   onClick={()=>setSelectedPosada(p)}
                 >
                   <div className="c-img">
-                    <img src={p.imgs[0]} alt={p.nombre} loading="lazy"/>
+                    <FotoPosada src={p.imgs[0]} sizes="(max-width:500px) 70vw, 236px" alt={p.nombre} loading="lazy"/>
                     {p.isDemo && <div className="c-demo">{t('Ejemplo')}</div>}
                   </div>
                   <div className="c-body">

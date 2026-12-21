@@ -7,6 +7,7 @@ import NavUser from '@/components/NavUser'
 import { useLang } from '@/components/LangProvider'
 import { METHODS, type Account } from '@/lib/payments-client'
 import { Icono, ViajeStyles, rango, type IconoNombre } from '@/components/viaje/ui'
+import FotoPosada from '@/components/FotoPosada'
 
 type Data = {
   booking: { id: number; code: string; status: string; paymentStatus: string; payDueAt: string | null; checkIn: string; checkOut: string; nights: number; guests: number; total: number; deposit: number | null; discount: number; due: number; balanceAtPosada: number; balanceStatus: string; cancelledBy: string | null; refundPct: number | null; posada: string; posadaSlug: string; img: string }
@@ -242,7 +243,7 @@ export default function PagarPage() {
 
         <aside className="pg-lado">
           <div className="pg-casa">
-            {b.img && <img src={b.img} alt="" />}
+            {b.img && <FotoPosada src={b.img} sizes="160px" alt="" />}
             <div><div className="vj-name">{b.posada}</div><div className="small" style={{ fontWeight: 600, marginTop: '.2rem' }}>{rango(b.checkIn, b.checkOut, lang)}</div><div className="vj-mut small">{t(b.nights === 1 ? '{n} noche' : '{n} noches', { n: b.nights })} · {t(b.guests === 1 ? '{n} huésped' : '{n} huéspedes', { n: b.guests })}</div></div>
           </div>
           <div className="pg-cuentas">

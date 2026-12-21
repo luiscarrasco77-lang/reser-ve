@@ -6,6 +6,7 @@ import { getDb } from '@/lib/db'
 import { posadas as posadasTable } from '@/lib/db/schema'
 import NavUser from '@/components/NavUser'
 import { getT } from '@/lib/i18n-server'
+import FotoPosada from '@/components/FotoPosada'
 
 // Posadas activas del destino (BD) y su ficha: curada si existe, o generada a partir
 // de las posadas (para destinos nuevos que publiquen los posaderos).
@@ -358,7 +359,7 @@ export default async function DestinoPage({
             {posadas.map((posada) => (
               <a href={`/posadas/${posada.slug}`} className="card" key={posada.slug}>
                 <div className="card-img">
-                  {posada.imgs[0] && <img src={posada.imgs[0]} alt={posada.nombre} />}
+                  {posada.imgs[0] && <FotoPosada src={posada.imgs[0]} sizes="(max-width:640px) 80vw, 380px" alt={posada.nombre} />}
                   <div className="card-tipo">{t(posada.tipo)}</div>
                   <div className="card-price-badge">${posada.precio} {t('/ noche')}</div>
                 </div>

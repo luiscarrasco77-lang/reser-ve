@@ -17,6 +17,7 @@ import { extraTotal, extraUnidad, isEntera, nightlyPrice, precioMinimo, soloRoom
 import { PAGO_PUBLICO } from '@/lib/payments-client'
 import { cancelSummary } from '@/lib/cancellation'
 import { welcomeDiscount } from '@/lib/promo'
+import FotoPosada from '@/components/FotoPosada'
 
 const MONTHS: Record<Lang, string[]> = {
   es: ['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'],
@@ -561,7 +562,7 @@ function ReservarContent() {
             <div>
               <div className="resumen">
                 <div className="resumen-img-wrap">
-                  {posada.imgs[0] && <img src={posada.imgs[0]} alt={posada.nombre} className="resumen-img" />}
+                  {posada.imgs[0] && <FotoPosada src={posada.imgs[0]} sizes="(max-width:640px) 80vw, 420px" alt={posada.nombre} className="resumen-img" />}
                 </div>
                 <div className="resumen-body">
                   <div className="resumen-nombre">{posada.nombre}</div>

@@ -5,6 +5,7 @@ import Link from 'next/link'
 import NavUser from '@/components/NavUser'
 import { useLang, useT } from '@/components/LangProvider'
 import { Dialogo, Icono, ViajeStyles, rango } from '@/components/viaje/ui'
+import FotoPosada from '@/components/FotoPosada'
 
 type Booking = {
   id: number; bookingCode: string; posadaId: number
@@ -238,7 +239,7 @@ function BookingCard({ b, onCancel }: { b: Booking; onCancel: () => void }) {
   return (
     <article className="mr-trip">
       <Link href={`/posadas/${b.posadaSlug}`} className="mr-foto" aria-label={b.posadaNombre}>
-        {b.posadaImg && <img src={b.posadaImg} alt="" />}
+        {b.posadaImg && <FotoPosada src={b.posadaImg} sizes="(max-width:640px) 80vw, 380px" alt="" />}
         <span className={`mr-pill ${s.tono}`}>{t(s.label)}</span>
       </Link>
       <div style={{ minWidth: 0 }}>
@@ -286,7 +287,7 @@ function PastCard({ b }: { b: Booking }) {
   const devuelve = b.status === 'cancelled' && ['reportado', 'parcial', 'pagado', 'reembolsado', 'sin_reembolso'].includes(b.paymentStatus ?? '')
   return (
     <article className={`mr-pasada${b.status === 'cancelled' ? ' cancelada' : ''}`}>
-      <Link href={`/posadas/${b.posadaSlug}`} className="mr-foto" aria-label={b.posadaNombre}>{b.posadaImg && <img src={b.posadaImg} alt="" />}</Link>
+      <Link href={`/posadas/${b.posadaSlug}`} className="mr-foto" aria-label={b.posadaNombre}>{b.posadaImg && <FotoPosada src={b.posadaImg} sizes="(max-width:640px) 80vw, 380px" alt="" />}</Link>
       <div style={{ minWidth: 0 }}>
         <Link href={`/posadas/${b.posadaSlug}`} className="vj-name">{b.posadaNombre}</Link>
         <div className="mr-det vj-mut">{rango(b.checkIn, b.checkOut, lang)} · {t((STATUS[b.status] ?? STATUS.cancelled).label)}</div>
