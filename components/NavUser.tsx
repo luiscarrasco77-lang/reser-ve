@@ -2,6 +2,7 @@
 
 import { useSession, signOut } from 'next-auth/react'
 import { useState, useRef, useEffect } from 'react'
+import Avatar from './Avatar'
 import LangSwitch from './LangSwitch'
 import { useT } from './LangProvider'
 
@@ -56,10 +57,6 @@ function UserMenu({ dark = false }: { dark?: boolean }) {
     )
   }
 
-  const initials = session.user?.name
-    ? session.user.name.split(' ').map(w => w[0]).join('').slice(0, 2).toUpperCase()
-    : '?'
-
   return (
     <div ref={ref} style={{ position: 'relative' }}>
       <button
@@ -72,14 +69,7 @@ function UserMenu({ dark = false }: { dark?: boolean }) {
           transition: 'box-shadow 0.2s',
         }}
       >
-        <div style={{
-          width: 30, height: 30, borderRadius: '50%',
-          background: 'var(--cacao)', color: 'white',
-          display: 'flex', alignItems: 'center', justifyContent: 'center',
-          fontSize: '0.72rem', fontWeight: 800, flexShrink: 0,
-        }}>
-          {initials}
-        </div>
+        <Avatar src={session.user?.image} name={session.user?.name} size={30} />
         <span style={{ fontSize: '0.82rem', fontWeight: 600, color: 'var(--indigo)', maxWidth: 100, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
           {session.user?.name?.split(' ')[0]}
         </span>

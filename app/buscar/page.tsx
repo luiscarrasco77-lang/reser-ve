@@ -9,6 +9,7 @@ import { venezuelaLocations } from '@/lib/locations-ve'
 import { searchPosadas, resolveLocation, type SearchOptions } from '@/lib/search'
 import { regions, findRegionsByQuery, type Region } from '@/lib/regions'
 import NavUser from '@/components/NavUser'
+import Avatar from '@/components/Avatar'
 import { useRevealOnMobile, initialCalendarMonth } from '@/lib/use-reveal'
 import { ratingText } from '@/lib/rating'
 import { PAGO_PUBLICO } from '@/lib/payments-client'
@@ -343,7 +344,7 @@ function PosadaDrawer({ posada, onClose }: { posada: Posada; onClose: ()=>void }
           </Link>
         </div>
         <div className="drw-host">
-          <div className="drw-avatar">{posada.host.nombre[0]}</div>
+          <Avatar src={posada.host.foto} size={38} letters={(posada.host.nombre || 'P')[0]} background="var(--indigo)" />
           <div>
             <div className="drw-host-name">{t('Anfitrión: {name}',{name:posada.host.nombre})}</div>
             <div className="drw-host-info">{t('Posadero desde {y}',{y:posada.host.desde})} · {posada.host.idiomas.map(i=>t(i)).join(', ')}</div>
@@ -856,7 +857,6 @@ function BuscarContent() {
         .drw-btn-det{display:block;text-align:center;padding:0.82rem;border-radius:10px;border:1.5px solid var(--line);color:var(--indigo);text-decoration:none;font-size:0.85rem;font-weight:600;transition:transform 0.18s var(--ease-out),background-color 0.18s ease,color 0.18s ease,border-color 0.18s ease,box-shadow 0.18s ease,opacity 0.18s ease;}
         .drw-btn-det:hover{border-color:var(--indigo);background:rgba(26,43,76,0.03);}
         .drw-host{display:flex;align-items:center;gap:0.8rem;background:rgba(26,43,76,0.03);border-radius:12px;padding:0.82rem;}
-        .drw-avatar{width:38px;height:38px;border-radius:50%;background:var(--indigo);color:white;display:flex;align-items:center;justify-content:center;font-size:0.95rem;font-weight:700;flex-shrink:0;}
         .drw-host-name{font-size:0.84rem;font-weight:600;color:var(--indigo);}
         .drw-host-info{font-size:0.74rem;color:var(--muted);margin-top:0.12rem;}
 

@@ -6,6 +6,7 @@ import Link from 'next/link'
 import { useRouter, useParams } from 'next/navigation'
 import { type Posada } from '@/lib/data'
 import NavUser from '@/components/NavUser'
+import Avatar from '@/components/Avatar'
 import { cancelSummary } from '@/lib/cancellation'
 import { useBookingsOpen, PrivatePhaseNotice } from '@/components/PrivatePhase'
 import FavoriteButton from '@/components/FavoriteButton'
@@ -29,7 +30,7 @@ function toPosada(data: any): Posada {
     politicas: data.politicas ?? [],
     imgs: data.imgs ?? [],
     metodoPago: data.metodoPago ?? [],
-    host: { nombre: data.hostNombre ?? data.host?.nombre ?? '', desde: data.hostDesde ?? data.host?.desde ?? '', idiomas: data.hostIdiomas ?? data.host?.idiomas ?? [] },
+    host: { nombre: data.hostNombre ?? data.host?.nombre ?? '', desde: data.hostDesde ?? data.host?.desde ?? '', idiomas: data.hostIdiomas ?? data.host?.idiomas ?? [], foto: data.hostFoto ?? data.host?.foto ?? null },
     reseñas: data.reseñas ?? [],
   }
 }
@@ -267,7 +268,6 @@ export default function FichaPosada({ initial = null }: { initial?: Record<strin
 
         /* HOST CARD */
         .host-card{display:flex;align-items:flex-start;gap:1.25rem;padding:1.25rem;background:white;border:1px solid var(--line);border-radius:12px;box-shadow:0 8px 32px rgba(26,43,76,0.10);margin-bottom:1.5rem;}
-        .host-avatar{width:56px;height:56px;border-radius:50%;background:linear-gradient(135deg,var(--cacao),var(--cacao-dark));display:flex;align-items:center;justify-content:center;font-size:1.4rem;font-weight:800;color:white;flex-shrink:0;font-family:'Playfair Display',serif;}
         .host-nombre-wrap{display:flex;align-items:center;gap:0.5rem;flex-wrap:wrap;margin-bottom:0.25rem;}
         .host-nombre{font-size:0.95rem;font-weight:700;color:var(--indigo);}
         .host-badge{font-size:0.65rem;padding:0.2rem 0.55rem;border-radius:999px;background:linear-gradient(135deg,rgba(230,126,34,0.15),rgba(230,126,34,0.08));color:var(--cacao);font-weight:700;letter-spacing:0.04em;border:1px solid rgba(230,126,34,0.2);}
@@ -499,7 +499,7 @@ export default function FichaPosada({ initial = null }: { initial?: Record<strin
             {!isDemo && (<>
             <div className="section-label">{t("Tu anfitrión")}</div>
             <div className="host-card">
-              <div className="host-avatar">{(posada.host.nombre || 'P')[0]}</div>
+              <Avatar src={posada.host.foto} size={56} letters={(posada.host.nombre || 'P')[0]} />
               <div>
                 <div className="host-nombre-wrap">
                   <div className="host-nombre">{posada.host.nombre || t('Posadero')}</div>

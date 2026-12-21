@@ -4,7 +4,7 @@ import { parseId } from '@/lib/http'
 import { getDb } from '@/lib/db'
 import { conversations, messages, users, bookings, posadas } from '@/lib/db/schema'
 import { auth } from '@/auth'
-import { eq, asc } from 'drizzle-orm'
+import { eq, asc, inArray } from 'drizzle-orm'
 
 export async function GET(_: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   const session = await auth()
@@ -46,6 +46,10 @@ export async function GET(_: NextRequest, { params }: { params: Promise<{ id: st
       .innerJoin(posadas, eq(posadas.id, bookings.posadaId)).where(eq(bookings.id, conv.bookingId))
     posadaNombre = row?.nombre ?? null
   }
+  // Fotos de perfil de quienes participan (las del equipo no: escribe en nombre de RESER-VE).
+  const ids = [conv.userId, conv.hostId].filter((x): x is number => !!x)
+  const gente = await db.select({ id: users.id, foto: users.avatarUrl, role: users.role }).from(users).where(inArray(users.id, ids))
+  const fotos = Object.fromEntries(gente.filter(g => g.foto && g.role !== 'admin').map(g => [g.id, g.foto]))
   // Para el admin: ficha de quién abrió la conversación (y del posadero si es un chat de reserva).
   let context = null
   if (role === 'admin') {
@@ -59,7 +63,7 @@ export async function GET(_: NextRequest, { params }: { params: Promise<{ id: st
     }
     context = { user: await person(conv.userId), host: await person(conv.hostId) }
   }
-  return NextResponse.json({ ...conv, posadaNombre, context, viewerIsAdmin: role === 'admin', messages: msgs })
+  return NextResponse.json({ ...conv, posadaNombre, fotos, context, viewerIsAdmin: role === 'admin', messages: msgs })
 }
 
 // Admin: reactivar una conversación congelada. { action: 'unfreeze' }

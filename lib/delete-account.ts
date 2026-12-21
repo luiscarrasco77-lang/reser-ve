@@ -1,4 +1,5 @@
 import { and, eq, inArray, or } from 'drizzle-orm'
+import { borrarArchivoAvatar } from './avatar'
 import { getDb } from './db'
 import { bookings, favorites, messages, passwordResets, posadas, reviews, users } from './db/schema'
 
@@ -19,7 +20,7 @@ export async function deletionBlockers(userId: number) {
 // sin datos personales (lo necesitan la otra parte y la contabilidad). Sus posadas quedan suspendidas.
 export async function anonymizeUser(userId: number, note = 'Cuenta del posadero eliminada.') {
   const db = getDb()
-  const [u] = await db.select({ email: users.email }).from(users).where(eq(users.id, userId))
+  const [u] = await db.select({ email: users.email, avatarUrl: users.avatarUrl }).from(users).where(eq(users.id, userId))
   if (!u) return false
   await db.delete(favorites).where(eq(favorites.userId, userId))
   await db.delete(passwordResets).where(eq(passwordResets.email, u.email))
@@ -32,5 +33,6 @@ export async function anonymizeUser(userId: number, note = 'Cuenta del posadero 
     birthDate: null, region: null, howHeard: null, marketingOptIn: false, perfil: {}, crmTags: [], crmStage: null,
     verifyTokenHash: null,
   }).where(eq(users.id, userId))
+  await borrarArchivoAvatar(u.avatarUrl)
   return true
 }

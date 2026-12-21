@@ -37,3 +37,33 @@ export async function uploadPosadaImage(file: File): Promise<string> {
   if (!res.ok || !data.url) throw new Error(data.error ?? 'No se pudo subir la foto.')
   return data.url
 }
+
+// Foto de perfil: recorta el centro en un cuadrado de 512 px. Volver a dibujarla elimina los datos
+// ocultos de la foto (ubicación, modelo del teléfono). Devuelve la URL pública.
+export async function uploadAvatar(file: File): Promise<string> {
+  const LADO = 512
+  let bitmap: ImageBitmap
+  try {
+    bitmap = await createImageBitmap(file)
+  } catch {
+    throw new Error('No pudimos leer esta imagen. Si es HEIC (iPhone), expórtala como JPG e inténtalo de nuevo.')
+  }
+  const lado = Math.min(bitmap.width, bitmap.height)
+  const canvas = document.createElement('canvas')
+  canvas.width = canvas.height = LADO
+  const ctx = canvas.getContext('2d')!
+  ctx.fillStyle = '#ffffff'
+  ctx.fillRect(0, 0, LADO, LADO)
+  ctx.imageSmoothingQuality = 'high'
+  // En las verticales el recorte sube un poco: la cara suele estar en la parte de arriba.
+  ctx.drawImage(bitmap, (bitmap.width - lado) / 2, (bitmap.height - lado) * 0.35, lado, lado, 0, 0, LADO, LADO)
+  bitmap.close()
+  const blob = await new Promise<Blob | null>(r => canvas.toBlob(r, 'image/jpeg', 0.86))
+  if (!blob) throw new Error('No pudimos procesar la imagen.')
+  const fd = new FormData()
+  fd.append('file', blob, 'perfil.jpg')
+  const res = await fetch('/api/account/avatar', { method: 'POST', body: fd })
+  const data = await res.json().catch(() => ({}))
+  if (!res.ok || !data.url) throw new Error(data.error ?? 'No se pudo subir la foto. Inténtalo de nuevo.')
+  return data.url
+}

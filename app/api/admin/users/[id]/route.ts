@@ -4,6 +4,7 @@ import { auth } from '@/auth'
 import { getDb } from '@/lib/db'
 import { bookings, conversations, crmNotes, favorites, messages, payments, posadas, reviews, users } from '@/lib/db/schema'
 import { parseId, readJson } from '@/lib/http'
+import { ponerAvatar } from '@/lib/avatar'
 import { sendAdminMessage } from '@/lib/admin-message'
 import { anonymizeUser, deletionBlockers } from '@/lib/delete-account'
 
@@ -21,7 +22,7 @@ export async function GET(_req: NextRequest, { params }: { params: Promise<{ id:
   if (!id) return NextResponse.json({ error: 'Not found' }, { status: 404 })
   const db = getDb()
   const [u] = await db.select({
-    id: users.id, name: users.name, email: users.email, role: users.role, phone: users.phone, country: users.country, region: users.region,
+    id: users.id, name: users.name, avatarUrl: users.avatarUrl, email: users.email, role: users.role, phone: users.phone, country: users.country, region: users.region,
     birthDate: users.birthDate, howHeard: users.howHeard, marketingOptIn: users.marketingOptIn, perfil: users.perfil,
     crmStage: users.crmStage, crmTags: users.crmTags, lastLoginAt: users.lastLoginAt, createdAt: users.createdAt,
   }).from(users).where(eq(users.id, id))
@@ -94,7 +95,7 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ id:
   }
 }
 
-// Cambiar el rol (lo usa la pestaña "Usuarios" del panel de admin).
+// Cambiar el rol (lo usa la pestaña "Usuarios" del panel de admin) o quitar la foto: { quitarFoto: true }.
 export async function PATCH(req: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   const session = await auth()
   if (!session?.user || (session.user as any).role !== 'admin') {
@@ -103,7 +104,12 @@ export async function PATCH(req: NextRequest, { params }: { params: Promise<{ id
   const { id } = await params
   const targetId = parseId(id)
   if (!targetId) return NextResponse.json({ error: 'Usuario no encontrado' }, { status: 404 })
-  const { role } = await readJson(req)
+  const { role, quitarFoto } = await readJson(req)
+  // Quitar una foto de perfil inapropiada (o que muestre un teléfono).
+  if (quitarFoto === true) {
+    if (!(await ponerAvatar(targetId, null))) return NextResponse.json({ error: 'Usuario no encontrado' }, { status: 404 })
+    return NextResponse.json({ ok: true })
+  }
   if (!['traveler', 'host', 'admin'].includes(role)) {
     return NextResponse.json({ error: 'Rol inválido' }, { status: 400 })
   }

@@ -75,12 +75,13 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
       if (token.email && process.env.DATABASE_URL) {
         try {
           const [u] = await getDb()
-            .select({ id: users.id, role: users.role, emailVerifiedAt: users.emailVerifiedAt })
+            .select({ id: users.id, role: users.role, emailVerifiedAt: users.emailVerifiedAt, avatarUrl: users.avatarUrl })
             .from(users)
             .where(eq(users.email, String(token.email).toLowerCase()))
           if (!u) return null // cuenta borrada → cerrar sesión
           token.id = String(u.id)
           token.role = u.role
+          token.picture = u.avatarUrl
           token.emailVerified = !!u.emailVerifiedAt
         } catch {
           // Si la BD falla, se mantiene el rol del token.
@@ -93,6 +94,7 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
       if (session.user) {
         (session.user as any).id = token.id
         ;(session.user as any).role = token.role
+        session.user.image = token.picture ?? null
         // Sin dato (token viejo o sin BD) se considera verificado, para no bloquear a nadie por error.
         ;(session.user as any).emailVerified = token.emailVerified !== false
       }

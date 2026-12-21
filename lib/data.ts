@@ -15,7 +15,7 @@ export type Posada = {
   servicios: string[]
   politicas: string[]
   imgs: string[]
-  host: { nombre: string; desde: string; idiomas: string[] }
+  host: { nombre: string; desde: string; idiomas: string[]; foto?: string | null }
   reseñas: { autor: string; pais: string; rating: number; texto: string }[]
   lat: number
   lng: number

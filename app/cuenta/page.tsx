@@ -4,12 +4,13 @@ import { useEffect, useState } from 'react'
 import Link from 'next/link'
 import { signOut } from 'next-auth/react'
 import NavUser from '@/components/NavUser'
+import FotoPerfil from '@/components/FotoPerfil'
 import { useLang } from '@/components/LangProvider'
 import { LOCALE } from '@/lib/i18n'
 import ProfileFields, { EMPTY_PROFILE, profileError, type ProfileForm } from '@/components/ProfileFields'
 import type { Perfil } from '@/lib/profile'
 
-type Info = { user: { name: string; email: string; role: string; createdAt: string; birthDate: string | null; country: string | null; region: string | null; phone: string | null; howHeard: string | null; marketingOptIn: boolean; perfil: Perfil | null }; activeBookings: number; activePosadas: string[] }
+type Info = { user: { name: string; avatarUrl: string | null; email: string; role: string; createdAt: string; birthDate: string | null; country: string | null; region: string | null; phone: string | null; howHeard: string | null; marketingOptIn: boolean; perfil: Perfil | null }; activeBookings: number; activePosadas: string[] }
 
 export default function CuentaPage() {
   const { t, lang } = useLang()
@@ -94,6 +95,9 @@ export default function CuentaPage() {
         <h1>{t("Mi cuenta")}</h1>
         {!info ? <div className="muted">{t("Cargando…")}</div> : (
           <>
+            <div className="card">
+              <FotoPerfil name={info.user.name} url={info.user.avatarUrl} host={info.user.role === 'host'} onChange={avatarUrl => setInfo(i => i && { ...i, user: { ...i.user, avatarUrl } })} />
+            </div>
             <div className="card">
               <div className="row"><span>{t("Nombre")}</span><strong>{info.user.name}</strong></div>
               <div className="row"><span>{t("Correo")}</span><strong>{info.user.email}</strong></div>

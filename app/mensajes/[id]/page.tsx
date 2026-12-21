@@ -7,6 +7,7 @@ import { useRouter, useParams } from 'next/navigation'
 import NavUser from '@/components/NavUser'
 import DashboardNav from '@/components/DashboardNav'
 import RichText from '@/components/RichText'
+import Avatar from '@/components/Avatar'
 import { useLang } from '@/components/LangProvider'
 import { LOCALE } from '@/lib/i18n'
 
@@ -29,6 +30,7 @@ type Conversation = {
   userId: number
   hostId: number | null
   posadaNombre?: string | null
+  fotos?: Record<string, string>
   viewerIsAdmin?: boolean
   context?: { user: Person | null; host: Person | null } | null
   messages: Message[]
@@ -142,7 +144,7 @@ export default function ConversationPage() {
         .msg.mine .msg-bubble{background:var(--cacao);color:white;border-bottom-right-radius:4px;}
         .msg.theirs .msg-bubble{background:white;border:1.5px solid var(--line);color:var(--indigo);border-bottom-left-radius:4px;}
         .msg.admin .msg-bubble{background:rgba(26,43,76,0.06);border:1.5px solid rgba(26,43,76,0.12);}
-        .msg-sender{font-size:0.72rem;font-weight:700;color:var(--muted);margin-bottom:0.25rem;}
+        .msg-sender{display:flex;align-items:center;gap:.4rem;font-size:0.72rem;font-weight:700;color:var(--muted);margin-bottom:0.25rem;}
         .msg-time{font-size:0.68rem;color:var(--muted);margin-top:0.25rem;}
         .msg-role-chip{display:inline-block;font-size:0.74rem;font-weight:700;letter-spacing:0;background:rgba(230,126,34,0.12);color:var(--cacao);padding:0.1rem 0.4rem;border-radius:4px;margin-left:0.3rem;}
         .input-area{border-top:1.5px solid var(--line);padding:1rem 0 1.5rem;flex-shrink:0;display:flex;gap:0.7rem;align-items:flex-end;}
@@ -228,6 +230,7 @@ export default function ConversationPage() {
               <div key={msg.id} className={`msg ${isMine ? 'mine' : isAdmin ? 'admin theirs' : 'theirs'}`}>
                 {!isMine && (
                   <div className="msg-sender">
+                    {!isAdmin && <Avatar src={conv.fotos?.[msg.senderId]} name={msg.senderName} size={26} />}
                     {msg.senderName}
                     {getRoleLabel(msg.senderRole) && (
                       <span className="msg-role-chip">{getRoleLabel(msg.senderRole)}</span>

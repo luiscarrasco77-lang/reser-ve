@@ -7,7 +7,7 @@ import { posadas, users } from '@/lib/db/schema'
 import { emailAdminPosadaPending, emailHostPosadaReceived } from '@/lib/email'
 import { adminRecipients } from '@/lib/admin-recipients'
 import { parsePosadaInput } from '@/lib/posada-input'
-import { eq } from 'drizzle-orm'
+import { and, eq, inArray, isNotNull } from 'drizzle-orm'
 import { auth } from '@/auth'
 import { normalizeStr } from '@/lib/search'
 import { PAGO_PUBLICO } from '@/lib/payments-client'
@@ -30,9 +30,12 @@ export async function GET(req: NextRequest) {
   }
 
   let rows: any[] = []
+  let fotos = new Map<number, string | null>()
   try {
     const db = getDb()
     rows = await db.select().from(posadas).where(eq(posadas.status, 'active'))
+    const hosts = [...new Set(rows.filter(p => p.hostId && !p.isDemo).map(p => p.hostId as number))]
+    if (hosts.length) fotos = new Map((await db.select({ id: users.id, foto: users.avatarUrl }).from(users).where(and(inArray(users.id, hosts), isNotNull(users.avatarUrl)))).map(u => [u.id, u.foto]))
   } catch {
     rows = []
   }
@@ -61,7 +64,7 @@ export async function GET(req: NextRequest) {
       lat: p.lat,
       lng: p.lng,
       metodoPago: PAGO_PUBLICO,
-      host: { nombre: p.hostNombre ?? '', desde: p.hostDesde ?? '', idiomas: p.hostIdiomas as string[] ?? [] },
+      host: { nombre: p.hostNombre ?? '', desde: p.hostDesde ?? '', idiomas: p.hostIdiomas as string[] ?? [], foto: p.isDemo ? null : fotos.get(p.hostId) ?? null },
       reseñas: [],
       isDemo: !!p.isDemo,
     })

@@ -5,6 +5,7 @@ import { descuentoLabel, minNochesFalla, ninosTexto, pesoPago, plazas, precioEst
 import { rango } from '@/components/viaje/ui'
 import DateInput from '@/components/DateInput'
 import Link from 'next/link'
+import Avatar from '@/components/Avatar'
 import { useSearchParams, useRouter, useParams } from 'next/navigation'
 import { useSession } from 'next-auth/react'
 import { type Posada } from '@/lib/data'
@@ -291,7 +292,6 @@ function ReservarContent() {
         .nota{font-size:0.74rem;color:var(--muted);text-align:center;margin-top:0.75rem;line-height:1.6;}
         .error-banner{background:rgba(239,68,68,0.08);border:1px solid rgba(239,68,68,0.25);border-radius:10px;padding:0.75rem 1rem;font-size:0.84rem;color:#dc2626;margin-bottom:1.25rem;}
         .guest-info{display:flex;align-items:center;gap:0.5rem;font-size:0.83rem;color:var(--muted);padding:0.65rem 1rem;background:rgba(26,43,76,0.03);border-radius:10px;margin-bottom:1.25rem;}
-        .guest-avatar{width:28px;height:28px;border-radius:50%;background:var(--cacao);color:white;display:flex;align-items:center;justify-content:center;font-size:0.72rem;font-weight:700;flex-shrink:0;}
         .resumen{position:sticky;top:calc(var(--pp-h,0px) + 5.5rem);background:white;border:1px solid var(--line);border-radius:12px;overflow:hidden;box-shadow:0 8px 32px rgba(26,43,76,0.10);}
         .resumen-img-wrap{position:relative;width:100%;aspect-ratio:16/9;overflow:hidden;}
         .resumen-img{width:100%;height:100%;object-fit:cover;display:block;}
@@ -380,7 +380,7 @@ function ReservarContent() {
 
               {session?.user && (
                 <div className="guest-info">
-                  <div className="guest-avatar">{session.user.name?.charAt(0).toUpperCase()}</div>
+                  <Avatar src={session.user.image} size={28} letters={session.user.name?.charAt(0).toUpperCase()} />
                   <span>{t('Reservando como')} <strong>{session.user.name}</strong> · {session.user.email}</span>
                 </div>
               )}

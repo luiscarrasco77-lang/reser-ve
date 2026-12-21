@@ -4,13 +4,14 @@ import { useCallback, useEffect, useState } from 'react'
 import Link from 'next/link'
 import { CRM_STAGES, stageOf } from '@/lib/crm'
 import { edad, rolLabel, type Perfil } from '@/lib/profile'
+import Avatar from '@/components/Avatar'
 import { METHODS } from '@/lib/payments-client'
 import { adminDeleteUser } from '@/lib/admin-delete-client'
 
 type Msg = { id: number; senderName: string; senderRole: string; body: string; createdAt: string }
 type Data = {
   user: {
-    id: number; name: string; email: string; role: string; phone: string | null; country: string | null; region: string | null; birthDate: string | null
+    id: number; name: string; avatarUrl: string | null; email: string; role: string; phone: string | null; country: string | null; region: string | null; birthDate: string | null
     howHeard: string | null; marketingOptIn: boolean; perfil: Perfil | null; crmStage: string | null; crmTags: string[]; lastLoginAt: string | null; createdAt: string
   }
   posadas: { id: number; slug: string; nombre: string; destino: string; status: string; reviewNotes: string | null; alojamiento: string; precio: number; habitaciones: number; capacidad: number; isDemo: boolean; createdAt: string; updatedAt: string }[]
@@ -59,6 +60,12 @@ export default function PerfilAdmin({ id }: { id: number }) {
     if (!r.ok) { setSendMsg(o.error ?? 'No se pudo enviar'); return }
     setSendMsg(o.emailed ? '✓ Enviado a su bandeja de Mensajes y por correo.' : '✓ Enviado a su bandeja de Mensajes (el correo no salió).')
     setSubject(''); setBody(''); load()
+  }
+  async function quitarFoto() {
+    if (!confirm('¿Quitar la foto de perfil de este usuario? Podrá subir otra.')) return
+    const r = await fetch(`/api/admin/users/${id}`, { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ quitarFoto: true }) })
+    if (!r.ok) { alert('No se pudo quitar la foto'); return }
+    load()
   }
   async function crm(patch: { crmStage?: string; note?: string }) {
     await fetch('/api/admin/crm', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ userId: id, ...patch }) })
@@ -109,7 +116,11 @@ export default function PerfilAdmin({ id }: { id: number }) {
         <Link href="/admin/crm" style={{ color: '#5E6A7D', textDecoration: 'none' }}>CRM</Link>
       </div>
       <div className="pa-m" style={{ marginTop: '.8rem' }}>{ROLE[u.role] ?? u.role}{u.role === 'host' && p.rolPosada ? ` · ${rolLabel(p.rolPosada)}` : ''} · usuario #{u.id}</div>
-      <h1>{u.name}</h1>
+      <div style={{ display: 'flex', alignItems: 'center', gap: '.9rem' }}>
+        <Avatar src={u.avatarUrl} name={u.name} size={56} />
+        <h1>{u.name}</h1>
+        {u.avatarUrl && <button className="pa-btn g" onClick={quitarFoto}>Quitar foto</button>}
+      </div>
       <div style={{ display: 'flex', gap: '.4rem', flexWrap: 'wrap' }}>
         <a className="pa-btn g" href={`mailto:${u.email}`}>{u.email}</a>
         {u.phone && <a className="pa-btn g" href={wa(u.phone)} target="_blank" rel="noopener noreferrer">WhatsApp {u.phone}</a>}

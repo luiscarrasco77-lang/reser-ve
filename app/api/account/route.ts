@@ -14,7 +14,7 @@ export async function GET() {
   const session = await auth()
   if (!session?.user) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
   const userId = parseInt((session.user as any).id)
-  const [u] = await getDb().select({ name: users.name, email: users.email, role: users.role, createdAt: users.createdAt, birthDate: users.birthDate, country: users.country, region: users.region, phone: users.phone, howHeard: users.howHeard, marketingOptIn: users.marketingOptIn, perfil: users.perfil }).from(users).where(eq(users.id, userId))
+  const [u] = await getDb().select({ name: users.name, avatarUrl: users.avatarUrl, email: users.email, role: users.role, createdAt: users.createdAt, birthDate: users.birthDate, country: users.country, region: users.region, phone: users.phone, howHeard: users.howHeard, marketingOptIn: users.marketingOptIn, perfil: users.perfil }).from(users).where(eq(users.id, userId))
   return NextResponse.json({ user: u, ...(await blockers(userId)) })
 }
 

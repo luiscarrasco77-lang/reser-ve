@@ -1,7 +1,7 @@
 import { cache } from 'react'
 import { eq } from 'drizzle-orm'
 import { getDb } from './db'
-import { posadas } from './db/schema'
+import { posadas, users } from './db/schema'
 import { verifiedReviewsFor } from './reviews'
 
 // Datos públicos de una posada, tal como los sirve GET /api/posadas/[slug].
@@ -30,6 +30,9 @@ export const loadPosadaPublic = cache(async (slug: string) => {
   const [posada] = await getDb().select().from(posadas).where(eq(posadas.slug, slug))
   if (!posada) return null
 
+  // Foto de perfil del posadero (las demos no tienen posadero real).
+  const [dueno] = posada.hostId && !posada.isDemo ? await getDb().select({ foto: users.avatarUrl }).from(users).where(eq(users.id, posada.hostId)) : []
+
   // Solo reseñas verificadas (autor con reserva confirmada o completada).
   const rows = (await verifiedReviewsFor(posada.id)).sort((x, y) => +y.createdAt - +x.createdAt)
   const reseñas = rows.map(r => ({ autor: r.authorName, pais: r.authorCountry ?? '', rating: r.rating, texto: r.texto }))
@@ -37,5 +40,5 @@ export const loadPosadaPublic = cache(async (slug: string) => {
   // El token iCal, el mensaje de confirmación, los datos de pago y la dirección exacta nunca salen al público.
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
   const { reviewNotes, hostId, icalToken, mensajeConfirmacion, datosPago, replacedDemoId, direccion, aiReview: _ai, ...pub } = posada
-  return { status: posada.status as string, hostId, reviewNotes, pub: { ...pub, reseñas } as Record<string, unknown> }
+  return { status: posada.status as string, hostId, reviewNotes, pub: { ...pub, hostFoto: dueno?.foto ?? null, reseñas } as Record<string, unknown> }
 })

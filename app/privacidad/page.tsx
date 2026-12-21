@@ -13,6 +13,7 @@ const SECCIONES: { t: string; p: string[] }[] = [
     'Recopilamos los datos que nos proporcionas al crear una cuenta (nombre, correo electrónico y contraseña cifrada), al reservar (fechas, número de huéspedes, método de pago preferido y notas) y al comunicarte con posaderos o con soporte.',
     'Si publicas una posada, recopilamos la información del listado (fotos, descripción, ubicación, precios y datos de contacto).',
     'Al crear tu cuenta también te pedimos tu fecha de nacimiento (para confirmar que eres mayor de edad), tu país y estado de residencia y, si eres posadero, tu rol en el alojamiento. Otros datos son opcionales: teléfono, género, cómo te gusta viajar, dónde recibes reservas hoy y cómo nos conociste. Los usamos para conocer a nuestra comunidad, recomendarte posadas y mejorar el servicio; solo los ve el equipo de RESER-VE y puedes cambiarlos en «Mi cuenta».',
+    'Puedes añadir una foto de perfil; es opcional. La ven las personas con las que hablas en el chat y, si publicas una posada, cualquiera que visite su página. Puedes cambiarla o quitarla cuando quieras en «Mi cuenta», y se borra si eliminas tu cuenta.',
   ]},
   { t: '2. Cómo usamos tus datos', p: [
     'Usamos tus datos para operar la plataforma: mostrar posadas, gestionar solicitudes de reserva, facilitar la comunicación entre viajero y posadero, enviar notificaciones por correo y mejorar el servicio.',
