@@ -7,6 +7,7 @@ import { useRouter, useParams } from 'next/navigation'
 import { type Posada } from '@/lib/data'
 import NavUser from '@/components/NavUser'
 import Avatar from '@/components/Avatar'
+import FotoVisor from '@/components/FotoVisor'
 import { cancelSummary } from '@/lib/cancellation'
 import { useBookingsOpen, PrivatePhaseNotice } from '@/components/PrivatePhase'
 import FavoriteButton from '@/components/FavoriteButton'
@@ -413,12 +414,7 @@ export default function FichaPosada({ initial = null }: { initial?: Record<strin
                 <button type="button" className="lb-arrow next" aria-label={t('Siguiente')} onClick={e => { e.stopPropagation(); setLightbox(i => i !== null ? (i + 1) % posada!.imgs.length : 0) }}>›</button>
               </>
             )}
-            <img
-              className="lb-img"
-              src={posada.imgs[lightbox]}
-              alt={`${posada.nombre} ${lightbox + 1}`}
-              onClick={e => e.stopPropagation()}
-            />
+            <FotoVisor imgs={posada.imgs} i={lightbox} className="lb-img" alt={`${posada.nombre} ${lightbox + 1}`} onClick={e => e.stopPropagation()} />
             {posada.imgs.length > 1 && (
               <div className="lb-counter">{lightbox + 1} / {posada.imgs.length}</div>
             )}

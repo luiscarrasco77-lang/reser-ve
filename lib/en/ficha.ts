@@ -73,4 +73,6 @@ export const ficha: Record<string, string> = {
   "Fin de semana (noches de viernes y sábado): −{pct}%": "Weekend (Friday and Saturday nights): −{pct}%",
   "Entre semana (noches de domingo a jueves): −{pct}%": "Weekdays (Sunday to Thursday nights): −{pct}%",
   "Desde {n} noches: −{pct}%": "From {n} nights: −{pct}%",
+  "Cargando foto": "Loading photo",
+  "No se pudo cargar esta foto": "This photo could not be loaded",
 }

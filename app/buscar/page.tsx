@@ -10,6 +10,7 @@ import { searchPosadas, resolveLocation, type SearchOptions } from '@/lib/search
 import { regions, findRegionsByQuery, type Region } from '@/lib/regions'
 import NavUser from '@/components/NavUser'
 import Avatar from '@/components/Avatar'
+import FotoVisor from '@/components/FotoVisor'
 import { useRevealOnMobile, initialCalendarMonth } from '@/lib/use-reveal'
 import { ratingText } from '@/lib/rating'
 import { PAGO_PUBLICO } from '@/lib/payments-client'
@@ -255,7 +256,7 @@ function PosadaDrawer({ posada, onClose }: { posada: Posada; onClose: ()=>void }
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
       </button>
       <div className="drw-gal">
-        <img src={posada.imgs[imgIdx]} alt={posada.nombre} className="drw-img" key={imgIdx}/>
+        <FotoVisor imgs={posada.imgs} i={imgIdx} alt={posada.nombre} className="drw-img" />
         <div className="drw-dots">
           {posada.imgs.map((_,i)=>(
             <button key={i} className={`drw-dot${i===imgIdx?' on':''}`} onClick={()=>setImgIdx(i)} aria-label={t('Foto {n}',{n:i+1})}/>
@@ -803,7 +804,7 @@ function BuscarContent() {
         @keyframes drwUp{from{transform:translateY(100%)}to{transform:translateY(0)}}
         .drw-close{position:absolute;top:0.85rem;right:0.85rem;z-index:10;width:32px;height:32px;border-radius:50%;background:rgba(255,255,255,0.92);border:1px solid rgba(0,0,0,0.1);backdrop-filter:blur(6px);cursor:pointer;display:flex;align-items:center;justify-content:center;box-shadow:0 2px 10px rgba(0,0,0,0.14);transition:transform 0.18s var(--ease-out),background-color 0.18s ease,color 0.18s ease,border-color 0.18s ease,box-shadow 0.18s ease,opacity 0.18s ease;}
         @media(hover:hover) and (pointer:fine){ .drw-close:hover{transform:scale(1.04);background:white;} }
-        .drw-gal{flex-shrink:0;height:220px;position:relative;overflow:hidden;}
+        .drw-gal{flex-shrink:0;height:220px;position:relative;overflow:hidden;background:#EEE9E1;}
         .drw-img{width:100%;height:100%;object-fit:cover;display:block;}
         .drw-dots{position:absolute;bottom:0.65rem;left:50%;transform:translateX(-50%);display:flex;gap:0.32rem;}
         .drw-dot{width:6px;height:6px;border-radius:50%;border:none;background:rgba(255,255,255,0.48);cursor:pointer;padding:0;transition:transform 0.2s var(--ease-out),background-color 0.2s ease,color 0.2s ease,border-color 0.2s ease,box-shadow 0.2s ease,opacity 0.2s ease;}
