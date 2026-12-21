@@ -3,7 +3,8 @@ import { NextResponse } from 'next/server'
 import { getDb } from '@/lib/db'
 import { users, posadas, bookings, calendarBlocks } from '@/lib/db/schema'
 import { auth } from '@/auth'
-import { count, sum, eq, inArray, and } from 'drizzle-orm'
+import { esCierreIcal, resumirCanales } from '@/lib/canales-stats'
+import { count, sum, eq, inArray, and, ne } from 'drizzle-orm'
 
 export async function GET() {
   const session = await auth()
@@ -31,19 +32,16 @@ export async function GET() {
 
   // Canales de reserva de las posadas reales: lo que anotan o sincronizan en su calendario
   // (WhatsApp, Booking, Airbnb…) frente a las reservas de RESER-VE.
-  const realIds = (await db.select({ id: posadas.id }).from(posadas).where(eq(posadas.isDemo, false))).map(p => p.id)
-  const nightsOf = (a: string, b: string) => Math.max(0, Math.round((Date.parse(b) - Date.parse(a)) / 86_400_000))
-  const chan = new Map<string, { reservas: number; noches: number }>()
-  const add = (k: string, n: number) => { const c = chan.get(k) ?? { reservas: 0, noches: 0 }; c.reservas++; c.noches += n; chan.set(k, c) }
-  if (realIds.length) {
-    for (const b of await db.select().from(calendarBlocks).where(inArray(calendarBlocks.posadaId, realIds))) {
-      if (b.source !== 'cerrado') add(b.source, nightsOf(b.startDate, b.endDate) * b.rooms)
-    }
-    for (const b of await db.select().from(bookings).where(and(inArray(bookings.posadaId, realIds), inArray(bookings.status, ['confirmed', 'completed'])))) {
-      add('reserve', b.nights)
-    }
-  }
-  const channels = [...chan.entries()].map(([source, v]) => ({ source, ...v })).sort((a, b) => b.noches - a.noches)
+  const reales = await db.select({ id: posadas.id, nombre: posadas.nombre, slug: posadas.slug, status: posadas.status }).from(posadas).where(eq(posadas.isDemo, false))
+  const realIds = reales.map(p => p.id)
+  const [bloques, reservas] = realIds.length ? await Promise.all([
+    db.select().from(calendarBlocks).where(and(inArray(calendarBlocks.posadaId, realIds), ne(calendarBlocks.source, 'cerrado'), ne(calendarBlocks.status, 'cancelada'))),
+    db.select().from(bookings).where(and(inArray(bookings.posadaId, realIds), inArray(bookings.status, ['confirmed', 'completed']))),
+  ]) : [[], []]
+  const channels = resumirCanales(reales, [
+    ...bloques.map(b => ({ posadaId: b.posadaId, source: b.source, desde: b.startDate, hasta: b.endDate, habitaciones: b.rooms, cerrada: esCierreIcal(b.kind, b.note) })),
+    ...reservas.map(b => ({ posadaId: b.posadaId, source: 'reserve', desde: b.checkIn, hasta: b.checkOut, habitaciones: b.roomIds.length || 1, cerrada: false })),
+  ])
 
   return NextResponse.json({ channels, totalUsers, totalPosadas, totalBookings, pendingReview, pendingBookings, revenue: Number(revenue ?? 0), commission: Math.round(Number(revenue ?? 0) * HOST_COMMISSION_RATE) })
 }
